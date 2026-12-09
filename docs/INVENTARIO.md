@@ -37,7 +37,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfConfigPorDefecto` | PF_Todo.gs:40 | PF_Indice | backend/motor/dominio/config.py | R-NOR, R-CAT, R-FOT | pendiente |
+| `pfConfigPorDefecto` | PF_Todo.gs:40 | PF_Indice | backend/motor/dominio/config.py | R-NOR, R-CAT, R-FOT | portada |
 | `pfFmt_` | PF_Todo.gs:109 | PF_Indice | backend/motor/dominio/formato.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfMiles_` | PF_Todo.gs:120 | PF_Indice | backend/motor/dominio/formato.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfLeerReplicas_` | PF_Todo.gs:131 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
@@ -49,11 +49,11 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
-| `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfConstruirCatalogo_` | PF_Todo.gs:272 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfCursosPorAlumno_` | PF_Todo.gs:357 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
+| `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
+| `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
+| `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
+| `pfConstruirCatalogo_` | PF_Todo.gs:272 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfCursosPorAlumno_` | PF_Todo.gs:357 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfConstruirFotografia_` | PF_Todo.gs:381 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
 | `pfAsignarAlumno_` | PF_Todo.gs:402 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
 | `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
@@ -65,9 +65,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfBusquedaLocal_` | PF_Todo.gs:519 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
 | `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
 | `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | — | R-NOR, R-CAT, R-FOT | no migrar (plataforma Sheets) |
+| `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/dominio/catalogo.py (_salas_reales, por nombre de sala) | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/dominio/semana.py (id_bloque) | R-NOR, R-CAT, R-FOT | probada |
+| `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | backend/motor/dominio/semana.py | R-NOR, R-CAT, R-FOT | probada |
 
 ## PF_Todo.gs › PF_Metricas
 

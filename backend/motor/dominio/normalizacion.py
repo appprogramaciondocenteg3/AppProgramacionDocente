@@ -10,12 +10,13 @@ from typing import Final
 
 # Espacios que quita String.prototype.trim de JS (WhiteSpace y LineTerminator de ECMAScript). No es
 # lo mismo que str.strip de Python, que no quita U+FEFF y sí quita U+001C–U+001F y U+0085.
-_ESPACIOS_JS: Final = (
-    "\t\n\v\f\r              "
-    "    　﻿"
+ESPACIOS_JS: Final = (
+    "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004"
+    "\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
 )
 _EXTERNO: Final = re.compile(r"-[xX][xX]\Z")
 _DOS_DIGITOS: Final = re.compile(r"[0-9]{2}")
+_ESPACIOS_SEGUIDOS: Final = re.compile(f"[{ESPACIOS_JS}]+")
 
 
 def texto(valor: str | int | None) -> str:
@@ -23,7 +24,12 @@ def texto(valor: str | int | None) -> str:
 
     Origen: PF_Todo.gs › pfTexto_
     """
-    return "" if valor is None else str(valor).strip(_ESPACIOS_JS)
+    return "" if valor is None else str(valor).strip(ESPACIOS_JS)
+
+
+def colapsar_espacios(t: str) -> str:
+    """Cada tramo de espacios (los de ``\\s`` en JS) pasa a ser un espacio, como ``t.replace(/\\s+/g, " ")``."""
+    return _ESPACIOS_SEGUIDOS.sub(" ", t)
 
 
 def normalizar_dia(dia: str | None) -> str:

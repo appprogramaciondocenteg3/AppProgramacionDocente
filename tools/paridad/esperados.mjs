@@ -72,6 +72,40 @@ function recursosSimples(rec) {
            profesorEnBloque: r.profesorEnBloque, conTaller: r.conTaller, tieneDisponibilidad: r.tieneDisponibilidad };
 }
 
+/**
+ * Variantes del escenario B para lo que el escenario B no cubre: sala réplica con nombre en otro
+ * formato (R-CAT-04), marca A3, textos que no son paralelos, y los filtros del semestre (R-CAT-02).
+ * Cada variante guarda el escenario completo, para que la prueba en Python lea la misma entrada.
+ */
+export function esperadosVariantes(legacy, escB) {
+  const base = () => JSON.parse(JSON.stringify(escB));
+  const sin = (e) => { delete e.esperados_handoff; delete e._supuestos_reconstruccion; delete e._descripcion; return e; };
+
+  const replica = sin(base());
+  replica.salas.push({ sala: "S3-B", columna_planilla: 19, capacidad: 20, genesis: false, replica_de: " s3 " });
+  replica.clases.push(
+    { paralelo: "CCC3003-1", bloque: "Lu 3 - 4", sala: "S3-B", actividad: "catedra", profesores: "CARLA", est: 20, pide_a3: false },
+    { paralelo: "DDD4004-1", bloque: "Ma 9 - 10", sala: "S3-B", actividad: "AYUDANTIA", profesores: "", est: 5, pide_a3: false },
+    { paralelo: "RESERVA", bloque: "Vi 13 - 14", sala: "S1", actividad: "", profesores: "", est: "", pide_a3: false },
+    { paralelo: "CLAVE PROTEGIDA", bloque: "Ju 7 - 8", sala: "S2", actividad: "", profesores: "", est: "", pide_a3: false },
+    { paralelo: " EEE5005-2 ", bloque: "Mi 11 - 12", sala: "S2", actividad: " taller ", profesores: " ANA, BETO ", est: 12, pide_a3: true },
+  );
+  replica.prediccion.push("EEE5005, AAA1001-01, eee5005, AAA1001", "", "FFF9999");
+
+  const filtros = sin(base());
+  filtros.config.asignaturasSemestre = ["AAA1001", "BBB2002", "CCC3003", "MAT1000"];
+  filtros.config.paralelosCursos = ["AAA1001-01", "AAA1001-02", "BBB2002-01", "CCC3003-01", "MAT1000-XX"];
+
+  const filtrosVacios = sin(base());
+  filtrosVacios.config.asignaturasSemestre = [];
+  filtrosVacios.config.paralelosCursos = [];
+
+  return [["replica", replica], ["filtros", filtros], ["filtrosVacios", filtrosVacios]].map(([nombre, esc]) => {
+    const calc = calcular(legacy, esc, construirGrilla(esc), true);
+    return { nombre, escenario: esc, catalogo: catalogoSimple(calc.catalogo), cursosPorAlumno: deLegacy(calc.cursos) };
+  });
+}
+
 /** Fotografía, métricas y resumen de una grilla, con o sin mejora local. */
 function fotografiaYResumen(calc) {
   return { cursosPorAlumno: deLegacy(calc.cursos), fotografia: deLegacy(calc.foto.fotografia),
