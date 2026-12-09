@@ -25,9 +25,9 @@ Formato:
   - `cd backend && .venv/Scripts/python -m pytest`: 69 pruebas pasan y ninguna se omite. Cubren G-01 (`==`), la parte `fmt` de G-03, los asertos de runTestsPF l. 5877-5894 y la comparación en vivo con Node: 200 valores para 10 semillas (negativas y ≥2³² incluidas), 38 entradas de `pfFmt_` (texto, None, bool, 1e21, ±Infinity, NaN) y 12 de `pfMiles_`. También comparan la configuración (claves, orden y valores) y comprueban que `motor/` no importa módulos de E/S y que sus módulos tienen menos de 400 líneas.
   - `uvicorn app.main:app` → `GET /salud` responde 200 `{"estado":"ok"}`.
   - `legacy/` y `tools/paridad/esperados/` sin cambios.
-- Diferencia con el HANDOFF (manda el código): §5.6.3 recomienda `floor(x + 0.5)` para `Math.round`. Con 0.49999999999999994 esa fórmula da 1 y `Math.round` da 0, así que se implementó `x − floor(x) ≥ 0.5`. No cambia ningún G-xx. Falta corregir el texto de §5.6.3.
+- Diferencia con el HANDOFF (manda el código): §5.6.3 recomendaba `floor(x + 0.5)` para `Math.round`. Con 0.49999999999999994 esa fórmula da 1 y `Math.round` da 0, así que se implementó `x − floor(x) ≥ 0.5`. No cambia ningún G-xx. §5.6.3 ya está corregido y apunta a `redondear_js`.
 - Aviso: la prueba de `/salud` muestra una advertencia de Starlette porque `TestClient` usa `httpx`. No falla.
-- Sigue: Sesión 4, catálogo y normalización en `motor/catalogo.py`. Portar `pfNormalizarParalelo_`, `pfCursoDesdeParalelo_` y `pfNormalizarCurso_` contra la parte de paralelos y `token` de G-03. B-01…B-03 se reproducen tal cual (V-09 sigue pendiente con Ignacio). Al portar `pfBarajar_`, decidir si va a `azar.py`. Corregir §5.6.3 del HANDOFF.
+- Sigue: Sesión 4, catálogo y normalización en `motor/catalogo.py`. Portar `pfNormalizarParalelo_`, `pfCursoDesdeParalelo_` y `pfNormalizarCurso_` contra la parte de paralelos y `token` de G-03. B-01…B-03 se reproducen tal cual (V-09 sigue pendiente con Ignacio). Al portar `pfBarajar_`, decidir si va a `azar.py`.
 - Bloqueado: importación (V-01…V-03). Siguen abiertas V-06…V-12 y V-16; ninguna frena el motor.
 
 ## 2026-12-09 · Felipe · decisiones-ignacio-2026-12-09

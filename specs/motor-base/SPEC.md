@@ -56,7 +56,7 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
 - [OBS] `Number(x) || 0`: `null`, `NaN`, `false` y el texto no numérico valen 0 y se muestran como «0». En Python se convierten `None`, `bool`, `int`, `float` y `str`. El texto sigue las reglas de `Number()`: espacios recortados, vacío = 0, decimal o exponencial, `Infinity`, `0x…`. Cualquier otra cosa vale 0.
 - [OBS] Cero exacto → «0». Distinto de cero, pero que redondea a 0,0 → «≈0» («casi nada» no es «nada»).
 - [OBS] Redondeo simétrico a un decimal: `signo · Math.round(|x|·10) / 10`. Así -2,35 se ve «-2,4» igual que 2,35 se ve «2,4».
-- [OBS] **`Math.round` de JS:** entero más cercano y, en el empate, hacia +∞. Se implementa como `f = floor(x)`, `f + 1 si x − f ≥ 0,5 si no f`. **Diferencia con HANDOFF §5.6.3:** el HANDOFF sugiere `floor(x + 0.5)`, que falla en `0.49999999999999994` (`Math.round` da 0, pero `floor(x + 0.5)` da 1, porque la suma redondea a 1,0). Comprobado en Node el 2026-12-09. No cambia ningún resultado de G-xx. Manda el código y se anota para corregir §5.6.3.
+- [OBS] **`Math.round` de JS:** entero más cercano y, en el empate, hacia +∞. Se implementa como `f = floor(x)`, `f + 1 si x − f ≥ 0,5 si no f`. **Diferencia con HANDOFF §5.6.3:** el HANDOFF sugería `floor(x + 0.5)`, que falla en `0.49999999999999994` (`Math.round` da 0, pero `floor(x + 0.5)` da 1, porque la suma redondea a 1,0). Comprobado en Node el 2026-12-09. No cambia ningún resultado de G-xx. Manda el código; §5.6.3 se corrigió en esta misma sesión.
 - [OBS] El texto del número es `String()` de JS: «2» y no «2.0», «1e+21» y no «1e21». Desde 1e21, `String()` usa notación exponencial y `pfFmt_` devuelve, por ejemplo, «1e+21» sin puntos de miles. Se reproduce. Ninguna cifra real del horario llega a ese tamaño.
 - [OBS] `pfMiles_` aplica la expresión `\B(?=(\d{3})+(?!\d))` a todo el texto. Con decimales también pone puntos tras la coma (`pfMiles_(1234.5678)` da «1.234.5.678»). `pfFmt_` nunca le pasa decimales; se reproduce tal cual. En Python se usa `re.ASCII` para que `\d` y `\B` coincidan con los de JS.
 - [OBS] Las cifras de alumnos se dividen por las réplicas antes de formatear (CLAUDE.md, R-FOT-04). Eso lo hace quien llama, no `fmt`.
@@ -86,5 +86,5 @@ Ninguna. Esta entrega no toca reglas de negocio con decisiones abiertas.
 
 ## Entrega
 - 2026-12-09, Sesión 3: `cd backend && .venv/Scripts/python -m pytest` dio 69 pruebas en verde y ninguna omitida. Se cumplen los criterios 1 a 7: G-01, G-03 `fmt`, runTestsPF, comparación en vivo con Node, configuración, motor sin E/S. `GET /salud` responde 200.
-- Diferencias pendientes: ninguna con el código antiguo. Falta corregir el texto de HANDOFF §5.6.3 (`floor(x + 0.5)`).
+- Diferencias pendientes: ninguna con el código antiguo. El texto de HANDOFF §5.6.3 (`floor(x + 0.5)`) ya está corregido.
 - Revisión: pendiente. Se sugiere una segunda mirada en una sesión nueva, con el diff, el original y este SPEC.
