@@ -4,6 +4,8 @@ from fastapi.testclient import TestClient
 
 from app.contenedor import Contenedor
 from app.main import crear_app
+from app.sesion.memoria import RepositorioEscenariosEnMemoria
+from motor.aplicacion.escenario import Escenario
 
 
 class LectorFalso:
@@ -15,6 +17,9 @@ class LectorFalso:
     def cantidad(self) -> int:
         return self._cantidad
 
+    def obtener(self, id_escenario: str) -> Escenario | None:
+        return None
+
 
 def test_salud_con_la_sesion_vacia() -> None:
     respuesta = TestClient(crear_app()).get("/salud")
@@ -23,5 +28,6 @@ def test_salud_con_la_sesion_vacia() -> None:
 
 
 def test_salud_lee_el_puerto_de_sesion_inyectado() -> None:
-    respuesta = TestClient(crear_app(Contenedor(escenarios=LectorFalso(3)))).get("/salud")
+    contenedor = Contenedor(lector=LectorFalso(3), escritor=RepositorioEscenariosEnMemoria())
+    respuesta = TestClient(crear_app(contenedor)).get("/salud")
     assert respuesta.json()["escenariosEnMemoria"] == 3

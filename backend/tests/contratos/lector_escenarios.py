@@ -18,3 +18,6 @@ class ContratoLectorEscenarios:
         cantidad = self.crear_vacio().cantidad()
         assert isinstance(cantidad, int)
         assert cantidad >= 0
+
+    def test_obtener_un_id_que_no_existe_da_none(self) -> None:
+        assert self.crear_vacio().obtener("no-existe") is None

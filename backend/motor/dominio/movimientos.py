@@ -281,6 +281,19 @@ def sugerencia_mejora(s: ResumenMovimiento) -> bool:
     return s.delta_alumnos_con_choque < 0 or (s.delta_alumnos_con_choque == 0 and s.delta_choques < 0)
 
 
+def evaluar_destino(estado: Estado, ctx: Contexto, paralelo: str, desde: int, hasta: int, reubicar: bool,
+                    profesor_supuesto: str = "", prep: Preparacion | None = None) -> ResumenMovimiento:
+    """Deltas de mover a ``hasta`` y sus avisos: conflictos de profesor y clave protegida (R-MOV-04).
+
+    Origen: PF_Todo.gs › pfSugerencias_ (el cuerpo del recorrido de destinos)
+    """
+    r = aplicar_movimiento(estado, ctx, paralelo, desde, hasta, reubicar, prep).resumen
+    r.conflictos = conflictos(ctx.recursos, paralelo, desde, hasta, profesor_supuesto) if ctx.recursos else []
+    if hasta in ctx.protegidos:
+        r.conflictos.append(f"{etiqueta_bloque(hasta)} es clave protegida de la Escuela")
+    return r
+
+
 def sugerencias(estado: Estado, ctx: Contexto, paralelo: str, desde: int, limite: int = 10, reubicar: bool = False,
                 profesor_supuesto: str = "") -> list[ResumenMovimiento]:
     """Evalúa los 35 destinos (menos el origen y los bloques donde ya tiene clase) y los ordena (R-MOV-01).
@@ -295,11 +308,7 @@ def sugerencias(estado: Estado, ctx: Contexto, paralelo: str, desde: int, limite
     for destino in range(TOTAL_BLOQUES):
         if destino == desde or destino in actuales:
             continue
-        r = aplicar_movimiento(estado, ctx, paralelo, desde, destino, reubicar, prep).resumen
-        r.conflictos = conflictos(ctx.recursos, paralelo, desde, destino, profesor_supuesto) if ctx.recursos else []
-        if destino in ctx.protegidos:
-            r.conflictos.append(f"{etiqueta_bloque(destino)} es clave protegida de la Escuela")
-        lista.append(r)
+        lista.append(evaluar_destino(estado, ctx, paralelo, desde, destino, reubicar, profesor_supuesto, prep))
     lista.sort(key=cmp_to_key(comparar_sugerencias))
     return lista[:limite or 10]
 

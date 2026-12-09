@@ -39,22 +39,39 @@ backend/motor/dominio/     lógica pura portada desde legacy/: catálogo, fotogr
 
 | Módulo | Qué hace | Viene de | Reglas del HANDOFF |
 |---|---|---|---|
+| `dominio/modelo.py` | Entidades inmutables: bloque, sala, clase, profesor, `DatosSemestre` (con el orden explícito de la grilla) | — | HANDOFF v2, «Entidades del dominio» |
+| `dominio/semana.py` | Ids de bloque 0–34 y sus etiquetas | `pfIdsBloques_`, `pfEtiquetaBloque_` | HANDOFF v2, «Entidades del dominio» |
 | `dominio/config.py` | Configuración tipada con los valores por defecto | `pfConfigPorDefecto` | HANDOFF v2, «Configuración por defecto» |
 | `dominio/formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | R-MET-07 |
 | `dominio/azar.py` | Generador con semilla (mulberry32) y barajado | `pfRandom_`, `pfBarajar_` | HANDOFF v2, «Requisitos de paridad Python ↔ JS» |
 | `dominio/normalizacion.py` | Normalización de paralelos, asignaturas y días | PF_Indice | R-NOR-01 a 03, B-01 a B-03 |
 | `dominio/catalogo.py` | Catálogo del horario, filtros, réplicas | PF_Indice | R-CAT-01 a 04 |
 | `dominio/fotografia.py` | Asignación de alumnos a paralelos, codificación PF1 | PF_Indice, PF_Io | R-FOT-01 a 04; HANDOFF v2, «Formatos que conviene conservar» (PF1) |
-| `dominio/metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | R-MET-01 a 06 |
+| `dominio/ventanas.py` | Ventana por día, umbral y penalización, choques por conteo | PF_Metricas | R-MET-01 a 03 |
+| `dominio/metricas.py` | Métricas por alumno, estado global, desbalance, razones, FO | PF_Metricas | R-MET-01 a 06 |
 | `dominio/resumen.py` | Cifras globales y tablas del resumen | PF_Io | R-MET-05 |
 | `dominio/vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | R-VIG-01 a 03 |
-| `dominio/recursos.py` | Profesores, disponibilidad, conflictos, salas libres | PF_Recursos | R-PRO-01 a 06, R-MOV-04, R-MOV-07 |
-| `dominio/movimientos.py` | Estimación incremental y sugerencias | PF_Delta | R-MOV-01 a 06 |
-| `dominio/cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | R-MOV-07 a 11, R-EDI, R-ASG, R-GUA |
+| `dominio/recursos.py` | Profesores, disponibilidad, conflictos | PF_Recursos | R-PRO-01 a 06, R-MOV-04 |
+| `dominio/salas.py` | Salas libres en un bloque de destino | PF_Recursos | R-MOV-07 |
+| `dominio/movimientos.py` | Estimación incremental, aplicar con reubicación, sugerencias y mejor destino | PF_Delta | R-MOV-01 a 06 |
+| `dominio/cambios.py` | Mover una clase (validaciones y réplica); en el futuro, deshacer | PF_Mover, PF_Nuevo, PF_App | R-MOV-07 a 11, R-EDI, R-ASG, R-GUA |
+| `dominio/simulacion.py` | Simulación completa de un horario y alumnos que cambian al repartir de nuevo | PF_App.html (`simularCompleto`, `repartirDeNuevo`) | R-MOV-06, R-MOV-09 |
 | `dominio/diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | R-DIA-01 a 08, R-ASG-01 |
 | `dominio/exportar.py` | Contenido de la tabla de horarios y ResumenHorarios | PF_ResumenHorarios, PF_App.html | R-EXP-01 a 03 |
 
-Solo se crean los módulos que la v1 usa (ver `specs/prototipo-v1/SPEC.md`). Los demás son el destino previsto.
+Solo se crean los módulos que la v1 usa (ver `specs/prototipo-v1/SPEC.md`). Los demás son el destino previsto: en v1 no existen `vigencia.py`, `diagnosticos.py` ni `exportar.py`.
+
+### Capa de aplicación (v1) [PROP]
+
+| Módulo | Qué contiene |
+|---|---|
+| `aplicacion/escenario.py` | `Escenario`: id, `version`, datos, configuración y simulación vigente |
+| `aplicacion/errores.py` | `EscenarioNoEncontrado` (404), `ConflictoDeVersion` (409), `ClaseNoEncontrada` (404) |
+| `aplicacion/puertos/escenarios.py` | `LectorEscenarios` (`cantidad`, `obtener`) y `EscritorEscenarios` (`agregar`, `reemplazar` con versión esperada) |
+| `aplicacion/puertos/archivos.py` | `FuenteDatosSemestre` (una importación ya recibida → `DatosSemestre` + informe por fila) y `FormatoExportacion` |
+| `aplicacion/casos_uso/escenarios.py` | `ImportarDatos` (importa y simula: hace la fotografía), `ConsultarEscenario`, `EvaluarMovimiento`, `SugerirDestinos`, `AplicarMovimiento` (mueve y reparte de nuevo, V-08) y `Exportar` |
+
+Cada puerto tiene su suite de contrato en `backend/tests/contratos/`. En v1, `app/sesion/memoria.py` implementa los dos puertos de escenarios con un solo repositorio.
 
 ### Ruta antigua → ruta nueva
 
