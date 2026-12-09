@@ -1,7 +1,9 @@
 """API de escenarios: importar, ver, evaluar, sugerir, aplicar y exportar.
 
-Traduce HTTP ⇄ casos de uso; sin reglas de negocio. Las cifras de alumnos van en alumnos simulados:
-la interfaz divide por ``replicas`` (R).
+Traduce HTTP ⇄ casos de uso; sin reglas de negocio. Unidades:
+- ``resumen`` ya viene por semestre (el motor lo divide por R, como el código antiguo);
+- los inscritos de cada paralelo y los deltas de un movimiento van en alumnos simulados: la interfaz
+  los divide por ``replicas`` (R).
 """
 
 from typing import Annotated, Any
@@ -74,6 +76,8 @@ def vista(e: Escenario) -> dict[str, Any]:
         "clases": clases,
         "paralelos": [{"paralelo": p, "asignatura": asignatura_de.get(p, ""), "bloques": cat.bloques_por_paralelo[p],
                        "inscritos": sim.ocupacion.get(p, 0), "externo": es_externo(p)} for p in cat.paralelos],
+        "asignaturas": [{"clave": a.clave, "nombre": a.nombre, "semestre": a.semestre}
+                        for a in datos.asignaturas or ()],
         "resumen": a_json(sim.resumen),
     }
 

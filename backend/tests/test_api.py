@@ -39,6 +39,7 @@ def test_importar_y_ver_el_escenario(cliente: TestClient) -> None:
     assert [b["etiqueta"] for b in v["bloques"] if b["protegido"]] == ["Ju 7 - 8"]
     assert [s["nombre"] for s in v["salas"]][:2] == ["D-101", "D-102"]
     assert v["resumen"] == ESPERADO["conMejoraLocal"]["resumen"]
+    assert v["asignaturas"][0] == {"clave": "DMO1101", "nombre": "Demo 1.1", "semestre": 1}
     assert {c["paralelo"] for c in v["clases"] if c["replica"]} and not any(c["excluida"] for c in v["clases"])
     assert sum(p["inscritos"] for p in v["paralelos"]) == sum(ESPERADO["conMejoraLocal"]["ocupacion"].values())
 
