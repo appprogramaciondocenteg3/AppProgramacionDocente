@@ -5,7 +5,7 @@
 - Tarjeta del tablero: Sesión 4 — catálogo: normalización de paralelos y cursos.
 - Usuario, situación concreta y decisión que necesita tomar: ninguna directa. Toda lectura del horario (celdas de sala) y de PREDICCION (siglas de matrícula) pasa por estas funciones antes de cruzar alumnos con paralelos. Si la normalización cambia, cambia quién queda en qué asignatura.
 - Estado: entregado (Sesión 4, 2026-12-09). No requiere revisión de Ignacio para esta entrega: reproduce el comportamiento observado. La corrección de las rarezas B-01…B-03 sí es decisión de Ignacio (V-09) y no se toca.
-- Fecha y resultado de la revisión: pendiente (rama `sesion-4-catalogo-normalizacion`).
+- Fecha y resultado de la revisión: 2026-12-09, segunda mirada sobre el diff, el original y G-03. El código no cambia. Se corrigieron dos afirmaciones de este SPEC: el `TypeError` con fechas es una diferencia con el original, y `corregirSiglasConGuion` corrige B-01 solo en parte. Quedan preguntas nuevas para Ignacio.
 
 ## Comportamiento actual y cambio solicitado
 Se conserva el comportamiento de `legacy/apps-script-2026-12-07/PF_Todo.gs` sin cambios, rarezas incluidas. No se propone ningún cambio de reglas.
@@ -66,17 +66,18 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
   - Sin número tras el guion, devuelve solo la sigla (`ICI1241-` → `ICI1241`, sin guion).
   - Sin sigla antes del guion, devuelve la celda tal cual (`-123456` → `-123456`).
   - Un número de 3 o más caracteres se deja igual (`IER010-100`, B-02).
-- **R-NOR-02** [OBS] Sigla de PREDICCION (`normalizar_curso`), con `corregirSiglasConGuion = false`: con guion, lo anterior al **primer** guion; si no, ≤ 7 caracteres queda igual; si no, y termina en 2 dígitos ASCII, se quitan. Con `true`, una sigla que ya está en el catálogo se respeta tal cual.
+- **R-NOR-02** [OBS] Sigla de PREDICCION (`normalizar_curso`), con `corregirSiglasConGuion = false`: con guion, lo anterior al **primer** guion; si no, ≤ 7 caracteres queda igual; si no, y termina en 2 dígitos ASCII, se quitan. Con `true`, una sigla que ya está en el conjunto recibido se respeta tal cual. Ese conjunto es el catálogo o la lista del semestre, según quién llame (ver `corregirSiglasConGuion`).
 - **R-NOR-03** [OBS] Asignatura de un paralelo (`curso_desde_paralelo`): el id sin sus 3 últimos caracteres.
 - [OBS] Curso de servicio (`es_externo`): id que termina en `-XX`, sin distinguir mayúsculas (`-xx` también).
 
 ### Rarezas que se reproducen (HANDOFF §10) → V-09, pendiente con Ignacio
-- **B-01** [OBS] `FIN100-14` en PREDICCION se corta a `FIN100`, que no está en el catálogo: esos alumnos pierden la asignatura.
+- **B-01** [OBS] `FIN100-14` en PREDICCION se corta a `FIN100`. Si `FIN100` no está en el catálogo, esos alumnos pierden la asignatura. Si está, quedan asignados a `FIN100` sin aviso (ver «Preguntas para Ignacio»).
 - **B-02** [OBS] `IER010-100` da la asignatura `IER010-`.
 - **B-03** [OBS] `MAT1002-X` se normaliza a `MAT1002-0X` y no es de servicio (solo `-XX` lo es).
 
 ### `corregirSiglasConGuion` (HANDOFF §7.4)
-- [OBS] Sí cambia `pfNormalizarCurso_`: con `true` rescata `FIN100-14` (B-01). Solo actúa si la sigla completa está en el catálogo.
+- [OBS] Solo lo leen las dos llamadas a `pfNormalizarCurso_`, la huella de vigencia (l. 2473) y la configuración que se envía a la app (l. 5210). La llamada de `pfCursosPorAlumno_` (l. 365) compara con el **catálogo**. La de `pfDemandaSinParalelo_` (l. 3098) compara con la **lista del semestre**.
+- [OBS] Con `true` rescata `FIN100-14` (B-01), pero solo si la sigla completa está en el conjunto con que se compara.
 - [PROP] Se porta como en el original: la función recibe el booleano `corregir` (quien llama pasa `config["corregirSiglasConGuion"]`), no la configuración entera. Su valor por defecto es `False`, que reproduce B-01 y es el vigente (`config_por_defecto()`).
 
 ### Diferencias JS/Python resueltas en la traducción [OBS]
@@ -87,18 +88,41 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
 - `setAsignaturas[raw]` en JS también encuentra claves del prototipo (`constructor`, `toString`…). No cambia ningún resultado: esas siglas igual se devuelven tal cual por las reglas siguientes. Comprobado en vivo con Node.
 
 ### Decisiones del equipo [PROP]
-- Un tipo de celda no previsto (lista, fecha, `Decimal`) lanza `TypeError`, como en `formato.py`, en vez de convertirse en un texto raro. En JS, `String(fecha)` daría un texto largo de fecha que no parece paralelo. Cuando se porte la importación (V-01…V-03) se decide qué tipos entrega el lector de XLSX.
+- Un tipo de celda no previsto (`datetime`, `time`, `Decimal`, lista) lanza `TypeError`, como en `formato.py`, en vez de convertirse en un texto raro.
+  - [OBS] **Esto es una diferencia con el original.** El código antiguo lee las hojas con `getValues()` (nunca `getDisplayValues`), que entrega `Date` para las celdas de fecha u hora, además de `number`, `boolean` y `""`. `pfTexto_` hace `String(fecha)`, que en la zona horaria de Chile contiene un guion (`"Thu Mar 12 2026 00:00:00 GMT-0300 (hora de verano de Chile)"`). Por eso `pfNormalizarParalelo_` **no** da `null`: devuelve ese texto como paralelo y su asignatura es el texto sin los 3 últimos caracteres. En UTC no hay guion, pero también sale un paralelo basura (`…coordinad-o`). El resultado depende de la zona horaria del script. En `pfConstruirCatalogo_`, esa celda queda excluida con motivo `asignatura` si existe la lista del semestre (R-CAT-02); si no existe, entra al catálogo. Comprobado en Node.
+  - [OBS] Con números, booleanos, `""` y `None`, `texto` y las funciones portadas dan lo mismo que JS (`1241101` → `12411-01`; `1241.5`, `1e21`, `true` → `None`).
+  - [OBS] Hoy el `TypeError` es inofensivo: fuera de `tests/`, nadie importa `motor/catalogo.py`. Cuando exista el importador, una sola celda con fecha haría fallar la importación entera, donde el código antiguo la aceptaba o la excluía con aviso.
+  - [PROP] Al portar la importación (V-01…V-03, HANDOFF §10 B-22) hay que decidir una de tres opciones: (a) convertir en el lector (fecha → texto, o excluir la celda con aviso); (b) reproducir `String(fecha)` de JS, que depende de la zona horaria; (c) mantener el error como bloqueo de importación. No se resuelve aquí.
 - `asignaturas` es un `Mapping[str, bool]` (como `setAsignaturas` del original, que siempre guarda `true`) o `None`.
 
 ### Preguntas para Ignacio
-Ninguna nueva. V-09 (corregir B-01…B-03) ya está registrada en HANDOFF §13 y no se resuelve aquí. Un dato para esa conversación: con `corregirSiglasConGuion = true` solo se corrige B-01; B-02 y B-03 no dependen de ninguna opción.
+V-09 (corregir B-01…B-03) ya está registrada en HANDOFF §13 y no se resuelve aquí. Datos para esa conversación:
+
+- [OBS] B-02 y B-03 no dependen de ninguna opción: `pfNormalizarParalelo_`, `pfCursoDesdeParalelo_` y `pfEsExterno_` reciben un solo argumento, sin `cfg`.
+- [OBS] Con `corregirSiglasConGuion = true`, B-01 se corrige **solo en parte**. Comprobado en Node con `pfNormalizarCurso_` y `pfCursosPorAlumno_`:
+
+  | Sigla | Catálogo | Sin corregir | Corrigiendo |
+  |---|---|---|---|
+  | `FIN100-14` | `{FIN100-14}` | `FIN100` | `FIN100-14` |
+  | `FIN100-14` | `{FIN100}` | `FIN100` | `FIN100`: el alumno queda en **otra** asignatura, sin aviso |
+  | `FIN100-1401` | `{FIN100-14}` | `FIN100` | `FIN100`: se pierde (`ICI124101`, sin guion, sí se rescata) |
+  | `FIN100-14-01` | `{FIN100-14}` | `FIN100` | `FIN100`: se pierde |
+  | `FIN100 -14` | `{FIN100-14}` | `FIN100` | `FIN100`: se pierde |
+
+- [OBS] B-02 también afecta a la matrícula: el catálogo guarda `IER010-`, así que la sigla `IER010` de PREDICCION queda sin asignatura, con la opción o sin ella.
+- Diferencia con el HANDOFF (no se edita aquí): §10 B-01 dice que `FIN100` «no existe en el catálogo». Si existe, el alumno queda asignado a `FIN100` sin aviso, y el HANDOFF no menciona ese caso. §13 V-09 trata las tres rarezas como equivalentes: no dice que B-01 ya tiene una opción que lo corrige en parte ni que B-02 y B-03 no tienen ninguna.
+
+Preguntas nuevas:
+1. ¿`FIN100` y `FIN100-14` pueden ser asignaturas distintas? (Hoy un alumno de `FIN100-14` puede quedar en `FIN100`.)
+2. ¿PREDICCION trae siglas con guion más número de paralelo, como `FIN100-1401`?
+3. ¿Alguna celda de la grilla real queda guardada como fecha, por ejemplo los bloques `1-2` de la columna C, que Sheets suele convertir? Va con V-01 y B-22. Afecta a `pfConstruirCatalogo_`: la fila se ignoraría sin aviso.
 
 ## Criterios de aceptación
 1. Dadas las celdas de G-03, cuando se normalizan, entonces el paralelo y la asignatura son exactamente los de `G-03.json › resultado.paralelos` (`null` → `None`).
 2. Dada la sigla `FIN100-14` y el catálogo `{FIN100-14}`, cuando se normaliza sin corregir y corrigiendo, entonces da `FIN100` y `FIN100-14` (`G-03.json › resultado.token`).
 3. Dados los asertos de `runTestsPF` (l. 5701-5708 y 5796-5799), entonces se cumplen tal cual: `ICI1241-1` → `ICI1241-01`; `FIN100-14-6` → `FIN100-14-06`; curso de `FIN100-14-06` → `FIN100-14`; `CLAVE PROTEGIDA` → `None`; `FIN100-14` sin corregir → `FIN100`, corrigiendo → `FIN100-14`; `MAT1002-XX` → `MAT1002-XX`, curso `MAT1002`, externo; `ICI1241-01` no externo.
 4. Caso límite: dadas celdas con espacios Unicode, números, `None`, `bool`, varios guiones, guion sin número o sin sigla, dígitos no ASCII, emoji, `-xx` en minúsculas y claves del prototipo, cuando se normalizan con las cinco funciones, entonces el resultado es igual al de `PF_Todo.gs` ejecutado en Node con la misma entrada.
-5. Dado un tipo no previsto (lista), `texto` lanza `TypeError`.
+5. Dado un tipo no previsto (lista), `texto` lanza `TypeError`. [OBS] `datetime`, `time` y `Decimal` también lo lanzan (comprobado a mano en la revisión, sin prueba automática). Es una diferencia conocida con el original (ver «Decisiones del equipo»).
 6. `motor/` sigue sin E/S (prueba `test_motor_puro.py`).
 
 ## Verificación de punta a punta
@@ -108,4 +132,4 @@ Ninguna nueva. V-09 (corregir B-01…B-03) ya está registrada en HANDOFF §13 y
 ## Entrega
 - 2026-12-09, Sesión 4: `cd backend && .venv/Scripts/python -m pytest` dio 162 pruebas en verde, ninguna omitida (70 nuevas). Se cumplen los criterios 1 a 6: G-03 `paralelos` y `token`, runTestsPF, 63 casos límite iguales a Node en las cinco funciones, `TypeError` con tipos no previstos y motor sin E/S. `recortar_js` coincide con `trim()` en los 65 536 caracteres del plano básico. `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
 - Diferencias pendientes con el código antiguo: ninguna.
-- Revisión: pendiente. Se sugiere una segunda mirada en una sesión nueva que vea solo el cambio, el original y G-03.
+- Revisión (2026-12-09): segunda mirada hecha. Sin cambios de código. Se confirmó que el diff no toca `backend/app/` ni `frontend/` y que `GET /salud` responde 200. `pytest`: 162 en verde. `run-tests-pf.js`: 292 afirmaciones, 0 fallas. Se corrigió este SPEC: diferencia con fechas, alcance de `corregirSiglasConGuion` y preguntas nuevas.
