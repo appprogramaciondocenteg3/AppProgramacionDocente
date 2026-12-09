@@ -14,6 +14,29 @@ Formato:
 
 ---
 
+## 2026-12-09 · Samuel Astudillo (con Claude Code) · prototipo-v1 (etapa F)
+- Hecho:
+  - **F1:** API REST de escenarios: importar, ver, evaluar, sugerencias, movimientos (409 por versión) y exportar. La vista incluye las asignaturas con su semestre para el filtro R-UI-02.
+  - **F2:** interfaz en Angular 22 (standalone, señales, sin zone.js):
+    - importación con su informe;
+    - la semana 5 × 7 con los modos Normal y Mover (R-UI-01) y filtro de asignaturas por semestre (R-UI-02);
+    - cifras con diferencias contra la fotografía inicial (R-UI-03) y colores por asignatura (R-UI-04);
+    - en modo Mover, el Δ de alumnos con choque ÷R en cada bloque, con rayas ocre donde hay avisos; el panel muestra la vista previa, las salas libres, Aplicar o «Mover de todos modos» (V-07) y Descartar;
+    - exportar en XLSX y CSV.
+    - `fmt`, `signo` y `tono` copiados de legacy/; `fmt` con paridad contra `unidades.json`.
+  - **F3:** README («Cómo usarla», «Cómo correrla en local»), ARQUITECTURA (API y frontend), comandos en `frontend/CLAUDE.md` y `.claude/launch.json` para el navegador integrado. En el SPEC de prototipo-v1, «Verificación de punta a punta» con un movimiento concreto del demo.
+  - INVENTARIO: `fmt` con paridad; `signo` y `tono` probadas; `R`, `semestreDe` y `alternarAsignatura` portadas; `esc` no se migra (Angular escapa al interpolar).
+- Verificado:
+  - `pytest`: 493 pruebas pasan. Incluye `test_movimiento_del_spec_prototipo_v1`: DMO1101-01 de Ma 3-4 a Vi 9-10 da Δ = −22 alumnos simulados con choque (−1,1 por semestre) en el código antiguo y en el motor; aplicado, la barra pasa de 24,3 a 22,7. `ruff` y `mypy` no reportan errores.
+  - `npx ng test --watch=false`: 18 pruebas pasan. Incluyen la paridad de `fmt`, el 409, y que un texto importado con `<img onerror>` se muestra como texto. `npx ng build` compila. La búsqueda de `innerHTML`, `bypassSecurityTrust` y `toFixed` en `frontend/src` no encuentra nada.
+  - `node tools/paridad/generar_esperados.mjs`: «Todo calza», y `fixtures/` no cambia.
+  - A mano, en el navegador integrado con el backend real: importar el demo, mover DMO1101-01 de Vi 3-4 a Mi 11-12 (Δ 0, versión 2), exportar XLSX y CSV (`horario-v2.*`). En ancho de celular (375 px), los paneles se apilan y solo la semana se desplaza en horizontal.
+- Sigue:
+  - Revisar con Ignacio los SPEC de importación y de prototipo-v1 (siguen en borrador): V-02 a V-04, V-07, V-08, V-09 y V-11.
+  - Lista lateral de Profesores y Salas, y los modos Asignar y Combinación (fuera de la v1).
+  - No se probó a mano el 409 con dos pestañas; lo cubren las pruebas de la API y del estado de la interfaz.
+- Bloqueado: formato definitivo de importación (V-01 a V-04) y dónde corre el Python en GitHub Pages (V-15).
+
 ## 2026-12-09 · Samuel Astudillo (con Claude Code) · prototipo-v1 (etapa E)
 - Hecho:
   - **E1:**

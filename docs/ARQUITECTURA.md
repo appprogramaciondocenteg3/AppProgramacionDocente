@@ -8,7 +8,7 @@ Etiquetas: **[CONF]** confirmada por Ignacio (con su fuente) · **[EQUIPO]** dec
 
 ```
 frontend/ (Angular)
-   core/modelo, core/puertos ◀── features/ (importacion, grilla, panel-movimiento)
+   core/modelo, core/puertos ◀── features/ (importacion, grilla, panel-movimiento, horario)
    infraestructura/http ──HTTP/JSON──┐
                                      ▼
 backend/app/  (adaptadores)
@@ -83,6 +83,33 @@ Cada puerto tiene su suite de contrato en `backend/tests/contratos/`. En v1, `ap
 | `app/exportacion/formato_prop.py` | `FormatoCsvZip` y `FormatoXlsx`: implementan `FormatoExportacion` con las mismas columnas, para que lo exportado se vuelva a importar igual |
 
 Si Ignacio cambia el formato (V-02), solo cambian `formato_prop.py` de importación y de exportación.
+
+### API REST (v1) [PROP]
+
+`app/http/escenarios.py`, prefijo `/escenarios`. Las cifras de alumnos van en alumnos simulados (la interfaz divide por R), salvo `resumen` y `deltaAlumnosConChoque` al aplicar, que ya son por semestre.
+
+| Endpoint | Qué hace |
+|---|---|
+| `POST /importar` | multipart `archivos` y `replicas` → 201 `{escenarioId, version, informe}`, o 422 con el informe si algo bloquea; 413 sobre 20 MB |
+| `GET /{id}` | bloques, salas, clases, paralelos, asignaturas, resumen y R |
+| `POST /{id}/evaluar` | `{paralelo, bloqueDesde, bloqueHasta}` → deltas, avisos, salas libres y Est. |
+| `POST /{id}/sugerencias` | `{paralelo, bloqueDesde, limite}` → destinos en el orden de R-MOV-05 |
+| `POST /{id}/movimientos` | `{…, sala, version}` → escenario nuevo; 409 si la versión cambió, 422 si falla R-MOV-10 |
+| `GET /{id}/exportar?formato=csv\|xlsx` | descarga `horario-vN.zip` o `.xlsx` |
+
+### Frontend (v1) [PROP]
+
+Angular 22 con componentes standalone, señales y sin zone.js. No calcula nada del motor: muestra, filtra y envía cambios.
+
+| Carpeta | Qué contiene |
+|---|---|
+| `core/modelo/` | Tipos de la API (`escenario.ts`) y `formato.ts`: `fmt`, `signo` y `tono` copiados de legacy/ (pfFmt_, R-UI-04), con paridad contra `fixtures/esperados/unidades.json` |
+| `core/puertos/` | `EscenariosPuerto`, clase abstracta usada como token de inyección |
+| `infraestructura/http/` | `EscenariosHttp`, su implementación con `HttpClient`; se conecta solo en `app.config.ts` |
+| `features/horario/` | `HorarioStore` (estado con señales: vista, modo Normal/Mover, sugerencias, evaluación), cifras (R-UI-03), filtro por semestre (R-UI-02) e informe de importación |
+| `features/importacion/`, `grilla/`, `panel-movimiento/`, `comun/` | Carga de archivos, la semana 5 × 7 (R-UI-01), el detalle con la vista previa y los pipes `fmt` y `signo` (dividen por R) |
+
+En desarrollo, `proxy.conf.json` envía `/escenarios` y `/salud` al backend (`:8000`). Las pruebas del frontend usan un puerto falso (`vista-de-prueba.ts`).
 
 ### Ruta antigua → ruta nueva
 

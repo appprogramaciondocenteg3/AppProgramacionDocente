@@ -86,6 +86,20 @@ def test_aplicar_sube_la_version_y_una_version_vieja_da_409(cliente: TestClient)
     assert r.status_code == 409 and "cambió" in r.json()["detalle"]
 
 
+def test_movimiento_del_spec_prototipo_v1(cliente: TestClient) -> None:
+    """El movimiento de specs/prototipo-v1/SPEC.md, «Verificación de punta a punta», de punta a punta."""
+    id_ = _importar(cliente)["escenarioId"]
+    antiguo = next(m for s in ESPERADO["sugerencias"] if s["paralelo"] == "DMO1101-01"
+                   for m in s["lista"] if m["idHasta"] == 32)
+    pedido = {"paralelo": "DMO1101-01", "bloqueDesde": 8, "bloqueHasta": 32}
+    ev = cliente.post(f"/escenarios/{id_}/evaluar", json=pedido).json()
+    assert ev["resumen"]["deltaAlumnosConChoque"] == antiguo["deltaAlumnosConChoque"] == -22  # -1,1 por semestre
+    assert ev["resumen"]["conflictos"] == [] and next(s for s in ev["salas"] if s["misma"])["nombre"] == "D-202"
+    r = cliente.post(f"/escenarios/{id_}/movimientos", json={**pedido, "sala": "D-202", "version": 1}).json()
+    assert r["escenario"]["resumen"]["alumnosConChoque"] == 22.7  # antes 24,3: reparto completo (V-08)
+    assert r["deltaAlumnosConChoque"] == pytest.approx(-1.6) and r["alumnosQueCambian"] == 107
+
+
 def test_errores_con_mensaje(cliente: TestClient) -> None:
     assert cliente.get("/escenarios/no-existe").status_code == 404
     id_ = _importar(cliente)["escenarioId"]

@@ -40,7 +40,8 @@ Reglas del encargo:
   - agregar clases (R-ASG), otras ediciones (R-EDI-01 a 05);
   - verificación completa (R-MOV-06): la app muestra la estimación incremental;
   - exportaciones R-EXP;
-  - filtros de la lista lateral (R-UI-02);
+  - en la lista lateral (R-UI-02), las listas de Profesores y Salas y los filtros por carrera y tipo. Sí entra el filtro de asignaturas por semestre, con el primero marcado al iniciar;
+  - los modos Asignar y Combinación de la semana (R-UI-01). Entran Normal y Mover;
   - panel B, predicción, evaluar_fo y los demás componentes (V-04, V-05).
 - **Sí entran** las salas libres (R-MOV-07, segunda mitad de G-12), porque mover necesita una sala de destino.
 
@@ -103,11 +104,30 @@ Filas de `docs/INVENTARIO.md`. El estado de cada una se actualiza al portarla y 
 2. Dado el escenario B, cuando se eligen CCC3003-01 en Lu 3-4 y el destino Ma 1-2, entonces aparece el conflicto «EVA no está disponible en ese bloque», el destino queda después de Ma 5-6 y se puede mover igual (G-09, R-MOV-11, sujeto a V-07).
 3. Dado un destino con la sala ocupada, cuando se intenta aplicar, entonces se rechaza con el mensaje de R-MOV-10 y el escenario no cambia.
 4. Dado el escenario demo, cuando se piden sugerencias para un paralelo, entonces la lista y sus deltas son idénticos a los del código antiguo (`fixtures/esperados/`).
-5. **Caso límite:** dado un movimiento evaluado sobre una versión del escenario que otra pestaña ya cambió, cuando se intenta aplicar, entonces la API responde 409 y la interfaz pide volver a cargar.
+5. **Caso límite:** dado un movimiento evaluado sobre una versión del escenario que otra pestaña ya cambió, cuando se intenta aplicar, entonces la API responde 409 y la interfaz no aplica nada, vuelve a cargar el horario vigente y lo explica con el mensaje del servidor. [PROP: el encargo decía «pide volver a cargar»; la interfaz lo hace sola.]
 
 ## Verificación de punta a punta
 
-[Se completa en el paso F3, con un movimiento concreto del escenario demo y el Δ exacto de alumnos con choque que debe mostrar la app, calculado por el código antiguo y por el motor nuevo.]
+Con el escenario demo (`fixtures/escenario-demo/`, R = 20, semilla 12345, mejora local activa):
+
+1. **Correr la app:** ver «Cómo correrla en local» en el README.
+2. **Importar** los ocho CSV de `fixtures/escenario-demo/` con R = 20. El informe trae una sola observación: el aviso de que «Lab D-1» no tiene capacidad (B-09). La barra muestra 24,3 alumnos con choque, 40,5 %, 33,1 choques, 12,1 ventanas por alumno y 3,2 de desbalance.
+3. **Elegir** DMO1101-01 en Martes 3-4 (bloque 8, sala D-202). Es del semestre 1, que ya viene marcado en la lista lateral.
+4. **Destino** Viernes 9-10 (bloque 32). Sin avisos. Las salas libres se ofrecen con D-202 primero («la misma»), y Est. es 5.
+
+| Δ de la vista previa (reubicando, R-MOV-02) | Código antiguo (`PF_Todo.gs › pfSugerencias_`) | Motor nuevo (`POST /evaluar`) | Lo que muestra la app (÷R) |
+|---|---|---|---|
+| Alumnos con choque | −22 | −22 | **−1,1** |
+| Choques | −102 | −102 | −5,1 |
+| Ventanas | −808 | −808 | −40,4 |
+| Reubicados | 1 | 1 | 0,1 |
+
+5. **Aplicar** con la sala D-202. La réplica D-202 B se mueve con la clase (R-MOV-08) y se reparte de nuevo (V-08). El mensaje dice que cambian 5,4 alumnos (107 simulados ÷ 20) y que los alumnos con choque cambian en **−1,6**: la barra pasa de 24,3 a 22,7, y la versión pasa a 2.
+   - La cifra de la vista previa (−1,1) y la de después de aplicar (−1,6) difieren a propósito: la primera es la estimación incremental; la segunda, una simulación completa (V-08, pregunta abierta).
+   - El −1,6 lo calcula solo el motor nuevo. La paridad del reparto tras mover con el código antiguo (`repartirDeNuevo`) está comprobada en el escenario B, no en el demo.
+6. **Exportar** XLSX o CSV: descarga `horario-v2.xlsx` o `horario-v2.zip`, que se vuelven a importar igual.
+
+Prueba automática del mismo recorrido: `backend/tests/test_api.py › test_movimiento_del_spec_prototipo_v1`. La tabla viene de `fixtures/esperados/escenario-demo.json` (código antiguo) y de la API.
 
 ## Entrega
 

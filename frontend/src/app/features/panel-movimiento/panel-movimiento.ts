@@ -63,7 +63,7 @@ import { HorarioStore } from '../horario/horario.store';
             }
           </fieldset>
           <button type="button" (click)="store.aplicar()" [disabled]="!store.salaElegida() || store.ocupado()">
-            Aplicar y repartir de nuevo
+            {{ ev.resumen.conflictos.length ? 'Mover de todos modos' : 'Aplicar y repartir de nuevo' }}
           </button>
         }
         <button type="button" class="secundario" (click)="store.descartar()">Descartar</button>

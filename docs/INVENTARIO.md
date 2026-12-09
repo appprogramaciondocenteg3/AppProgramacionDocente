@@ -350,12 +350,12 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
 | `$` | PF_App.html:224 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `R` | PF_App.html:225 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `fmt` | PF_App.html:226 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `signo` | PF_App.html:227 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
+| `R` | PF_App.html:225 | PF_App.html (cliente) | frontend/src/app/features/horario/horario.store.ts | R-UI | portada |
+| `fmt` | PF_App.html:226 | PF_App.html (cliente) | frontend/src/app/core/modelo/formato.ts | R-UI | con paridad |
+| `signo` | PF_App.html:227 | PF_App.html (cliente) | frontend/src/app/core/modelo/formato.ts | R-UI | probada |
 | `signo2` | PF_App.html:229 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `esc` | PF_App.html:230 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `tono` | PF_App.html:231 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
+| `esc` | PF_App.html:230 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | no migrar (la interpolación de Angular escapa los textos) |
+| `tono` | PF_App.html:231 | PF_App.html (cliente) | frontend/src/app/core/modelo/formato.ts | R-UI | probada |
 | `arrancar` | PF_App.html:240 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `difPlanilla` | PF_App.html:250 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `htmlListaCambios` | PF_App.html:288 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
@@ -377,7 +377,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `armarSalas` | PF_App.html:523 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `asignaturasConHorario` | PF_App.html:541 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `asignaturasDelSemestre` | PF_App.html:545 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `semestreDe` | PF_App.html:551 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
+| `semestreDe` | PF_App.html:551 | PF_App.html (cliente) | frontend/src/app/features/horario/horario.store.ts | R-UI | portada |
 | `nombreDe` | PF_App.html:552 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `semestresDisponibles` | PF_App.html:553 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `paralelosSinHorario` | PF_App.html:559 | PF_App.html (cliente) | backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py) | R-ASG-02 | pendiente |
@@ -399,7 +399,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `alternarTipo` | PF_App.html:639 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `alternarSemestre` | PF_App.html:644 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `alternarCarrera` | PF_App.html:649 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `alternarAsignatura` | PF_App.html:654 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
+| `alternarAsignatura` | PF_App.html:654 | PF_App.html (cliente) | frontend/src/app/features/horario/horario.store.ts | R-UI | portada |
 | `codigoTabla` | PF_App.html:664 | PF_App.html (cliente) | backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py) | R-EXP-01 | pendiente |
 | `carrerasTabla` | PF_App.html:668 | PF_App.html (cliente) | backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py) | R-EXP-01 | pendiente |
 | `alternarCampoTabla` | PF_App.html:681 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
