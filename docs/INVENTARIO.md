@@ -25,7 +25,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 281 |
+| Pendiente (motor o API) | 277 |
+| Con paridad | 4 |
 | Pendiente (interfaz) | 168 |
 | No migrar | 82 |
 | Decisión pendiente | 0 |
@@ -35,12 +36,12 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfConfigPorDefecto` | PF_Todo.gs:40 | PF_Indice | backend/motor/config.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfFmt_` | PF_Todo.gs:109 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfMiles_` | PF_Todo.gs:120 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | pendiente |
+| `pfConfigPorDefecto` | PF_Todo.gs:40 | PF_Indice | backend/motor/config.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: igual a Node en claves, orden y valores) |
+| `pfFmt_` | PF_Todo.gs:109 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: G-03 `fmt` y runTestsPF) |
+| `pfMiles_` | PF_Todo.gs:120 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: runTestsPF y casos en vivo) |
 | `pfLeerReplicas_` | PF_Todo.gs:131 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfTexto_` | PF_Todo.gs:139 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfRandom_` | PF_Todo.gs:144 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
+| `pfRandom_` | PF_Todo.gs:144 | PF_Indice | backend/motor/azar.py (antes fotografia.py; cambio decidido en la Sesión 3, ver specs/motor-base) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: G-01) |
 | `pfBarajar_` | PF_Todo.gs:155 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfNormalizarDia_` | PF_Todo.gs:163 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfNormalizarParalelo_` | PF_Todo.gs:169 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |

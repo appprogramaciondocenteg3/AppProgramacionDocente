@@ -14,10 +14,11 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 
 | Módulo | Qué hace | Viene de | HANDOFF |
 |---|---|---|---|
-| `config.py` | Valores por defecto | `pfConfigPorDefecto` | §4.6 |
+| `config.py` | Valores por defecto | `pfConfigPorDefecto` | §7.4 |
 | `formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | §4.3, §5.6 |
+| `azar.py` | Generador con semilla `mulberry32` (decisión de la Sesión 3, 2026-12-09: sale de `fotografia.py` porque también lo usan los movimientos y la verificación completa) | `pfRandom_` | §5.1, §5.6 |
 | `catalogo.py` | Normalización, catálogo del horario, salas | PF_Indice | §4.1 |
-| `fotografia.py` | Asignación de alumnos a paralelos, mulberry32, codificación PF1 | PF_Indice, PF_Io | §4.2, §5.1–5.2 |
+| `fotografia.py` | Asignación de alumnos a paralelos, codificación PF1 | PF_Indice, PF_Io | §4.2, §5.1–5.2 |
 | `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | §4.3, §5.3 |
 | `resumen.py` | Cifras globales y tablas del resumen | PF_Io | §4.3 |
 | `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | §4.4 |

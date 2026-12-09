@@ -617,7 +617,8 @@ def sugerencias(estado, ctx, P, desde, limite, reubicar):
    - Cada `aplicar_movimiento` con reubicación crea uno nuevo.
    - La verificación completa (R-MOV-06) crea uno nuevo por cada simulación.
 3. **Redondeos:**
-   - `Math.round` de JS redondea ½ hacia +∞; el `round` de Python redondea al par. Usa `floor(x + 0.5)` para R-GUA-04 y para `pfFmt_` sobre |x|·10.
+   - `Math.round` de JS redondea ½ hacia +∞; el `round` de Python redondea al par. Para R-GUA-04 y para `pfFmt_` sobre |x|·10, usa `motor.formato.redondear_js`: `f = floor(x)`, y da `f + 1` si `x − f ≥ 0.5`, si no `f`.
+   - No uses `floor(x + 0.5)`: la suma redondea antes del `floor`. Con `0.49999999999999994` da 1 y `Math.round` da 0 (comprobado en Node el 2026-12-09). Corregido en la Sesión 3; antes este punto recomendaba esa fórmula. Ningún resultado G-xx cambia.
    - G-03 cubre `2,35 → 2,4` y `1.234.567,25 → 1.234.567,3`.
 4. **Enteros de 32 bits:** solo los usa `mulberry32`. Las máscaras de bloques de la versión JS son un detalle de implementación (B-20).
 
