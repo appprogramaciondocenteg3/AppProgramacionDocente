@@ -6,4 +6,5 @@ Idea: las funciones del motor antiguo (`PF_Todo.gs`, módulos PF_Indice, PF_Metr
 
 - Primer caso: el horario de prueba de `pfFixture_` y `pfMatriculaFixture_` (datos inventados: salas S1 y S2, profesores ANA, BETO y CARLA).
 - Después: un escenario inventado más grande, con semilla 12345 y R = 20, para comparar la fotografía PF1 completa.
-- Las 153 pruebas de `runTestsPF` se portan a pytest como primera batería.
+- Las comprobaciones de `runTestsPF` se portan a pytest como primera batería. Esta copia responde «TODO OK (293 comprobaciones)» según HANDOFF §1; la bitácora dice 153 (V-17): confirmarlo al correr el harness.
+- Este harness reemplaza los anexos que cita HANDOFF §0 (`motor-referencia-pf.js` y `escenario-prueba-B.json`), que no se conservaron y se rehacen aquí.

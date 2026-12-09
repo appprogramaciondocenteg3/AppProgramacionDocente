@@ -5,7 +5,7 @@
 - `tests/`: pytest. Las pruebas de paridad leen los resultados esperados de `tools/paridad/esperados/` y exigen igualdad exacta, no aproximada.
 
 ## Convenciones
-- Python 3.12, tipado con anotaciones y `dataclasses` para las entidades de HANDOFF §4.2.
+- Python 3.12 o superior, tipado con anotaciones y `dataclasses` para las entidades de HANDOFF §4.2.
 - Nombres en español, como en el dominio (paralelo, bloque, fotografia). Cada función portada lleva en su docstring el origen: `Origen: PF_Todo.gs › pfVentana_`.
 - Los ids de bloque son enteros 0–34 (`día·7 + bloque`).
 - Números aleatorios: solo con `mulberry32(semilla)` del motor; nunca `random`.

@@ -6,19 +6,19 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 
 **Tu tarea.** Reconstruir la «app de horarios» (hoy en Google Sheets + Apps Script) como aplicación web: Angular + TypeScript para la interfaz y FastAPI + Python para el cálculo, sin base de datos en v1 [CONF]. Este documento y sus dos anexos son la fuente de verdad. No necesitas el código antiguo salvo para resolver dudas de paridad.
 
-**Anexos en el proyecto (leerlos cuando se indique):**
+**Anexos (leerlos cuando se indique).** Los originales de la v2 (`claude/motor-referencia-pf.js` y `claude/escenario-prueba-B.json`) no se conservaron; se rehacen en `tools/paridad/` (PROGRESO, Sesión 2). Hasta entonces, la referencia es `legacy/apps-script-2026-12-07/PF_Todo.gs`:
 
 | Archivo | Qué es | Cuándo usarlo |
 |---|---|---|
-| `claude/motor-referencia-pf.js` | Las ~90 funciones puras del motor actual, extraídas sin cambios (73 KB). Se pueden ejecutar en Node | Para portar el motor a Python y para resolver cualquier ambigüedad de §5. **El código manda sobre la prosa** |
-| `claude/escenario-prueba-B.json` | Escenario inventado (grilla, predicción) y los resultados que da hoy el motor | Pruebas de paridad (§11) |
+| `tools/paridad/` (por generar) | Carga las ~90 funciones puras del motor desde `legacy/` sin modificarlas y las ejecuta en Node | Para portar el motor a Python y para resolver cualquier ambigüedad de §5. **El código manda sobre la prosa** |
+| `fixtures/escenario-b/` y `tools/paridad/esperados/` (por generar) | Escenario inventado (grilla, predicción) y los resultados que da hoy el motor | Pruebas de paridad (§11) |
 
 **Reglas de trabajo** (de CLAUDE.md; aplican siempre):
 1. Responde en español. Modifica archivos solo cuando el equipo lo pida.
 2. Antes de implementar una funcionalidad, escribe su SPEC con la plantilla `SPEC.md` en `specs/<funcionalidad>/SPEC.md`, cita las reglas de este documento por su id (`R-MOV-03`) y registra la revisión con Ignacio.
 3. **No decidas por tu cuenta lo marcado [VACÍO]** ni conviertas una [PROP] en hecho. Si una tarea depende de un vacío (lista en §13, ids `V-xx`), pregunta o déjalo explícito como supuesto en el SPEC.
 4. Usa solo datos inventados en pruebas y repositorio. No pidas ni almacenes RUT.
-5. Si algo de este documento contradice `motor-referencia-pf.js`, gana el código: avisa la contradicción y corrige este documento si el equipo lo pide.
+5. Si algo de este documento contradice el código de `legacy/` (o su ejecución en `tools/paridad/`), gana el código: avisa la contradicción y corrige este documento si el equipo lo pide.
 
 **Orden sugerido para empezar:**
 1. Leer §1–§4 (alcance, glosario y reglas).
@@ -449,7 +449,7 @@ Formato: **Id** · estado · regla · fuente.
 
 ## 5. Motor: algoritmos exactos
 
-La implementación de referencia es `claude/motor-referencia-pf.js`. El pseudocódigo (estilo Python) sigue el código línea a línea en lo que cambia resultados. Las líneas citadas son de `PF_Todo.gs`.
+La implementación de referencia es `PF_Todo.gs` en `legacy/`, ejecutado con `tools/paridad/`. El pseudocódigo (estilo Python) sigue el código línea a línea en lo que cambia resultados. Las líneas citadas son de `PF_Todo.gs`.
 
 **Comprobado:** una traducción directa a Python de §5.1–§5.3, más la lectura de la grilla de R-CAT-01 y la normalización de R-NOR-01/02, reproduce exactamente G-01, G-02, G-04 y G-05 (2026-12-08). El pseudocódigo de §5.4 no se ejecutó; para ese paso manda el código de referencia.
 
@@ -901,7 +901,7 @@ Valores en alumnos simulados; la interfaz divide por R.
 
 ## 11. Pruebas doradas (resultados del motor actual)
 
-Obtenidas ejecutando las funciones originales en Node el 2026-12-08. El detalle completo está en `claude/escenario-prueba-B.json` (claves `resultados.*`). Configuración: R = 1, semilla 12345, V = 4, sin listas del semestre (sin filtros de R-CAT-02) y `reubicar` según cada caso.
+Obtenidas ejecutando las funciones originales en Node el 2026-12-08. El detalle completo estaba en el anexo `escenario-prueba-B.json`, que no se conservó; se rehace en `fixtures/escenario-b/` y `tools/paridad/esperados/`. Configuración: R = 1, semilla 12345, V = 4, sin listas del semestre (sin filtros de R-CAT-02) y `reubicar` según cada caso.
 
 **Escenario B (inventado).**
 - Salas: S1 (capac. 40), S2 (30), S3 (20).

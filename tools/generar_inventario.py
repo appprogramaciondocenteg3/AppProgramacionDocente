@@ -24,9 +24,9 @@ DEST_POR_MOD = {
  'PF_Mover':'backend/motor/cambios.py','PF_Nuevo':'backend/motor/cambios.py','PF_Congelar':'—',
  'PF_ResumenHorarios':'backend/motor/exportar.py','PF_App (servidor)':'backend/app/ (API)','PF_Tests':'backend/tests/',
  'PF_Panel.html (cliente del panel)':'—'}
-HANDOFF = {'PF_Indice':'§3.2–3.3','PF_Metricas':'§3.4','PF_Recursos':'§3.10','PF_Delta':'§3.6, §3.9','PF_Marcas':'§5.1',
- 'PF_Io':'§3.1, §3.5, §3.11','PF_Mover':'§3.6','PF_Nuevo':'§3.8','PF_Congelar':'§5.6','PF_ResumenHorarios':'§3.12',
- 'PF_App (servidor)':'§3.1, §3.11','PF_Tests':'§5.5','PF_Panel.html (cliente del panel)':'§1.2 (B)'}
+HANDOFF = {'PF_Indice':'§4.1–4.2, §5.1–5.2','PF_Metricas':'§4.3, §5.3','PF_Recursos':'§4.5','PF_Delta':'§4.6, §4.9, §5.4','PF_Marcas':'§2.2 (C)',
+ 'PF_Io':'§4.2, §4.4, §4.10','PF_Mover':'§4.6–4.7','PF_Nuevo':'§4.8','PF_Congelar':'§8','PF_ResumenHorarios':'§4.11',
+ 'PF_App (servidor)':'§4.10, §7.1','PF_Tests':'§11','PF_Panel.html (cliente del panel)':'§2.2 (B)'}
 
 def fila(orig, n, name, mod, dest, hand, estado):
     return f'| `{name}` | {orig}:{n} | {mod} | {dest} | {hand} | {estado} |'
@@ -48,7 +48,7 @@ for n,name,plat in funcs(L/'PF_Todo.gs'):
     if plat: dest, estado = '—', 'no migrar (plataforma Sheets)'
     if mod == 'PF_Congelar': dest, estado = '—', 'no migrar (plataforma Sheets)'
     if mod == 'PF_Tests': estado = 'portar como pruebas'
-    if mod.startswith('PF_Panel'): estado = 'decisión pendiente (HANDOFF §9.5)'
+    if mod.startswith('PF_Panel'): estado = 'decisión pendiente (HANDOFF V-05)'
     if mod == 'PF_Marcas' and not DIAG.search(name) and not plat: estado = 'revisar (marcas en la hoja → capa visual)'
     rows.setdefault(mod, []).append(fila('PF_Todo.gs', n, name, mod, dest, HANDOFF.get(mod,''), estado))
 
@@ -62,18 +62,18 @@ for n,name,plat in funcs(L/'PF_App.html'):
     if name in LOGICA_APP: dest, est = 'backend/motor/ (diagnosticos.py, cambios.py o exportar.py)', 'pendiente'
     else: dest, est = 'frontend/ (componente o servicio de interfaz)', 'pendiente (UI)'
     if plat and name not in LOGICA_APP: est = 'pendiente (UI; reemplazar llamada al servidor por la API)'
-    app.append(fila('PF_App.html', n, name, 'PF_App.html (cliente)', dest, '§3, §5.2–5.3', est))
+    app.append(fila('PF_App.html', n, name, 'PF_App.html (cliente)', dest, '§4.12, §6', est))
 
 OTROS = {
- 'Prediccion.gs':('backend/motor/prediccion.py','§3.13','decisión pendiente (HANDOFF §9.4)'),
- 'ParametrosPrediccion.gs':('frontend/ (si se migra la predicción)','§3.13','decisión pendiente (HANDOFF §9.4)'),
- 'evaluar_fo.gs':('backend/motor/fo.py','§3.4, §3.13','decisión pendiente (HANDOFF §9.5, §9.12)'),
- 'ConfiguracionFO.html':('—','§1.2 (E)','decisión pendiente (HANDOFF §9.5)'),
- 'copiarCursosAProfes.gs':('—','§3.13','decisión pendiente (HANDOFF §9.5)'),
- 'test.gs':('fixtures/ o archivo importable','§6.2','decisión pendiente (HANDOFF §9.5)'),
- 'DebugHorario.gs':('—','§1.2 (H)','no migrar (fórmula de la planilla)'),
- 'Código.gs':('—','§1.2 (H, I)','no migrar (fórmula de la planilla / interruptor externo)'),
- 'menu.gs':('—','§1.2','no migrar (menús de Sheets)'),
+ 'Prediccion.gs':('backend/motor/prediccion.py','§2.2 (D), §12','decisión pendiente (HANDOFF V-04)'),
+ 'ParametrosPrediccion.gs':('frontend/ (si se migra la predicción)','§2.2 (D), §12','decisión pendiente (HANDOFF V-04)'),
+ 'evaluar_fo.gs':('backend/motor/fo.py','§4.3, §2.2 (E)','decisión pendiente (HANDOFF V-05, V-12)'),
+ 'ConfiguracionFO.html':('—','§2.2 (E)','decisión pendiente (HANDOFF V-05)'),
+ 'copiarCursosAProfes.gs':('—','§2.2 (F)','decisión pendiente (HANDOFF V-05)'),
+ 'test.gs':('fixtures/ o archivo importable','§2.2 (G)','decisión pendiente (HANDOFF V-05)'),
+ 'DebugHorario.gs':('—','§2.2 (H)','no migrar (fórmula de la planilla)'),
+ 'Código.gs':('—','§2.2 (H, I)','no migrar (fórmula de la planilla / interruptor externo)'),
+ 'menu.gs':('—','§2.2 (C)','no migrar (menús de Sheets)'),
  'Dialogos.gs':('—','—','no migrar (diálogos de Sheets)'),
 }
 otros = []
