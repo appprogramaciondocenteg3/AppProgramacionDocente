@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tinta: #1d2b45;
+    --tinta-suave: #5a6680;
+    --tablero: #eef1f4;
+    --papel: #ffffff;
+    --linea: #d6dbe3;
+    --mejora: #2f7d51;
+    --empeora: #b4402f;
+    --clave: #b7801b;
+    --foco: #2f5fb3;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    font-size: 13px; color: var(--tinta); background: var(--tablero);
+    font-variant-numeric: tabular-nums;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+
+  /* ---------- estructura ---------- */
+  #app { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 8px 14px;
+    background: var(--papel); border-bottom: 1px solid var(--linea);
+  }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; }
+  #cifras { display: flex; gap: 14px; flex: 1; flex-wrap: wrap; min-width: 0; }
+  .cifra { display: flex; flex-direction: column; line-height: 1.2; }
+  .cifra .valor { font-size: 15px; font-weight: 600; }
+  .cifra .nombre { font-size: 11px; color: var(--tinta-suave); }
+  .dif { font-size: 11px; margin-left: 4px; font-weight: 500; }
+  .dif.mejor { color: var(--mejora); } .dif.peor { color: var(--empeora); }
+  #acciones { display: flex; align-items: center; gap: 8px; }
+  #acciones label { font-size: 12px; color: var(--tinta-suave); white-space: nowrap; }
+  .boton { border: 1px solid var(--linea); background: var(--papel); border-radius: 4px; padding: 6px 10px; }
+  .boton.principal { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .boton:disabled { opacity: .45; cursor: default; }
+
+  #cuerpo { display: grid; grid-template-columns: 250px minmax(0, 1fr) 360px; min-height: 0; }
+  #lateral, #detalle { background: var(--papel); overflow: auto; min-height: 0; }
+  #lateral { border-right: 1px solid var(--linea); }
+  #detalle { border-left: 1px solid var(--linea); padding: 14px 16px 24px; }
+  main { overflow: auto; padding: 12px 14px 24px; min-height: 0; }
+
+  /* ---------- lateral ---------- */
+  .pestanas { display: flex; border-bottom: 1px solid var(--linea); position: sticky; top: 0; background: var(--papel); z-index: 2; }
+  .pestanas button { flex: 1; border: 0; background: none; padding: 9px 0; border-bottom: 2px solid transparent; color: var(--tinta-suave); }
+  .pestanas button.activa { color: var(--tinta); border-bottom-color: var(--tinta); font-weight: 500; }
+  .lista { padding: 8px 10px 20px; }
+  .buscar { width: 100%; padding: 6px 8px; border: 1px solid var(--linea); border-radius: 4px; margin-bottom: 8px; font: inherit; }
+  .semestres { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .semestres button { border: 1px solid var(--linea); background: var(--papel); border-radius: 3px; padding: 2px 7px; font-size: 12px; }
+  .semestres button.activa { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .grupo { font-size: 11px; color: var(--tinta-suave); margin: 10px 0 3px; }
+  .filtro-titulo { font-size: 11px; color: var(--tinta-suave); margin: 2px 0 3px; }
+  .plegable { cursor: pointer; user-select: none; }
+  #detalle h3.plegable { padding: 6px 0; margin: 4px 0; border-bottom: 1px solid #eef0f3; }
+  .plegable:hover { color: var(--tinta); }
+  .plegable .flecha { display: inline-block; width: 10px; }
+  .plegable .verocultar { color: var(--foco); font-size: 10.5px; margin-left: 4px; }
+  .item { display: flex; gap: 6px; align-items: flex-start; padding: 3px 2px; border-radius: 3px; }
+  .item:hover { background: var(--tablero); }
+  .item input { margin-top: 2px; }
+  .item .muestra { width: 10px; height: 10px; border-radius: 2px; margin-top: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(29,43,69,.15); }
+  .item small { display: block; color: var(--tinta-suave); font-size: 11px; }
+
+  /* ---------- grilla ---------- */
+  #barra { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; min-height: 22px; }
+  #barra .modo { font-weight: 500; }
+  #barra .ayuda { color: var(--tinta-suave); font-size: 12px; }
+  table.semana { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; }
+  .semana th { font-weight: 500; font-size: 12px; text-align: left; padding: 0 4px; color: var(--tinta-suave); }
+  .semana th.hora { width: 74px; }
+  .semana td.hora { vertical-align: top; font-size: 11px; color: var(--tinta-suave); padding: 4px 2px; }
+  .semana td.hora b { display: block; color: var(--tinta); font-size: 12px; font-weight: 500; }
+  .semana td.bloque {
+    background: var(--papel); border: 1px solid var(--linea); border-radius: 4px; vertical-align: top;
+    height: 92px; padding: 4px; position: relative; cursor: pointer;
+  }
+  .semana td.bloque.no-puede { background: repeating-linear-gradient(135deg, #f1f2f5 0 6px, #e4e7ec 6px 7px); }
+  .semana td.bloque.no-pueden-algunos { background: repeating-linear-gradient(135deg, #ffffff 0 9px, #eef0f4 9px 10px); }
+  .no-pueden { display: block; font-size: 10.5px; color: var(--tinta-suave); margin-top: 2px; }
+  .sigla-profe { font-size: 10px; font-weight: 600; color: var(--tinta); background: rgba(255,255,255,.7); border-radius: 2px; padding: 0 3px; }
+  .semana td.bloque.protegida { box-shadow: inset 0 0 0 2px rgba(183,128,27,.55); }
+  .semana td.bloque.origen { box-shadow: inset 0 0 0 2px var(--tinta); }
+  .semana td.bloque.elegido { box-shadow: inset 0 0 0 3px var(--foco); }
+
+  .clase {
+    font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; font-size: 11.5px; line-height: 1.25;
+    border-radius: 3px; padding: 2px 5px; margin-bottom: 3px; border-left: 3px solid rgba(0,0,0,.25);
+    display: block; width: 100%; text-align: left; border-top: 0; border-right: 0; border-bottom: 0;
+  }
+  .clase b { font-weight: 600; }
+  .clase .sala { color: rgba(29,43,69,.7); }
+  .clase.del-profe { outline: 2px solid var(--tinta); outline-offset: -1px; }
+  .clase.seleccionada { outline: 2px solid var(--foco); outline-offset: -1px; }
+  .choque { position: absolute; right: 4px; bottom: 3px; font-size: 11px; font-weight: 600; color: var(--empeora); }
+
+  /* el mapa del "¿qué pasaría si…?" */
+  .efecto { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 2px; pointer-events: none; }
+  .efecto .delta { font-size: 17px; font-weight: 600; line-height: 1.15; }
+  .efecto .linea { font-size: 11px; line-height: 1.3; color: var(--tinta-suave); }
+  .efecto .linea.alerta { color: var(--empeora); }
+  .etiqueta { display: inline-block; font-size: 10.5px; line-height: 1.3; border-radius: 3px; padding: 0 5px; margin-top: 2px; background: rgba(255,255,255,.75); }
+  .etiqueta.alerta { color: var(--empeora); border: 1px solid rgba(180,64,47,.35); }
+  .etiqueta.clave { color: var(--clave); border: 1px solid rgba(183,128,27,.45); }
+  .moviendo td.bloque { height: auto; min-height: 92px; }
+  .resumen-clases { display: block; font-size: 11px; color: var(--tinta-suave); }
+  .rotulo-clave { display: block; font-size: 11px; color: var(--clave); margin-top: 2px; }
+  .moviendo .clase.seleccionada { position: relative; z-index: 1; }
+  .clase.de-malla { box-shadow: inset 0 0 0 1.5px var(--clave); }
+  .marca-malla { display: block; font-size: 11px; color: var(--clave); font-weight: 600; margin-top: 2px; }
+  .marca-malla.leve { color: var(--tinta-suave); font-weight: 400; }
+  .ocupados { display: block; font-size: 11px; color: var(--tinta); margin-top: 2px; }
+  .clase.mini { font-size: 10.5px; padding: 1px 4px; margin-bottom: 2px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clase.mini.comparte { opacity: 1; outline: 1.5px solid var(--empeora); outline-offset: -1px; }
+  .clase.mini .comun { color: var(--empeora); font-weight: 600; }
+
+  /* ---------- detalle ---------- */
+  #detalle h2 { font-size: 16px; margin: 0 0 2px; }
+  #detalle h3 { font-size: 13px; font-weight: 600; margin: 18px 0 6px; }
+  .sub { color: var(--tinta-suave); font-size: 12px; }
+  table.datos { border-collapse: collapse; width: 100%; }
+  .datos td, .datos th { padding: 3px 4px; border-bottom: 1px solid #eef0f3; text-align: left; font-size: 12px; vertical-align: top; }
+  .datos th { color: var(--tinta-suave); font-weight: 400; font-size: 11px; }
+  .datos td.num, .datos th.num { text-align: right; white-space: nowrap; }
+  .datos tr.actual td { background: #edf2fb; }
+  .enlace { background: none; border: 0; padding: 0; color: var(--foco); text-decoration: underline; text-underline-offset: 2px; }
+  .mejor { color: var(--mejora); font-weight: 600; } .peor { color: var(--empeora); font-weight: 600; }
+  .aviso { background: #fbf3e2; border-left: 3px solid var(--clave); padding: 6px 8px; margin: 8px 0; font-size: 12px; }
+  .error { background: #f8e6e3; border-left: 3px solid var(--empeora); padding: 8px 10px; margin: 8px 0; }
+  .salas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .salas button { border: 1px solid var(--linea); background: var(--papel); border-radius: 3px; padding: 3px 7px; font-size: 12px; }
+  .salas button.chica { color: var(--empeora); }
+  .salas button.elegida { border-color: var(--foco); background: #e8effb; }
+  .pendientes li { margin-bottom: 3px; }
+  .campos-tabla { font-size: 12px; margin-top: 8px; line-height: 1.9; }
+  .campos-tabla label { margin-right: 10px; white-space: nowrap; }
+  button.item.sinhorario { border: 0; background: none; width: 100%; text-align: left; cursor: pointer; }
+  #barra select { font: inherit; padding: 2px 4px; }
+  .verificacion { margin: 10px 0 4px; padding: 8px 10px; background: #f2f5fb; border-left: 3px solid var(--foco); font-size: 12px; }
+  .verificacion table { margin-top: 6px; }
+  .verificado { font-size: 12px; color: var(--foco); font-weight: 600; }
+  .horas { font-size: 12px; color: var(--tinta-suave); margin: 6px 0 2px; }
+  .horas.mal { color: var(--empeora); }
+  .horas.impar { color: var(--clave); }
+  .genesis { color: #2c6a8f; font-weight: 600; }
+  span.genesis { font-size: 11px; }
+  .libres-genesis { display: block; font-size: 11px; color: #2c6a8f; margin-top: 2px; }
+  .libres-genesis.ninguna { color: var(--tinta-suave); }
+  .combinaciones td { font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; }
+  .combinaciones .boton { padding: 3px 8px; font-size: 12px; }
+  .diagnostico { font-size: 12px; line-height: 1.45; margin: 4px 0 8px; padding: 7px 9px; background: #f2f5fb; border-left: 3px solid var(--foco); }
+  .reparto td.causas { font-size: 11px; color: var(--tinta-suave); padding-top: 0; }
+  .reparto tr td { border-bottom: none; }
+  .reparto tr td.causas { border-bottom: 1px solid #eef0f3; padding-bottom: 5px; }
+  #cargando { padding: 40px; font-size: 14px; color: var(--tinta-suave); }
+
+  @media (max-width: 1100px) {
+    #cuerpo { grid-template-columns: 210px minmax(0, 1fr) 300px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Horarios</h1>
+    <div id="cifras"></div>
+    <div id="acciones">
+      <label title="Solo para la estimación del mapa: los alumnos a quienes les empeora el cambio vuelven a elegir paralelo. Al aplicar un cambio, siempre se reparte de nuevo a todos."><input type="checkbox" id="reubicar" checked onchange="cambiarReubicar()"> estimar reubicando</label>
+      <button class="boton" id="botonCerrar" onclick="pedirCerrar()" title="Cierra la app; si hay cambios sin guardar, pregunta antes">Cerrar</button>
+      <button class="boton" id="botonRecargar" onclick="recargar()" title="Vuelve a leer la planilla (por ejemplo, después de cambiar algo a mano)">Recargar planilla</button>
+      <button class="boton" id="botonGuardarFoto" onclick="guardarFotografia()" style="display:none">Guardar fotografía</button>
+      <button class="boton" id="botonRegenerar" onclick="pedirRegenerar()">Regenerar fotografía</button>
+      <button class="boton" id="botonDeshacer" onclick="deshacerUltimo()" disabled>Deshacer</button>
+      <button class="boton principal" id="botonGuardar" onclick="guardar()" disabled>Guardar en la planilla</button>
+    </div>
+  </header>
+  <div id="cuerpo">
+    <aside id="lateral"></aside>
+    <main><div id="barra"></div><div id="grilla"><div id="cargando">Cargando el horario, los alumnos simulados y la disponibilidad…</div></div></main>
+    <section id="detalle"></section>
+  </div>
+</div>
+
+<script>
+<?!= motor ?>
+</script>
+<script>
+// ======================================================================
+// Estado
+// ======================================================================
+var D = null;                 // lo que entregó el servidor
+var cfg, grilla, catalogo, recursos, ctx, salasInfo, resumenInicial, resumen;
+var vista = { pestana: 'asignaturas', asignaturas: {}, semestres: {}, carreras: {}, tipos: {}, buscar: '', profesores: {}, combinacion: null, verGenesis: false, verOcupados: false, salas: {} };
+var versionHorario = 0;       // sube con cada cambio de la grilla (para el caché de combinaciones)
+var cacheComb = { clave: '', r: null };
+var mov = null;               // clase elegida para mover: { paralelo, idBloque, entrada, sugerencias, destino, previa, sala }
+var asig = null;              // paralelo sin horario al que se le asignan bloques: { id, texto, curso, tipo, verificados, destino, sala, opcionesSala }
+var bloqueVisto = null;       // bloque pinchado sin clase (para ver sus salas)
+var pendientes = [];          // cambios hechos en la app, en orden
+var grillaOriginal = null;    // la grilla tal como se cargó de la planilla
+var pilaDeshacer = [];
+// Inicio de cada bloque; cada uno dura 70 minutos.
+var INICIOS = ['08:50', '10:10', '11:30', '12:50', '15:00', '16:20', '17:40'], DURACION_BLOQUE = 70;
+var HORAS = INICIOS.map(function (h) {
+  var m = Number(h.slice(0, 2)) * 60 + Number(h.slice(3)) + DURACION_BLOQUE;
+  return h + ' – ' + ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+});
+var DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+var TONOS = ['#cfdcf3', '#d3ead0', '#f5d5c6', '#e2d3f0', '#f1e2b3', '#c8e7e4', '#f2cddb', '#dde3c2', '#d7d9e6', '#f0d9c4', '#c9e0f0', '#e8d0c9'];
+
+function $(id) { return document.getElementById(id); }
+function R() { return (ctx && ctx.replicas) || 1; }
+function fmt(x) { return pfFmt_(x); }
+function signo(x) { var t = pfFmt_(x); return (x > 0 && t !== '≈0') ? '+' + t : t; }
+/** Con dos decimales y signo: "-0,12". */
+function signo2(x) { var t = (Math.round(x * 100) / 100).toFixed(2).replace('.', ','); return x > 0.004 ? '+' + t : (Math.abs(x) <= 0.004 ? '0,00' : t); }
+function esc(t) { return String(t == null ? '' : t).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;'); }
+function tono(curso) {
+  var h = 0;
+  for (var i = 0; i < curso.length; i++) h = (h * 31 + curso.charCodeAt(i)) % 9973;
+  return TONOS[h % TONOS.length];
+}
+
+// ======================================================================
+// Carga
+// ======================================================================
+function arrancar() {
+  google.script.run.withSuccessHandler(cargar).withFailureHandler(function (e) {
+    errorGeneral('No pude cargar los datos: ' + (e && e.message ? e.message : e));
+  }).pfDatosApp();
+}
+
+/**
+ * Qué cambió entre dos versiones de la grilla (la que se cargó y la nueva): clases
+ * nuevas, eliminadas, movidas de bloque, cambiadas de sala o de tipo. Sin la réplica 2-B.
+ */
+function difPlanilla(gA, gB) {
+  var cols = pfColumnasDeSala_(gB), rep = pfColumnasReplica_(gB, cfg).replica;
+  function ubicaciones(g) {
+    var m = {};
+    for (var f = 2; f < g.length; f++) {
+      var id = pfIdBloqueDeFila_(g[f]);
+      if (id < 0) continue;
+      cols.forEach(function (c) {
+        if (c in rep) return;
+        var t = pfTexto_(g[f][c]);
+        if (!t) return;
+        (m[t] = m[t] || []).push({ id: id, col: c, act: pfTexto_(g[f][c + 1]).toUpperCase() });
+      });
+    }
+    return m;
+  }
+  var A = ubicaciones(gA), B = ubicaciones(gB), out = [];
+  var clave = function (u) { return u.id + '|' + u.col + '|' + u.act; };
+  var nombreSala = function (c) { return (salasInfo[c] || {}).nombre || ('columna ' + (c + 1)); };
+  var act = function (a) { return (PF_NOMBRE_ACTIVIDAD[a] || a || 'clase').toLowerCase(); };
+  Object.keys(A).concat(Object.keys(B)).filter(function (x, i, l) { return l.indexOf(x) === i; }).sort().forEach(function (t) {
+    var a = A[t] || [], b = B[t] || [];
+    var kb = b.map(clave), ka = a.map(clave);
+    var quitadas = a.filter(function (u) { return kb.indexOf(clave(u)) === -1; }), puestas = b.filter(function (u) { return ka.indexOf(clave(u)) === -1; });
+    while (quitadas.length && puestas.length) {
+      // emparejar primero las del mismo bloque (cambio de sala o de tipo), luego cualquiera (cambio de bloque)
+      var i = 0, j = puestas.findIndex(function (u) { return u.id === quitadas[0].id; });
+      if (j < 0) j = 0;
+      var q = quitadas.splice(i, 1)[0], p2 = puestas.splice(j, 1)[0];
+      if (q.id === p2.id && q.col === p2.col) out.push(t + ' en ' + pfEtiquetaBloque_(q.id) + ': tipo ' + act(q.act) + ' → ' + act(p2.act));
+      else if (q.id === p2.id) out.push(t + ' cambió de sala en ' + pfEtiquetaBloque_(q.id) + ': ' + nombreSala(q.col) + ' → ' + nombreSala(p2.col));
+      else out.push(t + ': ' + act(q.act) + ' ' + pfEtiquetaBloque_(q.id) + ' → ' + pfEtiquetaBloque_(p2.id) + ' (' + nombreSala(p2.col) + ')');
+    }
+    quitadas.forEach(function (u) { out.push('eliminado: ' + t + ', ' + act(u.act) + ' en ' + pfEtiquetaBloque_(u.id) + ' (' + nombreSala(u.col) + ')'); });
+    puestas.forEach(function (u) { out.push('nuevo: ' + t + ', ' + act(u.act) + ' en ' + pfEtiquetaBloque_(u.id) + ' (' + nombreSala(u.col) + ')'); });
+  });
+  return out;
+}
+function htmlListaCambios(lista) {
+  return '<ul class="pendientes" style="margin:4px 0 0 16px;padding:0">' + lista.slice(0, 15).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
+    (lista.length > 15 ? '<li>y ' + (lista.length - 15) + ' más</li>' : '') + '</ul>';
+}
+
+// ---------- 2. al abrir: qué cambió desde la última vez que se abrió la app ----------
+var guardando = false, sinAvisoAlCargar = false;
+/** La grilla anterior (guardada como lista de celdas) con las mismas dimensiones que la actual. */
+function grillaDesdeFoto(celdas, modelo) {
+  var g = modelo.map(function (f) { return f.slice(); }), cols = pfColumnasDeSala_(modelo);
+  for (var r = 2; r < g.length; r++) cols.forEach(function (c) { g[r][c] = ''; g[r][c + 1] = ''; });
+  celdas.forEach(function (x) { if (g[x[0]]) { g[x[0]][x[1]] = x[2]; g[x[0]][x[1] + 1] = x[3]; } });
+  return g;
+}
+
+// ---- cerrar: preguntar si hay cambios sin guardar ----
+var cerrarAlGuardar = false;
+function cerrarVentana() {
+  pendientes = [];   // ya no hay nada que avisar
+  try { google.script.host.close(); } catch (e) { /* como página web no se puede cerrar la pestaña desde aquí */ }
+  try { window.close(); } catch (e2) { /* nada */ }
+  $('detalle').innerHTML = '<div class="aviso">Puedes cerrar esta pestaña.</div>';
+}
+function pedirCerrar() {
+  if (!pendientes.length) { cerrarVentana(); return; }
+  mov = null; asig = null; bloqueVisto = null; pintarGrilla();
+  $('detalle').innerHTML = '<h2>¿Guardar antes de cerrar?</h2><div class="sub">Tienes ' + pendientes.length + (pendientes.length === 1 ? ' cambio' : ' cambios') +
+    ' sin guardar en la planilla:</div><ol class="pendientes">' + pendientes.slice(0, 12).map(function (c) { return '<li>' + esc(c.descripcion || c.texto) + '</li>'; }).join('') +
+    (pendientes.length > 12 ? '<li>y ' + (pendientes.length - 12) + ' más</li>' : '') + '</ol>' +
+    '<div style="margin-top:10px"><button class="boton principal" onclick="cerrarAlGuardar=true; guardar()">Guardar y cerrar</button> ' +
+    '<button class="boton" onclick="cerrarVentana()">Cerrar sin guardar</button> ' +
+    '<button class="boton" onclick="pintarDetalle()">Seguir trabajando</button></div>';
+}
+// Como página web (pestaña propia), el navegador avisa al cerrar o recargar con cambios sin guardar.
+window.addEventListener('beforeunload', function (ev) {
+  if (pendientes && pendientes.length) { ev.preventDefault(); ev.returnValue = ''; return ''; }
+});
+
+function recargar() {
+  if (pendientes.length && !confirmarRecarga) {
+    confirmarRecarga = true;
+    $('detalle').insertAdjacentHTML('afterbegin', '<div class="aviso">Tienes ' + pendientes.length + (pendientes.length === 1 ? ' cambio' : ' cambios') +
+      ' sin guardar: al recargar se pierden. <button class="enlace" onclick="recargar()">Recargar igual</button> · <button class="enlace" onclick="confirmarRecarga=false; pintarDetalle()">cancelar</button></div>');
+    return;
+  }
+  confirmarRecarga = false;
+  $('grilla').innerHTML = '<div id="cargando">Leyendo la planilla…</div>';
+  arrancar();
+}
+var confirmarRecarga = false;
+
+function errorGeneral(texto) {
+  $('grilla').innerHTML = '<div class="error">' + esc(texto) + '</div>';
+}
+
+function cargar(d) {
+  if (d.error) { errorGeneral(d.error); return; }
+  D = d;
+  pendientes = []; pilaDeshacer = []; mov = null; bloqueVisto = null; asig = null;
+  ctx = null;   // la regeneración al abrir no es un paso que se pueda deshacer
+  cfg = pfConfigPorDefecto();
+  for (var k in d.cfg) cfg[k] = d.cfg[k];
+  $('reubicar').checked = d.reubicarAfectados !== false;
+  grilla = d.grilla;
+  grillaOriginal = d.grilla.map(function (f) { return f.slice(); });   // para guardar solo lo que cambió
+  catalogo = pfConstruirCatalogo_(grilla, cfg);
+  recursos = pfRecursos_(grilla, catalogo, cfg.horasMallas);
+  armarSalas();
+  if (!Object.keys(vista.asignaturas).length) {
+    var sems = semestresDisponibles();   // para empezar, el primer semestre que tenga asignaturas
+    if (sems.length) { vista.semestres[sems[0]] = true; aplicarFiltros(); }
+  }
+  var movidos = d.foto && d.fotoBloques ? (pfCambiosDesdeFoto_(d.fotoBloques, catalogo.bloquesPorParalelo) || []) : [];
+  if (d.grillaAnterior && !sinAvisoAlCargar) {
+    var lista = difPlanilla(grillaDesdeFoto(d.grillaAnterior, d.grilla), d.grilla);
+    if (lista.length) setTimeout(function () {
+      $('detalle').insertAdjacentHTML('afterbegin', '<div class="aviso"><b>Cambios en la planilla desde la última vez que se abrió la app</b> (' + lista.length +
+        (lista.length === 1 ? ' cambio' : ' cambios') + '):' + htmlListaCambios(lista) + '</div>');
+    }, 60);
+  }
+  sinAvisoAlCargar = false;
+  if (d.foto && !movidos.length) {
+    usarFotografia(pfDecodificarFotografia_(d.foto), d.replicas || 20, !!d.busquedaLocal, d.fotoBloques || null);
+    pintarTodo();
+  } else if (d.foto) {
+    // Hubo cambios a mano en la planilla (clases que cambiaron de bloque): la fotografía guardada no los tiene.
+    ctx = null;
+    $('grilla').innerHTML = '<div id="cargando">La planilla cambió desde la última fotografía. Generándola de nuevo en la app…</div>';
+    setTimeout(function () {
+      generarFotografia(d.replicas || 20, !!d.busquedaLocal, false,
+        movidos.length + (movidos.length === 1 ? ' paralelo cambió' : ' paralelos cambiaron') + ' de bloque en la planilla desde la última fotografía (' +
+        movidos.slice(0, 4).map(function (c) { return c.paralelo; }).join(', ') + (movidos.length > 4 ? '…' : '') + ').');
+    }, 30);
+  } else {
+    // Sin fotografía al día en la planilla: la app la genera, sin guardarla (se guarda con el botón o al guardar cambios).
+    $('grilla').innerHTML = '<div id="cargando">La fotografía de la planilla no está al día (' + esc(d.motivoFoto) + '). Generándola en la app…</div>';
+    setTimeout(function () {
+      generarFotografia((d.replicasSugeridas && d.replicasSugeridas.sugerido) || d.replicas || 20, !!cfg.usarBusquedaLocal, false,
+        'La fotografía de la planilla no estaba al día (' + d.motivoFoto + ').');
+    }, 30);
+  }
+}
+
+function usarFotografia(fotografia, replicas, busquedaLocal, bloquesFoto) {
+  ctx = pfContexto_(catalogo, fotografia, cfg, recursos);
+  ctx.replicas = replicas;
+  ctx.busquedaLocal = busquedaLocal;
+  ctx.bloquesFoto = bloquesFoto;
+  ctx.estado = pfEstadoDesdeFotografia_(fotografia, catalogo.bloquesPorParalelo, cfg.ventanaIdeal);
+  resumen = resumenInicial = calcularResumen();
+}
+
+// ======================================================================
+// Generar la fotografía en la app
+// ======================================================================
+function filasPrediccion() {
+  var p = D.prediccion, filas = [['', '']];
+  var listas = p.listas.split(';').map(function (l) {
+    return l.split('.').map(function (t) { return p.tokens[parseInt(t, 36)]; }).join(',');
+  });
+  var idx = p.indices ? p.indices.split(',') : [];
+  for (var i = 0; i < idx.length; i++) filas.push(['', listas[parseInt(idx[i], 36)]]);
+  return filas;
+}
+
+/**
+ * Asigna cada alumno simulado a sus paralelos con el mismo motor del panel. Con
+ * guardarla, la escribe en la planilla; si no, queda solo en la app (y se guarda
+ * con "Guardar fotografía" o antes de guardar cambios).
+ */
+function generarFotografia(replicas, busquedaLocal, guardarla, motivo) {
+  var t0 = Date.now();
+  var cfgGen = {};
+  for (var k in cfg) cfgGen[k] = cfg[k];
+  cfgGen.usarBusquedaLocal = busquedaLocal;
+  var cursos = pfCursosPorAlumno_(filasPrediccion(), catalogo, cfgGen);
+  var res = pfConstruirFotografia_(cursos, catalogo, cfgGen);
+  var bloques = {};
+  for (var p in catalogo.bloquesPorParalelo) bloques[p] = catalogo.bloquesPorParalelo[p].slice();
+  if (ctx) {
+    // Paso que se puede deshacer: vuelve a la fotografía y a los parámetros de antes.
+    pilaDeshacer.push({ nPendientes: 0, celdas: [], regeneracion: true, fotografia: ctx.fotografia, bloquesFoto: ctx.bloquesFoto, estado: ctx.estado,
+                        replicas: ctx.replicas, busquedaLocal: ctx.busquedaLocal, fotoPendiente: D.fotoPendiente, fotoGuardada: D.fotoGuardada,
+                        resumenInicial: resumenInicial });
+  }
+  var mismosParametros = ctx && ctx.replicas === replicas && ctx.busquedaLocal === busquedaLocal;
+  var inicial = resumenInicial;
+  cfg.usarBusquedaLocal = busquedaLocal;
+  usarFotografia(res.fotografia, replicas, busquedaLocal, bloques);
+  if (mismosParametros && inicial) resumenInicial = inicial;   // con los mismos parámetros, las diferencias siguen comparando con el inicio
+  // Se codifica ya: los cambios que se hagan después modifican la fotografía de la app, y al
+  // guardarla hay que escribir la de antes de esos cambios (sobre la que se calcularon).
+  D.fotoPendiente = { codificada: pfCodificarFotografia_(res.fotografia), replicas: replicas, busquedaLocal: busquedaLocal };
+  D.fotoGuardada = false;
+  pintarTodo();
+  var seg = ((Date.now() - t0) / 1000).toFixed(1).replace('.', ',');
+  var texto = (motivo ? motivo + ' ' : '') + 'Fotografía generada en ' + seg + ' s con ' + pfFmt_(cursos.length) + ' alumnos simulados (' + replicas + ' réplicas, ' +
+    (busquedaLocal ? 'con' : 'sin') + ' mejora local).';
+  if (guardarla && pendientes.length) { avisoDetalle(texto + ' Guardando junto con los cambios pendientes…'); guardar(); }
+  else if (guardarla) { avisoDetalle(texto + ' Guardándola en la planilla…'); guardarFotografia(); }
+  else avisoDetalle(texto + (pendientes.length ? ' Se guardará junto con los cambios pendientes.'
+                                               : ' Está solo en la app: la planilla no cambió. Para guardarla, usa "Guardar fotografía".'));
+}
+
+/** Escribe en la planilla la fotografía generada en la app. despues(): lo que sigue si sale bien. */
+function guardarFotografia(despues) {
+  var f = D.fotoPendiente;
+  if (!f) { if (despues) despues(); return; }
+  $('botonGuardarFoto').disabled = true;
+  $('botonGuardarFoto').textContent = 'Guardando fotografía…';
+  google.script.run.withSuccessHandler(function (r) {
+    $('botonGuardarFoto').disabled = false;
+    if (r.error) { alertaDetalle('No se pudo guardar la fotografía en la planilla: ' + r.error); pintarCifras(); return; }
+    D.sello = r.sello;
+    D.fotoGuardada = true;
+    D.fotoPendiente = null;
+    pintarCifras();
+    avisoDetalle('Fotografía guardada en la planilla. ' + (r.estimacion || ''));
+    if (despues) despues();
+  }).withFailureHandler(function (e) {
+    $('botonGuardarFoto').disabled = false;
+    alertaDetalle('No se pudo guardar la fotografía en la planilla: ' + (e && e.message ? e.message : e));
+    pintarCifras();
+  }).pfGuardarFotografiaApp(f.codificada, f.replicas, f.busquedaLocal);
+}
+
+function pedirRegenerar() {
+  mov = null; asig = null; bloqueVisto = null; pintarGrilla();
+  var sug = D.replicasSugeridas || {};
+  $('detalle').innerHTML = '<h2>Regenerar fotografía</h2>' +
+    '<div class="sub">Reparte a los alumnos simulados de PREDICCION entre los paralelos del horario de la app' +
+    (pendientes.length ? (pendientes.length === 1 ? ', con tu cambio sin guardar. Se guarda junto con él.' : ', con tus ' + pendientes.length + ' cambios sin guardar. Se guarda junto con ellos.') : '.') + '</div>' +
+    '<h3>Réplicas del semestre en PREDICCION</h3><input id="nrep" class="buscar" style="width:90px" type="number" min="1" max="1000" value="' + (ctx ? ctx.replicas : (sug.sugerido || 20)) + '">' +
+    '<div class="sub">' + esc(sug.texto || '') + '</div>' +
+    '<h3>Mejora local de ventanas</h3><label class="item"><input type="checkbox" id="nlocal"' + ((ctx ? ctx.busquedaLocal : cfg.usarBusquedaLocal) ? ' checked' : '') + '>' +
+    '<span>Usar mejora local<small>Reduce las ventanas sin agregar choques, pero puede desbalancear mucho los paralelos.</small></span></label>' +
+    '<div style="margin-top:12px"><button class="boton principal" onclick="confirmarRegenerar(false)">Generar en la app</button> ' +
+    '<button class="boton" onclick="confirmarRegenerar(true)">Generar y guardar</button> ' +
+    '<button class="boton" onclick="pintarDetalle()">Cancelar</button></div>' +
+    '<div class="sub" style="margin-top:6px">"Generar en la app" no escribe nada en la planilla: sirve para comparar. Se puede guardar después.</div>';
+}
+
+function confirmarRegenerar(guardarla) {
+  var n = Number($('nrep').value);
+  if (!(n >= 1 && n <= 1000 && Math.round(n) === n)) { alertaDetalle('Las réplicas tienen que ser un número entero entre 1 y 1000.'); return; }
+  var local = $('nlocal').checked;
+  $('detalle').innerHTML = '<h2>Regenerar fotografía</h2><div class="sub">Generando…</div>';
+  setTimeout(function () { generarFotografia(n, local, !!guardarla); }, 30);
+}
+
+function avisoDetalle(texto) {
+  var a = $('avisoFoto');
+  if (a) a.textContent = texto;
+  else $('detalle').insertAdjacentHTML('afterbegin', '<div class="aviso" id="avisoFoto">' + esc(texto) + '</div>');
+}
+
+/** Después de cambiar la grilla: catálogo, recursos e índices se rearman (la fotografía y el estado ya están al día). */
+function reconstruir() {
+  catalogo = pfConstruirCatalogo_(grilla, cfg);
+  recursos = pfRecursos_(grilla, catalogo, cfg.horasMallas);
+  ctx.catalogo = catalogo;
+  ctx.bloquesPorParalelo = catalogo.bloquesPorParalelo;
+  ctx.recursos = recursos;
+  ctx.indice = pfIndiceInverso_(ctx.fotografia);
+  ctx.ocupacion = pfOcupacionDesdeFotografia_(ctx.fotografia);
+  versionHorario++;
+  vista.combinacion = null;
+  resumen = calcularResumen();
+}
+
+function calcularResumen() {
+  return pfArmarResumen_(catalogo, pfOcupacionCompleta_(catalogo, ctx.fotografia), ctx.estado, R(), ctx.busquedaLocal, 8, ctx.fotografia);
+}
+
+/** Salas con su tipo: el edificio (IBC, SIB, LAB…) o, en las columnas "Tipo Sala", el tipo mismo. */
+function armarSalas() {
+  var enc = grilla[1] || [];
+  salasInfo = {};
+  var todas = pfSalas_(grilla, catalogo.columnasDeSala), veces = {}, vistas = {};
+  todas.forEach(function (s) { veces[s.nombre] = (veces[s.nombre] || 0) + 1; });
+  todas.forEach(function (s) {
+    var esTipo = String(enc[s.columna + 3] || '').trim().toLowerCase() === 'tipo sala';
+    s.tipo = esTipo ? s.nombre : String(s.nombre).split(' ')[0];
+    s.pool = esTipo;   // PISCIS y similares: salas que se piden al sistema central
+    // Columnas con el mismo nombre (tipos de sala como PISCIS): se numeran para distinguirlas.
+    if (veces[s.nombre] > 1) { vistas[s.nombre] = (vistas[s.nombre] || 0) + 1; s.nombre = s.nombre + ' ' + vistas[s.nombre]; }
+    salasInfo[s.columna] = s;
+  });
+}
+
+// ======================================================================
+// Selección de asignaturas y profesor
+// ======================================================================
+function asignaturasConHorario() {
+  return catalogo.asignaturas.slice().sort();
+}
+/** Todas las de la hoja de asignaturas del semestre, tengan o no clases en la simulación (para filtrar y para la tabla). */
+function asignaturasDelSemestre() {
+  var vistas = {};
+  asignaturasConHorario().forEach(function (a) { vistas[a] = true; });
+  (cfg.asignaturasSemestre || []).forEach(function (a) { vistas[a] = true; });
+  return Object.keys(vistas).sort();
+}
+function semestreDe(a) { return String((cfg.semestresAsignaturas || {})[a] || ''); }
+function nombreDe(a) { return (cfg.nombresAsignaturas || {})[a] || ''; }
+function semestresDisponibles() {
+  var s = {};
+  asignaturasConHorario().forEach(function (a) { var x = semestreDe(a); if (x) s[x] = true; });
+  return Object.keys(s).sort(function (a, b) { return Number(a) - Number(b); });
+}
+// ---- paralelos sin horario (están en CursosYProfes y no tienen clases) ----
+function paralelosSinHorario() {
+  var lista = [];
+  (cfg.paralelosCursos || []).forEach(function (p) {
+    var cur = pfCursoDesdeParalelo_(p);
+    var delSemestre = (cfg.asignaturasSemestre || []).length ? cfg.asignaturasSemestre.indexOf(cur) !== -1 : !!catalogo.setAsignaturas[cur];
+    if (catalogo.bloquesPorParalelo[p] || !delSemestre || pfEsExterno_(p)) return;
+    lista.push(p);
+  });
+  return lista.sort();
+}
+/** Texto del paralelo como va en la grilla: "ICI1241-07" -> "ICI1241-7". */
+function textoParalelo(id) { var c = pfCursoDesdeParalelo_(id), n = id.slice(c.length + 1); return c + '-' + (/^\d+$/.test(n) ? String(Number(n)) : n); }
+/** Horas que le faltan por tipo, según MALLAS: { CATEDRA: 4, AYUDANTIA: 2 } */
+function horasFaltantes(id) {
+  var debe = (cfg.horasMallas || {})[pfCursoDesdeParalelo_(id)] || {}, tiene = pfHorasDelParalelo_(catalogo, id), f = {};
+  PF_TIPOS_HORAS.forEach(function (t) { var x = (debe[t] || 0) - (tiene[t] || 0); if (x > 0) f[t] = x; });
+  return f;
+}
+function textoFaltantes(f) {
+  var ks = Object.keys(f);
+  return ks.length ? ks.map(function (t) { return (PF_NOMBRE_ACTIVIDAD[t] || t).toLowerCase() + ' ' + f[t] + ' h'; }).join(', ') : 'nada';
+}
+function esPrestacion(cur) { return /PREST/.test((cfg.tiposAsignaturas || {})[cur] || ''); }
+function totalFaltante(id) { var f = horasFaltantes(id), t = 0; for (var k in f) t += f[k]; return t; }
+/** "falta cátedra 4 h, ayudantía 2 h", o que MALLAS no tiene sus horas. */
+function textoSinHorario(id) {
+  var debe = (cfg.horasMallas || {})[pfCursoDesdeParalelo_(id)];
+  if (!debe) return 'MALLAS no tiene sus horas';
+  if (!PF_TIPOS_HORAS.some(function (t) { return debe[t] > 0; })) return 'MALLAS le asigna 0 horas';
+  return 'falta ' + textoFaltantes(horasFaltantes(id));
+}
+var verPrestacionSinHorario = false;
+// Secciones plegadas del panel izquierdo (la clave es el título de la sección).
+var plegadas = {};
+function plegar(k) { if (plegadas[k]) delete plegadas[k]; else plegadas[k] = true; pintarLateral(); }
+/** Título de sección con ver / ocultar; devuelve el html del título (el contenido lo agrega quien llama si está abierta). */
+function tituloPlegable(k, texto, clase) {
+  var abierta = !plegadas[k];
+  return '<div class="' + (clase || 'grupo') + ' plegable" data-k="' + esc(k) + '" onclick="plegar(this.dataset.k)">' +
+    '<span class="flecha">' + (abierta ? '▾' : '▸') + '</span> ' + texto + ' <span class="verocultar">' + (abierta ? 'ocultar' : 'ver') + '</span></div>';
+}
+
+// ---- carreras ----
+var ORDEN_CARRERAS = ['ICI', 'ICD', 'INF', 'ICI_', 'INF_'];
+var SIN_CARRERA = 'sin carrera';
+function carrerasDe(a) {
+  var l = (cfg.carrerasAsignaturas || {})[a] || [];
+  return l.length ? l : [SIN_CARRERA];
+}
+function carrerasDisponibles() {
+  var vistas = {};
+  asignaturasConHorario().forEach(function (a) { carrerasDe(a).forEach(function (c) { vistas[c] = true; }); });
+  return Object.keys(vistas).sort(function (x, y) {
+    if (x === SIN_CARRERA) return 1; if (y === SIN_CARRERA) return -1;
+    var ix = ORDEN_CARRERAS.indexOf(x), iy = ORDEN_CARRERAS.indexOf(y);
+    return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy) || (x < y ? -1 : 1);
+  });
+}
+/** ¿Pasa el filtro de carreras? (sin carreras marcadas, todas pasan) */
+function deLasCarreras(a) {
+  if (!Object.keys(vista.carreras).length) return true;
+  return carrerasDe(a).some(function (c) { return vista.carreras[c]; });
+}
+
+// ---- semestres y carreras se combinan: marcar uno rehace la selección ----
+/** "PRESTACION" (de servicio, la dicta otra unidad) o "PROPIA" (NORMAL, OPTATIVO…). */
+function esDeOtrasEscuelas(a) { return /OTRAS ESCUELAS/.test(String((cfg.tiposAsignaturas || {})[a] || '')); }
+function grupoTipo(a) { return esPrestacion(a) ? 'PRESTACION' : esDeOtrasEscuelas(a) ? 'OTRAS' : 'PROPIA'; }
+function delTipo(a) { return !Object.keys(vista.tipos).length || !!vista.tipos[grupoTipo(a)]; }
+function aplicarFiltros() {
+  var sems = Object.keys(vista.semestres), cars = Object.keys(vista.carreras), tps = Object.keys(vista.tipos);
+  vista.asignaturas = {};
+  vista.combinacion = null;
+  if (!sems.length && !cars.length && !tps.length) return;
+  asignaturasDelSemestre().forEach(function (a) {
+    if (sems.length && !vista.semestres[semestreDe(a)]) return;
+    if (!deLasCarreras(a) || !delTipo(a)) return;
+    vista.asignaturas[a] = true;
+  });
+}
+function alternarTipo(t) {
+  if (vista.tipos[t]) delete vista.tipos[t]; else vista.tipos[t] = true;
+  aplicarFiltros();
+  pintarTodo();
+}
+function alternarSemestre(s) {
+  if (vista.semestres[s]) delete vista.semestres[s]; else vista.semestres[s] = true;
+  aplicarFiltros();
+  pintarTodo();
+}
+function alternarCarrera(c) {
+  if (vista.carreras[c]) delete vista.carreras[c]; else vista.carreras[c] = true;
+  aplicarFiltros();
+  pintarTodo();
+}
+function alternarAsignatura(a) {
+  if (vista.asignaturas[a]) delete vista.asignaturas[a]; else vista.asignaturas[a] = true;
+  vista.combinacion = null;
+  pintarTodo();
+}
+// ---- tabla de paralelos y horarios, para copiar o exportar ----
+var NOMBRES_CARRERA = { ICD: 'Ing. Civil en Ciencias de Datos', ICI: 'Ing. Civil Informática', INF: 'Ing. en Informática',
+                        'ICI_': 'Ing. Civil Informática', 'INF_': 'Ing. de Ejecución Informática' };
+var DIAS_LARGOS = { Lu: 'Lunes', Ma: 'Martes', Mi: 'Miércoles', Ju: 'Jueves', Vi: 'Viernes' };
+/** "IER010-32" -> "IER 010-32"; "ICI1241-01" -> "ICI 1241-1". */
+function codigoTabla(id) {
+  var t = textoParalelo(id), m = /^([A-Z]+)(.*)$/.exec(t);
+  return m ? m[1] + ' ' + m[2] : t;
+}
+function carrerasTabla(cur) {
+  var vistos = {}, out = [];
+  carrerasDe(cur).forEach(function (c) { var n = NOMBRES_CARRERA[c] || c; if (c !== SIN_CARRERA && !vistos[n]) { vistos[n] = true; out.push(n); } });
+  return out.join(', ');
+}
+// Campos de la tabla, en este orden; los marcados por defecto son los cinco pedidos.
+var CAMPOS_TABLA = [
+  { k: 'NOM', nombre: 'Asignatura' }, { k: 'AUD', nombre: 'Audiencias' }, { k: 'CAT1', nombre: 'Cátedra 1' }, { k: 'CAT2', nombre: 'Cátedra 2' },
+  { k: 'TAL', nombre: 'Taller' }, { k: 'AYU', nombre: 'Ayudantía' }, { k: 'LAB', nombre: 'Laboratorio' }, { k: 'PROF', nombre: 'Profesor' },
+  { k: 'MAIL', nombre: 'Correo' }
+];
+var camposTabla = { UNA: false, TIPOSALA: false, MAIL: false, NOM: true, AUD: true, CAT1: true, CAT2: true, TAL: true, AYU: true, LAB: false, PROF: false, SALA: false };
+var camposTocados = {};
+function alternarCampoTabla(k) { camposTabla[k] = !camposTabla[k]; camposTocados[k] = true; mostrarTabla(); }
+/** Paralelos que dicta alguno de los profesores marcados (para la tabla). */
+function paralelosDeProfesoresMarcados() {
+  var out = {};
+  if (!profesoresElegidos().length) return out;
+  catalogo.entradas.forEach(function (e) { if (!e.replica && esDelProfesor(e)) out[e.paralelo] = true; });
+  return out;
+}
+/** Audiencias: las carreras de la columna Carrera más las de Audiencia, con su nombre completo. */
+function audienciasTabla(cur) {
+  var cods = carrerasDe(cur).filter(function (c) { return c !== SIN_CARRERA; }).concat((cfg.audienciasAsignaturas || {})[cur] || []);
+  var vistos = {}, out = [];
+  cods.forEach(function (c) { var n = NOMBRES_CARRERA[c] || c; if (!vistos[n]) { vistos[n] = true; out.push(n); } });
+  return out.join(', ');
+}
+/**
+ * Un grupo por asignatura elegida: encabezado y una fila por paralelo con los campos
+ * marcados. Incluye los de CursosYProfes sin horario (vacíos) y los que tienen clases en
+ * la grilla aunque no estén en CursosYProfes (por ejemplo, numerados distinto).
+ */
+// Qué entra a la tabla: se puede quitar una fuente sin desmarcarla.
+var fuentesTabla = { AS: true, PROF: true, SALA: true };
+function alternarFuenteTabla(k) { fuentesTabla[k] = !fuentesTabla[k]; mostrarTabla(); }
+/**
+ * La tabla junta lo marcado en las tres pestañas: de las asignaturas, todos sus paralelos y
+ * clases; de los profesores, solo las clases que dictan; de las salas, solo las clases en ellas.
+ */
+function tablaHorarios() {
+  var usarAs = fuentesTabla.AS && Object.keys(vista.asignaturas).length > 0;
+  var usarProf = fuentesTabla.PROF && profesoresElegidos().length > 0;
+  var usarSala = fuentesTabla.SALA && Object.keys(vista.salas).length > 0;
+  var setAs = {}, porClases = {};   // porClases: paralelos que entran solo por algunas de sus clases
+  if (usarAs) Object.keys(vista.asignaturas).forEach(function (x) { setAs[x] = true; });
+  catalogo.entradas.forEach(function (e) {
+    if (e.replica) return;
+    if ((usarProf && esDelProfesor(e)) || (usarSala && esDeSalaMarcada(e))) { porClases[e.paralelo] = true; setAs[pfCursoDesdeParalelo_(e.paralelo)] = true; }
+  });
+  var as = Object.keys(setAs).sort(function (a, b) { return (Number(semestreDe(a)) || 99) - (Number(semestreDe(b)) || 99) || (a < b ? -1 : 1); });
+  var sinH = paralelosSinHorario(), replicas = pfColumnasReplica_(grilla, cfg).replica;
+  // clases por paralelo: [{ id, act, sala, profesor }]
+  var clases = {};
+  function anotar(p, id, act, col, prof, deMarcados, fA3, enSala) {
+    var l = clases[p] || (clases[p] = []);
+    if (!l.some(function (x) { return x.id === id && x.act === act; }))
+      l.push({ id: id, act: act, sala: ((salasInfo[col] || {}).nombre || '') + (esA3Celda(fA3, col) ? '/A3' : ''), tipoSala: (salasInfo[col] || {}).genesis ? 'Génesis' : 'Piscis',
+               profesor: prof, deMarcados: usarProf ? (deMarcados || []) : [], enSala: usarSala && !!enSala });
+  }
+  catalogo.entradas.forEach(function (e) { if (!e.replica) anotar(e.paralelo, e.bloque, e.actividad, e.columna, pfTexto_(e.profesor), profesoresDeLaClase(e), e.fila, esDeSalaMarcada(e)); });
+  (catalogo.excluidas || []).forEach(function (e) {
+    if (e.motivo !== 'paralelo' || (e.columna in replicas)) return;
+    anotar(e.paralelo, e.bloque, pfTexto_((grilla[e.fila] || [])[e.columna + 1]).toUpperCase(), e.columna, pfTexto_((grilla[e.fila] || [])[e.columna + 2]), [], e.fila);
+  });
+  // Tipo de sala: Génesis o Piscis (por ahora, Piscis es todo lo que no es Génesis).
+  var campos = CAMPOS_TABLA.filter(function (c) { return camposTabla[c.k]; });
+  var horario = function (x) {
+    var et = pfEtiquetaBloque_(x.id), dia = DIAS_LARGOS[et.slice(0, 2)] || et.slice(0, 2);
+    var extra = [];
+    if (camposTabla.SALA && x.sala) extra.push(x.sala);
+    if (camposTabla.TIPOSALA) extra.push(x.tipoSala);
+    return dia + ' ' + et.slice(3).replace(/ /g, '') + (extra.length ? ' (' + extra.join(' · ') + ')' : '');
+  };
+  return as.map(function (cur) {
+    var ps = Object.keys(clases).filter(function (p) { return pfCursoDesdeParalelo_(p) === cur; });
+    sinH.forEach(function (p) { if (pfCursoDesdeParalelo_(p) === cur && ps.indexOf(p) === -1) ps.push(p); });
+    var completa = usarAs && !!vista.asignaturas[cur];
+    if (!completa) ps = ps.filter(function (p) { return porClases[p]; });   // por profesores o salas: solo esos paralelos
+    ps.sort(function (x, y) { return (Number(x.slice(-2)) || 0) - (Number(y.slice(-2)) || 0) || (x < y ? -1 : 1); });
+    var m = /^([A-Z]+)(.*)$/.exec(cur);
+    var encabezado = ['Paralelos ' + (m ? m[1] + ' ' + m[2] : cur)].concat(campos.map(function (c) { return c.nombre; }));
+    var filas = ps.map(function (p) {
+      var cl = (clases[p] || []).slice().sort(function (a, b) { return a.id - b.id; });
+      // Por profesores o salas: solo esas clases (un agregado que dicta el taller no trae la cátedra).
+      if (!completa) cl = cl.filter(function (x) { return x.deMarcados.length || x.enSala; });
+      var de = function (t) { return cl.filter(function (x) { return x.act === t; }).map(horario); };
+      var cat = de('CATEDRA');
+      var prof = (cl.filter(function (x) { return x.act !== 'AYUDANTIA' && x.profesor; })[0] || {}).profesor || '';
+      if (!completa && usarProf && cl.every(function (x) { return x.deMarcados.length; })) {
+        // por profesores: como profesor, solo los marcados que dictan esas clases
+        var vistos = {};
+        prof = [].concat.apply([], cl.map(function (x) { return x.deMarcados; })).filter(function (n) { var k = pfNombreComparable_(n); if (vistos[k]) return false; vistos[k] = true; return true; }).join(', ');
+      }
+      var valor = {
+        NOM: nombreDe(cur), AUD: audienciasTabla(cur), CAT1: cat[0] || '', CAT2: cat.slice(1).join(' / '),
+        TAL: de('TALLER').join(' / '), AYU: de('AYUDANTIA').join(' / '), LAB: de('LABORATORIO').join(' / '), PROF: prof,
+        // Correos de DIRECTORIO de cada profesor del paralelo (si no está, queda en blanco ese nombre).
+        MAIL: prof.split(',').map(function (x) { return correoDe(x.trim()); }).filter(Boolean).filter(function (x, i, l) { return l.indexOf(x) === i; }).join(', ')
+      };
+      return [codigoTabla(p)].concat(campos.map(function (c) { return valor[c.k]; }));
+    });
+    return { asignatura: cur, encabezado: encabezado, filas: filas };
+  });
+}
+/** Con "Una sola tabla": todos los paralelos bajo un solo encabezado. */
+function gruposParaExportar() {
+  var g = tablaHorarios();
+  if (!camposTabla.UNA || !g.length) return g;
+  var enc = ['Paralelo'].concat(g[0].encabezado.slice(1)), filas = [];
+  g.forEach(function (x) { x.filas.forEach(function (f) { filas.push(f); }); });
+  return [{ asignatura: '', encabezado: enc, filas: filas }];
+}
+function mostrarTablaProfesores() { mostrarTabla(); }
+function mostrarTablaAsignaturas() { mostrarTabla(); }
+function mostrarTabla() {
+  var profes = profesoresElegidos();
+  // Si la tabla sale de profesores, la columna Profesor viene marcada (salvo que la hayas quitado).
+  if (profes.length && !camposTocados.PROF) camposTabla.PROF = true;
+  var grupos = gruposParaExportar();
+  mov = null; asig = null; bloqueVisto = null; pintarGrilla();
+  var nAs = Object.keys(vista.asignaturas).length, salasM = Object.keys(vista.salas);
+  // Qué incluye, con una casilla por fuente
+  var fuentes = [];
+  if (nAs) fuentes.push(['AS', nAs + (nAs === 1 ? ' asignatura marcada (completa)' : ' asignaturas marcadas (completas)')]);
+  if (profes.length) fuentes.push(['PROF', 'clases de ' + profes.map(siglaDe).join(', ')]);
+  if (salasM.length) fuentes.push(['SALA', 'clases en ' + salasM.map(function (k) { return k === 'A3' ? 'A3' : (salasInfo[k] || {}).nombre; }).join(', ')]);
+  var htmlFuentes = '<div class="campos-tabla">Incluye: ' + fuentes.map(function (f) {
+    return '<label><input type="checkbox" ' + (fuentesTabla[f[0]] ? 'checked ' : '') + 'onchange="alternarFuenteTabla(\'' + f[0] + '\')"> ' + esc(f[1]) + '</label>'; }).join('') + '</div>';
+  if (!fuentes.length) { $('detalle').innerHTML = '<div class="aviso">Marca asignaturas, profesores o salas en cualquiera de las pestañas de la izquierda.</div>'; return; }
+  if (!grupos.length) { $('detalle').innerHTML = '<h2>Tabla de paralelos y horarios</h2>' + htmlFuentes + '<div class="aviso">Con lo que está incluido no hay paralelos.</div>'; return; }
+  var html = '<h2>Tabla de paralelos y horarios</h2>' + htmlFuentes + '<div class="sub">Con el horario de la app' +
+    (pendientes.length ? ' (incluye los cambios sin guardar)' : '') + '.</div>' +
+    '<div class="campos-tabla">Campos: ' + CAMPOS_TABLA.concat([{ k: 'SALA', nombre: 'Sala en cada horario' }, { k: 'TIPOSALA', nombre: 'Tipo de sala en cada horario' },
+      { k: 'UNA', nombre: 'Una sola tabla' }]).map(function (c) {
+      return '<label><input type="checkbox" ' + (camposTabla[c.k] ? 'checked ' : '') + 'onchange="alternarCampoTabla(\'' + c.k + '\')"> ' + c.nombre + '</label>'; }).join('') + '</div>' +
+    '<div style="margin:10px 0"><button class="boton principal" onclick="copiarTabla()">Copiar tabla</button> ' +
+    '<button class="boton" id="botonHojaTabla" onclick="tablaAPlanilla()">Crear hoja en la planilla</button></div>' +
+    '<div style="overflow-x:auto;max-width:100%"><div id="tablaExport">' + htmlTabla(grupos) + '</div></div>';
+  $('detalle').innerHTML = html;
+}
+// Al pegar en Excel, cada celda como texto (si no, "7-8" o "1241-1" pueden volverse fechas).
+var TEXTO_EXCEL = "mso-number-format:'\\@';";
+function htmlTabla(grupos) {
+  var td = 'style="border:1px solid #999;padding:3px 6px;vertical-align:top;' + TEXTO_EXCEL + '"';
+  return grupos.map(function (g) {
+    return '<table style="border-collapse:collapse;margin-bottom:12px;font-size:12px">' +
+      '<tr>' + g.encabezado.map(function (h) { return '<th ' + td.replace('"border', '"background:#e8eef8;border') + '>' + esc(h) + '</th>'; }).join('') + '</tr>' +
+      g.filas.map(function (f) { return '<tr>' + f.map(function (x) { return '<td ' + td + '>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  }).join('');
+}
+/** Al portapapeles como tabla (para pegar en un correo, Word o una planilla). */
+function copiarTabla() {
+  var el = $('tablaExport');
+  if (!el) return;
+  var rango = document.createRange(); rango.selectNodeContents(el);
+  var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rango);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  sel.removeAllRanges();
+  avisoDetalle(ok ? 'Tabla copiada: pégala en el correo, en Word o en una planilla.' : 'No se pudo copiar sola: selecciona la tabla con el mouse y copia con Ctrl+C.');
+}
+function tablaAPlanilla() {
+  var b = $('botonHojaTabla'); if (b) { b.disabled = true; b.textContent = 'Escribiendo…'; }
+  google.script.run.withSuccessHandler(function (r) {
+    if (b) { b.disabled = false; b.textContent = 'Crear hoja en la planilla'; }
+    if (r.error) { alertaDetalle(r.error); return; }
+    $('detalle').insertAdjacentHTML('afterbegin', '<div class="aviso">' + esc(r.mensaje) + ' <a href="' + esc(r.url) + '" target="_blank">Abrir la hoja</a>; desde ahí, Archivo &gt; Descargar.</div>');
+  }).withFailureHandler(function (e) {
+    if (b) { b.disabled = false; b.textContent = 'Crear hoja en la planilla'; }
+    alertaDetalle('No se pudo escribir la tabla: ' + (e && e.message ? e.message : e));
+  }).pfExportarTablaApp(gruposParaExportar().map(function (g) { return { encabezado: g.encabezado, filas: g.filas }; }));
+}
+
+function limpiarAsignaturas() { vista.asignaturas = {}; vista.semestres = {}; vista.carreras = {}; vista.tipos = {}; vista.combinacion = null; pintarTodo(); }
+
+// ---- ¿se pueden tomar juntas las asignaturas elegidas? ----
+function combinacionesElegidas() {
+  var as = Object.keys(vista.asignaturas).sort();
+  var clave = as.join(',') + '|' + versionHorario;
+  if (cacheComb.clave !== clave) cacheComb = { clave: clave, r: as.length >= 2 ? pfCombinaciones_(catalogo, as, { mejores: 5 }) : null };
+  return cacheComb.r;
+}
+function verCombinacion(k) {
+  var r = combinacionesElegidas();
+  if (!r || !r.mejores[k]) return;
+  var set = {};
+  r.mejores[k].paralelos.forEach(function (p) { set[p] = true; });
+  vista.combinacion = { indice: k, paralelos: set, choques: r.mejores[k].choques, ventanas: r.mejores[k].ventanas };
+  mov = null; bloqueVisto = null;
+  pintarGrilla(); pintarDetalle();
+}
+function quitarCombinacion() { vista.combinacion = null; pintarGrilla(); pintarDetalle(); }
+
+function htmlCombinaciones() {
+  var r = combinacionesElegidas();
+  if (!r) return '';
+  var html = '<h3>¿Se pueden tomar juntas? — ' + (r.sinChoque > 0 ? 'sí (' + fmt(r.sinChoque) + ' de ' + fmt(r.total) + ')' : '<span class="peor">no</span>') + '</h3>' +
+    '<div class="sub">Las ' + r.asignaturas.length + ' asignaturas elegidas, un paralelo de cada una.</div>';
+  // ¿comparten alguna carrera? Si no, ningún alumno real las toma todas.
+  var comunes = null;
+  r.asignaturas.forEach(function (a) {
+    var cs = carrerasDe(a).filter(function (c) { return c !== SIN_CARRERA; });
+    if (!cs.length) return;
+    comunes = comunes === null ? cs : comunes.filter(function (c) { return cs.indexOf(c) !== -1; });
+  });
+  if (comunes !== null && !comunes.length) html += '<div class="aviso">Son de carreras distintas: ningún alumno toma todas estas a la vez. Filtra por una carrera para una respuesta útil.</div>';
+  if (r.sinChoque > 0) {
+    html += '<div class="diagnostico"><b class="mejor">Sí.</b> ' + fmt(r.sinChoque) + ' de ' + fmt(r.total) +
+      (r.total === 1 ? ' combinación' : ' combinaciones') + ' de paralelos no ' + (r.sinChoque === 1 ? 'tiene' : 'tienen') + ' choques' +
+      (r.cortado ? ' (o más: la búsqueda se detuvo antes de terminar)' : '') + '.</div>';
+  } else {
+    html += '<div class="diagnostico"><b class="peor">No.</b> Ninguna de las ' + fmt(r.total) + ' combinaciones queda sin choques' +
+      (r.minChoques ? '; lo mínimo ' + (r.minChoques === 1 ? 'es 1 choque' : 'son ' + r.minChoques + ' choques') : '') + '.';
+    if (r.siempreChocan.length) html += ' Chocan con cualquier paralelo: ' + r.siempreChocan.map(function (x) { return esc(x.a) + ' con ' + esc(x.b); }).join('; ') + '.';
+    if (r.sinEstaSePuede.length) html += ' Sí se puede sin ' + r.sinEstaSePuede.map(esc).join(', o sin ') + '.';
+    html += '</div>';
+  }
+  if (r.sinParalelos.length) html += '<div class="sub">Sin horario (no entran): ' + r.sinParalelos.map(esc).join(', ') + '.</div>';
+  if (r.mejores.length) {
+    html += '<table class="datos combinaciones">' + r.mejores.map(function (m, k) {
+      var activa = vista.combinacion && vista.combinacion.indice === k;
+      return '<tr' + (activa ? ' class="actual"' : '') + '><td>' + m.paralelos.slice().sort().map(esc).join(' · ') + '<div class="sub">' +
+        (m.choques ? '<span class="peor">' + m.choques + (m.choques === 1 ? ' choque' : ' choques') + '</span> · ' : '') +
+        m.ventanas + (m.ventanas === 1 ? ' ventana' : ' ventanas') + ' a la semana</div></td><td class="num">' +
+        (activa ? '<button class="boton" onclick="quitarCombinacion()">Quitar</button>' : '<button class="boton" onclick="verCombinacion(' + k + ')">Ver</button>') +
+        '</td></tr>'; }).join('') + '</table>';
+  }
+  return html;
+}
+function buscarAsignatura(t) { vista.buscar = t; pintarLateral(); var b = $('buscar'); if (b) { b.focus(); b.setSelectionRange(t.length, t.length); } }
+// ---- DIRECTORIO: correo y tipo (planta / agregado) ----
+function directorio() {
+  if (directorio.cache && directorio.datos === D) return directorio.cache;
+  var m = {};
+  (D.directorio || []).forEach(function (x) { m[pfNombreComparable_(x.nombre)] = x; });
+  directorio.cache = m; directorio.datos = D;
+  return m;
+}
+function correoDe(n) { return (directorio()[pfNombreComparable_(n)] || {}).correo || ''; }
+/** Siglas de las columnas "Disponibilidad" (planta) y "Disponibilidad Agregados" de la grilla. */
+function siglasPorTipo() {
+  if (siglasPorTipo.cache && siglasPorTipo.grilla === grilla) return siglasPorTipo.cache;
+  var enc = (grilla[1] || []).map(function (t) { return pfTexto_(t).toUpperCase(); });
+  var cP = enc.indexOf('DISPONIBILIDAD'), cA = enc.indexOf('DISPONIBILIDAD AGREGADOS'), out = { planta: {}, agregado: {} };
+  for (var f = 2; f < grilla.length; f++) {
+    if (cP >= 0) pfSepararIniciales_(grilla[f][cP]).forEach(function (s) { out.planta[s.toUpperCase()] = true; });
+    if (cA >= 0) pfSepararIniciales_(grilla[f][cA]).forEach(function (s) { out.agregado[s.toUpperCase()] = true; });
+  }
+  siglasPorTipo.cache = out; siglasPorTipo.grilla = grilla;
+  return out;
+}
+/** 'PLANTA', 'AGREGADO' o '': primero el TIPO de DIRECTORIO; si no, la columna de disponibilidad donde está su sigla. */
+function tipoProfesor(n) {
+  var t = (directorio()[pfNombreComparable_(n)] || {}).tipo || '';
+  if (/PLANTA/.test(t)) return 'PLANTA';
+  if (/AGREG/.test(t)) return 'AGREGADO';
+  var s = (pfSiglaDeProfesor_(recursos, n) || '').toUpperCase(), st = siglasPorTipo();
+  if (s && st.agregado[s]) return 'AGREGADO';
+  if (s && st.planta[s]) return 'PLANTA';
+  return '';
+}
+/** Marca a todos los profesores con clases de un tipo (se suman a los ya marcados). */
+function marcarTipoProfesores(t) {
+  profesores().forEach(function (p) { if (tipoProfesor(p.nombre) === t) vista.profesores[pfNombreComparable_(p.nombre)] = p.nombre; });
+  pintarTodo();
+}
+
+// Las marcas se guardan por nombre normalizado (sin tildes ni mayúsculas): el mismo profesor
+// puede venir escrito distinto desde la lista, la grilla o el panel derecho.
+function elegirProfesor(n) {
+  var k = pfNombreComparable_(n);
+  if (vista.profesores[k]) delete vista.profesores[k]; else vista.profesores[k] = n;
+  pintarTodo();
+}
+function ningunProfesor() { vista.profesores = {}; pintarTodo(); }
+/** Marca a un profesor (desde el panel derecho) y abre su pestaña. */
+function verProfesor(n) { vista.profesores[pfNombreComparable_(n)] = n; vista.pestana = 'profesores'; pintarTodo(); }
+function estaMarcado(n) { return !!vista.profesores[pfNombreComparable_(n)]; }
+function profesoresElegidos() { return Object.keys(vista.profesores).map(function (k) { return vista.profesores[k] === true ? k : vista.profesores[k]; }); }
+/** Sigla del profesor (o sus iniciales si no está en el diccionario). */
+function siglaDe(n) { return pfSiglaDeProfesor_(recursos, n) || n.split(/\s+/).map(function (x) { return x.charAt(0); }).join(''); }
+function pestana(p) { vista.pestana = p; pintarLateral(); }
+
+// ---- sala especial A3: se pide con un asterisco en la celda Sala de la clase ----
+function esA3Celda(f, c) { return pfEsMarcaA3_((grilla[f] || [])[c + 3]); }
+function esA3(e) { return !e.replica && esA3Celda(e.fila, e.columna); }
+/** El nombre que se muestra como sala de la clase: A3★ si la pidió, o su sala. */
+function salaVisible(e) { return esA3(e) ? 'A3★' : ((salasInfo[e.columna] || {}).nombre || e.sala); }
+/** Para tablas y copias: la sala de la grilla y, si pide A3, "/A3" ("IBC 2-6/A3"). */
+function salaParaTexto(e) { return ((salasInfo[e.columna] || {}).nombre || e.sala) + (esA3(e) ? '/A3' : ''); }
+/** Clases que piden A3, por bloque. */
+function solicitudesA3() {
+  var por = {};
+  catalogo.entradas.forEach(function (e) { if (esA3(e)) (por[e.bloque] = por[e.bloque] || []).push(e); });
+  return por;
+}
+function alternarA3() {
+  if (!mov) return;
+  var e = mov.entrada, f = e.fila, c = e.columna, marcada = esA3Celda(f, c);
+  var undo = { celdas: [{ fila: f, columna: c, valores: grilla[f].slice(c, c + 5) }], estado: ctx.estado };
+  grilla[f][c + 3] = marcada ? ((salasInfo[c] || {}).nombre || '') : 'A3*';
+  pendientes.push({ tipo: 'a3', paralelo: mov.paralelo, verificado: 0,
+                    texto: mov.paralelo + ' en ' + pfEtiquetaBloque_(e.bloque) + ': ' + (marcada ? 'ya no pide la sala A3' : 'pide la sala A3') });
+  pilaDeshacer.push(undo);
+  var p = mov.paralelo, b = e.bloque;
+  reconstruir(); mov = null; elegirClase(p, b, c); pintarCifras();
+}
+/** Marcas A3 que cambiaron entre la grilla cargada y la de ahora, para guardarlas. */
+function marcasA3Cambiadas() {
+  var out = [], fila1 = grillaOriginal[0] || [];
+  for (var f = 2; f < grilla.length; f++) {
+    catalogo.columnasDeSala.forEach(function (c) {
+      var antes = pfEsMarcaA3_((grillaOriginal[f] || [])[c + 3]) && pfTexto_((grillaOriginal[f] || [])[c]);
+      var ahora = esA3Celda(f, c) && pfTexto_(grilla[f][c]);
+      if (!!antes === !!ahora) return;
+      // al quitarla: la fórmula del nombre de la sala (=D$1) si la fila 1 tiene nombre; si no (PISCIS), el texto de la sala
+      var tieneNombre = [0, 1, 2, 3, 4].some(function (d) { var t = pfTexto_(fila1[c + d]); return t && !/^cap/i.test(t); });
+      out.push({ fila: f + 1, columna: c + 1, marcar: !!ahora, restaurar: tieneNombre ? 'formula' : ((salasInfo[c] || {}).tipo || '') });
+    });
+  }
+  return out;
+}
+
+// ---- vista de salas ----
+function alternarSala(k) { if (vista.salas[k]) delete vista.salas[k]; else vista.salas[k] = true; pintarTodo(); }
+function ningunaSala() { vista.salas = {}; pintarTodo(); }
+function esDeSalaMarcada(e) { return !!vista.salas[e.columna] || (!!vista.salas.A3 && esA3(e)); }
+
+/**
+ * Solo los profesores que tienen clases (cátedra, taller o laboratorio; las ayudantías
+ * no cuentan), con su sigla del diccionario si la hay y cuántas clases tienen.
+ */
+function profesores() {
+  var dicc = {};
+  pfListaProfesores_(recursos).forEach(function (p) { dicc[pfNombreComparable_(p.nombre)] = p; });
+  var porNombre = {};
+  catalogo.entradas.forEach(function (e) {
+    if (e.replica) return;
+    (e.profesores || []).forEach(function (n) {
+      var k = pfNombreComparable_(n);
+      var x = porNombre[k] || (porNombre[k] = { nombre: (dicc[k] && dicc[k].nombre) || n.toUpperCase(), sigla: (dicc[k] && dicc[k].sigla) || '', clases: {} });
+      x.clases[e.paralelo + '|' + e.bloque] = true;
+    });
+  });
+  return Object.keys(porNombre).map(function (k) { var x = porNombre[k]; x.n = Object.keys(x.clases).length; return x; })
+    .sort(function (a, b) { return a.nombre < b.nombre ? -1 : 1; });
+}
+/** ¿Es una clase del profesor elegido? Las ayudantías no cuentan; en cursos con taller, el taller es del segundo nombre. */
+function esDelProfesor(e) { return profesoresDeLaClase(e).length > 0; }
+/** Los profesores marcados que dictan esta clase (puede ser más de uno: una cátedra compartida). */
+function profesoresDeLaClase(e) {
+  var marcados = profesoresElegidos();
+  if (!marcados.length) return [];
+  var buscados = marcados.map(pfNombreComparable_);
+  return (e.profesores || []).filter(function (x) { return buscados.indexOf(pfNombreComparable_(x)) !== -1; });
+}
+function siglasDeLaClase(e) { return profesoresDeLaClase(e).map(siglaDe).join(' · '); }
+
+// ======================================================================
+// Pintado
+// ======================================================================
+function pintarTodo() { pintarCifras(); pintarLateral(); pintarGrilla(); pintarDetalle(); }
+
+function pintarCifras() {
+  var a = resumenInicial, r = resumen;
+  function cifra(nombre, actual, inicial, texto) {
+    var dif = actual - inicial, d = '';
+    if (pendientes.length && Math.abs(dif) >= 0.05) d = '<span class="dif ' + (dif < 0 ? 'mejor' : 'peor') + '">' + signo(dif) + '</span>';
+    return '<div class="cifra"><span class="valor">' + texto + d + '</span><span class="nombre">' + nombre + '</span></div>';
+  }
+  $('cifras').innerHTML =
+    cifra('alumnos con choque', r.alumnosConChoque, a.alumnosConChoque, fmt(r.alumnosConChoque) + ' <small class="sub">(' + fmt(r.porcentajeConChoque) + '%)</small>') +
+    cifra('choques', r.choques, a.choques, fmt(r.choques)) +
+    cifra('ventanas por alumno', r.ventanasPorAlumno, a.ventanasPorAlumno, fmt(r.ventanasPorAlumno)) +
+    cifra('desbalance entre paralelos', r.desbalance, a.desbalance, fmt(r.desbalance)) +
+    '<div class="cifra" title="' + R() + ' réplicas · ' + (ctx.busquedaLocal ? 'con' : 'sin') + ' mejora local"><span class="valor">' + fmt(r.alumnos) +
+    '</span><span class="nombre">alumnos · ' + (ctx.busquedaLocal ? 'con' : 'sin') + ' mejora local</span></div>';
+  $('botonDeshacer').disabled = !pilaDeshacer.length;
+  $('botonRegenerar').disabled = false;
+  var sinGuardar = D && D.fotoGuardada === false && D.fotoPendiente && !pendientes.length;
+  $('botonGuardarFoto').style.display = sinGuardar ? '' : 'none';
+  if (sinGuardar && !$('botonGuardarFoto').disabled) $('botonGuardarFoto').textContent = 'Guardar fotografía';
+  $('botonGuardar').disabled = !pendientes.length;
+  $('botonGuardar').textContent = pendientes.length ? 'Guardar ' + pendientes.length + (pendientes.length === 1 ? ' cambio' : ' cambios') + ' en la planilla' : 'Guardar en la planilla';
+}
+
+function pintarLateral() {
+  var hayMarcas = Object.keys(vista.asignaturas).length || profesoresElegidos().length || Object.keys(vista.salas).length;
+  var html = '<button class="boton" style="width:calc(100% - 16px);margin:6px 8px"' + (hayMarcas ? '' : ' disabled title="Marca asignaturas, profesores o salas"') +
+    ' onclick="mostrarTabla()">Tabla de horarios de lo marcado</button>' +
+    '<div class="pestanas"><button class="' + (vista.pestana === 'asignaturas' ? 'activa' : '') + '" onclick="pestana(\'asignaturas\')">Asignaturas</button>' +
+    '<button class="' + (vista.pestana === 'profesores' ? 'activa' : '') + '" onclick="pestana(\'profesores\')">Profesores</button>' +
+    '<button class="' + (vista.pestana === 'salas' ? 'activa' : '') + '" onclick="pestana(\'salas\')">Salas</button></div><div class="lista">';
+  if (vista.pestana === 'asignaturas') {
+    html += '<input id="buscar" class="buscar" placeholder="Buscar asignatura" value="' + esc(vista.buscar) + '" oninput="buscarAsignatura(this.value)">';
+    html += tituloPlegable('Carreras', 'Carreras', 'filtro-titulo');
+    if (!plegadas.Carreras) {
+      html += '<div class="semestres">';
+      carrerasDisponibles().forEach(function (c) {
+        html += '<button class="' + (vista.carreras[c] ? 'activa' : '') + '" onclick="alternarCarrera(\'' + c + '\')">' + esc(c === SIN_CARRERA ? 'Sin carrera' : c) + '</button>';
+      });
+      html += '</div>';
+    }
+    html += tituloPlegable('Tipo', 'Tipo', 'filtro-titulo');
+    if (!plegadas.Tipo) {
+      html += '<div class="semestres">' +
+        '<button class="' + (vista.tipos.PROPIA ? 'activa' : '') + '" onclick="alternarTipo(\'PROPIA\')">Propias</button>' +
+        '<button class="' + (vista.tipos.PRESTACION ? 'activa' : '') + '" onclick="alternarTipo(\'PRESTACION\')">Prestación</button>' +
+        (asignaturasDelSemestre().some(esDeOtrasEscuelas) ? '<button class="' + (vista.tipos.OTRAS ? 'activa' : '') + '" onclick="alternarTipo(\'OTRAS\')" title="Cursos de CursosYProfes que no están en la hoja de asignaturas: los que dictamos para otras escuelas">A otras escuelas</button>' : '') + '</div>';
+    }
+    html += tituloPlegable('Semestres', 'Semestres', 'filtro-titulo');
+    if (!plegadas.Semestres) {
+      html += '<div class="semestres">';
+      semestresDisponibles().forEach(function (s) {
+        html += '<button class="' + (vista.semestres[s] ? 'activa' : '') + '" onclick="alternarSemestre(\'' + s + '\')">' + s + '</button>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="semestres"><button onclick="limpiarAsignaturas()">Ninguna</button></div>' +
+      '';
+    var sinH = paralelosSinHorario().filter(function (p) { return deLasCarreras(pfCursoDesdeParalelo_(p)); });
+    // Propios primero (los que más horas les faltan arriba); los de prestación de servicio, plegados aparte.
+    var propios = sinH.filter(function (p) { return !esPrestacion(pfCursoDesdeParalelo_(p)); })
+      .sort(function (x, y) { return totalFaltante(y) - totalFaltante(x) || (x < y ? -1 : 1); });
+    var deServicio = sinH.filter(function (p) { return esPrestacion(pfCursoDesdeParalelo_(p)); });
+    var item = function (p) {
+      return '<button class="item sinhorario" onclick="iniciarAsignacion(\'' + p + '\')"><span><b>' + esc(textoParalelo(p)) + '</b> <small>' +
+        esc(nombreDe(pfCursoDesdeParalelo_(p))) + ' · ' + esc(textoSinHorario(p)) + '</small></span></button>';
+    };
+    if (propios.length) {
+      html += tituloPlegable('Sin horario', 'Sin horario (' + propios.length + ')');
+      if (!plegadas['Sin horario']) propios.forEach(function (p) { html += item(p); });
+    }
+    // Con clases, pero con menos horas de las que pide MALLAS (sin los de horas impares, que se revisan aparte).
+    var faltan = pfRevisarHoras_(catalogo, cfg.horasMallas || {}, []).filter(function (x) {
+      return !x.sinHorario && x.faltan && !x.impar && !esPrestacion(x.curso) && deLasCarreras(x.curso);
+    });
+    if (faltan.length) {
+      html += tituloPlegable('Les faltan horas', 'Les faltan horas (' + faltan.length + ')');
+      if (!plegadas['Les faltan horas']) faltan.forEach(function (x) {
+        html += '<button class="item sinhorario" onclick="iniciarAsignacion(\'' + x.paralelo + '\')"><span><b>' + esc(textoParalelo(x.paralelo)) + '</b> <small>' +
+          esc(nombreDe(x.curso)) + ' · falta ' + esc(textoFaltantes(horasFaltantes(x.paralelo))) + '</small></span></button>';
+      });
+    }
+    if (deServicio.length) {
+      if (!('Prestación sin horario' in plegadas) && !verPrestacionSinHorario) plegadas['Prestación sin horario'] = true;   // empieza plegada
+      verPrestacionSinHorario = true;
+      html += tituloPlegable('Prestación sin horario', 'Prestación sin horario (' + deServicio.length + ')');
+      if (!plegadas['Prestación sin horario']) {
+        html += '<div class="sub" style="margin-bottom:4px">Sus horarios los fija otra unidad; muchos aparecen porque CursosYProfes los numera distinto que la grilla.</div>';
+        deServicio.forEach(function (p) { html += item(p); });
+      }
+    }
+    var q = vista.buscar.trim().toLowerCase(), grupos = {};
+    asignaturasDelSemestre().forEach(function (a) {
+      if ((!deLasCarreras(a) || !delTipo(a)) && !vista.asignaturas[a]) return;   // la lista muestra las de las carreras y el tipo marcados
+      if (q && (a + ' ' + nombreDe(a)).toLowerCase().indexOf(q) === -1) return;
+      var s = semestreDe(a) || 'sin semestre';
+      (grupos[s] = grupos[s] || []).push(a);
+    });
+    Object.keys(grupos).sort(function (a, b) { return (Number(a) || 99) - (Number(b) || 99); }).forEach(function (s) {
+      var tit = s === 'sin semestre' ? 'Sin semestre' : 'Semestre ' + s;
+      html += tituloPlegable(tit, tit + ' (' + grupos[s].length + ')');
+      if (!plegadas[tit]) grupos[s].forEach(function (a) {
+        var n = (catalogo.cursoParalelos[a] || []).length;
+        var sinClases = !n;
+        html += '<label class="item"><input type="checkbox" ' + (vista.asignaturas[a] ? 'checked' : '') + ' onchange="alternarAsignatura(\'' + a + '\')">' +
+          '<span class="muestra" style="background:' + tono(a) + '"></span><span><b>' + esc(a) + '</b> <small>' + esc(nombreDe(a)) +
+          ' · ' + (sinClases ? 'sin clases en la simulación' : n + (n === 1 ? ' paralelo' : ' paralelos')) + ' · ' + esc(carrerasDe(a).join(', ')) + '</small></span></label>';
+      });
+    });
+  } else if (vista.pestana === 'salas') {
+    // Bloques ocupados por sala (sin la réplica 2-B: va con su sala real)
+    var usados = {}, a3 = solicitudesA3(), nA3 = Object.keys(a3).reduce(function (s, k) { return s + a3[k].length; }, 0);
+    catalogo.entradas.forEach(function (e) { (usados[e.columna] = usados[e.columna] || {})[e.bloque] = true; });
+    var nMarcS = Object.keys(vista.salas).length;
+    html += '<div class="sub" style="margin-bottom:6px">Marca una o varias: la semana muestra todas sus clases, de cualquier asignatura.</div>' +
+      '<button class="boton" style="width:100%;margin:2px 0 6px"' + (nMarcS ? '' : ' disabled') + ' onclick="ningunaSala()">Desmarcar todas' + (nMarcS ? ' (' + nMarcS + ')' : '') + '</button>';
+    html += '<label class="item"><input type="checkbox" ' + (vista.salas.A3 ? 'checked ' : '') + 'onchange="alternarSala(\'A3\')"><span><b>A3★</b> <small>sala especial que se pide · ' +
+      nA3 + (nA3 === 1 ? ' clase la pide' : ' clases la piden') + '</small></span></label>';
+    var grupos = { 'Génesis': [], 'Propias': [], 'PISCIS': [] };
+    catalogo.columnasDeSala.forEach(function (c) {
+      var s = salasInfo[c];
+      if (!s || (c in pfColumnasReplica_(grilla, cfg).replica)) return;
+      grupos[s.genesis ? 'Génesis' : s.pool ? 'PISCIS' : 'Propias'].push(c);
+    });
+    Object.keys(grupos).forEach(function (g) {
+      if (!grupos[g].length) return;
+      html += tituloPlegable('Salas ' + g, g + ' (' + grupos[g].length + ')');
+      if (plegadas['Salas ' + g]) return;
+      grupos[g].forEach(function (c) {
+        var s = salasInfo[c], n = Object.keys(usados[c] || {}).length;
+        html += '<label class="item"><input type="checkbox" ' + (vista.salas[c] ? 'checked ' : '') + 'onchange="alternarSala(' + c + ')"><span><b>' + esc(s.nombre) + '</b> <small>' +
+          (s.capacidad ? s.capacidad + ' · ' : '') + n + ' de 35 bloques ocupados</small></span></label>';
+      });
+    });
+  } else {
+    html += '<div class="sub" style="margin-bottom:6px">Marca uno o varios: la semana destaca sus clases (con su sigla) y raya los bloques donde no pueden: fuerte si no puede ninguno, suave si no pueden algunos.</div>';
+    var nMarc = profesoresElegidos().length;
+    var listaP = profesores(), nPl = listaP.filter(function (p) { return tipoProfesor(p.nombre) === 'PLANTA'; }).length, nAg = listaP.filter(function (p) { return tipoProfesor(p.nombre) === 'AGREGADO'; }).length;
+    html += '<div class="semestres"><button onclick="marcarTipoProfesores(\'PLANTA\')"' + (nPl ? '' : ' disabled') + '>Marcar planta (' + nPl + ')</button>' +
+      '<button onclick="marcarTipoProfesores(\'AGREGADO\')"' + (nAg ? '' : ' disabled') + '>Marcar agregados (' + nAg + ')</button></div>';
+    html += '<button class="boton" style="width:100%;margin:2px 0 4px"' + (nMarc ? '' : ' disabled') + ' onclick="ningunProfesor()">Desmarcar todos' + (nMarc ? ' (' + nMarc + ')' : '') + '</button>';
+    var lista = profesores();
+    if (!lista.length) html += '<div class="sub">Ninguna clase tiene profesor todavía (se toma de la columna Profesores de CursosYProfes).</div>';
+    lista.forEach(function (p) {
+      html += '<label class="item"><input type="checkbox" ' + (estaMarcado(p.nombre) ? 'checked' : '') +
+        ' data-n="' + esc(p.nombre) + '" onchange="elegirProfesor(this.dataset.n)"><span>' + esc(p.nombre) +
+        ' <small>' + p.n + (p.n === 1 ? ' clase' : ' clases') + (p.sigla ? ' · ' + esc(p.sigla) : ' · sin sigla: disponible siempre') +
+        (tipoProfesor(p.nombre) ? ' · ' + tipoProfesor(p.nombre).toLowerCase() : '') + '</small></span></label>';
+    });
+  }
+  $('lateral').innerHTML = html + '</div>';
+}
+
+/**
+ * Choques de malla: en un bloque, clases de asignaturas distintas del mismo semestre y de
+ * una misma carrera. No depende de los alumnos: aunque la simulación los mande a otro
+ * paralelo (y no haya choque de alumnos), quien va al día con la malla no puede tomar ambos.
+ * Devuelve [{ a, b, semestre, carreras }] con a y b paralelos.
+ */
+function choquesDeMalla(entradas) {
+  var out = [], vistos = {};
+  for (var i = 0; i < entradas.length; i++) {
+    for (var j = i + 1; j < entradas.length; j++) {
+      var a = entradas[i].paralelo, b = entradas[j].paralelo, ca = pfCursoDesdeParalelo_(a), cb = pfCursoDesdeParalelo_(b);
+      if (ca === cb) continue;
+      var sa = semestreDe(ca), sb = semestreDe(cb);
+      if (!sa || sa !== sb) continue;
+      var comunes = carrerasDe(ca).filter(function (c) { return c !== SIN_CARRERA && carrerasDe(cb).indexOf(c) !== -1; });
+      if (!comunes.length) continue;
+      var k = [a, b].sort().join('|');
+      if (vistos[k]) continue;
+      vistos[k] = true;
+      // Sin alternativa: una de las dos tiene un solo paralelo, así que el otro paralelo queda fuera de alcance.
+      var sinAlt = (catalogo.cursoParalelos[ca] || []).length === 1 || (catalogo.cursoParalelos[cb] || []).length === 1;
+      out.push({ a: a < b ? a : b, b: a < b ? b : a, semestre: sa, carreras: comunes, sinAlternativa: sinAlt });
+    }
+  }
+  return out;
+}
+// ---- cursos de la grilla que no están en la planilla (fuera de la simulación) ----
+var verFuera = false, marcadosFuera = {};
+/** Agrupados por texto de la celda: { clave: { texto, motivo, celdas: [{ fila, columna, bloque }] } } */
+function fueraDePlanilla() {
+  var grupos = {};
+  (catalogo.excluidas || []).forEach(function (e) {
+    var t = pfTexto_((grilla[e.fila] || [])[e.columna]);
+    if (!t) return;
+    var g = grupos[t] || (grupos[t] = { texto: t, motivo: e.motivo, curso: e.curso, celdas: [] });
+    g.celdas.push({ fila: e.fila, columna: e.columna, bloque: e.bloque });
+  });
+  return grupos;
+}
+function tipoFuera(g) {
+  if (g.motivo === 'paralelo') return /-XX$/.test(g.texto) || esPrestacion(g.curso) ? 'Servicio con otra numeración que CursosYProfes' :
+    (/^OII/.test(g.texto) ? 'Optativos' : 'Paralelos que no están en CursosYProfes');
+  return /^RESERV|PEDIDA/i.test(g.texto) ? 'Reservas y textos sueltos' : 'Asignaturas que no están en ' + (cfg.hojaAsignaturasUsada || 'Asignaturas');
+}
+function htmlFueraDePlanilla() {
+  var grupos = fueraDePlanilla(), claves = Object.keys(grupos);
+  if (!claves.length) return '';
+  var n = Object.keys(marcadosFuera).filter(function (k) { return grupos[k]; }).length;
+  var html = '<h3>En HorariosYSalas pero no en la planilla (' + claves.length + ')</h3>' +
+    '<div class="sub">Quedan fuera de la simulación. Marca los que quieras borrar: se eliminan de la grilla al guardar. ' +
+    '<button class="enlace" onclick="verFuera=!verFuera; pintarDetalle()">' + (verFuera ? 'ocultar' : 'ver') + '</button></div>';
+  if (!verFuera) return html;
+  var porTipo = {};
+  claves.sort().forEach(function (k) { var t = tipoFuera(grupos[k]); (porTipo[t] = porTipo[t] || []).push(k); });
+  ['Paralelos que no están en CursosYProfes', 'Servicio con otra numeración que CursosYProfes', 'Optativos',
+   'Asignaturas que no están en ' + (cfg.hojaAsignaturasUsada || 'Asignaturas'), 'Reservas y textos sueltos'].forEach(function (t) {
+    if (!porTipo[t]) return;
+    html += '<div class="grupo" style="margin-top:8px">' + esc(t) + ' (' + porTipo[t].length + ') · <button class="enlace" onclick="marcarFuera(\'' +
+      esc(t).split("'").join("\\'") + '\', true)">marcar todos</button></div>';
+    porTipo[t].forEach(function (k) {
+      var g = grupos[k], bl = g.celdas.map(function (c) { return pfEtiquetaBloque_(c.bloque); }).filter(function (x, i, l) { return l.indexOf(x) === i; });
+      html += '<label class="item"><input type="checkbox" ' + (marcadosFuera[k] ? 'checked ' : '') + 'data-k="' + esc(k) + '" onchange="alternarFuera(this.dataset.k)">' +
+        '<span><b>' + esc(k) + '</b> <small>' + (nombreDe(g.curso) ? esc(nombreDe(g.curso)) + ' · ' : '') + bl.join(', ') + '</small></span></label>';
+    });
+  });
+  html += '<div style="margin:8px 0"><button class="boton"' + (n ? '' : ' disabled') + ' onclick="eliminarFuera()">Eliminar ' + (n ? 'los ' + n + ' marcados' : 'los marcados') + '</button></div>';
+  return html;
+}
+function alternarFuera(k) { if (marcadosFuera[k]) delete marcadosFuera[k]; else marcadosFuera[k] = true; pintarDetalle(); }
+function marcarFuera(tipo, si) {
+  var grupos = fueraDePlanilla();
+  Object.keys(grupos).forEach(function (k) { if (tipoFuera(grupos[k]) === tipo) { if (si) marcadosFuera[k] = true; else delete marcadosFuera[k]; } });
+  pintarDetalle();
+}
+/** Los saca de la grilla de la app (cambio pendiente): no estaban en la simulación, así que la fotografía no cambia. */
+function eliminarFuera() {
+  var grupos = fueraDePlanilla(), ks = Object.keys(marcadosFuera).filter(function (k) { return grupos[k]; });
+  if (!ks.length) return;
+  var celdas = [];
+  ks.forEach(function (k) { grupos[k].celdas.forEach(function (c) { celdas.push(c); }); });
+  var undo = { nPendientes: 1, celdas: celdas.map(function (c) { return { fila: c.fila, columna: c.columna, valores: grilla[c.fila].slice(c.columna, c.columna + 5) }; }), estado: ctx.estado };
+  celdas.forEach(function (c) { [0, 1, 2, 4].forEach(function (o) { grilla[c.fila][c.columna + o] = ''; }); });
+  pendientes.push({ tipo: 'eliminarVarios', verificado: null,
+                    celdas: celdas.map(function (c) { return { fila: c.fila + 1, columna: c.columna + 1, paralelo: pfTexto_(undo.celdas.filter(function (u) { return u.fila === c.fila && u.columna === c.columna; })[0].valores[0]) }; }),
+                    limpiar: celdas.map(function (c) { return [c.fila + 1, c.columna + 1]; }),
+                    texto: 'Se eliminan de la grilla ' + ks.length + (ks.length === 1 ? ' curso' : ' cursos') + ' que no están en la planilla (' +
+                      ks.slice(0, 4).join(', ') + (ks.length > 4 ? '…' : '') + ')' });
+  pilaDeshacer.push(undo);
+  marcadosFuera = {};
+  reconstruir();
+  pintarTodo();
+  avisoDetalle(pendientes[pendientes.length - 1].texto + '. Se borran de HorariosYSalas al guardar.');
+}
+
+/** Todos los choques de malla del horario, agrupados por par de paralelos con sus bloques. */
+var verMallaConAlternativa = false;
+function choquesDeMallaTodos() {
+  var porPar = {};
+  for (var id = 0; id < 35; id++) {
+    choquesDeMalla(catalogo.entradas.filter(function (e) { return e.bloque === id && !e.replica; })).forEach(function (x) {
+      var k = x.a + '|' + x.b;
+      (porPar[k] = porPar[k] || { a: x.a, b: x.b, semestre: x.semestre, carreras: x.carreras, sinAlternativa: x.sinAlternativa, bloques: [] }).bloques.push(id);
+    });
+  }
+  var cars = Object.keys(vista.carreras);
+  return Object.keys(porPar).map(function (k) { return porPar[k]; })
+    .filter(function (x) { return !cars.length || x.carreras.some(function (c) { return vista.carreras[c]; }); })
+    .sort(function (a, b) { return (b.sinAlternativa - a.sinAlternativa) || (Number(a.semestre) - Number(b.semestre)) || (a.a < b.a ? -1 : 1); });
+}
+function htmlChoquesDeMalla() {
+  var lista = choquesDeMallaTodos();
+  if (!lista.length) return '';
+  var graves = lista.filter(function (x) { return x.sinAlternativa; }), leves = lista.filter(function (x) { return !x.sinAlternativa; });
+  var fila = function (x) {
+    var ca = pfCursoDesdeParalelo_(x.a), cb = pfCursoDesdeParalelo_(x.b), extra;
+    if (x.sinAlternativa) {
+      var unico = (catalogo.cursoParalelos[ca] || []).length === 1 ? ca : cb;
+      extra = esc(unico) + ' tiene un solo paralelo';
+    } else {
+      var comb = pfCombinaciones_(catalogo, [ca, cb]);
+      extra = fmt(comb.sinChoque) + ' de ' + fmt(comb.total) + ' combinaciones no chocan';
+    }
+    return '<tr><td>' + enlaceClase(x.a, x.bloques[0]) + ' y ' + enlaceClase(x.b, x.bloques[0]) +
+      '<div class="sub">semestre ' + esc(x.semestre) + ' de ' + esc(x.carreras.join(', ')) + ' · ' + x.bloques.map(pfEtiquetaBloque_).join(', ') + ' · ' + extra + '</div></td></tr>';
+  };
+  var html = '<h3>Asignaturas del mismo semestre que coinciden (' + (graves.length ? '<span class="peor">' + graves.length + ' sin alternativa</span>, ' : '') +
+    leves.length + ' con alternativa)</h3>';
+  if (graves.length) {
+    html += '<div class="aviso"><b>⚠ ' + graves.length + (graves.length === 1 ? ' sin alternativa' : ' sin alternativa') + ':</b> quien va al día con la malla no puede tomar las dos.</div>' +
+      '<table class="datos">' + graves.map(fila).join('') + '</table>';
+  }
+  if (leves.length) {
+    html += '<div class="sub" style="margin-top:6px">' + leves.length + (leves.length === 1 ? ' coincidencia' : ' coincidencias') +
+      ' con alternativa (el alumno puede elegir otros paralelos) · <button class="enlace" onclick="verMallaConAlternativa=!verMallaConAlternativa; pintarDetalle()">' +
+      (verMallaConAlternativa ? 'ocultar' : 'ver') + '</button></div>';
+    if (verMallaConAlternativa) html += '<table class="datos">' + leves.map(fila).join('') + '</table>';
+  }
+  return html;
+}
+
+/** Qué hace la simulación con quienes llevan las dos asignaturas de un choque de malla. */
+function textoChoqueMalla(x) {
+  var ca = pfCursoDesdeParalelo_(x.a), cb = pfCursoDesdeParalelo_(x.b), ambos = 0, enEstos = 0;
+  ctx.fotografia.forEach(function (l) {
+    var pa = null, pb = null;
+    (l || []).forEach(function (p) { var c = pfCursoDesdeParalelo_(p); if (c === ca) pa = p; if (c === cb) pb = p; });
+    if (pa && pb) { ambos++; if (pa === x.a && pb === x.b) enEstos++; }
+  });
+  var t = esc(x.a) + ' y ' + esc(x.b) + ' son del semestre ' + esc(x.semestre) + ' de ' + esc(x.carreras.join(', ')) + ' y coinciden. ';
+  if (x.sinAlternativa) {
+    var unico = (catalogo.cursoParalelos[ca] || []).length === 1 ? ca : cb, otro = unico === ca ? x.b : x.a;
+    t += '<b>' + esc(unico) + ' tiene un solo paralelo: quien va al día con la malla no puede tomar ' + esc(otro) + '.</b> ';
+  } else {
+    var comb = pfCombinaciones_(catalogo, [ca, cb]);
+    t += 'Hay alternativa: ' + fmt(comb.sinChoque) + ' de ' + fmt(comb.total) + ' combinaciones de paralelos no chocan. ';
+  }
+  if (!ambos) return t + 'En la simulación nadie lleva ambas asignaturas este semestre.';
+  return t + fmt(ambos / R()) + ' alumnos llevan ambas asignaturas: ' + (enEstos
+    ? '<b class="peor">' + fmt(enEstos / R()) + ' quedan en estos dos paralelos, con choque.</b>'
+    : 'la simulación los pone en otros paralelos, así que no chocan.');
+}
+
+/** Alumnos que tienen a la vez dos o más de los paralelos de la lista (choques dentro del sinóptico). */
+function chocanEntre(paralelos) {
+  if (paralelos.length < 2) return 0;
+  var cuenta = {}, n = 0;
+  paralelos.forEach(function (p) { (ctx.indice[p] || []).forEach(function (a) { cuenta[a] = (cuenta[a] || 0) + 1; }); });
+  for (var a in cuenta) if (cuenta[a] > 1) n++;
+  return n;
+}
+
+function descripcionVista(n) {
+  var sems = Object.keys(vista.semestres).sort(function (a, b) { return Number(a) - Number(b); });
+  var cars = carrerasDisponibles().filter(function (c) { return vista.carreras[c]; });
+  var partes = [];
+  if (cars.length) partes.push(cars.join(', '));
+  if (vista.tipos.PRESTACION && !vista.tipos.PROPIA) partes.push('prestación');
+  if (vista.tipos.PROPIA && !vista.tipos.PRESTACION) partes.push('propias');
+  if (vista.tipos.OTRAS) partes.push('a otras escuelas');
+  if (sems.length) partes.push((sems.length === 1 ? 'semestre ' : 'semestres ') + sems.join(', '));
+  if (!n) return 'Ninguna asignatura elegida';
+  return (partes.length ? partes.join(' · ') + ' · ' : '') + n + (n === 1 ? ' asignatura' : ' asignaturas');
+}
+
+/**
+ * Alumnos de las asignaturas marcadas (los que llevan alguna, en cualquier paralelo) que ya
+ * tienen alguna clase en cada bloque, de cualquier asignatura. Por semestre (÷ réplicas).
+ * { total, porBloque: { id: n } }; se guarda hasta que cambien las marcadas o el horario.
+ */
+function alumnosConClase() {
+  var as = Object.keys(vista.asignaturas).sort().join(','), clave = as + '|' + (ctx && ctx.estado ? ctx.estado.version || '' : '') + '|' + pendientes.length + '|' + catalogo.paralelos.length;
+  if (alumnosConClase.clave === clave && alumnosConClase.foto === ctx.fotografia) return alumnosConClase.res;
+  var suyos = {};
+  Object.keys(vista.asignaturas).forEach(function (cur) {
+    (catalogo.cursoParalelos[cur] || []).forEach(function (p) { (ctx.indice[p] || []).forEach(function (a) { suyos[a] = true; }); });
+  });
+  var ids = Object.keys(suyos), porBloque = {};
+  ids.forEach(function (a) {
+    var vistos = {};
+    pfBloquesDeAlumno_(ctx.fotografia[a], catalogo.bloquesPorParalelo).forEach(function (b) { if (!vistos[b]) { vistos[b] = true; porBloque[b] = (porBloque[b] || 0) + 1; } });
+  });
+  var res = { total: ids.length / R(), porBloque: {} };
+  Object.keys(porBloque).forEach(function (b) { res.porBloque[b] = porBloque[b] / R(); });
+  alumnosConClase.clave = clave; alumnosConClase.foto = ctx.fotografia; alumnosConClase.res = res;
+  return res;
+}
+
+/** Las clases que se ven en la semana, por bloque (asignaturas, profesores o combinación marcados). */
+function clasesVisibles() {
+  var porBloque = {};
+  catalogo.entradas.forEach(function (e) {
+    var cur = pfCursoDesdeParalelo_(e.paralelo);
+    var mostrar = vista.asignaturas[cur] || esDelProfesor(e) || esDeSalaMarcada(e) || (mov && e.paralelo === mov.paralelo) || (asig && e.paralelo === asig.id);
+    if (vista.combinacion && !mov && !vista.combinacion.paralelos[e.paralelo] && !esDelProfesor(e)) mostrar = false;
+    if (mostrar) (porBloque[e.bloque] = porBloque[e.bloque] || []).push(e);
+  });
+  return porBloque;
+}
+
+/** La semana visible como tabla: encabezado (bloque y días) y una fila por bloque, cada celda con sus clases (una por línea). */
+function semanaComoTabla() {
+  var porBloque = clasesVisibles(), filas = [];
+  for (var b = 0; b < 7; b++) {
+    var fila = [PF_BLOQUES_TEXTO[b] + ' · ' + HORAS[b]];
+    for (var d = 0; d < 5; d++) {
+      var es = (porBloque[d * 7 + b] || []).filter(function (e) { return !e.replica; }).sort(function (x, y) { return x.paralelo < y.paralelo ? -1 : 1; });
+      fila.push(es.map(function (e) {
+        var sig = siglasDeLaClase(e);
+        return e.paralelo + ' ' + (PF_NOMBRE_ACTIVIDAD[e.actividad] || e.actividad || '').toLowerCase() + ' · ' + salaParaTexto(e) + (sig ? ' · ' + sig : '');
+      }).join('\n'));
+    }
+    filas.push(fila);
+  }
+  return { encabezado: ['Bloque'].concat(DIAS), filas: filas };
+}
+function copiarSemana() {
+  var t = semanaComoTabla(), td = 'style="border:1px solid #999;padding:3px 6px;vertical-align:top;font-size:12px;' + TEXTO_EXCEL + '"';
+  var html = '<table style="border-collapse:collapse">' +
+    '<tr>' + t.encabezado.map(function (h) { return '<th ' + td.replace('"border', '"background:#e8eef8;border') + '>' + esc(h) + '</th>'; }).join('') + '</tr>' +
+    t.filas.map(function (f) { return '<tr>' + f.map(function (x) { return '<td ' + td + '>' + esc(x).split('\n').join('<br>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  var caja = document.createElement('div');
+  caja.style.position = 'fixed'; caja.style.left = '-9999px'; caja.innerHTML = html;
+  document.body.appendChild(caja);
+  var rango = document.createRange(); rango.selectNodeContents(caja);
+  var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rango);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  sel.removeAllRanges(); caja.remove();
+  var n = t.filas.reduce(function (s, f) { return s + f.slice(1).filter(Boolean).reduce(function (k, x) { return k + x.split('\n').length; }, 0); }, 0);
+  $('detalle').insertAdjacentHTML('afterbegin', '<div class="aviso" id="avisoSemana">' + (ok ? 'Semana copiada (' + n + ' clases): pégala en el correo, en Word o en una planilla.'
+    : 'No se pudo copiar sola.') + ' <button class="enlace" onclick="semanaAPlanilla()">Crear hoja en la planilla</button></div>');
+}
+function semanaAPlanilla() {
+  var t = semanaComoTabla();
+  google.script.run.withSuccessHandler(function (r) {
+    var av = $('avisoSemana');
+    var txt = r.error ? esc(r.error) : esc(r.mensaje) + ' <a href="' + esc(r.url) + '" target="_blank">Abrir la hoja</a>; desde ahí, Archivo &gt; Descargar.';
+    if (av) av.innerHTML = txt; else $('detalle').insertAdjacentHTML('afterbegin', '<div class="aviso">' + txt + '</div>');
+  }).withFailureHandler(function (e) { alertaDetalle('No se pudo escribir la hoja: ' + (e && e.message ? e.message : e)); })
+    .pfExportarTablaApp([{ encabezado: t.encabezado, filas: t.filas }]);
+}
+
+function pintarGrilla() {
+  var protegidos = pfIdsBloques_(cfg.bloquesProtegidos);
+  var porBloque = clasesVisibles();
+  var efectos = {}, maxAbs = 0;
+  if (mov && mov.sugerencias) {
+    mov.sugerencias.forEach(function (s) { efectos[s.idHasta] = s; maxAbs = Math.max(maxAbs, Math.abs(s.deltaAlumnosConChoque)); });
+  }
+  var html = '<table class="semana' + (mov ? ' moviendo' : '') + '"><tr><th class="hora"></th>';
+  DIAS.forEach(function (d) { html += '<th>' + d + '</th>'; });
+  html += '</tr>';
+  for (var b = 0; b < 7; b++) {
+    html += '<tr><td class="hora"><b>' + PF_BLOQUES_TEXTO[b] + '</b>' + HORAS[b] + '</td>';
+    for (var d = 0; d < 5; d++) {
+      var id = d * 7 + b, clases = [];
+      var entradas = (porBloque[id] || []).sort(function (x, y) { return x.paralelo < y.paralelo ? -1 : 1; });
+      var cls = ['bloque'];
+      var elegidos = profesoresElegidos();
+      var noPueden = elegidos.filter(function (n) { return pfPuedeEnBloque_(recursos, n, id) === false; });
+      if (noPueden.length && noPueden.length === elegidos.length) cls.push('no-puede');
+      else if (noPueden.length) cls.push('no-pueden-algunos');
+      if (protegidos[id]) cls.push('protegida');
+      if (mov && id === mov.idBloque) cls.push('origen');
+      if (mov && mov.destino === id) cls.push('elegido');
+      if (!mov && bloqueVisto === id) cls.push('elegido');
+      var enMov = mov && mov.sugerencias;
+      var conReplica = {}, mapaRep = pfColumnasReplica_(grilla, cfg).replica;
+      // La réplica se anota junto a SU sala real (no junto a otras salas del mismo curso en el bloque).
+      entradas.forEach(function (e) { if (e.replica) conReplica[e.paralelo + '|' + mapaRep[e.columna]] = (salasInfo[e.columna] || {}).nombre || e.sala; });
+      entradas = entradas.filter(function (e) { return !e.replica; });
+      entradas.forEach(function (e) {
+        var esLaMovida = mov && e.paralelo === mov.paralelo && e.bloque === mov.idBloque && e.columna === mov.columna;
+        // Mientras se mueve una clase, las demás se ven compactas; las que comparten alumnos con ella, en rojo.
+        if (enMov && !esLaMovida) {
+          var curM = pfCursoDesdeParalelo_(e.paralelo), comun = (mov.comunes || {})[e.paralelo] || 0, profM = siglasDeLaClase(e);
+          clases.push('<button class="clase mini' + (comun ? ' comparte' : '') + (profM ? ' del-profe' : '') + '" style="background:' + tono(curM) + '" title="' +
+            esc(e.paralelo + ' · ' + nombreDe(curM)) + (comun ? ' · ' + fmt(comun / R()) + ' alumnos en común con ' + esc(mov.paralelo) : '') +
+            '" onclick="event.stopPropagation(); elegirClase(\'' + e.paralelo + '\',' + e.bloque + ',' + e.columna + ')"><b>' + esc(e.paralelo) + '</b> ' +
+            esc((PF_NOMBRE_ACTIVIDAD[e.actividad] || e.actividad || '').slice(0, 3).toLowerCase()) +
+            (comun ? ' <span class="comun">⚠ ' + fmt(comun / R()) + '</span>' : '') + (profM ? ' <span class="sigla-profe">' + esc(profM) + '</span>' : '') + '</button>');
+          return;
+        }
+        var cur = pfCursoDesdeParalelo_(e.paralelo);
+        var r2 = conReplica[e.paralelo + '|' + e.columna];
+        var sala = salaVisible(e) + (r2 ? ' (+' + r2.replace('IBC ', '') + ')' : '');
+        var suProfe = siglasDeLaClase(e);
+        var c = 'clase' + (suProfe ? ' del-profe' : '') + (mov && e.paralelo === mov.paralelo && e.bloque === mov.idBloque && e.columna === mov.columna ? ' seleccionada' : '');
+        clases.push('<button class="' + c + '" style="background:' + tono(cur) + '" title="' + esc(nombreDe(cur)) +
+          '" onclick="event.stopPropagation(); elegirClase(\'' + e.paralelo + '\',' + e.bloque + ',' + e.columna + ')"><b>' + esc(e.paralelo) + '</b> ' +
+          esc((PF_NOMBRE_ACTIVIDAD[e.actividad] || e.actividad || '').slice(0, 3).toLowerCase()) + ' <span class="sala">' + esc(sala) + '</span>' +
+          (suProfe && elegidos.length > 1 ? ' <span class="sigla-profe">' + esc(suProfe) + '</span>' : '') + '</button>');
+      });
+      if (protegidos[id] && !mov) clases.push('<span class="rotulo-clave">clave protegida</span>');
+      if (noPueden.length && !mov && elegidos.length > 1) clases.push('<span class="no-pueden">no ' + (noPueden.length === 1 ? 'puede' : 'pueden') + ': ' + noPueden.map(siglaDe).map(esc).join(', ') + '</span>');
+      var deMalla = mov ? [] : choquesDeMalla(entradas);
+      var enMalla = {}, hayGrave = deMalla.some(function (x) { return x.sinAlternativa; });
+      deMalla.forEach(function (x) { if (x.sinAlternativa) { enMalla[x.a] = true; enMalla[x.b] = true; } });
+      if (deMalla.length) {
+        clases = clases.map(function (h) {
+          return h.replace(/<button class="clase([^"]*)"([^>]*)onclick="event.stopPropagation\(\); elegirClase\('([^']+)'/, function (m, cl, resto, par) {
+            return enMalla[par] ? '<button class="clase' + cl + ' de-malla"' + resto + 'onclick="event.stopPropagation(); elegirClase(\'' + par + '\'' : m;
+          });
+        });
+        clases.push('<span class="marca-malla' + (hayGrave ? '' : ' leve') + '" title="' + esc(deMalla.map(function (x) {
+          return x.a + ' y ' + x.b + ': semestre ' + x.semestre + ' de ' + x.carreras.join(', ') + (x.sinAlternativa ? ' (sin alternativa)' : ' (hay alternativa)'); }).join(' · ')) +
+          '">' + (hayGrave ? '⚠ mismo semestre' : 'mismo semestre') + '</span>');
+      }
+      var choque = chocanEntre(entradas.map(function (e) { return e.paralelo; }).filter(function (p, i, l) { return l.indexOf(p) === i; }));
+      var extra = '', estiloCelda = '';
+      if (mov && efectos[id]) {
+        var s = efectos[id], ver = mov.verificados[id];
+        // Verificado con simulación completa: la cifra y el color son los de la simulación.
+        var v = ver ? ver.delta : s.deltaAlumnosConChoque / R();
+        var t = maxAbs ? Math.min(1, Math.abs(v * R()) / maxAbs) : 0;
+        var color = v < -0.05 ? 'rgba(47,125,81,' + (0.08 + 0.30 * t) + ')' : (v > 0.05 ? 'rgba(180,64,47,' + (0.08 + 0.30 * t) + ')' : 'rgba(29,43,69,.05)');
+        // Con un impedimento (clave protegida, profesor) no es una buena opción por mucho que mejore: va rayado.
+        if ((s.conflictos || []).length) color = 'repeating-linear-gradient(135deg, rgba(183,128,27,.10) 0 6px, rgba(183,128,27,.22) 6px 7px)';
+        // El efecto va dentro del bloque, como contenido normal: el bloque crece si hace falta.
+        extra = '<div class="efecto"><span class="delta ' + (v < -0.05 ? 'mejor' : v > 0.05 ? 'peor' : '') + '">' + signo(v) +
+          (ver ? ' <span class="verificado" title="Simulación completa: todos los alumnos repartidos de nuevo">✓</span>' : '') + '</span>' +
+          '<span class="linea">alumnos con choque' + (ver ? ' · simulado (estimación ' + signo(s.deltaAlumnosConChoque / R()) + ')' : ' · estimación') + '</span>' +
+          // Las ventanas solo se muestran simuladas: la estimación no las calcula bien.
+          (ver ? lineaDesbalance(ver) : '') +
+          '<span class="linea">' + (ver ? signo2(ver.deltaVentanas) + ' ventanas por alumno · ' : '') + mov.libres[id] + ' salas' +
+          (mov.libresGenesis[id] ? ' · <b class="genesis">' + mov.libresGenesis[id] + ' Génesis</b>' : ' · sin Génesis') + '</span>' +
+          (ver ? '' : lineaReubicacion(s)) +
+          (s.conflictos || []).map(etiquetaConflicto).join('') + '</div>';
+        estiloCelda = ' style="background:' + color + '"';
+      } else if (mov && id !== mov.idBloque) {
+        extra = '<div class="efecto"><span class="linea">ya tiene clase aquí</span></div>';
+      }
+      var a3b = (solicitudesA3()[id] || []);
+      if (a3b.length > 1 && !mov) clases.push('<span class="marca-malla" title="' + esc(a3b.map(function (x) { return x.paralelo; }).join(', ')) + '">⚠ A3 pedida ' + a3b.length + ' veces</span>');
+      if (vista.verOcupados && !mov && !asig && Object.keys(vista.asignaturas).length) {
+        var oc = alumnosConClase(), nOc = oc.porBloque[id] || 0, pct = oc.total ? nOc / oc.total : 0;
+        clases.push('<span class="ocupados" title="Alumnos de las asignaturas marcadas que ya tienen alguna clase (de cualquier asignatura) en este bloque">👥 ' +
+          fmt(nOc) + ' de ' + fmt(oc.total) + ' con clase (' + Math.round(pct * 100) + '%)</span>');
+        estiloCelda = ' style="background:rgba(29,43,69,' + (0.03 + pct * 0.32).toFixed(3) + ')"';
+      }
+      if (vista.verGenesis && !mov) {
+        var fG = pfFilaDeBloque_(grilla, id);
+        var nG = fG < 0 ? 0 : pfSalasLibres_(grilla, fG, -1, null, cfg).filter(function (x) { return x.genesis; }).length;
+        clases.push('<span class="libres-genesis' + (nG ? '' : ' ninguna') + '">' + (nG ? nG + ' Génesis libre' + (nG === 1 ? '' : 's') : 'sin Génesis libre') + '</span>');
+      }
+      if (asig) {
+        var ya = (catalogo.bloquesPorParalelo[asig.id] || []).indexOf(id) !== -1;
+        var verA = (asig.verificados[claveAsig()] || {})[id];
+        var fA = pfFilaDeBloque_(grilla, id), libresA = fA < 0 ? [] : pfSalasLibres_(grilla, fA, -1, null, cfg);
+        var nGA = libresA.filter(function (x) { return x.genesis; }).length;
+        var confA = ya ? [] : conflictosProfesorAsig(id);
+        if (confA.some(function (c) { return c.indexOf('no está disponible') >= 0; })) cls.push('no-puede');
+        if (ya) extra = '<div class="efecto"><span class="linea">ya tiene clase de ' + esc(asig.texto) + '</span></div>';
+        else if (!libresA.length) extra = '<div class="efecto"><span class="linea alerta">sin salas libres</span></div>';
+        else {
+          var vA = verA ? verA.delta : null;
+          extra = '<div class="efecto">' + (verA
+            ? '<span class="delta ' + (vA < -0.05 ? 'mejor' : vA > 0.05 ? 'peor' : '') + '">' + signo(vA) + ' <span class="verificado">✓</span></span>' +
+              '<span class="linea">alumnos con choque · simulado</span>' + lineaDesbalance(verA) +
+              '<span class="linea">' + signo2(verA.deltaVentanas) + ' ventanas por alumno</span>'
+            : (asig.existente && (ctx.indice[asig.id] || []).length
+                ? (function () { var est = estimarAgregar(id); return '<span class="delta ' + (est > 0.05 ? 'peor' : '') + '">' + signo(est) + '</span>' +
+                    '<span class="linea">alumnos con choque · estimación</span>'; })()
+                : '<span class="linea">pincha para simular</span>')) +
+            '<span class="linea">' + libresA.length + ' salas · ' + (nGA ? '<b class="genesis">' + nGA + ' Génesis</b>' : 'sin Génesis') + '</span>' +
+            (protegidos[id] ? '<span class="etiqueta clave">clave protegida</span>' : '') + confA.map(etiquetaConflicto).join('') + '</div>';
+          if (verA) estiloCelda = ' style="background:' + (vA < -0.05 ? 'rgba(47,125,81,.22)' : vA > 0.05 ? 'rgba(180,64,47,.18)' : 'rgba(29,43,69,.05)') + '"';
+          else if (asig.existente && (ctx.indice[asig.id] || []).length) { var e2 = estimarAgregar(id); if (e2 > 0.05) estiloCelda = ' style="background:rgba(180,64,47,' + Math.min(0.4, 0.08 + e2 / 40) + ')"'; else estiloCelda = ' style="background:rgba(47,125,81,.10)"'; }
+        }
+        if (asig.destino === id) cls.push('elegido');
+      }
+      html += '<td class="' + cls.join(' ') + '"' + estiloCelda + ' onclick="' + (asig ? 'tocarBloqueAsig' : 'tocarBloque') + '(' + id + ')">' + clases.join('') +
+        (choque && !mov ? '<span class="choque" title="alumnos con choque entre las asignaturas elegidas">⚠ ' + fmt(choque / R()) + '</span>' : '') + extra + '</td>';
+    }
+    html += '</tr>';
+  }
+  $('grilla').innerHTML = html + '</table>';
+  var n = Object.keys(vista.asignaturas).length;
+  $('barra').innerHTML = asig
+    ? (function () {
+        var f = horasFaltantes(asig.id), tipos = PF_TIPOS_HORAS.filter(function (t) { return f[t] || t === asig.tipo; });
+        if (tipos.indexOf(asig.tipo) === -1) tipos.push(asig.tipo);
+        var k = claveAsig(), n = Object.keys(asig.verificados[k] || {}).length, t = bloquesPosiblesAsig().length;
+        return '<span class="modo">Agregar clases a ' + esc(asig.texto) + '</span>' +
+          '<span class="ayuda">Falta según MALLAS: ' + esc(textoFaltantes(f)) + '. Agregar: </span>' +
+          '<select onchange="elegirTipoAsig(this.value)">' + ['CATEDRA', 'AYUDANTIA', 'TALLER', 'LABORATORIO'].map(function (x) {
+            return '<option value="' + x + '"' + (x === asig.tipo ? ' selected' : '') + '>' + PF_NOMBRE_ACTIVIDAD[x] + (f[x] ? ' (faltan ' + f[x] + ' h)' : '') + '</option>'; }).join('') + '</select>' +
+          (asig.verificando ? '<span class="modo">Simulando ' + n + ' de ' + t + '…</span>'
+            : (n >= t ? '<span class="ayuda">' + t + ' de ' + t + ' simulados</span>' : '<button class="boton" onclick="verificarTodosAsig()">Simular todos los bloques' + (n ? ' (' + n + ' de ' + t + ')' : '') + '</button>')) +
+          '<button class="boton" onclick="terminarAsignacion()">Terminar</button>';
+      })()
+    : mov
+    ? '<span class="modo">Moviendo ' + esc(mov.paralelo) + ' desde ' + pfEtiquetaBloque_(mov.idBloque) + '</span>' +
+      '<span class="ayuda">Cada bloque estima cómo cambian los alumnos con choque si la clase se mueve ahí; los marcados con ✓ ya se verificaron con una simulación completa.</span>' +
+      (mov.sugerencias ? (function () {
+        var n = Object.keys(mov.verificados).length, t = mov.sugerencias.length;
+        if (mov.verificandoTodos) return '<span class="modo">Verificando ' + n + ' de ' + t + '…</span>';
+        return n >= t ? '<span class="ayuda">' + t + ' de ' + t + ' verificados</span>'
+                      : '<button class="boton" onclick="verificarTodos()">Verificar todos los bloques' + (n ? ' (' + n + ' de ' + t + ' listos)' : '') + '</button>';
+      })() : '') +
+      '<button class="boton" onclick="soltarClase()">Terminar</button>'
+    : vista.combinacion
+    ? '<span class="modo">Combinación ' + (vista.combinacion.indice + 1) + ': ' + Object.keys(vista.combinacion.paralelos).length + ' paralelos · ' +
+      (vista.combinacion.choques ? vista.combinacion.choques + ' choques · ' : 'sin choques · ') + vista.combinacion.ventanas + ' ventanas</span>' +
+      '<button class="boton" onclick="quitarCombinacion()">Ver todos los paralelos</button>'
+    : '<span class="modo">' + descripcionVista(n) + (Object.keys(vista.salas).length ? ' · salas: ' + esc(Object.keys(vista.salas).map(function (k) { return k === 'A3' ? 'A3' : (salasInfo[k] || {}).nombre; }).join(', ')) +
+        ' <button class="enlace" style="font-size:12px" onclick="ningunaSala()">× quitar</button>' : '') + (profesoresElegidos().length ? ' · ' + esc(profesoresElegidos().length === 1 ? profesoresElegidos()[0] : profesoresElegidos().map(siglaDe).join(', ')) +
+        ' <button class="enlace" style="font-size:12px" onclick="ningunProfesor()">× quitar</button>' : '') + '</span>' +
+      '<span class="ayuda">Pincha una clase para ver qué pasaría si la mueves, o un bloque vacío para ver sus salas.</span>' +
+      '<button class="boton" style="padding:3px 8px;font-size:12px;white-space:nowrap" onclick="copiarSemana()">Copiar semana</button>' +
+      '<label class="ayuda" style="white-space:nowrap"><input type="checkbox" ' + (vista.verGenesis ? 'checked ' : '') + 'onchange="vista.verGenesis=this.checked; pintarGrilla()"> Génesis libres</label>' +
+      '<label class="ayuda" style="white-space:nowrap" title="Cuántos alumnos de las asignaturas marcadas ya tienen alguna clase en cada bloque"><input type="checkbox" ' +
+      (vista.verOcupados ? 'checked ' : '') + 'onchange="vista.verOcupados=this.checked; pintarGrilla()"> Alumnos con clase</label>';
+}
+
+// ======================================================================
+// Mover una clase
+// ======================================================================
+function elegirClase(paralelo, idBloque, columna) {
+  bloqueVisto = null;
+  asig = null;
+  var candidatas = catalogo.entradas.filter(function (e) { return e.paralelo === paralelo && e.bloque === idBloque && !e.replica; });
+  // Si el curso está en varias salas en ese bloque, la que se pinchó.
+  var entrada = candidatas.filter(function (e) { return e.columna === columna; })[0] || candidatas[0];
+  if (!entrada) return;
+  mov = { paralelo: paralelo, idBloque: idBloque, entrada: entrada, columna: entrada.columna, sugerencias: null, destino: null, previa: null, sala: null,
+          libres: {}, libresGenesis: {}, verificados: {}, verificandoTodos: false };
+  $('barra').innerHTML = '<span class="modo">Calculando qué pasaría al mover ' + esc(paralelo) + '…</span>';
+  pintarDetalle();
+  setTimeout(function () {
+    if (!mov || mov.paralelo !== paralelo) return;
+    // Alumnos en común con cada paralelo: los que chocarían si esta clase cae en su bloque.
+    var suyos = {};
+    (ctx.indice[paralelo] || []).forEach(function (a) { suyos[a] = true; });
+    mov.comunes = {};
+    catalogo.paralelos.forEach(function (q) {
+      if (q === paralelo) return;
+      var n = 0; (ctx.indice[q] || []).forEach(function (a) { if (suyos[a]) n++; });
+      if (n) mov.comunes[q] = n;
+    });
+    if (!pfEsExterno_(paralelo)) {
+      mov.sugerencias = pfSugerencias_(ctx.estado, ctx, paralelo, idBloque, 35, { reubicar: $('reubicar').checked });
+      var est = pfEstudiantesDeCelda_(grilla[entrada.fila], entrada.columna);
+      for (var id = 0; id < 35; id++) {
+        var f = pfFilaDeBloque_(grilla, id);
+        var libresId = f < 0 ? [] : pfSalasLibres_(grilla, f, -1, est, cfg);
+        mov.libres[id] = libresId.length;
+        mov.libresGenesis[id] = libresId.filter(function (x) { return x.genesis; }).length;
+      }
+    } else {
+      mov.sugerencias = [];
+    }
+    pintarGrilla();
+    pintarDetalle();
+  }, 20);
+}
+
+/**
+ * Si la cifra depende de reubicar alumnos en otros paralelos, se dice a cuántos y
+ * cuánto sería sin reubicar a nadie (con -0,8 puede esconderse un +20 que solo se
+ * evita moviendo a 27 alumnos).
+ */
+function lineaReubicacion(s) {
+  if (!s.reubicados || !$('reubicar').checked) return '';
+  var sin = s.deltaAlumnosConChoqueSinReubicar / R(), con = s.deltaAlumnosConChoque / R();
+  if (Math.abs(sin - con) < 0.05) return '';
+  return '<span class="linea' + (sin > 0 ? ' alerta' : '') + '" title="Sin reubicar a nadie serían ' + signo(sin) + ' alumnos con choque">reubica a ' +
+    fmt(s.reubicados / R()) + ' · sin eso ' + signo(sin) + '</span>';
+}
+
+/** Un impedimento como etiqueta corta; el texto completo queda al pasar el mouse y en el panel derecho. */
+function etiquetaConflicto(c) {
+  var corto, clase = 'alerta';
+  if (c.indexOf('protegida') >= 0) { corto = 'clave protegida'; clase = 'clave'; }
+  else if (c.indexOf('no está disponible') >= 0) corto = 'profesor no puede';
+  else if (c.indexOf('ya hace clases') >= 0) { var m = c.indexOf('('); corto = 'profesor ocupado' + (m >= 0 ? ' ' + c.slice(m) : ''); }
+  else corto = c;
+  return '<span class="etiqueta ' + clase + '" title="' + esc(c) + '">' + esc(corto) + '</span>';
+}
+
+// ======================================================================
+// Asignar bloques a un paralelo sin horario
+// ======================================================================
+function iniciarAsignacion(id) {
+  mov = null; bloqueVisto = null;
+  var cur = pfCursoDesdeParalelo_(id);
+  vista.asignaturas[cur] = true;
+  var f = horasFaltantes(id), tipos = Object.keys(f);
+  // Si ya tiene clases, el texto va como está escrito en la grilla ("INF1211-4").
+  var e = catalogo.entradas.filter(function (x) { return x.paralelo === id && !x.replica; })[0];
+  asig = { id: id, texto: e ? pfTexto_(grilla[e.fila][e.columna]) : textoParalelo(id), curso: cur, tipo: tipos[0] || 'CATEDRA',
+           existente: !!e, verificados: {}, verificando: false, destino: null, sala: null, opcionesSala: [], verificacion: null };
+  pintarTodo();
+}
+
+/**
+ * Estimación rápida para un paralelo que ya tiene alumnos: cuántos de ellos pasan a
+ * tener choque si se le agrega una clase en el bloque id (los demás no cambian).
+ */
+function estimarAgregar(id) {
+  var bpp = catalogo.bloquesPorParalelo, delta = 0;
+  (ctx.indice[asig.id] || []).forEach(function (a) {
+    var bl = pfBloquesDeAlumno_(ctx.fotografia[a], bpp);
+    var antes = pfChoques_(bl) > 0, despues = pfChoques_(bl.concat([id])) > 0;
+    if (despues && !antes) delta++;
+  });
+  return delta / R();
+}
+function terminarAsignacion() { asig = null; pintarTodo(); }
+/**
+ * Profesor(es) de la clase que se va a agregar: la columna Profesores de CursosYProfes
+ * (o de sus clases en la grilla), con la regla de cátedra y taller según el tipo elegido.
+ */
+function profesoresAsig() {
+  if (!asig) return [];
+  var e = catalogo.entradas.filter(function (x) { return x.paralelo === asig.id && x.actividad !== 'AYUDANTIA' && pfTexto_(x.profesor); })[0];
+  var texto = ((D.profesoresCursos || {})[asig.id]) || (e ? pfTexto_(e.profesor) : '');
+  if (!texto || asig.tipo === 'AYUDANTIA') return [];
+  var conTaller = !!(recursos.conTaller || {})[asig.id] || ((cfg.horasMallas || {})[asig.curso] || {}).TALLER > 0;
+  return pfProfesoresDeClase_(texto, asig.tipo, conTaller);
+}
+/** Impedimentos del profesor en un bloque: no disponible, o ya hace clases ahí (otro paralelo). */
+function conflictosProfesorAsig(id) {
+  var out = [];
+  profesoresAsig().forEach(function (n) {
+    if (pfPuedeEnBloque_(recursos, n, id) === false) out.push(n + ' no está disponible en ese bloque');
+    var otra = catalogo.entradas.filter(function (e) {
+      return e.bloque === id && !e.replica && e.paralelo !== asig.id && (e.profesores || []).some(function (x) { return pfNombreComparable_(x) === pfNombreComparable_(n); });
+    })[0];
+    if (otra) out.push(n + ' ya hace clases en ese bloque (' + otra.paralelo + ')');
+  });
+  return out;
+}
+
+function elegirTipoAsig(t) { if (asig) { asig.tipo = t; pintarGrilla(); pintarDetalle(); } }
+
+/** Grilla con la clase nueva puesta en el bloque id (en la sala elegida o la primera libre). */
+function grillaConClase(id, columna) {
+  var g = grilla.map(function (f) { return f.slice(); });
+  var fd = pfFilaDeBloque_(g, id);
+  if (columna == null) { var l = pfSalasLibres_(g, fd, -1, null, cfg); if (!l.length) return null; columna = l[0].columna; }
+  g[fd][columna - 1] = asig.texto; g[fd][columna] = asig.tipo;
+  return g;
+}
+function simularAgregar(id) {
+  var t0 = Date.now(), antes = simulacionActual();
+  var g = grillaConClase(id, (asig.destino === id && asig.sala) ? asig.sala.columna : null);
+  if (!g) return null;
+  var despues = simularCompleto(g);
+  return { antes: antes, despues: despues, delta: despues.alumnosConChoque - antes.alumnosConChoque,
+           deltaVentanas: despues.ventanasPorAlumno - antes.ventanasPorAlumno,
+           deltaDesbalance: despues.desbalance - antes.desbalance, segundos: (Date.now() - t0) / 1000 };
+}
+function bloquesPosiblesAsig() {
+  var ya = catalogo.bloquesPorParalelo[asig.id] || [], ids = [];
+  for (var id = 0; id < 35; id++) if (ya.indexOf(id) === -1 && pfSalasLibres_(grilla, pfFilaDeBloque_(grilla, id), -1, null, cfg).length) ids.push(id);
+  return ids;
+}
+function claveAsig() { return asig.id + '|' + asig.tipo + '|' + versionHorario; }
+function tocarBloqueAsig(id) {
+  var ya = catalogo.bloquesPorParalelo[asig.id] || [];
+  if (ya.indexOf(id) !== -1) return;
+  asig.destino = id;
+  asig.opcionesSala = pfSalasLibres_(grilla, pfFilaDeBloque_(grilla, id), -1, null, cfg);
+  asig.sala = asig.opcionesSala[0] || null;
+  var k = claveAsig();
+  asig.verificacion = (asig.verificados[k] || {})[id] || { calculando: true };
+  pintarGrilla(); pintarDetalle();
+  if (!asig.verificacion.calculando) return;
+  setTimeout(function () {
+    if (!asig || asig.destino !== id || claveAsig() !== k) return;
+    var v = simularAgregar(id);
+    (asig.verificados[k] = asig.verificados[k] || {})[id] = v;
+    if (asig.destino === id) asig.verificacion = v;
+    pintarGrilla(); pintarDetalle();
+  }, 30);
+}
+function elegirSalaAsig(k) { if (asig) { asig.sala = asig.opcionesSala[k]; pintarDetalle(); } }
+function verificarTodosAsig() {
+  if (!asig || asig.verificando) return;
+  var k = claveAsig(), ids = bloquesPosiblesAsig().filter(function (id) { return !((asig.verificados[k] || {})[id]); });
+  asig.verificando = true;
+  function siguiente() {
+    if (!asig || claveAsig() !== k) return;
+    if (!ids.length) { asig.verificando = false; pintarGrilla(); return; }
+    var id = ids.shift(), v = simularAgregar(id);
+    if (v) (asig.verificados[k] = asig.verificados[k] || {})[id] = v;
+    pintarGrilla();
+    setTimeout(siguiente, 0);
+  }
+  pintarGrilla(); setTimeout(siguiente, 20);
+}
+
+/** Agrega la clase en la app: la grilla cambia y la fotografía se regenera (sin guardar) para darle alumnos al paralelo. */
+function agregarClase() {
+  if (!asig || asig.destino == null || !asig.sala) return;
+  var fd = pfFilaDeBloque_(grilla, asig.destino), cd = asig.sala.columna - 1;
+  var undo = {
+    nPendientes: 2,
+    celdas: [{ fila: fd, columna: cd, valores: grilla[fd].slice(cd, cd + 5) }],
+    fotografia: ctx.fotografia.slice(), estado: ctx.estado, bloquesFoto: ctx.bloquesFoto
+  };
+  grilla[fd][cd] = asig.texto; grilla[fd][cd + 1] = asig.tipo;
+  pendientes.push({ tipo: 'agregar', paralelo: asig.texto, actividad: asig.tipo, destino: asig.destino, columnaDestino: asig.sala.columna,
+                    texto: asig.texto + ': ' + (PF_NOMBRE_ACTIVIDAD[asig.tipo] || asig.tipo).toLowerCase() + ' nueva en ' + pfEtiquetaBloque_(asig.destino) +
+                      ' (' + ((salasInfo[cd] || {}).nombre || asig.sala.nombre) + ')',
+                    verificado: asig.verificacion && asig.verificacion.delta != null ? asig.verificacion.delta : null });
+  reconstruir();
+  if (asig.existente) {
+    // Ya tenía clases: todos los alumnos se reparten de nuevo con el bloque nuevo.
+    repartirDeNuevo();
+    undo.nPendientes = 1;
+  } else {
+    // El paralelo nuevo necesita alumnos: se reparte de nuevo a todos, con los mismos parámetros.
+    var cfgGen = {}; for (var k in cfg) cfgGen[k] = cfg[k]; cfgGen.usarBusquedaLocal = ctx.busquedaLocal;
+    var res = pfConstruirFotografia_(pfCursosPorAlumno_(filasPrediccion(), catalogo, cfgGen), catalogo, cfgGen);
+    ctx.fotografia = res.fotografia;
+    ctx.estado = pfEstadoDesdeFotografia_(res.fotografia, catalogo.bloquesPorParalelo, cfg.ventanaIdeal);
+    ctx.bloquesFoto = {}; for (var p in catalogo.bloquesPorParalelo) ctx.bloquesFoto[p] = catalogo.bloquesPorParalelo[p].slice();
+    pendientes.push({ tipo: 'foto', codificada: pfCodificarFotografia_(res.fotografia), replicas: R(), busquedaLocal: ctx.busquedaLocal,
+                      texto: 'Fotografía regenerada para repartir alumnos a ' + asig.texto });
+    asig.existente = true;
+  }
+  reconstruir();
+  pilaDeshacer.push(undo);
+  var f = horasFaltantes(asig.id), tipos = Object.keys(f);
+  asig.destino = null; asig.sala = null; asig.verificacion = null; asig.verificados = {};
+  if (tipos.length) { if (!f[asig.tipo]) asig.tipo = tipos[0]; }
+  pintarTodo();
+  if (!tipos.length) avisoDetalle(asig.texto + ' ya tiene todas las horas que pide MALLAS.');
+}
+
+function soltarClase() { mov = null; pintarGrilla(); pintarDetalle(); }
+
+function tocarBloque(id) {
+  if (mov) {
+    if (mov.verificados[id]) mov.verificacion = mov.verificados[id];
+    var s = (mov.sugerencias || []).filter(function (x) { return x.idHasta === id; })[0];
+    if (!s) return;
+    mov.destino = id;
+    mov.sala = null;
+    mov.previa = pfResumenTrasMovimiento_(ctx, mov.paralelo, mov.idBloque, id, $('reubicar').checked);
+    var est = pfEstudiantesDeCelda_(grilla[mov.entrada.fila], mov.entrada.columna);
+    mov.opcionesSala = pfSalasLibres_(grilla, pfFilaDeBloque_(grilla, id), mov.entrada.columna, est, cfg);
+    mov.sala = mov.opcionesSala.length ? mov.opcionesSala[0] : null;
+    mov.verificacion = mov.verificados[id] || null;
+    pintarGrilla();
+    pintarDetalle();
+    verificarDestino();
+    return;
+  }
+  bloqueVisto = (bloqueVisto === id) ? null : id;
+  pintarGrilla();
+  pintarDetalle();
+}
+
+function elegirSala(k) { if (mov && mov.opcionesSala) { mov.sala = mov.opcionesSala[k]; pintarDetalle(); } }
+
+/**
+ * Mueve la clase de e (fila, columna) a (fd, cd) en la grilla g: curso, actividad,
+ * profesor y Est. (la columna Sala no se mueve). Su réplica (IBC 2-B) la acompaña
+ * si va a su sala real; si no, se quita. Igual que al guardar en la planilla.
+ */
+function moverEnGrilla(g, e, fd, cd, paralelo, formatos) {
+  var rep = pfColumnasReplica_(g, cfg);
+  var colReplica = (e.columna in rep.real) && pfNormalizarParalelo_(g[e.fila][rep.real[e.columna]]) === paralelo ? rep.real[e.columna] : -1;
+  function mover(f1, c1, f2, c2) {
+    var a3 = pfEsMarcaA3_(g[f1][c1 + 3]);
+    [0, 1, 2, 4].forEach(function (o) { g[f2][c2 + o] = g[f1][c1 + o]; g[f1][c1 + o] = ''; });
+    // la marca de sala A3 viaja con la clase; la celda de origen vuelve a mostrar su sala
+    if (a3) { g[f2][c2 + 3] = 'A3*'; g[f1][c1 + 3] = (salasInfo[c1] || {}).nombre || ''; }
+    if (formatos) formatos.push([f1 + 1, c1 + 1, f2 + 1, c2 + 1]);   // colores y notas que se mueven al guardar
+  }
+  mover(e.fila, e.columna, fd, cd);
+  if (colReplica < 0) return '';
+  if (rep.real[cd] === colReplica && !pfTexto_(g[fd][colReplica])) { mover(e.fila, colReplica, fd, colReplica); return ' + su réplica'; }
+  [0, 1, 2, 4].forEach(function (o) { g[e.fila][colReplica + o] = ''; });
+  return ' · se quita su réplica';
+}
+
+// ======================================================================
+// Verificar con una simulación completa
+// ======================================================================
+var simBase = { version: -1, resumen: null };
+
+/** Reparte de nuevo a todos los alumnos de PREDICCION sobre la grilla g (mismos parámetros que la fotografía). */
+function simularCompleto(g) {
+  var cfgSim = {};
+  for (var k in cfg) cfgSim[k] = cfg[k];
+  cfgSim.usarBusquedaLocal = ctx.busquedaLocal;
+  var cat = pfConstruirCatalogo_(g, cfgSim);
+  var res = pfConstruirFotografia_(pfCursosPorAlumno_(filasPrediccion(), cat, cfgSim), cat, cfgSim);
+  var est = pfEstadoDesdeFotografia_(res.fotografia, cat.bloquesPorParalelo, cfgSim.ventanaIdeal);
+  return pfArmarResumen_(cat, pfOcupacionCompleta_(cat, res.fotografia), est, R(), ctx.busquedaLocal, 8, res.fotografia);
+}
+
+/**
+ * Después de un cambio que mueve bloques: reparte de nuevo a TODOS los alumnos sobre la
+ * grilla actual (mismos parámetros) y deja esa fotografía como la de trabajo. Así las
+ * cifras (choques, ventanas, desbalance) son las de una simulación completa: la
+ * reubicación sola solo saca alumnos de los paralelos que empeoran y nunca rebalancea.
+ * Devuelve cuántos alumnos simulados cambiaron de paralelo.
+ */
+function repartirDeNuevo() {
+  var cfgGen = {}; for (var k in cfg) cfgGen[k] = cfg[k]; cfgGen.usarBusquedaLocal = ctx.busquedaLocal;
+  var res = pfConstruirFotografia_(pfCursosPorAlumno_(filasPrediccion(), catalogo, cfgGen), catalogo, cfgGen);
+  var cambian = 0;
+  for (var i = 0; i < res.fotografia.length; i++) if ((res.fotografia[i] || []).join(',') !== (ctx.fotografia[i] || []).join(',')) cambian++;
+  ctx.fotografia = res.fotografia;
+  ctx.estado = pfEstadoDesdeFotografia_(res.fotografia, catalogo.bloquesPorParalelo, cfg.ventanaIdeal);
+  ctx.bloquesFoto = {}; for (var p in catalogo.bloquesPorParalelo) ctx.bloquesFoto[p] = catalogo.bloquesPorParalelo[p].slice();
+  reconstruir();
+  return cambian;
+}
+
+/** La simulación completa del horario actual de la app (se recalcula solo si el horario cambió). */
+function simulacionActual() {
+  if (simBase.version !== versionHorario) simBase = { version: versionHorario, resumen: simularCompleto(grilla) };
+  return simBase.resumen;
+}
+
+/**
+ * Simulación completa de mover la clase elegida al bloque id. La sala no cambia los
+ * choques: se usa la elegida o, si no hay, la primera libre del bloque.
+ */
+function simularDestino(id) {
+  var t0 = Date.now();
+  var antes = simulacionActual();
+  var copia = grilla.map(function (f) { return f.slice(); });
+  var fd = pfFilaDeBloque_(copia, id);
+  var col = (mov.destino === id && mov.sala) ? mov.sala.columna - 1 : -1;
+  if (col < 0) {
+    var libres = pfSalasLibres_(copia, fd, -1, null, cfg);
+    if (!libres.length) return null;
+    col = libres[0].columna - 1;
+  }
+  moverEnGrilla(copia, mov.entrada, fd, col, mov.paralelo);
+  var despues = simularCompleto(copia);
+  return { antes: antes, despues: despues, delta: despues.alumnosConChoque - antes.alumnosConChoque,
+           deltaVentanas: despues.ventanasPorAlumno - antes.ventanasPorAlumno,
+           deltaDesbalance: despues.desbalance - antes.desbalance, segundos: (Date.now() - t0) / 1000 };
+}
+
+/** Línea de desbalance para un bloque verificado: verde si baja, rojo si sube. */
+function lineaDesbalance(v) {
+  if (!v || v.deltaDesbalance == null) return '';
+  var d = v.deltaDesbalance, c = d > 0.005 ? 'peor' : (d < -0.005 ? 'mejor' : '');
+  return '<span class="linea">desbalance <b class="' + c + '">' + signo2(d) + '</b></span>';
+}
+
+/** Simula el destino elegido y deja el resultado en mov.verificacion (y en su bloque del mapa). */
+function verificarDestino() {
+  if (!mov || mov.destino == null || !mov.sala) return;
+  var id = mov.destino, paralelo = mov.paralelo, version = versionHorario;
+  if (mov.verificados[id]) { mov.verificacion = mov.verificados[id]; pintarDetalle(); return; }
+  mov.verificacion = { calculando: true };
+  pintarDetalle();
+  setTimeout(function () {
+    if (!mov || mov.paralelo !== paralelo || mov.destino !== id || versionHorario !== version) return;
+    var v = simularDestino(id);
+    if (!v || !mov || mov.paralelo !== paralelo || versionHorario !== version) return;
+    mov.verificados[id] = v;
+    if (mov.destino === id) mov.verificacion = v;
+    pintarGrilla();
+    pintarDetalle();
+  }, 30);
+}
+
+/** Simula uno por uno todos los destinos posibles, actualizando el mapa a medida que avanza. */
+function verificarTodos() {
+  if (!mov || !mov.sugerencias || mov.verificandoTodos) return;
+  var paralelo = mov.paralelo, version = versionHorario;
+  var pendientesV = mov.sugerencias.map(function (x) { return x.idHasta; }).filter(function (id) { return !mov.verificados[id]; });
+  mov.verificandoTodos = true;
+  var total = mov.sugerencias.length;
+  function siguiente() {
+    if (!mov || mov.paralelo !== paralelo || versionHorario !== version) return;
+    if (!pendientesV.length) { mov.verificandoTodos = false; pintarGrilla(); return; }
+    var id = pendientesV.shift();
+    var v = simularDestino(id);
+    if (v) mov.verificados[id] = v;
+    pintarGrilla();
+    setTimeout(siguiente, 0);
+  }
+  pintarGrilla();
+  setTimeout(siguiente, 20);
+}
+
+function aplicarMovimiento() {
+  if (!mov || mov.destino == null || !mov.sala) return;
+  var e = mov.entrada;
+  var fd = pfFilaDeBloque_(grilla, mov.destino), cd = mov.sala.columna - 1;
+  var rep = pfColumnasReplica_(grilla, cfg);
+  var colReplica = (e.columna in rep.real) && pfNormalizarParalelo_(grilla[e.fila][rep.real[e.columna]]) === mov.paralelo ? rep.real[e.columna] : -1;
+  var verif = mov.verificacion && mov.verificacion.despues ? mov.verificacion : null;
+  var tocadas = [[e.fila, e.columna], [fd, cd]];
+  if (colReplica >= 0) tocadas.push([e.fila, colReplica], [fd, colReplica]);
+  var undo = {
+    celdas: tocadas.map(function (t) { return { fila: t[0], columna: t[1], valores: grilla[t[0]].slice(t[1], t[1] + 5) }; }),
+    fotografia: ctx.fotografia, bloquesFoto: ctx.bloquesFoto, estado: ctx.estado
+  };
+  var formatos = [];
+  var notaReplica = moverEnGrilla(grilla, e, fd, cd, mov.paralelo, formatos);
+  var antesCon = resumen.alumnosConChoque;
+  reconstruir();
+  var cambian = repartirDeNuevo();
+  pendientes.push({ paralelo: mov.paralelo, fila: e.fila + 1, columna: e.columna + 1, destino: mov.destino,
+                    columnaDestino: mov.sala.columna, reubicar: true,
+                    texto: mov.paralelo + ': ' + pfEtiquetaBloque_(mov.idBloque) + ' → ' + pfEtiquetaBloque_(mov.destino) + ' (' + ((salasInfo[mov.sala.columna - 1] || {}).nombre || mov.sala.nombre) + ')' + notaReplica,
+                    reubicados: cambian, formatos: formatos,
+                    verificado: resumen.alumnosConChoque - antesCon });
+  pilaDeshacer.push(undo);
+  var p = mov.paralelo, nuevo = mov.destino, colNueva = cd;
+  mov = null;
+  elegirClase(p, nuevo, colNueva);
+  pintarCifras();
+}
+
+/** Cambia la clase elegida a otra sala del mismo bloque (el horario no cambia: no hay alumnos que reubicar). */
+/** Cambia la clase e (del paralelo p) a la sala de la columna cd, en el mismo bloque. Deja el cambio pendiente; no rearma. */
+function aplicarCambioSala(e, p, cd) {
+  var rep = pfColumnasReplica_(grilla, cfg);
+  var colReplica = (e.columna in rep.real) && pfNormalizarParalelo_(grilla[e.fila][rep.real[e.columna]]) === p ? rep.real[e.columna] : -1;
+  var tocadas = [[e.fila, e.columna], [e.fila, cd]];
+  if (colReplica >= 0) tocadas.push([e.fila, colReplica]);
+  var undo = { celdas: tocadas.map(function (t) { return { fila: t[0], columna: t[1], valores: grilla[t[0]].slice(t[1], t[1] + 5) }; }), estado: ctx.estado };
+  var formatos = [];
+  var nota = moverEnGrilla(grilla, e, e.fila, cd, p, formatos);
+  var antes = (salasInfo[e.columna] || {}).nombre || e.sala, despues = (salasInfo[cd] || {}).nombre || '';
+  pendientes.push({ paralelo: p, fila: e.fila + 1, columna: e.columna + 1, destino: e.bloque, columnaDestino: cd + 1,
+                    reubicar: false, formatos: formatos, reubicados: 0, verificado: 0,
+                    texto: p + ': ' + pfEtiquetaBloque_(e.bloque) + ', sala ' + antes + ' → ' + despues + nota });
+  pilaDeshacer.push(undo);
+}
+function cambiarSala(k) {
+  if (!mov || !mov.salasMismoBloque) return;
+  var cd = mov.salasMismoBloque[k].columna - 1, p = mov.paralelo, b = mov.idBloque;
+  aplicarCambioSala(mov.entrada, p, cd);
+  reconstruir();
+  mov = null;
+  elegirClase(p, b, cd);
+  pintarCifras();
+}
+
+// ---- cursos propios en PISCIS que caben en una sala propia del mismo bloque ----
+var SALAS_PROPIAS = ['IBC', 'SIB'];
+var verOtrasPiscis = false;
+var PRIORIDAD_ACT = { CATEDRA: 0, TALLER: 0, LABORATORIO: 1, AYUDANTIA: 2 };
+function prioridadAct(a) { return a in PRIORIDAD_ACT ? PRIORIDAD_ACT[a] : 2; }   // ojo: la de cátedra es 0
+var piscisSinEspacio = 0;   // clases en PISCIS con sala propia libre, pero ninguna con capacidad suficiente
+/**
+ * Sugerencias: para cada clase de una asignatura propia que está en una sala del pool
+ * (PISCIS), una sala IBC o SIB libre del mismo bloque. Primero cátedras y talleres, y las
+ * clases con más alumnos; cada sala se sugiere una sola vez por bloque. Se elige la sala
+ * más chica en que cabe; en talleres se prefiere Génesis y en cátedras se dejan libres.
+ */
+function sugerenciasSalasPropias() {
+  var cands = catalogo.entradas.filter(function (e) {
+    var info = salasInfo[e.columna] || {}, cur = pfCursoDesdeParalelo_(e.paralelo);
+    return !e.replica && info.pool && !pfEsExterno_(e.paralelo) && !esPrestacion(cur) && !esA3(e);
+  }).map(function (e) { return { e: e, est: pfEstudiantesDeCelda_(grilla[e.fila], e.columna) || 0 }; });
+  cands.sort(function (a, b) { return (prioridadAct(a.e.actividad) - prioridadAct(b.e.actividad)) || (b.est - a.est); });
+  var usadas = {}, out = [];
+  piscisSinEspacio = 0;
+  cands.forEach(function (c) {
+    var e = c.e, u = usadas[e.fila] || (usadas[e.fila] = {});
+    var libres = pfSalasLibres_(grilla, e.fila, -1, c.est || null, cfg).filter(function (o) {
+      var info = salasInfo[o.columna - 1] || {};
+      return !info.pool && SALAS_PROPIAS.indexOf(info.tipo) !== -1 && !u[o.columna];
+    });
+    if (!libres.length) return;
+    var taller = e.actividad === 'TALLER';
+    var orden = function (x, y) {
+      var gx = (salasInfo[x.columna - 1] || {}).genesis ? 1 : 0, gy = (salasInfo[y.columna - 1] || {}).genesis ? 1 : 0;
+      var pref = taller ? (gy - gx) : (gx - gy);   // talleres: Génesis primero; cátedras: Génesis al final
+      return pref || ((x.capacidad || 999) - (y.capacidad || 999));
+    };
+    // Solo salas donde el curso cabe (si no se sabe cuántos alumnos tiene, cualquiera).
+    var caben = libres.filter(function (o) { return o.cabe; }).sort(orden);
+    if (!caben.length) { piscisSinEspacio++; return; }
+    var sala = caben[0];
+    u[sala.columna] = true;
+    out.push({ e: e, est: c.est, sala: sala, cabe: true, principal: prioridadAct(e.actividad) === 0 });
+  });
+  return out;
+}
+// ---- profesores con conflicto de horario ----
+/**
+ * Por profesor: bloques donde tiene dos o más clases (de paralelos distintos) y clases en
+ * bloques donde no está disponible. Las ayudantías no cuentan (como en el resto de la app).
+ */
+function conflictosDeProfesores() {
+  var porProfe = {};
+  catalogo.entradas.forEach(function (e) {
+    if (e.replica) return;
+    (e.profesores || []).forEach(function (n) {
+      var k = pfNombreComparable_(n), x = porProfe[k] || (porProfe[k] = { nombre: n.toUpperCase(), bloques: {} });
+      var b = x.bloques[e.bloque] || (x.bloques[e.bloque] = []);
+      if (!b.some(function (y) { return y.paralelo === e.paralelo; }))
+        b.push({ paralelo: e.paralelo, actividad: e.actividad, texto: pfTexto_(e.profesor), conTaller: !!(recursos.conTaller || {})[e.paralelo], columna: e.columna });
+    });
+  });
+  var out = [];
+  Object.keys(porProfe).forEach(function (k) {
+    var x = porProfe[k], dobles = [], noDisp = [];
+    Object.keys(x.bloques).forEach(function (b) {
+      var id = Number(b), cl = x.bloques[b];
+      if (cl.length > 1) dobles.push({ id: id, clases: cl });
+      if (pfPuedeEnBloque_(recursos, x.nombre, id) === false) noDisp.push({ id: id, clases: cl });
+    });
+    if (dobles.length || noDisp.length) out.push({ nombre: x.nombre, dobles: dobles, noDisp: noDisp });
+  });
+  return out.sort(function (a, b) { return (b.dobles.length - a.dobles.length) || (b.noDisp.length - a.noDisp.length) || (a.nombre < b.nombre ? -1 : 1); });
+}
+/** Abre la clase con la línea de tipo a la vista, para corregirla (cátedra, taller, ayudantía…). */
+function corregirTipo(p, id, col) {
+  irAClase(p, id);
+  if (mov && mov.paralelo === p && mov.columna !== col) elegirClase(p, id, col);
+  setTimeout(function () { var l = [...document.querySelectorAll('#detalle .sub')].find(function (x) { return /^Tipo:/.test(x.textContent); }); if (l) { l.scrollIntoView({ block: 'center' }); l.style.background = '#fff6d6'; } }, 80);
+}
+function htmlSalaA3() {
+  var a3 = solicitudesA3(), ids = Object.keys(a3).map(Number).sort(function (x, y) { return x - y; });
+  if (!ids.length) return '';
+  var n = ids.reduce(function (s, k) { return s + a3[k].length; }, 0), dobles = ids.filter(function (k) { return a3[k].length > 1; });
+  var html = '<h3>Sala A3 (' + n + (n === 1 ? ' clase la pide' : ' clases la piden') + (dobles.length ? ', <span class="peor">' + dobles.length + (dobles.length === 1 ? ' bloque pedido dos veces' : ' bloques pedidos dos veces') + '</span>' : '') + ')</h3><table class="datos">';
+  ids.forEach(function (k) {
+    html += '<tr><td>' + pfEtiquetaBloque_(k) + (a3[k].length > 1 ? ' <span class="peor">⚠ ' + a3[k].length + ' veces</span>' : '') + '</td><td>' +
+      a3[k].map(function (e) { return enlaceClase(e.paralelo, e.bloque) + ' <span class="sub">' + esc((PF_NOMBRE_ACTIVIDAD[e.actividad] || e.actividad || '').toLowerCase()) + '</span>'; }).join(' · ') + '</td></tr>';
+  });
+  return html + '</table>';
+}
+function htmlConflictosProfesores() {
+  var lista = conflictosDeProfesores();
+  if (!lista.length) return '';
+  var nDobles = lista.filter(function (x) { return x.dobles.length; }).length, nNo = lista.filter(function (x) { return x.noDisp.length; }).length;
+  var html = '<h3>Profesores con conflicto de horario (' + lista.length + (nDobles ? ': ' + nDobles + ' con dos clases a la vez' : '') + (nNo ? (nDobles ? ', ' : ': ') + nNo + ' fuera de su disponibilidad' : '') + ')</h3>' +
+    '<div class="sub">El nombre marca al profesor en la semana; los códigos abren la clase.</div><table class="datos">';
+  // Cada clase con su tipo y cómo se leyó la columna Profesores ("A, B": A en cátedra, B en taller),
+  // y un acceso para corregir el tipo si la grilla lo tiene mal (por ejemplo, un taller marcado como cátedra).
+  var clasesTxt = function (cl, id) {
+    return cl.map(function (c) {
+      var nombres = c.texto.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      var como = nombres.length > 1 ? (c.conTaller ? ' · «' + esc(c.texto) + '»: cátedra ' + esc(nombres[0]) + ', taller ' + esc(nombres[1]) : ' · «' + esc(c.texto) + '»: sin taller, todos en cátedra') : '';
+      return '<div style="margin-left:8px">' + enlaceClase(c.paralelo, id) + ' ' + esc((PF_NOMBRE_ACTIVIDAD[c.actividad] || c.actividad).toLowerCase()) +
+        '<span class="sub">' + como + ' · <button class="enlace" data-p="' + esc(c.paralelo) + '" data-b="' + id + '" data-c="' + c.columna +
+        '" onclick="corregirTipo(this.dataset.p, Number(this.dataset.b), Number(this.dataset.c))">¿otro tipo?</button></span></div>';
+    }).join('');
+  };
+  lista.forEach(function (x) {
+    html += '<tr><td><button class="enlace" data-n="' + esc(x.nombre) + '" onclick="verProfesor(this.dataset.n)"><b>' + esc(x.nombre) + '</b></button>' +
+      x.dobles.map(function (d) { return '<div class="sub"><span class="peor">' + pfEtiquetaBloque_(d.id) + ': dos clases a la vez</span></div>' + clasesTxt(d.clases, d.id); }).join('') +
+      x.noDisp.map(function (d) { return '<div class="sub"><span style="color:var(--clave)">' + pfEtiquetaBloque_(d.id) + ': no está disponible</span></div>' + clasesTxt(d.clases, d.id); }).join('') +
+      '</td></tr>';
+  });
+  return html + '</table>';
+}
+
+// ---- distribución por capacidad: mover a una sala libre o intercambiar salas en el mismo bloque ----
+var verDistribucion = false;
+/**
+ * Clases que se pueden mover de sala en un bloque: de asignaturas propias, sin réplica,
+ * en una sala con capacidad conocida. Grupo: 'G' (Génesis) o 'R' (el resto).
+ */
+function clasesMoviblesDeSala(fila) {
+  var rep = pfColumnasReplica_(grilla, cfg);
+  return catalogo.entradas.filter(function (e) {
+    if (e.fila !== fila || e.replica) return false;
+    var info = salasInfo[e.columna] || {}, cur = pfCursoDesdeParalelo_(e.paralelo);
+    if (!info.capacidad || pfEsExterno_(e.paralelo) || esPrestacion(cur) || esA3(e)) return false;
+    if ((e.columna in rep.real) && pfNormalizarParalelo_(grilla[e.fila][rep.real[e.columna]]) === e.paralelo) return false;   // con réplica
+    return true;
+  });
+}
+function grupoSala(col) { return (salasInfo[col] || {}).genesis ? 'G' : 'R'; }
+function sobra(est, col) { var c = (salasInfo[col] || {}).capacidad; return c ? Math.max(0, (est || 0) - c) : 0; }
+/**
+ * Cambios que bajan los alumnos sobre la capacidad en cada bloque, uno a uno: el que
+ * más baje (a una sala libre o intercambio), hasta que ninguno baje. Sin tocar la grilla.
+ * [{ id, tipo: 'mover'|'intercambio', a: { e, est, de, a }, b?: { ... }, antes, despues }]
+ */
+function sugerenciasDistribucion() {
+  var out = [];
+  for (var id = 0; id < 35; id++) {
+    var fila = pfFilaDeBloque_(grilla, id);
+    if (fila < 0) continue;
+    var clases = clasesMoviblesDeSala(fila).map(function (e) { return { e: e, est: pfEstudiantesDeCelda_(grilla[e.fila], e.columna) || 0, col: e.columna }; });
+    if (!clases.length) continue;
+    var ocupadas = {};
+    catalogo.columnasDeSala.forEach(function (c) { if (pfTexto_(grilla[fila][c])) ocupadas[c] = true; });
+    var libres = pfSalasLibres_(grilla, fila, -1, null, cfg).map(function (o) { return o.columna - 1; }).filter(function (c) { return (salasInfo[c] || {}).capacidad; });
+    for (var vuelta = 0; vuelta < 50; vuelta++) {
+      var mejor = null;
+      clases.forEach(function (x) {
+        var s0 = sobra(x.est, x.col);
+        if (!s0) return;
+        // a una sala libre del mismo grupo
+        libres.forEach(function (c) {
+          if (grupoSala(c) !== grupoSala(x.col)) return;
+          var g = s0 - sobra(x.est, c);
+          if (g > 0 && (!mejor || g > mejor.ganancia || (g === mejor.ganancia && (salasInfo[c].capacidad < (salasInfo[mejor.c] || {}).capacidad))))
+            mejor = { ganancia: g, tipo: 'mover', x: x, c: c };
+        });
+        // intercambio con otra clase del mismo grupo
+        clases.forEach(function (y) {
+          if (y === x || grupoSala(y.col) !== grupoSala(x.col)) return;
+          var g = (s0 + sobra(y.est, y.col)) - (sobra(x.est, y.col) + sobra(y.est, x.col));
+          if (g > 0 && (!mejor || g > mejor.ganancia)) mejor = { ganancia: g, tipo: 'intercambio', x: x, y: y };
+        });
+      });
+      if (!mejor) break;
+      var antes = clases.reduce(function (t, z) { return t + sobra(z.est, z.col); }, 0);
+      var op = { id: id, tipo: mejor.tipo, a: { e: mejor.x.e, est: mejor.x.est, de: mejor.x.col } };
+      if (mejor.tipo === 'mover') {
+        op.a.a = mejor.c;
+        libres = libres.filter(function (c) { return c !== mejor.c; }).concat([mejor.x.col]);
+        mejor.x.col = mejor.c;
+      } else {
+        op.b = { e: mejor.y.e, est: mejor.y.est, de: mejor.y.col, a: mejor.x.col };
+        op.a.a = mejor.y.col;
+        var t = mejor.x.col; mejor.x.col = mejor.y.col; mejor.y.col = t;
+      }
+      op.antes = antes;
+      op.despues = clases.reduce(function (t, z) { return t + sobra(z.est, z.col); }, 0);
+      out.push(op);
+    }
+  }
+  return out;
+}
+/** Clases sobre la capacidad de su sala, en todo el horario (solo salas con capacidad conocida). */
+function sobrecupoTotal() {
+  var n = 0, alumnos = 0;
+  catalogo.entradas.forEach(function (e) {
+    if (e.replica) return;
+    var s = sobra(pfEstudiantesDeCelda_(grilla[e.fila], e.columna), e.columna);
+    if (s) { n++; alumnos += s; }
+  });
+  return { clases: n, alumnos: alumnos };
+}
+function htmlDistribucion() {
+  var tot = sobrecupoTotal(), sug = sugerenciasDistribucion();
+  if (!tot.clases && !sug.length) return '';
+  var baja = sug.reduce(function (t, o) { return t + (o.antes - o.despues); }, 0);
+  var nombre = function (c) { var i = salasInfo[c] || {}; return esc(i.nombre || '') + (i.capacidad ? ' · ' + i.capacidad : ''); };
+  var html = '<h3>Distribución por capacidad de salas (' + tot.clases + ' sobre la capacidad' + (sug.length ? ', ' + sug.length + ' cambios sugeridos' : '') + ')</h3><div class="sub">' + tot.clases + (tot.clases === 1 ? ' clase está' : ' clases están') +
+    ' sobre la capacidad de su sala (' + tot.alumnos + ' alumnos de más). ' +
+    (sug.length ? sug.length + (sug.length === 1 ? ' cambio' : ' cambios') + ' en el mismo bloque lo bajan en ' + baja + '. Génesis con Génesis; el resto entre ellas.' : 'No hay cambios dentro de un mismo bloque que lo mejoren.') +
+    (sug.length ? ' <button class="enlace" onclick="verDistribucion=!verDistribucion; pintarDetalle()">' + (verDistribucion ? 'ocultar' : 'ver') + '</button>' : '') + '</div>';
+  if (!sug.length || !verDistribucion) return html;
+  html += '<table class="datos">' + sug.map(function (o, k) {
+    var d = o.tipo === 'mover'
+      ? enlaceClase(o.a.e.paralelo, o.id) + ' (' + o.a.est + ' est.): ' + nombre(o.a.de) + ' → ' + nombre(o.a.a) + ' (libre)'
+      : 'Intercambiar ' + enlaceClase(o.a.e.paralelo, o.id) + ' (' + o.a.est + ' est., ' + nombre(o.a.de) + ') con ' + enlaceClase(o.b.e.paralelo, o.id) + ' (' + o.b.est + ' est., ' + nombre(o.b.de) + ')';
+    return '<tr><td><span class="sub">' + pfEtiquetaBloque_(o.id) + '</span> · ' + d + '<div class="sub">alumnos de más en el bloque: ' + o.antes + ' → ' + o.despues + '</div></td>' +
+      '<td class="num"><button class="boton" style="padding:2px 7px;font-size:12px" onclick="aplicarDistribucion(' + k + ')">Aplicar</button></td></tr>';
+  }).join('') + '</table><div style="margin:6px 0"><button class="boton" onclick="aplicarDistribucionTodas()">Aplicar los ' + sug.length + ' cambios</button></div>';
+  return html;
+}
+/** Intercambia las salas de dos clases del mismo bloque (curso, actividad, profesor y Est.; también colores y notas al guardar). */
+function intercambiarSalas(o) {
+  var f = o.a.e.fila, c1 = o.a.de, c2 = o.b.de;
+  var undo = { celdas: [{ fila: f, columna: c1, valores: grilla[f].slice(c1, c1 + 5) }, { fila: f, columna: c2, valores: grilla[f].slice(c2, c2 + 5) }], estado: ctx.estado };
+  [0, 1, 2, 4].forEach(function (k) { var t = grilla[f][c1 + k]; grilla[f][c1 + k] = grilla[f][c2 + k]; grilla[f][c2 + k] = t; });
+  pendientes.push({ tipo: 'intercambio', verificado: 0, formatos: [[f + 1, c1 + 1, f + 1, c2 + 1]],
+                    texto: pfEtiquetaBloque_(o.id) + ': ' + o.a.e.paralelo + ' y ' + o.b.e.paralelo + ' intercambian sala (' +
+                      ((salasInfo[c1] || {}).nombre || '') + ' ↔ ' + ((salasInfo[c2] || {}).nombre || '') + ')' });
+  pilaDeshacer.push(undo);
+}
+function aplicarOpDistribucion(o) {
+  if (o.tipo === 'mover') aplicarCambioSala(o.a.e, o.a.e.paralelo, o.a.a);
+  else intercambiarSalas(o);
+}
+function aplicarDistribucion(k) {
+  var o = sugerenciasDistribucion()[k];
+  if (!o) return;
+  aplicarOpDistribucion(o);
+  reconstruir();
+  pintarTodo();
+}
+function aplicarDistribucionTodas() {
+  var n = 0, o;
+  while ((o = sugerenciasDistribucion()[0]) && n < 300) { aplicarOpDistribucion(o); reconstruir(); n++; }
+  pintarTodo();
+  var t = sobrecupoTotal();
+  avisoDetalle(n + (n === 1 ? ' cambio de sala aplicado' : ' cambios de sala aplicados') + '. Quedan ' + t.clases + ' clases sobre la capacidad (' + t.alumnos + ' alumnos de más). Se pueden deshacer de a uno.');
+}
+
+function htmlSalasPropias() {
+  var sug = sugerenciasSalasPropias();
+  if (!sug.length && !piscisSinEspacio) return '';
+  var prin = sug.filter(function (x) { return x.principal; }), otras = sug.filter(function (x) { return !x.principal; });
+  var fila = function (x, k) {
+    var e = x.e, info = salasInfo[x.sala.columna - 1] || {};
+    return '<tr><td>' + enlaceClase(e.paralelo, e.bloque) + ' <span class="sub">' + esc((PF_NOMBRE_ACTIVIDAD[e.actividad] || e.actividad).toLowerCase()) +
+      ' · ' + pfEtiquetaBloque_(e.bloque) + ' · ' + esc((salasInfo[e.columna] || {}).nombre || e.sala) + (x.est ? ' · ' + x.est + ' est.' : '') + '</span></td>' +
+      '<td class="num"><button class="boton" style="padding:2px 7px;font-size:12px" onclick="aplicarSugerenciaSala(' + k + ')">→ ' + esc(info.nombre || x.sala.nombre) +
+      (x.sala.capacidad ? ' · ' + x.sala.capacidad : '') + (info.genesis ? ' · Génesis' : '') + '</button>' + (x.cabe ? '' : '<div class="peor" style="font-size:11px">más chica</div>') + '</td></tr>';
+  };
+  var html = '<h3>Cursos en PISCIS que caben en una sala propia (' + prin.length + ' cátedras y talleres' + (otras.length ? ', ' + otras.length + ' otras' : '') + ')</h3>' +
+    '<div class="sub">Mismo bloque, sala IBC o SIB libre: no cambian los choques.</div>';
+  if (prin.length) {
+    html += '<table class="datos">' + prin.map(function (x) { return fila(x, sug.indexOf(x)); }).join('') + '</table>' +
+      '<div style="margin:6px 0"><button class="boton" onclick="aplicarTodasSalas()">Cambiar las ' + prin.length + ' cátedras y talleres</button></div>';
+  }
+  if (otras.length) {
+    html += '<div class="sub">' + otras.length + ' ayudantías o laboratorios también podrían ir a una sala propia · <button class="enlace" onclick="verOtrasPiscis=!verOtrasPiscis; pintarDetalle()">' +
+      (verOtrasPiscis ? 'ocultar' : 'ver') + '</button></div>';
+    if (verOtrasPiscis) html += '<table class="datos">' + otras.map(function (x) { return fila(x, sug.indexOf(x)); }).join('') + '</table>';
+  }
+  if (piscisSinEspacio) html += '<div class="sub" style="margin-top:4px">Otras ' + piscisSinEspacio + ' tienen una sala propia libre en su bloque, pero más chica que el curso.</div>';
+  return html;
+}
+function aplicarSugerenciaSala(k) {
+  var x = sugerenciasSalasPropias()[k];
+  if (!x) return;
+  aplicarCambioSala(x.e, x.e.paralelo, x.sala.columna - 1);
+  reconstruir();
+  pintarTodo();
+}
+/** Aplica de a una las de cátedra y taller (cada cambio ocupa una sala: se recalcula entre medio). */
+function aplicarTodasSalas() {
+  var n = 0, x;
+  while ((x = sugerenciasSalasPropias().filter(function (y) { return y.principal; })[0]) && n < 500) {
+    aplicarCambioSala(x.e, x.e.paralelo, x.sala.columna - 1);
+    reconstruir();
+    n++;
+  }
+  pintarTodo();
+  avisoDetalle(n + (n === 1 ? ' cátedra o taller cambiada' : ' cátedras y talleres cambiados') + ' de PISCIS a una sala propia. Quedan como cambios pendientes (se pueden deshacer de a uno).');
+}
+/** Cambia el tipo (cátedra, ayudantía…) de la clase elegida, y el de su réplica. El horario no cambia. */
+function cambiarTipo(t) {
+  if (!mov) return;
+  var e = mov.entrada, rep = pfColumnasReplica_(grilla, cfg);
+  var colReplica = (e.columna in rep.real) && pfNormalizarParalelo_(grilla[e.fila][rep.real[e.columna]]) === mov.paralelo ? rep.real[e.columna] : -1;
+  var cols = [e.columna].concat(colReplica >= 0 ? [colReplica] : []);
+  var undo = { celdas: cols.map(function (c) { return { fila: e.fila, columna: c, valores: grilla[e.fila].slice(c, c + 5) }; }), estado: ctx.estado };
+  var antes = pfTexto_(grilla[e.fila][e.columna + 1]).toUpperCase();
+  cols.forEach(function (c) { grilla[e.fila][c + 1] = t; });
+  pendientes.push({ tipo: 'actividad', paralelo: mov.paralelo, fila: e.fila + 1, columna: e.columna + 1, actividad: t, verificado: 0,
+                    texto: mov.paralelo + ' en ' + pfEtiquetaBloque_(mov.idBloque) + ': ' + (PF_NOMBRE_ACTIVIDAD[antes] || antes || 'sin tipo').toLowerCase() +
+                      ' → ' + PF_NOMBRE_ACTIVIDAD[t].toLowerCase() });
+  pilaDeshacer.push(undo);
+  var p = mov.paralelo, b = mov.idBloque, c0 = e.columna;
+  reconstruir();
+  mov = null;
+  elegirClase(p, b, c0);
+  pintarCifras();
+}
+
+/**
+ * Elimina la clase elegida (y su réplica). Si al paralelo le quedan clases, sus alumnos
+ * siguen ahí y solo se recalculan los choques; si era la última, la fotografía se
+ * regenera (sin guardar) para repartir a sus alumnos en los demás paralelos.
+ */
+function eliminarClase() {
+  if (!mov) return;
+  var e = mov.entrada, p = mov.paralelo, rep = pfColumnasReplica_(grilla, cfg);
+  var colReplica = (e.columna in rep.real) && pfNormalizarParalelo_(grilla[e.fila][rep.real[e.columna]]) === p ? rep.real[e.columna] : -1;
+  var cols = [e.columna].concat(colReplica >= 0 ? [colReplica] : []);
+  var undo = { nPendientes: 1, celdas: cols.map(function (c) { return { fila: e.fila, columna: c, valores: grilla[e.fila].slice(c, c + 5) }; }),
+               estado: ctx.estado, fotografia: ctx.fotografia.slice(), bloquesFoto: ctx.bloquesFoto };
+  var act = pfTexto_(grilla[e.fila][e.columna + 1]).toUpperCase();
+  cols.forEach(function (c) { [0, 1, 2, 4].forEach(function (o) { grilla[e.fila][c + o] = ''; }); });
+  pendientes.push({ tipo: 'eliminar', paralelo: p, fila: e.fila + 1, columna: e.columna + 1, verificado: null,
+                    limpiar: cols.map(function (c) { return [e.fila + 1, c + 1]; }),
+                    texto: 'Se elimina ' + (PF_NOMBRE_ACTIVIDAD[act] || 'la clase').toLowerCase() + ' de ' + p + ' en ' + pfEtiquetaBloque_(mov.idBloque) + (colReplica >= 0 ? ' (y su réplica)' : '') });
+  reconstruir();
+  if (catalogo.bloquesPorParalelo[p]) {
+    // Le quedan clases: todos los alumnos se reparten de nuevo con un bloque menos.
+    repartirDeNuevo();
+  } else {
+    // Era su última clase: el paralelo sale del horario y sus alumnos se reparten de nuevo.
+    var cfgGen = {}; for (var k in cfg) cfgGen[k] = cfg[k]; cfgGen.usarBusquedaLocal = ctx.busquedaLocal;
+    var res = pfConstruirFotografia_(pfCursosPorAlumno_(filasPrediccion(), catalogo, cfgGen), catalogo, cfgGen);
+    ctx.fotografia = res.fotografia;
+    ctx.estado = pfEstadoDesdeFotografia_(res.fotografia, catalogo.bloquesPorParalelo, cfg.ventanaIdeal);
+    ctx.bloquesFoto = {}; for (var q in catalogo.bloquesPorParalelo) ctx.bloquesFoto[q] = catalogo.bloquesPorParalelo[q].slice();
+    pendientes.push({ tipo: 'foto', codificada: pfCodificarFotografia_(res.fotografia), replicas: R(), busquedaLocal: ctx.busquedaLocal,
+                      texto: 'Fotografía regenerada: ' + p + ' ya no tiene clases' });
+    undo.nPendientes = 2;
+  }
+  reconstruir();
+  pilaDeshacer.push(undo);
+  mov = null;
+  pintarTodo();
+  avisoDetalle(pendientes[pendientes.length - (undo.nPendientes)].texto + '. Alumnos con choque ahora: ' + fmt(resumen.alumnosConChoque) + '.');
+}
+
+/**
+ * Invierte el orden de "A, B" del paralelo (A cátedra, B taller): en la grilla de la app
+ * al instante, y en la columna Profesores de CursosYProfes al guardar.
+ */
+function invertirProfesores(p) {
+  var es = catalogo.entradas.filter(function (e) { return e.paralelo === p; });
+  var e0 = es.filter(function (e) { return e.actividad !== 'AYUDANTIA' && pfTexto_(e.profesor); })[0];
+  if (!e0) return;
+  var nombres = pfTexto_(e0.profesor).split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  if (nombres.length < 2) return;
+  var nuevo = [nombres[1], nombres[0]].concat(nombres.slice(2)).join(', ');
+  var undo = { celdas: es.map(function (e) { return { fila: e.fila, columna: e.columna, valores: grilla[e.fila].slice(e.columna, e.columna + 5) }; }), estado: ctx.estado };
+  es.forEach(function (e) { grilla[e.fila][e.columna + 2] = e.actividad === 'AYUDANTIA' ? '(' + nuevo + ')' : nuevo; });
+  pendientes.push({ tipo: 'profesores', paralelo: textoParalelo(p), texto: nuevo, verificado: 0,
+                    descripcion: p + ': profesores «' + e0.profesor + '» → «' + nuevo + '» (cátedra ' + nombres[1] + ', taller ' + nombres[0] + ')' });
+  pilaDeshacer.push(undo);
+  var b = mov ? mov.idBloque : e0.bloque, c = mov ? mov.columna : e0.columna;
+  reconstruir();
+  mov = null;
+  elegirClase(p, b, c);
+  pintarCifras();
+}
+
+function abrirCambioSala() {
+  if (!mov) return;
+  var est = pfEstudiantesDeCelda_(grilla[mov.entrada.fila], mov.entrada.columna);
+  mov.salasMismoBloque = pfSalasLibres_(grilla, mov.entrada.fila, -1, est, cfg);
+  pintarDetalle();
+}
+
+function deshacerUltimo() {
+  var u = pilaDeshacer.pop();
+  if (!u) return;
+  u.celdas.slice().reverse().forEach(function (c) { for (var o = 0; o < 5; o++) grilla[c.fila][c.columna + o] = c.valores[o]; });
+  if (u.fotografia) { ctx.fotografia = u.fotografia; if (u.bloquesFoto) ctx.bloquesFoto = u.bloquesFoto; }
+  if (u.regeneracion) {
+    ctx.replicas = u.replicas; ctx.busquedaLocal = u.busquedaLocal; cfg.usarBusquedaLocal = u.busquedaLocal;
+    D.fotoPendiente = u.fotoPendiente; D.fotoGuardada = u.fotoGuardada;
+    if (u.resumenInicial) resumenInicial = u.resumenInicial;
+  }
+  (u.reubicados || []).forEach(function (r) { ctx.fotografia[r.alumno] = r.antes; });
+  ctx.estado = u.estado;
+  var quitar = u.nPendientes === 0 ? 0 : (u.nPendientes || 1);
+  for (var n = 0; n < quitar; n++) pendientes.pop();
+  reconstruir();
+  mov = null;
+  pintarTodo();
+}
+
+function cambiarReubicar() { if (mov) elegirClase(mov.paralelo, mov.idBloque, mov.columna); }
+
+/** Lo que cambió entre la grilla cargada y la de ahora: la celda Curso (y Actividad) de cada sala. */
+function celdasCambiadas() {
+  var out = [];
+  for (var f = 2; f < grilla.length; f++) {
+    catalogo.columnasDeSala.forEach(function (c) {
+      var a = [pfTexto_(grillaOriginal[f][c]), pfTexto_(grillaOriginal[f][c + 1])], b = [pfTexto_(grilla[f][c]), pfTexto_(grilla[f][c + 1])];
+      if (a[0] !== b[0] || a[1] !== b[1]) out.push({ fila: f + 1, columna: c + 1, antes: a, despues: b });
+    });
+  }
+  return out;
+}
+
+var forzarGuardado = false;
+function guardarIgual() { forzarGuardado = true; guardar(); }
+function guardar() {
+  if (!pendientes.length) return;
+  // Todo de una vez: las celdas que cambiaron, sus colores y la fotografía final de la app.
+  // La fotografía va solo si cambió a qué paralelo va algún alumno (regeneración o reubicación).
+  var hayFoto = (D.fotoGuardada === false && D.fotoPendiente) || pendientes.some(function (c) {
+    return c.tipo === 'foto' || c.tipo === 'agregar' || c.tipo === 'eliminar' || (!c.tipo && c.destino !== undefined && c.reubicados);
+  });
+  var movimientos = [];
+  var limpiar = [];
+  pendientes.forEach(function (c) { (c.formatos || []).forEach(function (m) { movimientos.push(m); }); (c.limpiar || []).forEach(function (m) { limpiar.push(m); }); });
+  var profes = {};
+  pendientes.forEach(function (c) { if (c.tipo === 'profesores') profes[c.paralelo] = c.texto; });
+  var paquete = {
+    marcasA3: marcasA3Cambiadas(),
+    profesores: Object.keys(profes).map(function (k) { return { paralelo: k, texto: profes[k] }; }),
+    celdas: celdasCambiadas(), movimientos: movimientos, limpiar: limpiar, selloInicial: D.sello, huellaGrilla: D.huellaGrilla, forzar: !!forzarGuardado,
+    foto: hayFoto ? { codificada: pfCodificarFotografia_(ctx.fotografia), replicas: R(), busquedaLocal: ctx.busquedaLocal, bloquesFoto: ctx.bloquesFoto } : null
+  };
+  $('botonGuardar').disabled = true;
+  $('botonGuardar').textContent = 'Guardando…';
+  guardando = true;
+  var t0 = Date.now();
+  google.script.run.withSuccessHandler(function (r) {
+    forzarGuardado = false;
+    guardando = false;
+    if (r && r.usarCaminoAntiguo) { guardarDeAUno(); return; }
+    if (r && r.planillaCambio) {
+      cerrarAlGuardar = false;
+      $('detalle').insertAdjacentHTML('afterbegin', '<div class="aviso">' + esc(r.error) + '<div style="margin-top:6px"><button class="boton principal" onclick="guardarIgual()">Guardar igual</button> ' +
+        '<button class="boton" onclick="pintarDetalle()">Cancelar</button></div></div>');
+      pintarCifras();
+      return;
+    }
+    if (r.error) { cerrarAlGuardar = false; alertaDetalle(r.error); pintarCifras(); return; }
+    pendientes = []; pilaDeshacer = []; mov = null; asig = null;
+    if (cerrarAlGuardar) { cerrarAlGuardar = false; $('detalle').innerHTML = '<h2>Cambios guardados</h2><div class="sub">' + esc(r.mensaje) + '</div>'; cerrarVentana(); return; }
+    $('detalle').innerHTML = '<h2>Cambios guardados</h2><div class="sub">' + esc(r.mensaje) + '</div><div class="sub">Recargando los datos de la planilla…</div>';
+    sinAvisoAlCargar = true;
+    arrancar();
+  }).withFailureHandler(function (e) {
+    forzarGuardado = false;
+    guardando = false;
+    alertaDetalle('No se pudo guardar: ' + (e && e.message ? e.message : e));
+    pintarCifras();
+  }).pfGuardarTodoApp(paquete);
+}
+
+/** El camino anterior, cambio por cambio (cuando hay marcas de choques puestas en la planilla). */
+function guardarDeAUno() {
+  if (!pendientes.length) return;
+  var mA3 = marcasA3Cambiadas();
+  if (mA3.length && !pendientes.some(function (c) { return c.tipo === 'marcasA3'; })) pendientes.push({ tipo: 'marcasA3', marcas: mA3, texto: 'Marcas de sala A3' });
+  if (pendientes.some(function (c) { return c.tipo === 'intercambio'; })) {
+    alertaDetalle('Hay intercambios de sala: con las marcas de choques puestas en la planilla no se pueden guardar de a uno. Quita las marcas (Panel de horario > Quitar marcas) y vuelve a guardar.');
+    pintarCifras();
+    return;
+  }
+  // Los cambios se repiten en la planilla y al final se escribe la fotografía de la app (la de la simulación completa).
+  if (!pendientes.length || pendientes[pendientes.length - 1].tipo !== 'foto' || !pendientes[pendientes.length - 1].final) {
+    pendientes.push({ tipo: 'foto', final: true, codificada: pfCodificarFotografia_(ctx.fotografia), replicas: R(), busquedaLocal: ctx.busquedaLocal, texto: 'Fotografía final de la app' });
+  }
+  // Los cambios se calcularon sobre la fotografía de la app: si no está en la planilla, va primero.
+  if (D.fotoGuardada === false && D.fotoPendiente) { guardarFotografia(guardarDeAUno); return; }
+  $('botonGuardar').disabled = true;
+  $('botonGuardar').textContent = 'Guardando…';
+  google.script.run.withSuccessHandler(function (r) {
+    if (r.error) {
+      alertaDetalle('Se guardaron ' + r.aplicados + ' de ' + pendientes.length + ' cambios. ' + r.error + ' Recargando los datos de la planilla…');
+      pendientes = []; pilaDeshacer = []; mov = null; asig = null;
+      sinAvisoAlCargar = true; arrancar();
+      return;
+    }
+    pendientes = []; pilaDeshacer = []; mov = null; asig = null;
+    $('detalle').innerHTML = '<h2>Cambios guardados</h2><ul class="pendientes">' + r.mensajes.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' +
+      '<div class="sub">Recargando los datos de la planilla…</div>';
+    sinAvisoAlCargar = true; arrancar();
+  }).withFailureHandler(function (e) {
+    alertaDetalle('No se pudo guardar: ' + (e && e.message ? e.message : e));
+    pintarCifras();
+  }).pfGuardarCambiosApp(pendientes, D.sello);
+}
+
+function actualizarResumenHorarios() {
+  var b = $('botonResumenH');
+  if (b) { b.disabled = true; b.textContent = 'Actualizando ResumenHorarios…'; }
+  google.script.run.withSuccessHandler(function (r) {
+    if (b) { b.disabled = false; b.textContent = 'Actualizar ResumenHorarios'; }
+    if (r && r.error) alertaDetalle(r.error); else avisoDetalle((r && r.mensaje) || 'ResumenHorarios actualizada.');
+  }).withFailureHandler(function (e) {
+    if (b) { b.disabled = false; b.textContent = 'Actualizar ResumenHorarios'; }
+    alertaDetalle('No se pudo actualizar ResumenHorarios: ' + (e && e.message ? e.message : e));
+  }).pfActualizarResumenHorarios();
+}
+
+function alertaDetalle(texto) { $('detalle').insertAdjacentHTML('afterbegin', '<div class="error">' + esc(texto) + '</div>'); }
+
+// ======================================================================
+// Detalle
+// ======================================================================
+function pintarDetalle() {
+  if (asig) return pintarDetalleAsig();
+  if (mov) return pintarDetalleClase();
+  if (bloqueVisto != null) return pintarDetalleBloque(bloqueVisto);
+  pintarDetalleResumen();
+}
+
+// Secciones del resumen: cerradas al empezar, salvo los cambios sin guardar.
+var abiertasDer = { 'Cambios en la app, sin guardar': true };
+function alternarDer(k) { if (abiertasDer[k]) delete abiertasDer[k]; else abiertasDer[k] = true; pintarDetalle(); }
+/** Cada <h3> del resumen pasa a ser un título que abre y cierra su sección (hasta el siguiente h3 o h2). */
+function plegarSecciones(html) {
+  var marcas = [], re = /<h[23][\s>]/g, m;
+  while ((m = re.exec(html))) marcas.push(m.index);
+  if (!marcas.length) return html;
+  var out = html.slice(0, marcas[0]);
+  marcas.forEach(function (ini, i) {
+    var fin = i + 1 < marcas.length ? marcas[i + 1] : html.length, seg = html.slice(ini, fin);
+    if (seg.slice(0, 3) !== '<h3') { out += seg; return; }
+    var cierre = seg.indexOf('</h3>'), titulo = seg.slice(seg.indexOf('>') + 1, cierre), cuerpo = seg.slice(cierre + 5);
+    var k = titulo.replace(/<[^>]+>/g, '').replace(/\s*\(.*$/, '').replace(/\s*—.*$/, '').trim();
+    var abierta = !!abiertasDer[k];
+    out += '<h3 class="plegable" data-k="' + esc(k) + '" onclick="alternarDer(this.dataset.k)"><span class="flecha">' + (abierta ? '▾' : '▸') + '</span> ' + titulo + '</h3>' +
+      (abierta ? cuerpo : '');
+  });
+  return out;
+}
+
+function pintarDetalleResumen() {
+  var r = resumen, html = htmlCombinaciones() + htmlChoquesDeMalla() + htmlConflictosProfesores() + htmlSalaA3() + htmlSalasPropias() + htmlDistribucion() + htmlFueraDePlanilla() + '<h2 style="margin-top:18px">Horario completo</h2><div class="sub">Alumnos por semestre, promedio de ' + R() + ' réplicas.</div>' +
+    '<div style="margin-top:8px"><button class="boton" id="botonResumenH" onclick="actualizarResumenHorarios()">Actualizar ResumenHorarios</button> ' +
+    '<span class="sub">Escribe ahí el horario de cada curso, desde HorariosYSalas.</span></div>';
+  if (pendientes.length) {
+    html += '<h3>Cambios en la app, sin guardar (' + pendientes.length + ')</h3><ol class="pendientes">' + pendientes.map(function (c) {
+      return '<li>' + esc(c.descripcion || c.texto) + (c.reubicados ? ' <span class="sub">· ' + fmt(c.reubicados / R()) + ' alumnos cambian de paralelo</span>' : '') +
+        (c.tipo === 'foto' ? '' : c.verificado !== null && c.verificado !== undefined ? ' <span class="' + (c.verificado < -0.05 ? 'mejor' : c.verificado > 0.05 ? 'peor' : 'sub') + '">· simulación completa: ' +
+          signo(c.verificado) + ' alumnos con choque</span>' : ' <span class="sub">· sin verificar</span>') + '</li>'; }).join('') + '</ol>';
+  }
+  var rh = pfRevisarHoras_(catalogo, cfg.horasMallas || {}, cfg.paralelosCursos || []);
+  if (rh.length) {
+    var reales = rh.filter(function (x) { return !x.impar; });
+    html += '<h3>Horas distintas a MALLAS (' + rh.length + ')</h3>' +
+      '<div class="sub">Horas que tiene cada paralelo en el horario contra las que pide la malla (cada bloque son 2 horas).</div><table class="datos">';
+    rh.forEach(function (x) {
+      html += '<tr><td>' + (x.sinHorario ? '<button class="enlace" onclick="iniciarAsignacion(\'' + x.paralelo + '\')">' + esc(textoParalelo(x.paralelo)) + '</button>' : enlaceClase(x.paralelo, primerBloque(x.paralelo))) +
+        '<div class="sub">' + (x.sinHorario ? 'en CursosYProfes, sin clases en el horario · ' : '') + esc(pfTextoHoras_(x)) + '</div></td><td class="num">' +
+        (x.impar ? '<span class="sub">horas impares</span>' : (x.faltan ? '<span class="peor">faltan ' + x.faltan + ' h</span>' +
+          (x.sinHorario ? '' : ' <button class="enlace" onclick="iniciarAsignacion(\'' + x.paralelo + '\')">agregar</button>') : '') +
+          (x.sobran ? (x.faltan ? '<br>' : '') + '<span class="peor">sobran ' + x.sobran + ' h</span>' : '')) + '</td></tr>';
+    });
+    html += '</table>';
+  }
+  if (r.choquesTop.length) {
+    html += '<h3>Choques más conflictivos (' + r.choquesTop.length + ')</h3><table class="datos">';
+    r.choquesTop.forEach(function (p) {
+      html += '<tr><td>' + enlaceClase(p.a, p.bloques[0].idBloque) + ' con ' + enlaceClase(p.b, p.bloques[0].idBloque) +
+        '<div class="sub">' + p.bloques.map(function (x) { return x.bloque; }).join(', ') + (p.bloques.length > 1 ? ' · mover un bloque no basta' : '') +
+        '</div></td><td class="num">' + fmt(p.alumnos) + '</td></tr>';
+    });
+    html += '</table>';
+  }
+  if (r.peores.length) {
+    html += '<h3>Asignaturas con mayor desbalance (' + r.peores.length + ')</h3><table class="datos">';
+    r.peores.forEach(function (p) {
+      html += '<tr><td><b>' + esc(p.curso) + '</b></td><td>' + p.paralelos.map(function (x) {
+        return enlaceClase(x.paralelo, primerBloque(x.paralelo), fmt(x.alumnos)); }).join(' · ') + '</td><td class="num">' + fmt(p.desviacion) + '</td></tr>';
+    });
+    html += '</table>';
+  }
+  $('detalle').innerHTML = plegarSecciones(html);
+}
+
+function primerBloque(p) { var b = catalogo.bloquesPorParalelo[p]; return b && b.length ? b[0] : -1; }
+function enlaceClase(p, idBloque, texto) {
+  if (idBloque < 0 || !catalogo.bloquesPorParalelo[p]) return esc(texto || p);
+  return '<button class="enlace" onclick="irAClase(\'' + p + '\',' + idBloque + ')">' + esc(texto || p) + '</button>';
+}
+function irAClase(p, idBloque) {
+  var cur = pfCursoDesdeParalelo_(p);
+  if (!vista.asignaturas[cur]) { vista.asignaturas[cur] = true; pintarLateral(); }
+  elegirClase(p, idBloque);
+}
+
+function pintarDetalleAsig() {
+  var f = horasFaltantes(asig.id), cur = asig.curso;
+  var html = '<h2>' + esc(asig.texto) + '</h2><div class="sub">' + esc(nombreDe(cur)) + (semestreDe(cur) ? ' · semestre ' + semestreDe(cur) : '') + '</div>';
+  var bl = pfBloquesDelParalelo_(ctx, asig.id, -1, {});
+  html += '<div class="horas' + (Object.keys(f).length ? ' mal' : '') + '">Falta según MALLAS: ' + esc(textoFaltantes(f)) + '</div>';
+  // Profesor de la clase que se va a agregar (de CursosYProfes), y sus bloques imposibles
+  var profsA = profesoresAsig();
+  if (asig.tipo === 'AYUDANTIA') html += '<div class="sub" style="margin-top:6px">Ayudantía: no se revisa la disponibilidad del profesor.</div>';
+  else if (profsA.length) {
+    var noPuedeA = 0, ocupadoA = 0;
+    for (var idA = 0; idA < 35; idA++) conflictosProfesorAsig(idA).forEach(function (c) { if (c.indexOf('no está disponible') >= 0) noPuedeA++; else ocupadoA++; });
+    html += '<div class="sub" style="margin-top:6px">Profesor ' + ({ CATEDRA: 'de la cátedra', TALLER: 'del taller', LABORATORIO: 'del laboratorio' })[asig.tipo] + ': <b>' + esc(profsA.join(', ')) + '</b>' +
+      (noPuedeA || ocupadoA ? ' · en el mapa: ' + (noPuedeA ? noPuedeA + ' bloques donde no puede (rayados)' : '') + (noPuedeA && ocupadoA ? ', ' : '') + (ocupadoA ? ocupadoA + ' donde ya hace clases' : '') : '') + '</div>';
+  } else html += '<div class="sub" style="margin-top:6px">Sin profesor en CursosYProfes (columna Profesores): no se revisa su disponibilidad.</div>';
+  if (bl.length) html += '<table class="datos">' + bl.map(function (b) { return '<tr><td>' + b.bloque + '</td><td>' + esc(b.actividades.join(' / ')) + ' · ' + esc(b.salas.join(', ')) + '</td></tr>'; }).join('') + '</table>';
+  else html += '<div class="sub" style="margin-top:6px">Todavía no tiene clases. Elige el tipo arriba y pincha un bloque.</div>';
+  if (asig.existente && (ctx.indice[asig.id] || []).length) html += '<div class="sub" style="margin-top:6px">Tiene ' + fmt(ctx.indice[asig.id].length / R()) +
+    ' alumnos: cada bloque estima cuántos de ellos pasarían a tener choque; pincha uno para simularlo con todos.</div>';
+  if (asig.destino != null) {
+    html += '<h3>Agregar ' + (PF_NOMBRE_ACTIVIDAD[asig.tipo] || asig.tipo).toLowerCase() + ' en ' + pfEtiquetaBloque_(asig.destino) + '</h3>';
+    if (pfIdsBloques_(cfg.bloquesProtegidos)[asig.destino]) html += '<div class="aviso">' + pfEtiquetaBloque_(asig.destino) + ' es clave protegida de la Escuela.</div>';
+    conflictosProfesorAsig(asig.destino).forEach(function (c) { html += '<div class="aviso">' + esc(c) + '.</div>'; });
+    var v = asig.verificacion;
+    if (v && v.calculando) html += '<div class="verificacion">Simulando con todos los alumnos…</div>';
+    else if (v) {
+      html += '<div class="verificacion">' + (v.delta < -0.05 ? '<b class="mejor">Mejora</b>' : v.delta > 0.05 ? '<b class="peor">Empeora</b>' : '<b>Sin cambio</b>') +
+        ': ' + signo(v.delta) + ' alumnos con choque.<div class="sub">Simulación completa: todos los alumnos repartidos de nuevo, con el paralelo nuevo y sin él (' + pfFmt_(v.segundos) + ' s).</div>' +
+        tablaComparacion(v.antes, v.despues, true) + '</div>';
+    }
+    html += '<h3>Sala</h3><div class="salas">' + asig.opcionesSala.map(function (o, k) {
+      var info = salasInfo[o.columna - 1] || {};
+      return '<button class="' + (asig.sala === o ? 'elegida' : '') + '" onclick="elegirSalaAsig(' + k + ')">' + esc(info.nombre || o.nombre) +
+        (o.capacidad ? ' · ' + o.capacidad : '') + (o.genesis ? ' · <b class="genesis">Génesis</b>' : '') + '</button>'; }).join('') + '</div>';
+    html += '<div style="margin-top:10px"><button class="boton principal" onclick="agregarClase()">Agregar ' + (PF_NOMBRE_ACTIVIDAD[asig.tipo] || '').toLowerCase() +
+      ' en ' + pfEtiquetaBloque_(asig.destino) + '</button> <span class="sub">Queda como cambio en la app' +
+      (asig.existente ? '; sus alumnos siguen en el paralelo.' : '; se regenera la fotografía para darle alumnos.') + '</span></div>';
+  }
+  $('detalle').innerHTML = html;
+}
+
+function pintarDetalleBloque(id) {
+  var f = pfFilaDeBloque_(grilla, id), fila = grilla[f] || [];
+  var html = '<h2>' + pfEtiquetaBloque_(id) + '</h2><div class="sub">' + DIAS[Math.floor(id / 7)] + ' ' + HORAS[id % 7] + '</div>';
+  if (pfIdsBloques_(cfg.bloquesProtegidos)[id]) html += '<div class="aviso">Clave protegida de la Escuela: no deberían programarse clases.</div>';
+  var enBloque = catalogo.entradas.filter(function (e) { return e.bloque === id && !e.replica; });
+  choquesDeMalla(enBloque).forEach(function (x) { html += '<div class="' + (x.sinAlternativa ? 'aviso' : 'sub') + '" style="margin:6px 0">' + (x.sinAlternativa ? '⚠ ' : '') + textoChoqueMalla(x) + '</div>'; });
+  var libres = [], ocupadas = [];
+  var replicas = pfColumnasReplica_(grilla, cfg).replica;
+  catalogo.columnasDeSala.forEach(function (c) {
+    var s = salasInfo[c], t = pfTexto_(fila[c]);
+    if (c in replicas) { if (t && pfTexto_(fila[replicas[c]]) !== t) ocupadas.push({ s: s, t: t, act: pfTexto_(fila[c + 1]) }); return; }
+    (t ? ocupadas : libres).push({ s: s, t: t, act: pfTexto_(fila[c + 1]) });
+  });
+  var porTipo = {}, genesis = libres.filter(function (x) { return x.s.genesis; });
+  libres.forEach(function (x) { (porTipo[x.s.tipo] = porTipo[x.s.tipo] || []).push(x.s); });
+  html += '<h3>Salas libres (' + libres.length + ')</h3>';
+  html += '<div class="sub">Génesis libres: ' + (genesis.length ? '<b class="genesis">' + genesis.map(function (x) { return esc(x.s.nombre); }).join(', ') + '</b>' : 'ninguna') + '</div>';
+  Object.keys(porTipo).sort().forEach(function (t) {
+    html += '<div class="sub" style="margin-top:6px">' + esc(t) + '</div><div class="salas">' + porTipo[t].map(function (s) {
+      return '<span class="boton" style="padding:2px 7px">' + esc(s.nombre) + (s.capacidad ? ' · ' + s.capacidad : '') + '</span>'; }).join('') + '</div>';
+  });
+  html += '<h3>Ocupadas (' + ocupadas.length + ')</h3><table class="datos">' + ocupadas.map(function (x) {
+    return '<tr><td>' + esc(x.s.nombre) + (x.s.genesis ? ' <span class="genesis">Génesis</span>' : '') + '</td><td>' + esc(x.t) + '</td><td class="sub">' + esc(x.act.toLowerCase()) + '</td></tr>'; }).join('') + '</table>';
+  $('detalle').innerHTML = html;
+}
+
+function pintarDetalleClase() {
+  var p = mov.paralelo, cur = pfCursoDesdeParalelo_(p), r = R();
+  var porBloque = pfChoquesPorBloque_(ctx, p);
+  var propios = porBloque[mov.idBloque] || { alumnos: 0, choques: 0 };
+  var inscritos = (ctx.indice[p] || []).length;
+  var html = '<h2>' + esc(p) + '</h2><div class="sub">' + esc(nombreDe(cur)) + (semestreDe(cur) ? ' · semestre ' + semestreDe(cur) : '') +
+    ' · ' + fmt(inscritos / r) + ' alumnos esperados</div>';
+  // bloques del paralelo
+  html += '<table class="datos" style="margin-top:8px">';
+  pfBloquesDelParalelo_(ctx, p, mov.idBloque, porBloque).forEach(function (b) {
+    html += '<tr' + (b.actual ? ' class="actual"' : '') + '><td>' + (b.actual ? '<b>' + b.bloque + '</b>' : enlaceClase(p, b.idBloque, b.bloque)) +
+      '</td><td>' + esc(b.actividades.join(' / ')) + (b.salas.length ? ' · ' + esc(b.salas.join(', ')) : '') + '</td><td class="num">' +
+      (b.alumnosConChoque ? '<span class="peor">' + fmt(b.alumnosConChoque / r) + '</span>' : '') + '</td></tr>';
+  });
+  html += '</table>';
+  var debeH = (cfg.horasMallas || {})[cur];
+  if (debeH) {
+    var hm = pfComparaHoras_(pfHorasDelParalelo_(catalogo, p), debeH);
+    html += '<div class="horas' + (hm.faltan || hm.sobran ? (hm.impar ? ' impar' : ' mal') : '') + '">Horas según MALLAS: ' + esc(pfTextoHoras_(hm)) +
+      (hm.faltan && !hm.impar ? ' · <b>faltan ' + hm.faltan + ' h</b>' : '') + (hm.sobran && !hm.impar ? ' · <b>sobran ' + hm.sobran + ' h</b>' : '') +
+      (hm.impar ? ' · horas impares: revisar cómo se reparten' : (!hm.faltan && !hm.sobran ? ' · calza' : '')) + '</div>';
+  }
+  // ¿Coincide en algún bloque con otra asignatura de su mismo semestre y carrera?
+  (catalogo.bloquesPorParalelo[p] || []).forEach(function (b) {
+    var en = catalogo.entradas.filter(function (e) { return e.bloque === b && !e.replica; });
+    choquesDeMalla(en).filter(function (x) { return x.a === p || x.b === p; }).forEach(function (x) {
+      html += '<div class="' + (x.sinAlternativa ? 'aviso' : 'sub') + '" style="margin-top:6px">' + (x.sinAlternativa ? '⚠ ' : '') + 'En ' + pfEtiquetaBloque_(b) + ': ' + textoChoqueMalla(x) + '</div>';
+    });
+  });
+  var salaActual = (salasInfo[mov.entrada.columna] || {}).nombre || mov.entrada.sala, pideA3 = esA3Celda(mov.entrada.fila, mov.entrada.columna);
+  if (!pfEsExterno_(p)) {
+    var otrasA3 = (solicitudesA3()[mov.idBloque] || []).filter(function (x) { return !(x.paralelo === p && x.columna === mov.entrada.columna); });
+    html += '<div class="sub" style="margin-top:6px">Sala en ' + pfEtiquetaBloque_(mov.idBloque) + ': <b>' + esc(pideA3 ? 'A3★ (pedida; en la grilla, ' + salaActual + ')' : salaActual) + '</b>' +
+      (!pideA3 && (salasInfo[mov.entrada.columna] || {}).capacidad ? ' · ' + salasInfo[mov.entrada.columna].capacidad : '') + ' · ' +
+      (mov.salasMismoBloque ? '' : '<button class="enlace" onclick="abrirCambioSala()">cambiar sala</button> · ') +
+      '<button class="enlace" onclick="alternarA3()">' + (pideA3 ? 'quitar A3' : 'pedir sala A3') + '</button>' +
+      (otrasA3.length ? ' <span class="peor">· A3 ya pedida en este bloque por ' + esc(otrasA3.map(function (x) { return x.paralelo; }).join(', ')) + '</span>' : '') + '</div>';
+    var actual = pfTexto_(grilla[mov.entrada.fila][mov.entrada.columna + 1]).toUpperCase();
+    html += '<div class="sub" style="margin-top:4px">Tipo: <b>' + esc((PF_NOMBRE_ACTIVIDAD[actual] || actual || 'sin tipo')) + '</b> · cambiar a ' +
+      ['CATEDRA', 'AYUDANTIA', 'TALLER', 'LABORATORIO'].filter(function (t) { return t !== actual; }).map(function (t) {
+        return '<button class="enlace" onclick="cambiarTipo(\'' + t + '\')">' + PF_NOMBRE_ACTIVIDAD[t].toLowerCase() + '</button>'; }).join(', ') +
+      ' · ' + (mov.confirmarEliminar
+        ? '<span class="peor">¿Eliminar esta clase?</span> <button class="enlace" onclick="eliminarClase()">sí, eliminar</button> / <button class="enlace" onclick="mov.confirmarEliminar=false; pintarDetalle()">no</button>'
+        : '<button class="enlace" onclick="mov.confirmarEliminar=true; pintarDetalle()">eliminar esta clase</button>') + '</div>' +
+      '<div class="sub" style="margin-top:4px"><button class="enlace" onclick="iniciarAsignacion(\'' + p + '\')">agregar una clase a este paralelo</button>' +
+      (function () { var f = horasFaltantes(p); return Object.keys(f).length ? ' <span class="peor">(falta ' + esc(textoFaltantes(f)) + ')</span>' : ''; })() + '</div>';
+    if (mov.salasMismoBloque) {
+      html += mov.salasMismoBloque.length
+        ? '<div class="salas">' + mov.salasMismoBloque.map(function (o, k) {
+            var info = salasInfo[o.columna - 1] || {};
+            return '<button class="' + (o.cabe ? '' : 'chica') + '" onclick="cambiarSala(' + k + ')">' + esc(info.nombre || o.nombre) +
+              (o.capacidad ? ' · ' + o.capacidad : '') + (o.genesis ? ' · <b class="genesis">Génesis</b>' : '') + '</button>'; }).join('') + '</div>' +
+          '<div class="sub">Mismo bloque: no cambian los choques. Queda como cambio en la app hasta que lo guardes.</div>'
+        : '<div class="sub">No hay otra sala libre en ese bloque.</div>';
+    }
+  }
+  var prof = pfProfesorDelParalelo_(recursos, p);
+  if (prof.profesores.length) {
+    var pa = prof.porActividad || {}, nombresAct = { CATEDRA: 'Cátedra', TALLER: 'Taller', LABORATORIO: 'Laboratorio' };
+    var tiposP = Object.keys(pa).filter(function (t) { return pa[t].length; });
+    var distintos = tiposP.some(function (t) { return pa[t].join(',') !== pa[tiposP[0]].join(','); });
+    html += '<div class="sub" style="margin-top:6px">' + (distintos
+      ? tiposP.map(function (t) { return (nombresAct[t] || t) + ': ' + esc(pa[t].join(', ')); }).join(' · ')
+      : 'Profesor: ' + esc(prof.profesores.join(', '))) +
+      // Con taller y dos nombres: el orden decide quién va a cátedra y quién a taller.
+      (pa.CATEDRA && pa.TALLER && distintos ? ' · <button class="enlace" onclick="invertirProfesores(\'' + p + '\')">invertir cátedra ↔ taller</button>' : '') + '</div>';
+  }
+  else if (prof.sinProfesor) html += '<div class="sub" style="margin-top:6px">Sin profesor en CursosYProfes: no se revisa su disponibilidad.</div>';
+  if (pfEsExterno_(p)) html += '<div class="aviso">Curso de servicio: su bloque lo fija otra unidad.</div>';
+
+  // vista previa del destino elegido
+  if (mov.destino != null && mov.previa) {
+    var s = (mov.sugerencias || []).filter(function (x) { return x.idHasta === mov.destino; })[0];
+    html += '<h3>Si se mueve a ' + pfEtiquetaBloque_(mov.destino) + '</h3>';
+    if (s && s.conflictos.length) html += '<div class="aviso">' + s.conflictos.map(esc).join(' · ') + '</div>';
+    html += '<div class="sub">Estimación rápida (deja a los alumnos donde están y solo reacomoda a los afectados):</div>';
+    html += tablaComparacion(resumen, mov.previa.resumen);
+    if (s && s.reubicados && $('reubicar').checked) {
+      var sinR = s.deltaAlumnosConChoqueSinReubicar / R(), conR = s.deltaAlumnosConChoque / R();
+      html += '<div class="diagnostico">Si nadie cambiara de paralelo, serían <b class="' + (sinR > 0 ? 'peor' : 'mejor') + '">' + signo(sinR) +
+        '</b> alumnos con choque. El resultado de <b>' + signo(conR) + '</b> supone que ' + fmt(s.reubicados / R()) +
+        ' alumnos se cambian a otros paralelos' + (conR < sinR - 0.05 ? ', y al reacomodarse algunos resuelven también choques que ya tenían en otros ramos' : '') + '.</div>';
+    } else if (mov.previa.reubicados) {
+      html += '<div class="sub">Reubica a ' + fmt(mov.previa.reubicados) + ' alumnos en otros paralelos.</div>';
+    }
+    html += htmlVerificacion(s);
+    html += '<h3>Sala en ' + pfEtiquetaBloque_(mov.destino) + '</h3>';
+    if (!mov.opcionesSala.length) html += '<div class="error">No hay salas libres en ese bloque.</div>';
+    else {
+      html += '<div class="salas">' + mov.opcionesSala.map(function (o, k) {
+        var info = salasInfo[o.columna - 1] || {};
+        return '<button class="' + (o.cabe ? '' : 'chica') + (mov.sala === o ? ' elegida' : '') + '" onclick="elegirSala(' + k + ')" title="' + esc(info.tipo || '') + '">' +
+          esc(info.nombre || o.nombre) + (o.capacidad ? ' · ' + o.capacidad : '') + (o.genesis ? ' · <b class="genesis">Génesis</b>' : '') + (o.misma ? ' (la misma)' : '') + '</button>'; }).join('') + '</div>';
+      html += '<div style="margin-top:10px"><button class="boton principal" onclick="aplicarMovimiento()">' +
+        (s && s.conflictos.length ? 'Mover de todos modos' : 'Mover a ' + pfEtiquetaBloque_(mov.destino)) + '</button> ' +
+        '<span class="sub">Queda como cambio en la app hasta que lo guardes.</span></div>';
+    }
+  } else if (mov.sugerencias) {
+    html += '<div class="sub" style="margin-top:10px">Pincha un bloque de la semana para ver cómo quedaría el horario completo.</div>';
+  }
+
+  // choques del bloque y reparto
+  var conf = pfConflictosDelBloque_(ctx, p, mov.idBloque, 8);
+  html += '<h3>Choques en ' + pfEtiquetaBloque_(mov.idBloque) + ' · ' + fmt(propios.alumnos / r) + ' alumnos</h3>';
+  if (conf.filas.length) {
+    html += '<table class="datos">' + conf.filas.map(function (f) {
+      return '<tr><td>' + enlaceClase(f.con, f.idBloque) + (f.tambienEn.length ? '<div class="sub">también en ' + f.tambienEn.map(function (t) { return t.bloque; }).join(', ') + '</div>' : '') +
+        '</td><td class="num">' + fmt(f.alumnos / r) + '</td></tr>'; }).join('') + '</table>';
+  } else html += '<div class="sub">Ningún alumno choca en este bloque.</div>';
+  var rep = pfPorQueReparto_(ctx, cur);
+  if (rep) html += htmlReparto(rep, p);
+  $('detalle').innerHTML = html;
+}
+
+/** Cómo se reparten los alumnos de la asignatura entre sus paralelos, y por qué. */
+function htmlReparto(rep, p) {
+  var r = R();
+  var html = '<h3>Reparto entre los paralelos de ' + esc(rep.curso) + '</h3>';
+  var frase = pfDiagnosticoReparto_(rep, p, r, ctx.busquedaLocal);
+  if (frase) html += '<div class="diagnostico">' + esc(frase) + '</div>';
+  html += '<table class="datos reparto"><tr><th>Paralelo</th>' +
+    '<th class="num" title="alumnos que quedaron en ese paralelo; suman el total de la asignatura">Asignados</th>' +
+    '<th class="num" title="de todos los alumnos de la asignatura, qué parte tendría choque si estuviera en ese paralelo">Les chocaría</th>' +
+    '<th class="num" title="para cuántos es la mejor opción: sin choque nuevo y con menos ventanas; suman el total">Mejor opción para</th></tr>';
+  rep.filas.forEach(function (f) {
+    var pct = rep.total ? Math.round(100 * f.chocarian / rep.total) : 0;
+    var cls = f.paralelo === p ? ' class="actual"' : '';
+    html += '<tr' + cls + '><td>' + enlaceClase(f.paralelo, primerBloque(f.paralelo), '-' + f.numero) + '</td>' +
+      '<td class="num">' + fmt(f.alumnos / r) + '</td><td class="num">' + pct + '%</td><td class="num">' + fmt(f.leConviene / r) + '</td></tr>' +
+      '<tr' + cls + '><td colspan="4" class="causas">' + (f.causas.length ? 'chocaría con ' + f.causas.map(function (c) {
+        return esc(c.con) + ' (' + esc(c.bloques.join(', ')) + '): ' + fmt(c.alumnos / r); }).join(' · ') : 'sin choques') +
+      ' · ' + fmt(f.ventanas) + ' ventanas promedio</td></tr>';
+  });
+  html += '</table><div class="sub" style="margin-top:4px">Sobre los ' + fmt(rep.total / r) + ' alumnos de ' + esc(rep.curso) + ' por semestre. ' +
+    '<b>Asignados</b> y <b>Mejor opción para</b> suman ese total; <b>Les chocaría</b> es la parte de esos alumnos que tendría choque en cada paralelo, ' +
+    'con sus otros ramos como están.</div>';
+  var cambios = rep.cambiosDesdeFoto;
+  if (cambios && cambios.length) {
+    html += '<div class="aviso">Desde que se generó la fotografía cambiaron de bloque: ' + cambios.slice(0, 4).map(function (c) {
+      return esc(c.paralelo) + ' (' + esc(c.antes.join(', ') || '—') + ' → ' + esc(c.ahora.join(', ') || '—') + ')'; }).join(' · ') +
+      '. Los asignados todavía son del horario anterior.</div>';
+  }
+  return html;
+}
+
+/** El veredicto de la simulación completa para el destino elegido. */
+function htmlVerificacion(s) {
+  var v = mov.verificacion;
+  if (!v) return '';
+  if (v.calculando) return '<div class="verificacion">Verificando con una simulación completa' + (ctx.busquedaLocal ? ' (con mejora local tarda unos segundos)' : '') + '…</div>';
+  var d = v.delta;
+  var est = s ? s.deltaAlumnosConChoque / R() : null;
+  var veredicto = d < -0.05 ? '<b class="mejor">Se confirma la mejora</b>' : (d > 0.05 ? '<b class="peor">Con la simulación completa, empeora</b>' : '<b>Sin cambio real</b>');
+  return '<div class="verificacion">' + veredicto + ': ' + signo(d) + ' alumnos con choque' +
+    (est !== null ? ' (la estimación decía ' + signo(est) + ')' : '') + '.' +
+    '<div class="sub">Simulación completa: todos los alumnos de PREDICCION repartidos de nuevo sobre el horario de antes y el de después, con los mismos parámetros (' +
+    pfFmt_(v.segundos) + ' s).</div>' + tablaComparacion(v.antes, v.despues, true) + '</div>';
+}
+
+function tablaComparacion(a, d, conVentanas) {
+  var filas = [['Alumnos con choque', a.alumnosConChoque, d.alumnosConChoque], ['Choques', a.choques, d.choques]];
+  if (conVentanas) filas.push(['Ventanas por alumno', a.ventanasPorAlumno, d.ventanasPorAlumno, true]);
+  filas.push(['Desbalance', a.desbalance, d.desbalance, !!conVentanas]);
+  return '<table class="datos"><tr><th></th><th class="num">Ahora</th><th class="num">Después</th><th class="num">Dif.</th></tr>' + filas.map(function (f) {
+    var dif = f[2] - f[1], c = Math.abs(dif) < (f[3] ? 0.005 : 0.05) ? '' : (dif < 0 ? 'mejor' : 'peor');
+    var n = f[3] ? function (x) { return x.toFixed(2).replace('.', ','); } : fmt;
+    return '<tr><td>' + f[0] + '</td><td class="num">' + n(f[1]) + '</td><td class="num">' + n(f[2]) + '</td><td class="num ' + c + '">' + (f[3] ? signo2(dif) : signo(dif)) + '</td></tr>'; }).join('') + '</table>';
+}
+
+arrancar();
+</script>
+</body>
+</html>

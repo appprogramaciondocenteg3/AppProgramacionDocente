@@ -1,0 +1,23 @@
+# Datos reales: nunca al repositorio
+datos-reales/
+*.real.csv
+*.real.xlsx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Editor y sistema
+.DS_Store
+.vscode/
+.idea/
+
+# Configuración local de Claude Code
+.claude/settings.local.json
