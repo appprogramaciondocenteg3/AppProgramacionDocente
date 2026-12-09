@@ -14,6 +14,26 @@ Formato:
 
 ---
 
+## 2026-12-09 · Samuel Astudillo (con Claude Code) · prototipo-v1 (etapa E)
+- Hecho:
+  - **E1:**
+    - Escenario demo inventado, generado con semilla por `tools/fixtures/generar_escenario_demo.mjs`: 25 asignaturas, 41 paralelos, 6 salas y una réplica, 10 profesores, 60 alumnos × R = 20. Sale en formato neutro, CSV y XLSX.
+    - Sus esperados vienen de legacy/. Las listas del semestre se leen con las funciones antiguas sobre hojas simuladas.
+    - En el dominio se agregaron las listas del semestre (R-CAT-02, con los cursos fuera de la lista) y la estimación por paralelo (R-GUA-04).
+  - **E2:** importación provisional en CSV, XLSX y ZIP, con informe por fila (bloquea, rechaza fila, aviso).
+  - **E3:** exportación en CSV (ZIP) y XLSX con las mismas columnas. En el XLSX, un texto que parece fórmula se escribe como texto.
+  - SPEC de importación actualizado:
+    - los profesores y la Est. son por paralelo, como en CursosYProfes;
+    - formatos aceptados;
+    - más casos en la clasificación de problemas;
+    - tres preguntas nuevas para Ignacio.
+- Verificado:
+  - `pytest`: 489 pruebas pasan. `ruff` y `mypy` no reportan errores. `node tools/paridad/generar_esperados.mjs` termina con «Todo calza».
+  - En el demo se detectan las tres mutaciones de control. Entre ellas está la memoria por combinación al reubicar, que el escenario B no cubría.
+  - En los adaptadores, dos de tres mutaciones se detectaban con las pruebas de flujo completo. La tercera, la conversión de celdas `3.0`, tiene ahora su prueba unitaria.
+- Sigue: etapa F (API, interfaz Angular y cierre).
+- Bloqueado: formato definitivo (V-01 a V-04). La importación y la exportación quedan provisionales hasta la revisión del SPEC.
+
 ## 2026-12-09 · Samuel Astudillo (con Claude Code) · prototipo-v1 (etapas B a D)
 - Hecho:
   - **B:** `tools/paridad/` ejecuta legacy/ en Node sin copiarlo ni editarlo (G-01 y `runTestsPF`). Escenario B reconstruido desde HANDOFF v2, «Pruebas doradas», y verificado contra legacy/. Los resultados esperados están en `fixtures/esperados/`: unidades, escenario B y variantes con réplica, filtros, A3, taller y tildes.

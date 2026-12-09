@@ -30,7 +30,8 @@
 **Cambio [PROP]:** en lugar de leer la forma de la planilla, la web importa **tablas normalizadas**. Cada tabla puede venir como un archivo CSV o como una hoja de un mismo XLSX. La forma está basada en HANDOFF v2, «Importación», con estos cambios:
 - **Orden explícito:** `bloques.fila_planilla` y `salas.columna_planilla` copian el orden de filas y de columnas de sala de la planilla original. El motor recorre las clases por (fila de su bloque, columna de su sala). Así reproduce R-CAT-03 sin depender del orden de las filas del archivo [PROP, decisión del equipo].
 - **Réplicas de sala y bloques protegidos:** son columnas de `salas` y `bloques`. Hoy están en la configuración (`salasReplica`, `bloquesProtegidos`).
-- **Estimación (Est.):** no se importa. Se calcula desde la fotografía como `Math.round(ocupación / R)` (R-GUA-04), igual que la app cuando regenera.
+- **Estimación (Est.):** no se importa. Se calcula desde la fotografía como `Math.round(ocupación / R)` (R-GUA-04), igual que la app cuando regenera. En la planilla, la columna Est. de la grilla lee CursosYProfes!K, que la app escribe con ese cálculo [OBS: `pfEstimacionesPorFila_`, portada con paridad]. La vista previa de mover la usa para las salas libres.
+- **Profesores:** van por paralelo en `paralelos.profesores`, como en CursosYProfes!H. La columna Profesores de la grilla lee ese valor [OBS: comentario de `pfAsignarProfesor`]. Por eso la importación lo copia en cada clase del paralelo.
 - **Réplicas (R):** se indican al importar. El valor por defecto es 20 (V-11). No se validan contra PREDICCION (R-FOT-04, B-15).
 
 **Fuera de esta entrega:**
@@ -44,6 +45,13 @@
 ### Tablas del formato provisional [PROP]
 
 Generalidades:
+- Cada tabla llega como un CSV con su nombre (`clases.csv`), como una hoja de un XLSX (`clases`), o como un CSV dentro de un ZIP (el que produce la exportación).
+- **CSV:**
+  - Codificación UTF-8, con o sin BOM. Si no es UTF-8, se lee como Windows-1252 con un aviso.
+  - Separador: coma, punto y coma o tabulador; se deduce del encabezado.
+- **XLSX:** los números y los booleanos de las celdas se convierten a texto como se verían escritos (`3`, `true`).
+- **Sí/no:** `true`, `verdadero`, `sí`, `si`, `x`, `1` o `false`, `falso`, `no`, `0`. Una celda vacía es «no».
+- Los encabezados no distinguen mayúsculas.
 - Todos los campos se leen como texto (B-22).
 - Los ids de bloque se escriben como en la planilla («Lu 1 - 2»). También se acepta «Lu 1-2».
 - La columna «Req.» indica si el campo es obligatorio: «Sí» = obligatorio, «—» = opcional.
@@ -122,7 +130,7 @@ Si no hay ninguna fila de disponibilidad, la disponibilidad no se valida (R-PRO-
 ### Qué produce el adaptador
 
 - Un `DatosSemestre`, la estructura del motor (`backend/motor/dominio/modelo.py`), que no conoce columnas ni archivos.
-- Un **informe de importación**: una lista de `{archivo, fila, columna, motivo, gravedad}`, con `gravedad` = `bloquea`, `rechaza fila` o `aviso`. La fila se cuenta como en una planilla: la 1 es el encabezado.
+- Un **informe de importación**: una lista de `{archivo, fila, columna, motivo, gravedad}`, con `gravedad` = `bloquea`, `rechaza fila` o `aviso`. La fila se cuenta como en una planilla: la 1 es el encabezado. En un XLSX, el archivo se informa como «libro.xlsx › hoja».
 
 Ejemplo de informe (datos inventados):
 
@@ -133,7 +141,10 @@ Ejemplo de informe (datos inventados):
 
 ### Quién produce y quién consume
 
-- Produce: `backend/app/importacion/`.
+- Produce: `backend/app/importacion/`:
+  - `lectores.py`: CSV, XLSX y ZIP, registrados por extensión; no conocen las columnas.
+  - `formato_prop.py`: las columnas y la conversión.
+  - `fuente.py`: implementa el puerto.
 - Consume: el caso de uso `ImportarDatos` de `backend/motor/aplicacion/`, a través del puerto `FuenteDatosSemestre`.
 - La exportación (`backend/app/exportacion/`) escribe las mismas tablas, de modo que un horario exportado se puede volver a importar.
 
@@ -175,12 +186,29 @@ La lógica que sí se porta al motor (normalización, filtros de R-CAT-02, répl
 | Sala sin capacidad | Aviso | «Cabe siempre» (B-09) | Todo |
 | Un número con texto (por ejemplo, el nombre de un profesor en `semestre` o `capacidad`) | Rechaza la fila, con aviso | Archivo, fila, columna y valor | El resto de la carga |
 | Fila de `prediccion` sin ninguna asignatura del catálogo | Aviso agregado (cuántas) | El alumno queda sin carga y no cuenta (R-FOT-02) | Todo |
+| Valor repetido donde debe ser único (bloque, sala, clave, paralelo, sigla) | Rechaza la fila repetida | La fila donde ya estaba | El resto (se conserva la primera) |
+| `replica_de` que no nombra otra sala de la tabla | Rechaza la fila | Archivo, fila y valor | El resto |
+| Faltan bloques de los 35 | Aviso | Cuáles faltan | Todo |
+| Tabla o columna desconocida, archivo con otra extensión | Aviso | Se ignora | Todo |
+| Sigla de `disponibilidad` que no está en `profesores` | Aviso | Archivo, fila y sigla | Todo |
+| Archivo XLSX o ZIP dañado, o ZIP de más de 50 MB descomprimido | **Bloquea** | El archivo | Nada |
 
 Ninguna fila inválida hace caer la importación: el adaptador nunca lanza una excepción por el contenido de un archivo.
 
+### Preguntas nuevas, surgidas al implementar [PROP]
+
+| Pregunta | Supuesto que usamos |
+|---|---|
+| ¿Los profesores de un paralelo pueden ser distintos en cada clase (por ejemplo, otra persona en la ayudantía)? La grilla lo permite si alguien escribe sobre la fórmula | Son por paralelo (`paralelos.profesores`), como CursosYProfes!H |
+| Al exportar a CSV, un texto que empieza con `=`, `+`, `-` o `@` podría ejecutarse como fórmula al abrirlo en Excel | En el XLSX se escribe siempre como texto. En el CSV se escribe tal cual, para que vuelva a importarse igual; los datos son del propio usuario |
+| Si no se importaron `asignaturas` ni `paralelos`, ¿la exportación debe escribirlas? | No: una tabla vacía activaría los filtros de R-CAT-02 al volver a importar |
+
 ## Criterios de aceptación
 
-1. **Normal.** Dado `fixtures/escenario-demo/` en CSV, cuando se importa con R = 20, entonces se crea el escenario con informe vacío y el `DatosSemestre` es idéntico al de `fixtures/escenario-demo/escenario.json`.
+1. **Normal.** Dado `fixtures/escenario-demo/` en CSV, cuando se importa con R = 20, entonces:
+   - se crea el escenario;
+   - el informe solo trae el aviso de la sala sin capacidad («Lab D-1», B-09);
+   - el `DatosSemestre` es idéntico al de `fixtures/escenario-demo/escenario.json`.
 2. **XLSX.** Dado el mismo escenario como un XLSX con una hoja por tabla, cuando se importa, entonces el resultado es idéntico al del caso 1.
 3. **Fila inválida.** Dado un `clases.csv` cuya fila 7 tiene el bloque «Sa 1 - 2», cuando se importa, entonces el informe dice `clases.csv, fila 7, bloque, Bloque desconocido` con gravedad «rechaza fila», y el resto se importa.
 4. **Caso límite (V-03).** Dado un `asignaturas.csv` cuyo campo `semestre` contiene «ANA PÉREZ» en la fila 5, cuando se importa, entonces la fila 5 se rechaza con el aviso «semestre no es un número: «ANA PÉREZ»», y la importación sigue [PROP, pendiente de V-03].
@@ -197,6 +225,10 @@ Ninguna fila inválida hace caer la importación: el adaptador nunca lanza una e
 
 ## Entrega
 
-- Comprobaciones: — (por hacer, etapa E del plan).
+- **Comprobaciones (2026-12-09):**
+  - `backend/tests/test_importacion.py` cubre los criterios 1 a 6, además de CSV con punto y coma en Windows-1252, clase repetida, paralelo fuera de la lista, archivos ilegibles, bloque sin espacios y celdas de XLSX.
+  - `backend/tests/test_exportacion.py` cubre el criterio 7 en CSV (ZIP) y XLSX.
+  - La paridad del demo contra legacy/ está en `backend/tests/test_demo.py`.
+- **Estado:** provisional. Pendiente de esta revisión; no se marca como terminada (punto 2d del encargo).
 - Diferencias pendientes: todo el formato, hasta la revisión con Ignacio.
 - Revisó: —

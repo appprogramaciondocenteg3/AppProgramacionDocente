@@ -73,6 +73,17 @@ Solo se crean los módulos que la v1 usa (ver `specs/prototipo-v1/SPEC.md`). Los
 
 Cada puerto tiene su suite de contrato en `backend/tests/contratos/`. En v1, `app/sesion/memoria.py` implementa los dos puertos de escenarios con un solo repositorio.
 
+### Adaptadores de archivos (v1) [PROP]
+
+| Módulo | Qué hace |
+|---|---|
+| `app/importacion/lectores.py` | Lectores CSV, XLSX y ZIP registrados por extensión (patrón estrategia). Convierten un archivo en tablas de texto; no conocen las columnas |
+| `app/importacion/formato_prop.py` | Las columnas del formato provisional (`COLUMNAS`) y la conversión a `DatosSemestre`, con el informe por fila |
+| `app/importacion/fuente.py` | `FuenteArchivos`: implementa `FuenteDatosSemestre` con los archivos subidos |
+| `app/exportacion/formato_prop.py` | `FormatoCsvZip` y `FormatoXlsx`: implementan `FormatoExportacion` con las mismas columnas, para que lo exportado se vuelva a importar igual |
+
+Si Ignacio cambia el formato (V-02), solo cambian `formato_prop.py` de importación y de exportación.
+
 ### Ruta antigua → ruta nueva
 
 Hasta el 2026-12-09, los documentos proponían un motor plano. Con la arquitectura hexagonal, las rutas cambian así:
