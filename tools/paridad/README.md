@@ -26,7 +26,7 @@ Requisitos: Node 18 o superior. No usa dependencias externas, solo `fs`, `path` 
 
 ## Notas del comportamiento observado [OBS]
 
-- **Recuento de `runTestsPF`** (V-17): agrega una línea vacía a la salida antes de contar (`PF_Todo.gs` l. 6474-6475). Por eso «293 comprobaciones» son 292 afirmaciones. La bitácora decía 153: sigue sin explicación.
+- **Recuento de `runTestsPF`** (V-17): agrega una línea vacía a la salida antes de contar (`PF_Todo.gs` l. 6474-6475). Por eso «293 comprobaciones» son 292 afirmaciones. La cifra distinta de la bitácora venía de una ejecución cortada y se descarta.
 - **G-11 (verificación completa)** vive en `PF_App.html` (`simularCompleto` l. 1890 y `moverEnGrilla` l. 1867), que es código de navegador con estado global. `generar-esperados.js` la reproduce con las mismas llamadas a `PF_Todo.gs` (`pfConstruirCatalogo_` → `pfCursosPorAlumno_` → `pfConstruirFotografia_` → `pfEstadoDesdeFotografia_` → `pfArmarResumen_` con `pfOcupacionCompleta_`) sobre una copia de la grilla. En esa copia, la clase se mueve con los desplazamientos 0, 1, 2 y 4 (Sala no se mueve). El escenario B no tiene salas réplica ni marcas A3, así que el resto de `moverEnGrilla` no interviene.
 - **Orden de la grilla**: el orden de `cursoParalelos` (R-CAT-03) sale del recorrido de la grilla: fila por fila y, dentro de cada fila, S1, S2, S3. El escenario B se reconstruyó con días Lu…Vi y bloques 1-2…13-14. Como G-04 coincide carácter por carácter, el orden es el mismo que el del anexo original.
 

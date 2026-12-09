@@ -22,7 +22,7 @@ No porta funciones. Ejecuta, entre otras, `runTestsPF`, `pfRandom_`, `pfVentana_
 - Obligatoria [decisión del equipo, CLAUDE.md]: `legacy/` no se modifica. El harness lo lee como texto.
 - Obligatoria: si una cifra de HANDOFF §11 difiere del código, manda el código. Se corrige el documento, no `esperados/`.
 - [OBS] `simularCompleto` (G-11) está en `PF_App.html` y se reproduce con las mismas llamadas a `PF_Todo.gs` (ver tools/paridad/README.md).
-- Abierta: V-17 (¿de dónde sale el «153» de la bitácora?). El harness confirma 293 = 292 afirmaciones + 1 línea vacía.
+- Resuelta: V-17. El harness confirma 293 = 292 afirmaciones + 1 línea vacía. La cifra de la bitácora venía de una ejecución cortada [CONF por el equipo].
 - Simulación: semilla 12345, R = 1, V = 4.
 
 ## Criterios de aceptación
@@ -36,5 +36,5 @@ Desde la raíz se ejecutan los tres comandos de `tools/paridad/README.md`. Resul
 
 ## Entrega
 - Comprobaciones: las tres de arriba, más la comparación md5 de dos regeneraciones. Todas pasaron.
-- Diferencias pendientes: ninguna con §11. V-17 sigue abierta por el 153.
+- Diferencias pendientes: ninguna con §11. V-17 resuelta.
 - Revisó: —
