@@ -78,14 +78,14 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfVentanaDia_` | PF_Todo.gs:686 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
 | `pfUmbralVentana_` | PF_Todo.gs:708 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
 | `pfPenalizarVentana_` | PF_Todo.gs:712 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
-| `pfBloquesDeAlumno_` | PF_Todo.gs:716 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
+| `pfBloquesDeAlumno_` | PF_Todo.gs:716 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | con paridad |
 | `pfChoques_` | PF_Todo.gs:726 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
-| `pfMetricasAlumno_` | PF_Todo.gs:736 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfEstadoDesdeFotografia_` | PF_Todo.gs:750 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfDesbalanceAsignatura_` | PF_Todo.gs:773 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfDesbalancePromedio_` | PF_Todo.gs:798 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfRazones_` | PF_Todo.gs:810 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfDistribucion_` | PF_Todo.gs:834 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
+| `pfMetricasAlumno_` | PF_Todo.gs:736 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | con paridad |
+| `pfEstadoDesdeFotografia_` | PF_Todo.gs:750 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | con paridad |
+| `pfDesbalanceAsignatura_` | PF_Todo.gs:773 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | con paridad |
+| `pfDesbalancePromedio_` | PF_Todo.gs:798 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | con paridad |
+| `pfRazones_` | PF_Todo.gs:810 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | con paridad |
+| `pfDistribucion_` | PF_Todo.gs:834 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | probada |
 
 ## PF_Todo.gs › PF_Recursos
 
@@ -179,8 +179,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | PF_Io | backend/motor/dominio/fotografia.py | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfPreguntarRegeneracionUi_` | PF_Todo.gs:2588 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
 | `pfFijarMejoraLocal_` | PF_Todo.gs:2603 | PF_Io | backend/motor/dominio/fotografia.py | R-FOT, R-VIG, R-GUA | pendiente |
-| `pfChoquesPrincipales_` | PF_Todo.gs:2617 | PF_Io | backend/motor/dominio/diagnosticos.py | R-FOT, R-VIG, R-GUA | pendiente |
-| `pfArmarResumen_` | PF_Todo.gs:2669 | PF_Io | backend/motor/dominio/resumen.py | R-FOT, R-VIG, R-GUA | pendiente |
+| `pfChoquesPrincipales_` | PF_Todo.gs:2617 | PF_Io | backend/motor/dominio/resumen.py | R-FOT, R-VIG, R-GUA | con paridad |
+| `pfArmarResumen_` | PF_Todo.gs:2669 | PF_Io | backend/motor/dominio/resumen.py | R-FOT, R-VIG, R-GUA | con paridad |
 | `pfFilasResumen_` | PF_Todo.gs:2706 | PF_Io | backend/motor/dominio/resumen.py | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfDistribucionTexto_` | PF_Todo.gs:2717 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfBloquesTexto_` | PF_Todo.gs:2721 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
