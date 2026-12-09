@@ -8,7 +8,8 @@ from typing import Literal, Protocol
 
 from motor.dominio.modelo import DatosSemestre
 
-Gravedad = Literal["bloquea", "avisa"]
+# bloquea: no se crea el escenario · rechaza fila: esa fila no se importa · aviso: se importa igual
+Gravedad = Literal["bloquea", "rechaza fila", "aviso"]
 
 
 @dataclass(frozen=True)

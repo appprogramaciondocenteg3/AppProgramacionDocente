@@ -36,7 +36,7 @@ class FormatoFalso:
 def _importado() -> tuple[Contenedor, Escenario]:
     contenedor = Contenedor.en_memoria()
     datos, config = datos_y_config(ESC_B)
-    aviso = Problema("clases.csv", 7, "actividad", "Actividad desconocida", "avisa")
+    aviso = Problema("clases.csv", 7, "actividad", "Sala sin capacidad", "aviso")
     resultado = contenedor.importar_datos.ejecutar(FuenteFalsa(LecturaSemestre(datos, [aviso])), config)
     assert resultado.escenario is not None
     assert resultado.informe == [aviso]
