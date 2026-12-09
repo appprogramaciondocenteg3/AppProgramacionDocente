@@ -108,17 +108,17 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfIndiceInverso_` | PF_Todo.gs:1110 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfClonarEstado_` | PF_Todo.gs:1122 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfMoverEnHistograma_` | PF_Todo.gs:1136 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfBloquesConMovimiento_` | PF_Todo.gs:1143 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfPrepararMovimiento_` | PF_Todo.gs:1165 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfMetricasTrasMover_` | PF_Todo.gs:1201 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfAplicarMovimiento_` | PF_Todo.gs:1228 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfSugerencias_` | PF_Todo.gs:1348 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfCompararSugerencias_` | PF_Todo.gs:1379 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfSugerenciaMejora_` | PF_Todo.gs:1388 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
-| `pfMejorDestino_` | PF_Todo.gs:1398 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
+| `pfIndiceInverso_` | PF_Todo.gs:1110 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfClonarEstado_` | PF_Todo.gs:1122 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfMoverEnHistograma_` | PF_Todo.gs:1136 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfBloquesConMovimiento_` | PF_Todo.gs:1143 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfPrepararMovimiento_` | PF_Todo.gs:1165 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfMetricasTrasMover_` | PF_Todo.gs:1201 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfAplicarMovimiento_` | PF_Todo.gs:1228 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfSugerencias_` | PF_Todo.gs:1348 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfCompararSugerencias_` | PF_Todo.gs:1379 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
+| `pfSugerenciaMejora_` | PF_Todo.gs:1388 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | probada |
+| `pfMejorDestino_` | PF_Todo.gs:1398 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | probada |
 | `pfChoquesDelParalelo_` | PF_Todo.gs:1415 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
 | `pfConflictosDelParalelo_` | PF_Todo.gs:1442 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
 | `pfChoquesPorBloque_` | PF_Todo.gs:1486 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
@@ -132,7 +132,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfComparaHoras_` | PF_Todo.gs:1835 | PF_Delta | backend/motor/dominio/diagnosticos.py | R-MOV, R-DIA | pendiente |
 | `pfRevisarHoras_` | PF_Todo.gs:1851 | PF_Delta | backend/motor/dominio/diagnosticos.py | R-MOV, R-DIA | pendiente |
 | `pfTextoHoras_` | PF_Todo.gs:1871 | PF_Delta | backend/motor/dominio/diagnosticos.py | R-MOV, R-DIA | pendiente |
-| `pfContexto_` | PF_Todo.gs:1877 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | pendiente |
+| `pfContexto_` | PF_Todo.gs:1877 | PF_Delta | backend/motor/dominio/movimientos.py | R-MOV, R-DIA | con paridad |
 
 ## PF_Todo.gs › PF_Marcas
 
@@ -262,20 +262,20 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfIdBloqueDeFila_` | PF_Todo.gs:4314 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
+| `pfIdBloqueDeFila_` | PF_Todo.gs:4314 | PF_Mover | — | R-MOV, R-EDI | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
 | `pfFilaDeBloque_` | PF_Todo.gs:4322 | PF_Mover | backend/motor/dominio/salas.py (etiqueta_de_id) | R-MOV, R-EDI | con paridad |
 | `pfSalas_` | PF_Todo.gs:4333 | PF_Mover | — | R-MOV, R-EDI | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
 | `pfEsMarcaA3_` | PF_Todo.gs:4358 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfOffsetsAMover_` | PF_Todo.gs:4364 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfOffsetsALimpiar_` | PF_Todo.gs:4377 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfSalasLibres_` | PF_Todo.gs:4387 | PF_Mover | backend/motor/dominio/salas.py | R-MOV, R-EDI | con paridad |
-| `pfValidarOrigen_` | PF_Todo.gs:4415 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
+| `pfValidarOrigen_` | PF_Todo.gs:4415 | PF_Mover | backend/motor/dominio/cambios.py (mover_clase) | R-MOV, R-EDI | probada |
 | `pfEstudiantesDeCelda_` | PF_Todo.gs:4426 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfOpcionesSala` | PF_Todo.gs:4432 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfIntercambiarCeldas_` | PF_Todo.gs:4454 | PF_Mover | — | R-MOV, R-EDI | no migrar (plataforma Sheets) |
 | `pfAplicarReubicaciones_` | PF_Todo.gs:4486 | PF_Mover | — | R-MOV, R-EDI | no migrar (plataforma Sheets) |
 | `pfEscribirColumnaFotografia_` | PF_Todo.gs:4506 | PF_Mover | — | R-MOV, R-EDI | no migrar (plataforma Sheets) |
-| `pfMoverParalelo` | PF_Todo.gs:4517 | PF_Mover | — | R-MOV, R-EDI | no migrar (plataforma Sheets) |
+| `pfMoverParalelo` | PF_Todo.gs:4517 | PF_Mover | backend/motor/dominio/cambios.py (solo las validaciones de R-MOV-10) | R-MOV, R-EDI | probada |
 
 ## PF_Todo.gs › PF_Nuevo
 
@@ -487,9 +487,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `soltarClase` | PF_App.html:1836 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `tocarBloque` | PF_App.html:1838 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `elegirSala` | PF_App.html:1860 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
-| `moverEnGrilla` | PF_App.html:1867 | PF_App.html (cliente) | backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py) | R-MOV-08 | pendiente |
-| `simularCompleto` | PF_App.html:1890 | PF_App.html (cliente) | backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py) | R-MOV-06 | pendiente |
-| `repartirDeNuevo` | PF_App.html:1907 | PF_App.html (cliente) | backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py) | R-MOV-09 | pendiente |
+| `moverEnGrilla` | PF_App.html:1867 | PF_App.html (cliente) | backend/motor/dominio/cambios.py (mover_clase) | R-MOV-08 | probada (paridad del reparto sin réplica; réplica y A3 con pruebas propias) |
+| `simularCompleto` | PF_App.html:1890 | PF_App.html (cliente) | backend/motor/dominio/simulacion.py (simular) | R-MOV-06 | con paridad |
+| `repartirDeNuevo` | PF_App.html:1907 | PF_App.html (cliente) | backend/motor/dominio/simulacion.py (simular, alumnos_que_cambian) | R-MOV-09 | con paridad |
 | `simulacionActual` | PF_App.html:1920 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
 | `simularDestino` | PF_App.html:1929 | PF_App.html (cliente) | backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py) | R-MOV-06 | pendiente |
 | `lineaDesbalance` | PF_App.html:1948 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | R-UI | pendiente (UI) |
