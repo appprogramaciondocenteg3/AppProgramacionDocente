@@ -25,8 +25,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 277 |
-| Con paridad | 4 |
+| Pendiente (motor o API) | 272 |
+| Con paridad | 9 |
 | Pendiente (interfaz) | 168 |
 | No migrar | 82 |
 | Decisión pendiente | 0 |
@@ -40,14 +40,14 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfFmt_` | PF_Todo.gs:109 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: G-03 `fmt` y runTestsPF) |
 | `pfMiles_` | PF_Todo.gs:120 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: runTestsPF y casos en vivo) |
 | `pfLeerReplicas_` | PF_Todo.gs:131 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfTexto_` | PF_Todo.gs:139 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
+| `pfTexto_` | PF_Todo.gs:139 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 y runTestsPF a través del núcleo, y casos en vivo) |
 | `pfRandom_` | PF_Todo.gs:144 | PF_Indice | backend/motor/azar.py (antes fotografia.py; cambio decidido en la Sesión 3, ver specs/motor-base) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: G-01) |
 | `pfBarajar_` | PF_Todo.gs:155 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfNormalizarDia_` | PF_Todo.gs:163 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfNormalizarParalelo_` | PF_Todo.gs:169 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
+| `pfNormalizarParalelo_` | PF_Todo.gs:169 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `paralelos`, runTestsPF y casos en vivo) |
+| `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `paralelos`, runTestsPF y casos en vivo) |
+| `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: runTestsPF y casos en vivo) |
+| `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `token`, runTestsPF y casos en vivo) |
 | `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/catalogo.py | §4.1–4.2, §5.1–5.2 | pendiente |
