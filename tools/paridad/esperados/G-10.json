@@ -1,0 +1,125 @@
+{
+  "id": "G-10",
+  "caso": "pfSugerencias_ para CCC3003-01 desde Lu 3-4 (id 1), con mejora local, reubicando: 5 primeras",
+  "entradas": {
+    "reubicar": true,
+    "usarBusquedaLocal": true,
+    "paralelo": "CCC3003-01",
+    "desde": 1,
+    "limite": 5,
+    "escenario": "fixtures/escenario-b",
+    "replicas": 1,
+    "semilla": 12345,
+    "ventanaIdeal": 4
+  },
+  "resultado": [
+    {
+      "paralelo": "CCC3003-01",
+      "desde": "Lu 3 - 4",
+      "hacia": "Ma 5 - 6",
+      "idDesde": 1,
+      "idHasta": 9,
+      "alumnosEnParalelo": 4,
+      "alumnosQueCambian": 1,
+      "deltaChoques": -1,
+      "deltaVentanaCruda": -7,
+      "deltaAlumnosConChoque": -1,
+      "deltaAlumnosConChoqueSinReubicar": -1,
+      "deltaChoquesSinReubicar": -1,
+      "deltaVentanaCrudaSinReubicar": -7,
+      "reubicados": 0,
+      "salenDelParalelo": 0,
+      "choquesNuevos": 0,
+      "peorEmpeoramientoVentana": 0,
+      "conflictos": []
+    },
+    {
+      "paralelo": "CCC3003-01",
+      "desde": "Lu 3 - 4",
+      "hacia": "Lu 5 - 6",
+      "idDesde": 1,
+      "idHasta": 2,
+      "alumnosEnParalelo": 4,
+      "alumnosQueCambian": 1,
+      "deltaChoques": -1,
+      "deltaVentanaCruda": -7,
+      "deltaAlumnosConChoque": -1,
+      "deltaAlumnosConChoqueSinReubicar": -1,
+      "deltaChoquesSinReubicar": -1,
+      "deltaVentanaCrudaSinReubicar": -5,
+      "reubicados": 2,
+      "salenDelParalelo": 0,
+      "choquesNuevos": 0,
+      "peorEmpeoramientoVentana": 0,
+      "conflictos": [
+        "EVA no está disponible en ese bloque"
+      ]
+    },
+    {
+      "paralelo": "CCC3003-01",
+      "desde": "Lu 3 - 4",
+      "hacia": "Ma 1 - 2",
+      "idDesde": 1,
+      "idHasta": 7,
+      "alumnosEnParalelo": 4,
+      "alumnosQueCambian": 1,
+      "deltaChoques": -1,
+      "deltaVentanaCruda": -7,
+      "deltaAlumnosConChoque": -1,
+      "deltaAlumnosConChoqueSinReubicar": -1,
+      "deltaChoquesSinReubicar": -1,
+      "deltaVentanaCrudaSinReubicar": -7,
+      "reubicados": 0,
+      "salenDelParalelo": 0,
+      "choquesNuevos": 0,
+      "peorEmpeoramientoVentana": 0,
+      "conflictos": [
+        "EVA no está disponible en ese bloque"
+      ]
+    },
+    {
+      "paralelo": "CCC3003-01",
+      "desde": "Lu 3 - 4",
+      "hacia": "Ma 3 - 4",
+      "idDesde": 1,
+      "idHasta": 8,
+      "alumnosEnParalelo": 4,
+      "alumnosQueCambian": 1,
+      "deltaChoques": -1,
+      "deltaVentanaCruda": -7,
+      "deltaAlumnosConChoque": -1,
+      "deltaAlumnosConChoqueSinReubicar": -1,
+      "deltaChoquesSinReubicar": -1,
+      "deltaVentanaCrudaSinReubicar": -7,
+      "reubicados": 0,
+      "salenDelParalelo": 0,
+      "choquesNuevos": 0,
+      "peorEmpeoramientoVentana": 0,
+      "conflictos": [
+        "EVA no está disponible en ese bloque"
+      ]
+    },
+    {
+      "paralelo": "CCC3003-01",
+      "desde": "Lu 3 - 4",
+      "hacia": "Ma 7 - 8",
+      "idDesde": 1,
+      "idHasta": 10,
+      "alumnosEnParalelo": 4,
+      "alumnosQueCambian": 1,
+      "deltaChoques": -1,
+      "deltaVentanaCruda": -7,
+      "deltaAlumnosConChoque": -1,
+      "deltaAlumnosConChoqueSinReubicar": -1,
+      "deltaChoquesSinReubicar": -1,
+      "deltaVentanaCrudaSinReubicar": -7,
+      "reubicados": 0,
+      "salenDelParalelo": 0,
+      "choquesNuevos": 0,
+      "peorEmpeoramientoVentana": 0,
+      "conflictos": [
+        "EVA no está disponible en ese bloque"
+      ]
+    }
+  ]
+}

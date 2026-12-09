@@ -1,0 +1,9 @@
+{
+  "descripcion": "Parámetros de HANDOFF §11. Se aplican sobre pfConfigPorDefecto(); usarBusquedaLocal cambia según el caso (G-04/06/08 con mejora local, G-05/07 sin ella).",
+  "replicas": 1,
+  "semilla": 12345,
+  "ventanaIdeal": 4,
+  "usarBusquedaLocal": true,
+  "asignaturasSemestre": null,
+  "paralelosCursos": null
+}

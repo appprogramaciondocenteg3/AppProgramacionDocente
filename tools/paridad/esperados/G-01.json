@@ -1,0 +1,12 @@
+{
+  "id": "G-01",
+  "caso": "pfRandom_ (mulberry32) con semilla 12345: 3 primeros valores",
+  "entradas": {
+    "semilla": 12345
+  },
+  "resultado": [
+    0.9797282677609473,
+    0.3067522644996643,
+    0.484205421525985
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "G-11",
+  "caso": "Verificación completa (simularCompleto reproducido): mover CCC3003-1 de Lu 3-4 a Mi 1-2 (S3)",
+  "entradas": {
+    "paralelo": "CCC3003-01",
+    "desde": 1,
+    "hasta": 14,
+    "sala": "S3",
+    "escenario": "fixtures/escenario-b",
+    "replicas": 1,
+    "semilla": 12345,
+    "ventanaIdeal": 4
+  },
+  "resultado": {
+    "conMejoraLocal": {
+      "despues": {
+        "alumnosConChoque": 0,
+        "choques": 0,
+        "ventanasPorAlumno": 0.4444444444444444,
+        "desbalance": 0.5,
+        "fo": 0.18518518518518515,
+        "razones": {
+          "ratioDesbalance": 1.6666666666666665,
+          "ratioVentana": 0.1111111111111111,
+          "foTotal": 0.18518518518518515,
+          "choques": 0,
+          "conCarga": 9
+        },
+        "fotografia": "PF1;2;9;AAA1001-01,BBB2002-02,CCC3003-01,AAA1001-02,BBB2002-01,MAT1000-XX,DDD4004-01\n0001,020304,0203,0204,0500,050001,02,0304,0603"
+      },
+      "delta": {
+        "alumnosConChoque": -1,
+        "ventanasPorAlumno": -0.7777777777777779,
+        "desbalance": 0
+      }
+    },
+    "sinMejoraLocal": {
+      "despues": {
+        "alumnosConChoque": 0,
+        "choques": 0,
+        "ventanasPorAlumno": 0.5555555555555556,
+        "desbalance": 0.5,
+        "fo": 0.23148148148148148,
+        "razones": {
+          "ratioDesbalance": 1.6666666666666665,
+          "ratioVentana": 0.1388888888888889,
+          "foTotal": 0.23148148148148148,
+          "choques": 0,
+          "conCarga": 9
+        },
+        "fotografia": "PF1;2;9;AAA1001-01,BBB2002-02,CCC3003-01,AAA1001-02,BBB2002-01,MAT1000-XX,DDD4004-01\n0001,020304,0203,0204,0500,050001,02,0304,0600"
+      },
+      "delta": {
+        "alumnosConChoque": -1,
+        "ventanasPorAlumno": -0.7777777777777777,
+        "desbalance": 0
+      }
+    }
+  }
+}

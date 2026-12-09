@@ -15,17 +15,17 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | Módulo | Qué hace | Viene de | HANDOFF |
 |---|---|---|---|
 | `config.py` | Valores por defecto | `pfConfigPorDefecto` | §4.6 |
-| `formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | §3.4 |
-| `catalogo.py` | Normalización, catálogo del horario, salas | PF_Indice | §3.2 |
-| `fotografia.py` | Asignación de alumnos a paralelos, mulberry32, codificación PF1 | PF_Indice, PF_Io | §3.3, §4.5 |
-| `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | §3.4 |
-| `resumen.py` | Cifras globales y tablas del resumen | PF_Io | §3.4 |
-| `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | §3.5 |
-| `recursos.py` | Profesores, disponibilidad | PF_Recursos | §3.10 |
-| `movimientos.py` | Estimación incremental y sugerencias | PF_Delta | §3.6 |
-| `cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | §3.6–3.8, §3.11 |
-| `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | §3.9 |
-| `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | §3.12 |
+| `formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | §4.3, §5.6 |
+| `catalogo.py` | Normalización, catálogo del horario, salas | PF_Indice | §4.1 |
+| `fotografia.py` | Asignación de alumnos a paralelos, mulberry32, codificación PF1 | PF_Indice, PF_Io | §4.2, §5.1–5.2 |
+| `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | §4.3, §5.3 |
+| `resumen.py` | Cifras globales y tablas del resumen | PF_Io | §4.3 |
+| `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | §4.4 |
+| `recursos.py` | Profesores, disponibilidad | PF_Recursos | §4.5 |
+| `movimientos.py` | Estimación incremental y sugerencias | PF_Delta | §4.6, §5.4 |
+| `cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | §4.6–4.8, §4.10 |
+| `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | §4.9 |
+| `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | §4.11 |
 
 ## Decisiones tomadas
 

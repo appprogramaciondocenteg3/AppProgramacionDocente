@@ -14,6 +14,32 @@ Formato:
 
 ---
 
+## 2026-12-09 · Felipe · sesion-2-paridad
+- Hecho:
+  - `tools/paridad/`: `cargar-legacy.js` carga `PF_Todo.gs` sin modificarlo, en `vm` y con stubs vacíos de las APIs de Google. También se agregaron `run-tests-pf.js`, `generar-esperados.js`, `handoff-11.js` (cifras de §11 como datos) y `comparar-handoff.js`. Se reescribió el README.
+  - `fixtures/escenario-b/`: escenario B de §11 (inventado) con la forma de la grilla antigua (`horario.json`, `prediccion.json`, `config.json`) y su README.
+  - `tools/paridad/esperados/G-01.json … G-12.json`, generados con las funciones originales. G-11 reproduce `simularCompleto` (PF_App.html) con las mismas llamadas a `PF_Todo.gs`.
+  - HANDOFF: V-17 cerrado con el recuento comprobado. §0 y §1 ya no hablan de anexos «por generar» y apuntan a `tools/paridad/`. §11 dice que fue reverificado.
+  - `specs/paridad/SPEC.md`.
+- Verificado:
+  - `node tools/paridad/run-tests-pf.js` → «TODO OK (293 comprobaciones)», 0 fallas. Son 292 afirmaciones: runTestsPF cuenta una línea vacía (l. 6474-6475). V-17 resuelto: la cifra distinta de la bitácora venía de una ejecución cortada y se descarta.
+  - `node tools/paridad/comparar-handoff.js` → 112/112 cifras de §11 coinciden con el código: ninguna diferencia.
+  - `generar-esperados.js` es determinista: el md5 de los 12 archivos no cambió entre dos ejecuciones.
+  - `legacy/` sin cambios.
+  - INVENTARIO sin cambios de estado: no se portó ninguna función, y `runTestsPF`/`pfFixture_` siguen en «portar como pruebas».
+- Sigue: portar `runTestsPF` a pytest (primera batería, sobre `pfFixture_`) y empezar el motor Python con `pfRandom_` → G-01 como primera prueba de paridad contra `esperados/`.
+- Bloqueado: formato de importación (V-01…V-04, pendiente con Ignacio).
+
+## 2026-12-09 · Felipe · sesion-1-higiene
+- Hecho:
+  - Hook de `legacy/` multiplataforma: usa `python3` si funciona y si no `python` (en Windows `python3` era el alias roto de la Store y el hook no bloqueaba nada). Mensaje en UTF-8.
+  - Referencias al HANDOFF v2: el INVENTARIO y su generador citaban la numeración de la v1 (§3.x, §9.x). Ahora citan §4.x/§5.x y los vacíos V-xx. También se corrigieron ARQUITECTURA, CLAUDE.md y la skill (§5.6 para paridad; §10 B-01…B-03 para las rarezas).
+  - HANDOFF §0, §5 y §11: los anexos `motor-referencia-pf.js` y `escenario-prueba-B.json` no se conservaron; ahora apuntan a `tools/paridad/` y `fixtures/escenario-b/`, que se rehacen en la Sesión 2.
+  - `tools/paridad/README.md`: recuento de `runTestsPF` corregido a 293 comprobaciones, citando V-17. Python mínimo: 3.12 o superior.
+- Verificado: el hook devuelve código 2 con una ruta en `legacy/` y 0 con una en `docs/`; un Write real en `legacy/` fue bloqueado. No quedan citas a §3.x ni a §9.x en INVENTARIO, ARQUITECTURA ni CLAUDE.md.
+- Sigue: Sesión 2, harness de paridad. Cargar `PF_Todo.gs` en Node sin modificarlo, correr `runTestsPF` (resuelve V-17), crear `fixtures/escenario-b/` y generar `tools/paridad/esperados/` (G-01…G-12).
+- Bloqueado: formato de importación (V-01…V-04, pendiente con Ignacio).
+
 ## 2026-12-09 · equipo · main
 - Hecho: estructura inicial del repositorio; HANDOFF, INVENTARIO (borrador automático, 537 funciones), CLAUDE.md, plantilla de SPEC, hook que protege legacy/ y skill portar-funcion.
 - Verificado: nada todavía (no hay código).

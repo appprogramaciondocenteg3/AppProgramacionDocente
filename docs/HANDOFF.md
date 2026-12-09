@@ -4,21 +4,21 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 
 ## 0. Instrucciones para el agente (leer primero)
 
-**Tu tarea.** Reconstruir la «app de horarios» (hoy en Google Sheets + Apps Script) como aplicación web: Angular + TypeScript para la interfaz y FastAPI + Python para el cálculo, sin base de datos en v1 [CONF]. Este documento y sus dos anexos son la fuente de verdad. No necesitas el código antiguo salvo para resolver dudas de paridad.
+**Tu tarea.** Reconstruir la «app de horarios» (hoy en Google Sheets + Apps Script) como aplicación web: Angular + TypeScript para la interfaz y FastAPI + Python para el cálculo, sin base de datos en v1 [CONF]. La fuente de verdad son este documento y la herramienta de paridad `tools/paridad/`, con sus resultados esperados. No necesitas el código antiguo salvo para resolver dudas de paridad.
 
-**Anexos en el proyecto (leerlos cuando se indique):**
+**Referencias ejecutables (leerlas cuando se indique).** Reemplazan a los anexos de la v2 (`claude/motor-referencia-pf.js` y `claude/escenario-prueba-B.json`), que no se conservaron. Se rehicieron en la Sesión 2 (2026-12-09) a partir de `legacy/apps-script-2026-12-07/PF_Todo.gs`:
 
 | Archivo | Qué es | Cuándo usarlo |
 |---|---|---|
-| `claude/motor-referencia-pf.js` | Las ~90 funciones puras del motor actual, extraídas sin cambios (73 KB). Se pueden ejecutar en Node | Para portar el motor a Python y para resolver cualquier ambigüedad de §5. **El código manda sobre la prosa** |
-| `claude/escenario-prueba-B.json` | Escenario inventado (grilla, predicción) y los resultados que da hoy el motor | Pruebas de paridad (§11) |
+| `tools/paridad/` | Carga `PF_Todo.gs` completo desde `legacy/`, sin modificarlo, en un contexto `vm` de Node con stubs vacíos de las APIs de Google. `run-tests-pf.js` ejecuta `runTestsPF`; `generar-esperados.js` regenera los esperados; `comparar-handoff.js` los compara con §11. Ver su README | Para portar el motor a Python y para resolver cualquier ambigüedad de §5. **El código manda sobre la prosa** |
+| `fixtures/escenario-b/` y `tools/paridad/esperados/` | Escenario B inventado (grilla y predicción, con la forma de las hojas antiguas) y los resultados G-01…G-12 que da hoy el motor | Pruebas de paridad (§11) |
 
 **Reglas de trabajo** (de CLAUDE.md; aplican siempre):
 1. Responde en español. Modifica archivos solo cuando el equipo lo pida.
 2. Antes de implementar una funcionalidad, escribe su SPEC con la plantilla `SPEC.md` en `specs/<funcionalidad>/SPEC.md`, cita las reglas de este documento por su id (`R-MOV-03`) y registra la revisión con Ignacio.
 3. **No decidas por tu cuenta lo marcado [VACÍO]** ni conviertas una [PROP] en hecho. Si una tarea depende de un vacío (lista en §13, ids `V-xx`), pregunta o déjalo explícito como supuesto en el SPEC.
 4. Usa solo datos inventados en pruebas y repositorio. No pidas ni almacenes RUT.
-5. Si algo de este documento contradice `motor-referencia-pf.js`, gana el código: avisa la contradicción y corrige este documento si el equipo lo pide.
+5. Si algo de este documento contradice el código de `legacy/` (o su ejecución en `tools/paridad/`), gana el código: avisa la contradicción y corrige este documento si el equipo lo pide.
 
 **Orden sugerido para empezar:**
 1. Leer §1–§4 (alcance, glosario y reglas).
@@ -48,7 +48,7 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 - `PF_Todo.gs` (7.945 líneas) y `PF_App.html` (2.876 líneas), completos. Solo están en Drive, carpeta «Codigo App Script Original», como `.txt`.
 - Bitácora del grupo (Doc «G3 – App programación docente», 07-12-2026).
 - **Ejecución:** las funciones puras de `PF_Todo.gs` se cargaron en Node.
-  - `runTestsPF` respondió «TODO OK (293 comprobaciones)». La bitácora dice «153 pruebas OK»; la diferencia está registrada en V-17.
+  - `runTestsPF` respondió «TODO OK (293 comprobaciones)», que son 292 afirmaciones más una línea vacía que también se cuenta. Se confirmó el 2026-12-09 con `tools/paridad/run-tests-pf.js` (V-17, resuelto).
   - Los resultados de §11 salen de esa ejecución.
 
 **No revisado:**
@@ -449,7 +449,7 @@ Formato: **Id** · estado · regla · fuente.
 
 ## 5. Motor: algoritmos exactos
 
-La implementación de referencia es `claude/motor-referencia-pf.js`. El pseudocódigo (estilo Python) sigue el código línea a línea en lo que cambia resultados. Las líneas citadas son de `PF_Todo.gs`.
+La implementación de referencia es `PF_Todo.gs` en `legacy/`, ejecutado con `tools/paridad/`. El pseudocódigo (estilo Python) sigue el código línea a línea en lo que cambia resultados. Las líneas citadas son de `PF_Todo.gs`.
 
 **Comprobado:** una traducción directa a Python de §5.1–§5.3, más la lectura de la grilla de R-CAT-01 y la normalización de R-NOR-01/02, reproduce exactamente G-01, G-02, G-04 y G-05 (2026-12-08). El pseudocódigo de §5.4 no se ejecutó; para ese paso manda el código de referencia.
 
@@ -901,7 +901,7 @@ Valores en alumnos simulados; la interfaz divide por R.
 
 ## 11. Pruebas doradas (resultados del motor actual)
 
-Obtenidas ejecutando las funciones originales en Node el 2026-12-08. El detalle completo está en `claude/escenario-prueba-B.json` (claves `resultados.*`). Configuración: R = 1, semilla 12345, V = 4, sin listas del semestre (sin filtros de R-CAT-02) y `reubicar` según cada caso.
+Obtenidas ejecutando las funciones originales en Node el 2026-12-08. El detalle completo estaba en el anexo `escenario-prueba-B.json`, que no se conservó; se rehizo en `fixtures/escenario-b/` y `tools/paridad/esperados/`. **Reverificado el 2026-12-09:** `node tools/paridad/comparar-handoff.js` compara 112 cifras de esta sección con los esperados regenerados y no hay diferencias. Si cambian, mandan `tools/paridad/esperados/`. Configuración: R = 1, semilla 12345, V = 4, sin listas del semestre (sin filtros de R-CAT-02) y `reubicar` según cada caso.
 
 **Escenario B (inventado).**
 - Salas: S1 (capac. 40), S2 (30), S3 (20).
@@ -955,7 +955,7 @@ PREDICCION (9 alumnos):
 4. Dado un movimiento aplicado, cuando se deshace, entonces la grilla, la fotografía y las cifras vuelven exactamente al estado anterior.
 5. **Caso límite:** dado un archivo cuyo campo semestre contiene el nombre de un profesor, cuando se importa, entonces → V-03.
 
-También existe la batería `runTestsPF` (`pfFixture_`: salas S1 y S2, profesores ANA, BETO y CARLA). Se recomienda portarla. Responde «TODO OK (293 comprobaciones)».
+También existe la batería `runTestsPF` (`pfFixture_`: salas S1 y S2, profesores ANA, BETO y CARLA). Se recomienda portarla. Responde «TODO OK (293 comprobaciones)»: son 292 afirmaciones, porque también se cuenta una línea vacía (V-17). Se comprueba con `node tools/paridad/run-tests-pf.js`.
 
 ---
 
@@ -1017,4 +1017,4 @@ Resumen del componente D (predicción), por si V-04 lo incluye [OBS]:
 | V-14 | Formato del archivo «escenario», autoguardado, reinicio del servidor | Equipo |
 | V-15 | Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI) | Equipo e Ignacio |
 | V-16 | ¿Hace falta exportar el XLSX con la forma de HorariosYSalas durante la transición? ¿Se consigue App_de_horarios.pdf? | Ignacio / Equipo |
-| V-17 | La bitácora registra «153 pruebas OK»; esta copia de `runTestsPF` da 293 comprobaciones. ¿Se contó otra cosa o era otra versión? | Equipo |
+| V-17 | **Resuelto (2026-12-09).** ¿Cuántas comprobaciones tiene `runTestsPF`? La cifra distinta que anotó la bitácora venía de una ejecución cortada y se descarta [CONF por el equipo]. Comprobado con `node tools/paridad/run-tests-pf.js`, con `PF_Todo.gs` sin modificar: «TODO OK (293 comprobaciones)» y 0 fallas. [OBS] El número incluye una línea vacía que `runTestsPF` agrega antes de contar (l. 6474-6475), así que son **292 afirmaciones**. | Equipo |

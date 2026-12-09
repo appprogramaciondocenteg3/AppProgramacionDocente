@@ -1,0 +1,122 @@
+"use strict";
+/**
+ * Cifras de HANDOFF §11 transcritas tal cual, como datos. No se calcula nada aquí.
+ * Cada entrada: [id, descripción, ruta dentro de esperados/<id>.json → resultado, valor de §11].
+ * Los decimales periódicos («1,2222…») se escriben como fracción exacta; se comparan con tolerancia 1e-9.
+ */
+const sug = (k, campo) => k + "." + campo;
+
+module.exports = [
+  ["G-01", "3 primeros valores", "", [0.9797282677609473, 0.3067522644996643, 0.484205421525985]],
+
+  ["G-02", "[0,2,4] → 3", "0.penalizada", 3],
+  ["G-02", "[0,6] cruda 6", "1.cruda", 6],
+  ["G-02", "[0,6] penalizada 8", "1.penalizada", 8],
+  ["G-02", "[0,0] cruda 7", "2.cruda", 7],
+  ["G-02", "[0,0] penalizada 13", "2.penalizada", 13],
+  ["G-02", "[0,0] choques 1", "2.choques", 1],
+
+  ["G-03", "ICI1241-1 → ICI1241-01", "paralelos.0.paralelo", "ICI1241-01"],
+  ["G-03", "ICI124101 → ICI1241-01", "paralelos.1.paralelo", "ICI1241-01"],
+  ["G-03", "FIN100-14-6 → FIN100-14-06", "paralelos.2.paralelo", "FIN100-14-06"],
+  ["G-03", "asig. FIN100-14", "paralelos.2.asignatura", "FIN100-14"],
+  ["G-03", "MAT1002-X → MAT1002-0X", "paralelos.3.paralelo", "MAT1002-0X"],
+  ["G-03", "asig. MAT1002", "paralelos.3.asignatura", "MAT1002"],
+  ["G-03", "IER010-100 → asig. IER010-", "paralelos.4.asignatura", "IER010-"],
+  ["G-03", "ABC12 → null", "paralelos.5.paralelo", null],
+  ["G-03", "CLAVE PROTEGIDA → null", "paralelos.6.paralelo", null],
+  ["G-03", "token sin corregir FIN100", "token.sinCorregir", "FIN100"],
+  ["G-03", "token corregido FIN100-14", "token.corregido", "FIN100-14"],
+  ["G-03", "pfFmt_ 2.35", "fmt.0.texto", "2,4"],
+  ["G-03", "pfFmt_ -2.35", "fmt.1.texto", "-2,4"],
+  ["G-03", "pfFmt_ 0.04", "fmt.2.texto", "≈0"],
+  ["G-03", "pfFmt_ 25700.5", "fmt.3.texto", "25.700,5"],
+  ["G-03", "pfFmt_ 1234567.25", "fmt.4.texto", "1.234.567,3"],
+
+  ["G-04", "texto PF1", "texto",
+    "PF1;2;9;AAA1001-01,BBB2002-02,CCC3003-01,AAA1001-02,BBB2002-01,MAT1000-XX,DDD4004-01\n0001,020304,0200,0204,0503,050001,02,0304,0603"],
+  ["G-05", "texto PF1 (alumno 9: 0600)", "texto",
+    "PF1;2;9;AAA1001-01,BBB2002-02,CCC3003-01,AAA1001-02,BBB2002-01,MAT1000-XX,DDD4004-01\n0001,020304,0200,0204,0503,050001,02,0304,0600"],
+
+  ["G-06", "totVentana 17", "estado.totVentana", 17],
+  ["G-06", "cruda 11", "estado.totVentanaCruda", 11],
+  ["G-06", "choques 1", "estado.totChoques", 1],
+  ["G-06", "con carga 9", "estado.conCarga", 9],
+  ["G-06", "histCruda", "estado.histVentanaCruda", { 0: 7, 4: 1, 7: 1 }],
+  ["G-06", "histChoques", "estado.histChoques", { 0: 8, 1: 1 }],
+  ["G-06", "alumnos 9", "resumen.alumnos", 9],
+  ["G-06", "con choque 1", "resumen.alumnosConChoque", 1],
+  ["G-06", "11,1 %", "resumen.porcentajeConChoque", 100 / 9],
+  ["G-06", "choques 1", "resumen.choques", 1],
+  ["G-06", "ventanas/alumno 1,2222…", "resumen.ventanasPorAlumno", 11 / 9],
+  ["G-06", "desbalance 0,5", "resumen.desbalance", 0.5],
+  ["G-06", "choquesTop: 1 par", "resumen.choquesTop.length", 1],
+  ["G-06", "choquesTop a", "resumen.choquesTop.0.a", "AAA1001-02"],
+  ["G-06", "choquesTop b", "resumen.choquesTop.0.b", "CCC3003-01"],
+  ["G-06", "choquesTop bloque Lu 3-4", "resumen.choquesTop.0.bloques.0.bloque", "Lu 3 - 4"],
+  ["G-06", "choquesTop 1 alumno", "resumen.choquesTop.0.alumnos", 1],
+
+  ["G-07", "totVentana 18", "estado.totVentana", 18],
+  ["G-07", "cruda 12", "estado.totVentanaCruda", 12],
+  ["G-07", "histCruda", "estado.histVentanaCruda", { 0: 6, 1: 1, 4: 1, 7: 1 }],
+  ["G-07", "ventanas/alumno 1,3333…", "resumen.ventanasPorAlumno", 12 / 9],
+  ["G-07", "choques 1 (igual que G-06)", "estado.totChoques", 1],
+  ["G-07", "histChoques (igual que G-06)", "estado.histChoques", { 0: 8, 1: 1 }],
+  ["G-07", "con choque 1 (igual que G-06)", "resumen.alumnosConChoque", 1],
+  ["G-07", "desbalance 0,5 (igual que G-06)", "resumen.desbalance", 0.5],
+
+  ["G-08", "con mejora: razónDesbalance 1,6666…", "conMejoraLocal.ratioDesbalance", 5 / 3],
+  ["G-08", "con mejora: razónVentana 0,47222…", "conMejoraLocal.ratioVentana", 17 / 36],
+  ["G-08", "con mejora: FO 0,787037…", "conMejoraLocal.foTotal", 85 / 108],
+  ["G-08", "sin mejora: razónDesbalance 1,6666…", "sinMejoraLocal.ratioDesbalance", 5 / 3],
+  ["G-08", "sin mejora: razónVentana 0,5", "sinMejoraLocal.ratioVentana", 0.5],
+  ["G-08", "sin mejora: FO 0,83333…", "sinMejoraLocal.foTotal", 5 / 6],
+
+  ["G-09", "1) Ma 5-6", sug(0, "hacia"), "Ma 5 - 6"],
+  ["G-09", "1) id 9", sug(0, "idHasta"), 9],
+  ["G-09", "1) ΔalumCh −1", sug(0, "deltaAlumnosConChoque"), -1],
+  ["G-09", "1) Δch −1", sug(0, "deltaChoques"), -1],
+  ["G-09", "1) Δcruda −7", sug(0, "deltaVentanaCruda"), -7],
+  ["G-09", "1) sin conflicto", sug(0, "conflictos"), []],
+  ...[["Ma 1 - 2", 1], ["Ma 3 - 4", 2], ["Ma 7 - 8", 3], ["Ma 9 - 10", 4]].flatMap(([h, k]) => [
+    ["G-09", (k + 1) + ") " + h, sug(k, "hacia"), h],
+    ["G-09", (k + 1) + ") ΔalumCh −1", sug(k, "deltaAlumnosConChoque"), -1],
+    ["G-09", (k + 1) + ") Δch −1", sug(k, "deltaChoques"), -1],
+    ["G-09", (k + 1) + ") Δcruda −7", sug(k, "deltaVentanaCruda"), -7],
+    ["G-09", (k + 1) + ") conflicto EVA", sug(k, "conflictos"), ["EVA no está disponible en ese bloque"]]
+  ]),
+
+  ["G-10", "1) Ma 5-6", sug(0, "hacia"), "Ma 5 - 6"],
+  ["G-10", "1) ΔalumCh −1", sug(0, "deltaAlumnosConChoque"), -1],
+  ["G-10", "1) sin conflicto", sug(0, "conflictos"), []],
+  ["G-10", "2) Lu 5-6", sug(1, "hacia"), "Lu 5 - 6"],
+  ["G-10", "2) id 2", sug(1, "idHasta"), 2],
+  ["G-10", "2) ΔalumCh −1", sug(1, "deltaAlumnosConChoque"), -1],
+  ["G-10", "2) sin reubicar −1", sug(1, "deltaAlumnosConChoqueSinReubicar"), -1],
+  ["G-10", "2) reubicados 2", sug(1, "reubicados"), 2],
+  ["G-10", "2) conflicto EVA", sug(1, "conflictos"), ["EVA no está disponible en ese bloque"]],
+  ["G-10", "3) Ma 1-2", sug(2, "hacia"), "Ma 1 - 2"],
+  ["G-10", "4) Ma 3-4", sug(3, "hacia"), "Ma 3 - 4"],
+  ["G-10", "5) Ma 7-8", sug(4, "hacia"), "Ma 7 - 8"],
+
+  ["G-11", "con mejora: alumnos con choque 0", "conMejoraLocal.despues.alumnosConChoque", 0],
+  ["G-11", "con mejora: choques 0", "conMejoraLocal.despues.choques", 0],
+  ["G-11", "con mejora: ventanas/alumno 0,4444…", "conMejoraLocal.despues.ventanasPorAlumno", 4 / 9],
+  ["G-11", "con mejora: desbalance 0,5", "conMejoraLocal.despues.desbalance", 0.5],
+  ["G-11", "con mejora: FO 0,185185…", "conMejoraLocal.despues.fo", 5 / 27],
+  ["G-11", "sin mejora: ventanas/alumno 0,5555…", "sinMejoraLocal.despues.ventanasPorAlumno", 5 / 9],
+  ["G-11", "Δ alumnos con choque contra G-06 = −1", "conMejoraLocal.delta.alumnosConChoque", -1],
+
+  ["G-12", "[AAA,BBB] total 4", "combinaciones.0.total", 4],
+  ["G-12", "[AAA,BBB] sin choque 2", "combinaciones.0.sinChoque", 2],
+  ["G-12", "[AAA,BBB] mejores", "combinaciones.0.mejores.*.paralelos",
+    [["AAA1001-01", "BBB2002-02"], ["AAA1001-02", "BBB2002-01"]]],
+  ["G-12", "[AAA,BBB,CCC] total 4", "combinaciones.1.total", 4],
+  ["G-12", "[AAA,BBB,CCC] sin choque 0", "combinaciones.1.sinChoque", 0],
+  ["G-12", "[AAA,BBB,CCC] mínimo 1 choque", "combinaciones.1.minChoques", 1],
+  ["G-12", "[AAA,BBB,CCC] 3 combinaciones con el mínimo", "combinaciones.1.conMinimo", 3],
+  ["G-12", "[AAA,BBB,CCC] siempreChocan []", "combinaciones.1.siempreChocan", []],
+  ["G-12", "[AAA,BBB,CCC] sinEstaSePuede", "combinaciones.1.sinEstaSePuede", ["CCC3003", "AAA1001", "BBB2002"]],
+  ["G-12", "salas libres Ju 7-8: orden", "salasLibres.*.nombre", ["S2", "S1", "S3"]],
+  ["G-12", "salas libres Ju 7-8: caben", "salasLibres.*.cabe", [true, true, false]]
+];

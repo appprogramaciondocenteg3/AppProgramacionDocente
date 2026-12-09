@@ -7,6 +7,8 @@ import json
 import os
 import sys
 
+sys.stderr.reconfigure(encoding="utf-8")  # en Windows la consola no usa UTF-8 por defecto
+
 datos = json.load(sys.stdin)
 ruta = (datos.get("tool_input") or {}).get("file_path") or (datos.get("tool_input") or {}).get("notebook_path") or ""
 raiz = os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())

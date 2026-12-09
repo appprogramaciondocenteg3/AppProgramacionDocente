@@ -1,0 +1,128 @@
+{
+  "id": "G-12",
+  "caso": "pfCombinaciones_ y pfSalasLibres_ (Ju 7-8, id 24, Est 25)",
+  "entradas": {
+    "combinaciones": [
+      [
+        "AAA1001",
+        "BBB2002"
+      ],
+      [
+        "AAA1001",
+        "BBB2002",
+        "CCC3003"
+      ]
+    ],
+    "salasLibres": {
+      "bloque": 24,
+      "estudiantes": 25
+    }
+  },
+  "resultado": {
+    "combinaciones": [
+      {
+        "asignaturas": [
+          "AAA1001",
+          "BBB2002"
+        ],
+        "sinParalelos": [],
+        "total": 4,
+        "sinChoque": 2,
+        "cortado": false,
+        "minChoques": 0,
+        "mejores": [
+          {
+            "paralelos": [
+              "AAA1001-01",
+              "BBB2002-02"
+            ],
+            "choques": 0,
+            "ventanas": 0
+          },
+          {
+            "paralelos": [
+              "AAA1001-02",
+              "BBB2002-01"
+            ],
+            "choques": 0,
+            "ventanas": 0
+          }
+        ]
+      },
+      {
+        "asignaturas": [
+          "CCC3003",
+          "AAA1001",
+          "BBB2002"
+        ],
+        "sinParalelos": [],
+        "total": 4,
+        "sinChoque": 0,
+        "cortado": false,
+        "minChoques": 1,
+        "conMinimo": 3,
+        "mejores": [
+          {
+            "paralelos": [
+              "CCC3003-01",
+              "AAA1001-01",
+              "BBB2002-01"
+            ],
+            "choques": 1,
+            "ventanas": 7
+          },
+          {
+            "paralelos": [
+              "CCC3003-01",
+              "AAA1001-01",
+              "BBB2002-02"
+            ],
+            "choques": 1,
+            "ventanas": 7
+          },
+          {
+            "paralelos": [
+              "CCC3003-01",
+              "AAA1001-02",
+              "BBB2002-01"
+            ],
+            "choques": 1,
+            "ventanas": 7
+          }
+        ],
+        "siempreChocan": [],
+        "sinEstaSePuede": [
+          "CCC3003",
+          "AAA1001",
+          "BBB2002"
+        ]
+      }
+    ],
+    "salasLibres": [
+      {
+        "columna": 9,
+        "nombre": "S2",
+        "capacidad": 30,
+        "genesis": false,
+        "misma": false,
+        "cabe": true
+      },
+      {
+        "columna": 4,
+        "nombre": "S1",
+        "capacidad": 40,
+        "genesis": false,
+        "misma": false,
+        "cabe": true
+      },
+      {
+        "columna": 14,
+        "nombre": "S3",
+        "capacidad": 20,
+        "genesis": false,
+        "misma": false,
+        "cabe": false
+      }
+    ]
+  }
+}
