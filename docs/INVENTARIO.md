@@ -157,12 +157,12 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfHojaOpcional_` | PF_Todo.gs:2197 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
 | `pfOlvidarHojas_` | PF_Todo.gs:2204 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfNombreHojaAsignaturas_` | PF_Todo.gs:2209 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
-| `pfLeerParalelosCursos_` | PF_Todo.gs:2222 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
-| `pfListasSemestre_` | PF_Todo.gs:2244 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
-| `pfSumarCursosFueraDeLista_` | PF_Todo.gs:2275 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
+| `pfLeerParalelosCursos_` | PF_Todo.gs:2222 | PF_Io | backend/motor/dominio/catalogo.py (listas_del_semestre: la parte que no lee la hoja) | R-FOT, R-VIG, R-GUA | con paridad |
+| `pfListasSemestre_` | PF_Todo.gs:2244 | PF_Io | backend/motor/dominio/catalogo.py (config_con_listas; sin caché) | R-FOT, R-VIG, R-GUA | portada |
+| `pfSumarCursosFueraDeLista_` | PF_Todo.gs:2275 | PF_Io | backend/motor/dominio/catalogo.py (listas_del_semestre: la parte que no lee la hoja) | R-FOT, R-VIG, R-GUA | con paridad |
 | `pfLeerHorasMallas_` | PF_Todo.gs:2307 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
 | `pfHorasDeMallas_` | PF_Todo.gs:2320 | PF_Io | backend/motor/dominio/diagnosticos.py | R-FOT, R-VIG, R-GUA | pendiente |
-| `pfLeerAsignaturasSemestre_` | PF_Todo.gs:2338 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
+| `pfLeerAsignaturasSemestre_` | PF_Todo.gs:2338 | PF_Io | backend/motor/dominio/catalogo.py (listas_del_semestre: la parte que no lee la hoja) | R-FOT, R-VIG, R-GUA | con paridad |
 | `pfLeerConfig_` | PF_Todo.gs:2367 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
 | `pfGuardarConfig` | PF_Todo.gs:2404 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
 | `pfHoja_` | PF_Todo.gs:2416 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
@@ -201,7 +201,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfNumeroColumna_` | PF_Todo.gs:3169 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
-| `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/dominio/fotografia.py | R-FOT, R-VIG, R-GUA | pendiente |
+| `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/dominio/fotografia.py (estimacion, el valor por fila) | R-FOT, R-VIG, R-GUA | con paridad |
 | `pfTramos_` | PF_Todo.gs:3204 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfLeerRespaldoEstimacion_` | PF_Todo.gs:3222 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
 | `pfGuardarRespaldoEstimacion_` | PF_Todo.gs:3237 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |

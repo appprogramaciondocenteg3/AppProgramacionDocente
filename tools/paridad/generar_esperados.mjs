@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { aLegacy, cargarLegacy, deLegacy, RAIZ, RUTA_PF_TODO } from "./legacy.mjs";
 import { calcular, construirGrilla, moverEnGrilla, sugerencias } from "./escenario.mjs";
-import { esperadosEscenario, esperadosUnidades, esperadosVariantes } from "./esperados.mjs";
+import { esperadosDemo, esperadosEscenario, esperadosUnidades, esperadosVariantes } from "./esperados.mjs";
 
 let fallas = 0;
 function informar(nombre, ok, detalle = "") {
@@ -137,5 +137,8 @@ console.log("");
 escribir("unidades.json", esperadosUnidades(legacy));
 escribir("escenario-B.json", esperadosEscenario(legacy, escB, H["G-11"].mover));
 escribir("variantes-B.json", { _origen: "PF_Todo.gs sobre variantes del escenario B (tools/paridad/esperados.mjs › esperadosVariantes)", variantes: esperadosVariantes(legacy, escB) });
+// El escenario demo no tiene valores del HANDOFF con que compararse: solo se calculan sus esperados.
+const rutaDemo = path.join(RAIZ, "fixtures", "escenario-demo", "escenario.json");
+if (fs.existsSync(rutaDemo)) escribir("escenario-demo.json", esperadosDemo(legacy, JSON.parse(fs.readFileSync(rutaDemo, "utf8"))));
 console.log("\nTodo calza.");
 process.exit(0);

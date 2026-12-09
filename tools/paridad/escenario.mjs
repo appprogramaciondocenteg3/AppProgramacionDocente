@@ -47,9 +47,9 @@ export function construirGrilla(esc) {
     if (grilla[i][k]) throw new Error(`Dos clases en ${c.sala}, ${c.bloque}`);
     grilla[i][k] = c.paralelo;
     grilla[i][k + 1] = c.actividad;
-    grilla[i][k + 2] = c.profesores;
+    grilla[i][k + 2] = c.profesores ?? "";
     if (c.pide_a3) grilla[i][k + 3] = "A3*";
-    grilla[i][k + 4] = c.est;
+    grilla[i][k + 4] = c.est ?? "";
   }
   esc.profesores.forEach((p, j) => {
     const i = 2 + j;
@@ -65,6 +65,42 @@ export function construirMatricula(esc) {
   return [["alumno", "asignaturas"], ...esc.prediccion.map((t, i) => [i + 1, t])];
 }
 
+/** Hoja de cálculo simulada con lo mínimo que usan las funciones antiguas que leen listas. */
+function hojaFalsa(filas) {
+  const ancho = Math.max(...filas.map((f) => f.length));
+  return {
+    getLastRow: () => filas.length,
+    getLastColumn: () => ancho,
+    getRange: (r, c, nr, nc) => ({
+      getValues: () => Array.from({ length: nr }, (_, i) =>
+        Array.from({ length: nc }, (_, j) => (filas[r - 1 + i] || [])[c - 1 + j] ?? "")),
+    }),
+  };
+}
+
+/**
+ * Listas del semestre (filtros de R-CAT-02) leídas por el código antiguo desde hojas simuladas:
+ * la de asignaturas (clave en A) y CursosYProfes (paralelo en D). Ejecuta pfLeerAsignaturasSemestre_,
+ * pfSumarCursosFueraDeLista_ y pfLeerParalelosCursos_ tal cual; solo la hoja es falsa.
+ */
+export function listasLegacy(legacy, esc) {
+  const cfg = legacy.pfConfigPorDefecto();
+  cfg.hojaAsignaturas = "Asignaturas2026-1";
+  legacy.PF_MEMO.hojas = {
+    "Asignaturas2026-1": esc.asignaturas ? hojaFalsa([["Clave"], ...esc.asignaturas.map((a) => [a.clave])]) : null,
+    CursosYProfes: esc.paralelos ? hojaFalsa([["", "Clave", "Número", "Paralelo"], ...esc.paralelos.map((p) => ["", "", "", p.paralelo])]) : null,
+  };
+  try {
+    const semestre = legacy.pfLeerAsignaturasSemestre_(cfg);
+    if (semestre) legacy.pfSumarCursosFueraDeLista_(cfg, semestre);
+    const asignaturas = semestre ? deLegacy(semestre.claves) : [];
+    const paralelos = deLegacy(legacy.pfLeerParalelosCursos_(cfg) || []);
+    return { asignaturasSemestre: asignaturas.length ? asignaturas : null, paralelosCursos: paralelos.length ? paralelos : null };
+  } finally {
+    legacy.PF_MEMO.hojas = {};
+  }
+}
+
 /** Configuración del código antiguo: la de pfConfigPorDefecto con los valores del escenario. */
 export function configLegacy(legacy, esc, mejoraLocal) {
   const cfg = legacy.pfConfigPorDefecto();
@@ -75,6 +111,11 @@ export function configLegacy(legacy, esc, mejoraLocal) {
   const replicas = {};
   for (const s of esc.salas) if (s.replica_de) replicas[s.sala] = s.replica_de;
   cfg.salasReplica = aLegacy(legacy, replicas);
+  if (esc.asignaturas || esc.paralelos) {
+    const listas = listasLegacy(legacy, esc);
+    if (listas.asignaturasSemestre) cfg.asignaturasSemestre = aLegacy(legacy, listas.asignaturasSemestre);
+    if (listas.paralelosCursos) cfg.paralelosCursos = aLegacy(legacy, listas.paralelosCursos);
+  }
   if (esc.config.asignaturasSemestre) cfg.asignaturasSemestre = aLegacy(legacy, esc.config.asignaturasSemestre);
   if (esc.config.paralelosCursos) cfg.paralelosCursos = aLegacy(legacy, esc.config.paralelosCursos);
   return cfg;

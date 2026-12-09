@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from motor.dominio.azar import barajar, mulberry32
 from motor.dominio.catalogo import Catalogo
 from motor.dominio.config import Config
+from motor.dominio.formato import redondear_js
 from motor.dominio.semana import TOTAL_BLOQUES
 from motor.dominio.ventanas import ceros, sumar_bloques, ventana_de_conteos
 
@@ -155,6 +156,16 @@ def ocupacion_completa(catalogo: Catalogo, alumnos: Sequence[Sequence[str]]) -> 
     Origen: PF_Todo.gs › pfOcupacionCompleta_
     """
     return {**dict.fromkeys(catalogo.paralelos, 0), **ocupacion_desde_fotografia(alumnos)}
+
+
+def estimacion(ocupacion: Mapping[str, int], paralelo: str, replicas: int) -> int | None:
+    """Alumnos estimados de un paralelo (la Est. de la grilla): ``Math.round(ocupación / R)``.
+
+    ``None`` si la fotografía no conoce el paralelo. Origen: PF_Todo.gs › pfEstimacionesPorFila_ (R-GUA-04)
+    """
+    if paralelo not in ocupacion:
+        return None
+    return redondear_js(ocupacion[paralelo] / (replicas or 1))
 
 
 def cambiar_ocupacion(ocupacion: Ocupacion, paralelos: Sequence[str], signo: int) -> None:

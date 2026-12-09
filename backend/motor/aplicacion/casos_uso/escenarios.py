@@ -11,8 +11,9 @@ from motor.aplicacion.escenario import Escenario
 from motor.aplicacion.puertos.archivos import FormatoExportacion, FuenteDatosSemestre, Problema
 from motor.aplicacion.puertos.escenarios import EscritorEscenarios, LectorEscenarios
 from motor.dominio.cambios import mover_clase
-from motor.dominio.catalogo import Entrada
+from motor.dominio.catalogo import Entrada, config_con_listas
 from motor.dominio.config import Config
+from motor.dominio.fotografia import estimacion
 from motor.dominio.movimientos import ResumenMovimiento, evaluar_destino, sugerencias
 from motor.dominio.normalizacion import es_externo, normalizar_paralelo
 from motor.dominio.salas import SalaLibre, etiqueta_de_id, salas_libres
@@ -35,12 +36,16 @@ def _entrada(escenario: Escenario, paralelo: str, bloque: int) -> Entrada:
 
 
 def _estudiantes(escenario: Escenario, entrada: Entrada) -> int | None:
-    """Est. de la clase, si es un número positivo. Origen: PF_Todo.gs › pfEstudiantesDeCelda_"""
+    """Est. de la clase, si es un número positivo. Origen: PF_Todo.gs › pfEstudiantesDeCelda_
+
+    Si la clase no trae Est. (la importación no la trae: se calcula, ver specs/importacion), se usa
+    la estimación de la fotografía vigente, que es lo que la planilla muestra tras guardar (R-GUA-04).
+    """
     etiqueta = etiqueta_de_id(escenario.datos, entrada.bloque)
-    for c in escenario.datos.clases:
-        if c.bloque == etiqueta and c.sala == entrada.sala_columna:
-            return c.est if c.est is not None and c.est > 0 else None
-    return None
+    est = next((c.est for c in escenario.datos.clases if c.bloque == etiqueta and c.sala == entrada.sala_columna), None)
+    if est is None:
+        est = estimacion(escenario.simulacion.ocupacion, entrada.paralelo, escenario.config.replicas)
+    return est if est is not None and est > 0 else None
 
 
 @dataclass(frozen=True)
@@ -59,6 +64,7 @@ class ImportarDatos:
         lectura = fuente.leer()
         if lectura.bloquea or lectura.datos is None:
             return ResultadoImportacion(None, lectura.informe)
+        config = config_con_listas(lectura.datos, config)
         escenario = self._escritor.agregar(lectura.datos, config, simular(lectura.datos, config))
         return ResultadoImportacion(escenario, lectura.informe)
 

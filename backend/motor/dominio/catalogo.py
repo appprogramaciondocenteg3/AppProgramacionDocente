@@ -7,7 +7,7 @@ afecta la fotografía (R-CAT-03).
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from motor.dominio.config import Config
 from motor.dominio.modelo import DatosSemestre, Sala
@@ -157,3 +157,40 @@ def cursos_por_alumno(prediccion: Sequence[str], catalogo: Catalogo, config: Con
                 cursos.append(curso)
         salida.append(cursos)
     return salida
+
+
+def listas_del_semestre(claves: Sequence[str] | None,
+                        paralelos: Sequence[str] | None) -> tuple[tuple[str, ...] | None, tuple[str, ...] | None]:
+    """Los dos filtros de R-CAT-02 a partir de las listas importadas.
+
+    - Asignaturas: claves sin espacios en los extremos y sin repetir. Se suman las asignaturas de
+      la hoja de cursos que no están en la lista (cursos para otras escuelas), y todo se ordena.
+    - Paralelos: normalizados (R-NOR-01), sin repetir y ordenados.
+
+    Una lista vacía o que no se importó (``None``) no filtra.
+
+    Origen: PF_Todo.gs › pfLeerAsignaturasSemestre_, pfSumarCursosFueraDeLista_, pfLeerParalelosCursos_
+    y pfLeerConfig_ (la parte que no lee la planilla)
+    """
+    asignaturas: list[str] | None = None
+    if claves is not None:
+        asignaturas = list(dict.fromkeys(k for k in (texto(c) for c in claves) if k))
+        for p in paralelos or []:
+            id_ = normalizar_paralelo(p)
+            k = asignatura_de_paralelo(id_) if id_ else ""
+            if k and k not in asignaturas:
+                asignaturas.append(k)
+        asignaturas.sort()
+    lista_paralelos = sorted(dict.fromkeys(i for i in (normalizar_paralelo(p) for p in paralelos or []) if i))
+    return (tuple(asignaturas) if asignaturas else None,
+            tuple(lista_paralelos) if lista_paralelos else None)
+
+
+def config_con_listas(datos: DatosSemestre, config: Config) -> Config:
+    """La configuración con los filtros de R-CAT-02 que traen los datos importados."""
+    if datos.asignaturas is None and datos.paralelos is None:
+        return config
+    asignaturas, paralelos = listas_del_semestre(
+        None if datos.asignaturas is None else [a.clave for a in datos.asignaturas],
+        None if datos.paralelos is None else [p.paralelo for p in datos.paralelos])
+    return replace(config, asignaturas_semestre=asignaturas, paralelos_cursos=paralelos)

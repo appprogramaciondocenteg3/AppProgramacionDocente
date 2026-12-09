@@ -1,0 +1,8 @@
+﻿sala,columna_planilla,capacidad,genesis,tipo,replica_de
+D-101,4,45,false,PROPIA,
+D-102,9,35,false,PROPIA,
+D-201,14,30,false,PROPIA,
+D-202,19,60,false,PROPIA,
+D-202 B,24,,false,PROPIA,D-202
+Lab D-1,29,,false,POOL,
+Aula Magna D,34,120,true,POOL,

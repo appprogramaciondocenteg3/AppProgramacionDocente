@@ -6,7 +6,7 @@ Solo para las pruebas: el formato neutro no es el de importación.
 from typing import Any
 
 from motor.dominio.config import Config
-from motor.dominio.modelo import Bloque, Clase, DatosSemestre, Profesor, Sala
+from motor.dominio.modelo import Asignatura, Bloque, Clase, DatosSemestre, ParaleloCurso, Profesor, Sala
 
 
 def _entero(valor: Any) -> int | None:
@@ -26,6 +26,11 @@ def datos_y_config(esc: dict[str, Any], mejora_local: bool = True) -> tuple[Dato
         disponibilidad=(None if esc.get("disponibilidad") is None
                         else {b: tuple(s) for b, s in esc["disponibilidad"].items()}),
         horas_taller=dict(esc.get("horas_taller", {})),
+        asignaturas=(None if esc.get("asignaturas") is None
+                     else tuple(Asignatura(a["clave"], a.get("nombre", ""), a.get("semestre"), a.get("tipo", ""),
+                                           a.get("carreras", "")) for a in esc["asignaturas"])),
+        paralelos=(None if esc.get("paralelos") is None
+                   else tuple(ParaleloCurso(p["paralelo"], p.get("profesores", "")) for p in esc["paralelos"])),
     )
     config = Config(
         semilla=cfg["semilla"],

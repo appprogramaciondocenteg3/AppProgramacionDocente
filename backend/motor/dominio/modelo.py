@@ -51,6 +51,29 @@ class Profesor:
 
 
 @dataclass(frozen=True)
+class Asignatura:
+    """Una fila de la lista de asignaturas del semestre (hoja ``Asignaturas<año>-<n>``)."""
+
+    clave: str
+    nombre: str = ""
+    semestre: int | None = None
+    tipo: str = ""
+    carreras: str = ""  # «ICI, INF»
+
+
+@dataclass(frozen=True)
+class ParaleloCurso:
+    """Una fila de la hoja de cursos (CursosYProfes): un paralelo que se dicta y quién lo dicta.
+
+    En la planilla, la columna Profesores de la grilla lee este valor (CursosYProfes!H); por eso la
+    importación lo copia en cada ``Clase`` del paralelo.
+    """
+
+    paralelo: str
+    profesores: str = ""
+
+
+@dataclass(frozen=True)
 class DatosSemestre:
     """Todo lo que se importa de un semestre. Inmutable: mover una clase produce otro."""
 
@@ -62,3 +85,6 @@ class DatosSemestre:
     # Bloque → siglas de quienes pueden venir. None = no hay datos de disponibilidad: no se revisa.
     disponibilidad: Mapping[str, tuple[str, ...]] | None = None
     horas_taller: Mapping[str, int] = field(default_factory=dict)  # asignatura → horas de taller
+    # Listas del semestre (filtros de R-CAT-02). None = no se importó esa tabla: no se filtra.
+    asignaturas: tuple[Asignatura, ...] | None = None
+    paralelos: tuple[ParaleloCurso, ...] | None = None
