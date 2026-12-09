@@ -42,12 +42,14 @@ const MODS = [[16, "PF_Indice"], [613, "PF_Metricas"], [852, "PF_Recursos"], [10
   [2124, "PF_Io"], [4294, "PF_Mover"], [4653, "PF_Nuevo"], [4874, "PF_Congelar"], [4919, "PF_ResumenHorarios"],
   [5018, "PF_App (servidor)"], [5637, "PF_Tests"], [6480, "PF_Panel.html (cliente del panel)"], [1e9, null]];
 const FOTO = new Set(["pfCursosPorAlumno_", "pfConstruirFotografia_", "pfAsignarAlumno_", "pfBacktrack_", "pfBusquedaLocal_", "pfRandom_", "pfMascara_"]);
+const NORMALIZACION = new Set(["pfNormalizarDia_", "pfNormalizarParalelo_", "pfCursoDesdeParalelo_", "pfEsExterno_", "pfNormalizarCurso_"]);
+const AZAR = new Set(["pfRandom_", "pfBarajar_"]);
 const DIAG = /Combinac|Reparto|RevisarHoras|ChoquesPrincipales|Horas|Diagnostico|Peores|Conflictivos/i;
 const DEST_POR_MOD = {
-  "PF_Indice": "backend/motor/catalogo.py", "PF_Metricas": "backend/motor/metricas.py", "PF_Recursos": "backend/motor/recursos.py",
-  "PF_Delta": "backend/motor/movimientos.py", "PF_Marcas": "backend/motor/diagnosticos.py", "PF_Io": "backend/motor/fotografia_io.py",
-  "PF_Mover": "backend/motor/cambios.py", "PF_Nuevo": "backend/motor/cambios.py", "PF_Congelar": "—",
-  "PF_ResumenHorarios": "backend/motor/exportar.py", "PF_App (servidor)": "backend/app/ (API)", "PF_Tests": "backend/tests/",
+  "PF_Indice": "backend/motor/dominio/catalogo.py", "PF_Metricas": "backend/motor/dominio/metricas.py", "PF_Recursos": "backend/motor/dominio/recursos.py",
+  "PF_Delta": "backend/motor/dominio/movimientos.py", "PF_Marcas": "backend/motor/dominio/diagnosticos.py", "PF_Io": "backend/motor/dominio/fotografia_io.py",
+  "PF_Mover": "backend/motor/dominio/cambios.py", "PF_Nuevo": "backend/motor/dominio/cambios.py", "PF_Congelar": "—",
+  "PF_ResumenHorarios": "backend/motor/dominio/exportar.py", "PF_App (servidor)": "backend/app/http/ (API) y backend/motor/aplicacion/casos_uso/", "PF_Tests": "backend/tests/",
   "PF_Panel.html (cliente del panel)": "—",
 };
 // Citas al HANDOFF v2 por identificador estable (R-, V-, B-, G-), nunca por número de sección.
@@ -77,16 +79,18 @@ for (const [n, name, plat] of funcs("PF_Todo.gs")) {
   let mod = "PF_Todo (cabecera)";
   for (let k = 0; k + 1 < MODS.length; k++) if (MODS[k][0] <= n && n < MODS[k + 1][0]) { mod = MODS[k][1]; break; }
   let dest = DEST_POR_MOD[mod] ?? "—", estado = "pendiente";
-  if (mod === "PF_Indice" && FOTO.has(name)) dest = "backend/motor/fotografia.py";
-  if (["PF_Delta", "PF_Io", "PF_Marcas"].includes(mod) && DIAG.test(name) && !plat) dest = "backend/motor/diagnosticos.py";
+  if (mod === "PF_Indice" && FOTO.has(name)) dest = "backend/motor/dominio/fotografia.py";
+  if (NORMALIZACION.has(name)) dest = "backend/motor/dominio/normalizacion.py";
+  if (AZAR.has(name)) dest = "backend/motor/dominio/azar.py";
+  if (["PF_Delta", "PF_Io", "PF_Marcas"].includes(mod) && DIAG.test(name) && !plat) dest = "backend/motor/dominio/diagnosticos.py";
   if (mod === "PF_Io" && !plat && dest.endsWith("fotografia_io.py")) {
-    if (/Huella|Hash|Origen|RevisarFoto|Meta|Sello/.test(name)) dest = "backend/motor/vigencia.py";
-    else if (/Resumen|Filas/.test(name)) dest = "backend/motor/resumen.py";
-    else if (/Codificar|Decodificar|Fotograf|Estimaci|Replicas|MejoraLocal/.test(name)) dest = "backend/motor/fotografia.py";
-    else dest = "backend/motor/ (revisar destino)";
+    if (/Huella|Hash|Origen|RevisarFoto|Meta|Sello/.test(name)) dest = "backend/motor/dominio/vigencia.py";
+    else if (/Resumen|Filas/.test(name)) dest = "backend/motor/dominio/resumen.py";
+    else if (/Codificar|Decodificar|Fotograf|Estimaci|Replicas|MejoraLocal/.test(name)) dest = "backend/motor/dominio/fotografia.py";
+    else dest = "backend/motor/dominio/ (revisar destino)";
   }
-  if (name === "pfConfigPorDefecto") dest = "backend/motor/config.py";
-  if (/Fmt|Miles/.test(name)) dest = "backend/motor/formato.py";
+  if (name === "pfConfigPorDefecto") dest = "backend/motor/dominio/config.py";
+  if (/Fmt|Miles/.test(name)) dest = "backend/motor/dominio/formato.py";
   if (plat) { dest = "—"; estado = "no migrar (plataforma Sheets)"; }
   if (mod === "PF_Congelar") { dest = "—"; estado = "no migrar (plataforma Sheets)"; }
   if (mod === "PF_Tests") estado = "portar como pruebas";
@@ -100,16 +104,16 @@ const app = [];
 for (const [n, name, plat] of funcs("PF_App.html")) {
   const logica = name in HANDOFF_APP;
   let dest, est;
-  if (logica) { dest = "backend/motor/ (diagnosticos.py, cambios.py o exportar.py)"; est = "pendiente"; }
+  if (logica) { dest = "backend/motor/dominio/ (diagnosticos.py, cambios.py o exportar.py)"; est = "pendiente"; }
   else { dest = "frontend/ (componente o servicio de interfaz)"; est = "pendiente (UI)"; }
   if (plat && !logica) est = "pendiente (UI; reemplazar llamada al servidor por la API)";
   app.push(fila("PF_App.html", n, name, "PF_App.html (cliente)", dest, HANDOFF_APP[name] ?? "R-UI", est));
 }
 
 const OTROS = [
-  ["Prediccion.gs", "backend/motor/prediccion.py", "V-04 (componente D)", "decisión pendiente (V-04)"],
+  ["Prediccion.gs", "backend/motor/dominio/prediccion.py", "V-04 (componente D)", "decisión pendiente (V-04)"],
   ["ParametrosPrediccion.gs", "frontend/ (si se migra la predicción)", "V-04 (componente D)", "decisión pendiente (V-04)"],
-  ["evaluar_fo.gs", "backend/motor/fo.py", "R-MET-06, V-12 (componente E)", "decisión pendiente (V-05, V-12)"],
+  ["evaluar_fo.gs", "backend/motor/dominio/fo.py", "R-MET-06, V-12 (componente E)", "decisión pendiente (V-05, V-12)"],
   ["ConfiguracionFO.html", "—", "V-05 (componente E)", "decisión pendiente (V-05)"],
   ["copiarCursosAProfes.gs", "—", "V-05 (componente F)", "decisión pendiente (V-05)"],
   ["test.gs", "fixtures/ o archivo importable", "V-05 (componente G)", "decisión pendiente (V-05)"],

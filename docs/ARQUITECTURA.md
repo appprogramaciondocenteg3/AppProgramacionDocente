@@ -2,47 +2,104 @@
 
 Qué hace cada parte, cómo se comunican y qué decisiones se tomaron (y cuáles siguen abiertas). Las reglas de negocio no van aquí: están en `HANDOFF.md`.
 
-## Vista general
+Etiquetas: **[CONF]** confirmada por Ignacio (con su fuente) · **[EQUIPO]** decidida por el equipo · **[PROP]** propuesta, no aprobada.
+
+## Vista general (hexagonal) [EQUIPO]
 
 ```
-frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──llamadas──▶  backend/motor/ (Python puro)
-   interfaz, estado de la vista         importación, sesiones de escenario     catálogo, fotografía, métricas,
-                                         en memoria, exportación               movimientos, diagnósticos
+frontend/ (Angular)
+   core/modelo, core/puertos ◀── features/ (importacion, grilla, panel-movimiento)
+   infraestructura/http ──HTTP/JSON──┐
+                                     ▼
+backend/app/  (adaptadores)
+   http/ (FastAPI) · importacion/ · exportacion/ · sesion/ (en memoria) · contenedor.py (composition root)
+                                     │ llama a casos de uso; implementa puertos
+                                     ▼
+backend/motor/aplicacion/  casos_uso/ (uno por clase) · puertos/ (Protocol, lectura y escritura separadas)
+                                     │
+                                     ▼
+backend/motor/dominio/     lógica pura portada desde legacy/: catálogo, fotografía, métricas, movimientos
 ```
 
-## Módulos del motor (propuesta inicial, según docs/INVENTARIO.md)
+- **Regla de dependencias:** `app → motor.aplicacion → motor.dominio`, nunca al revés. Una prueba de pytest (import-linter) lo comprueba. `motor/` no importa FastAPI, Pydantic, Starlette, openpyxl ni pandas.
+- **`motor/dominio/`:** solo biblioteca estándar de Python, sin E/S ni estado global. Así puede correr en el navegador con Pyodide si se elige esa opción para V-15. Módulos de menos de 400 líneas.
+- **`motor/aplicacion/`:** encadena el dominio en casos de uso. No lee archivos: recibe estructuras de datos (por ejemplo, `DatosSemestre`) a través de puertos.
+- **`app/`:** adaptadores, sin reglas de negocio.
+  - `importacion/` y `exportacion/` son los **únicos** módulos que conocen el formato de archivo, que es provisional [PROP] hasta que Ignacio revise `specs/importacion/SPEC.md` (V-01 a V-04). Si el formato cambia, solo se reescriben esos adaptadores.
+  - `contenedor.py` es el único lugar que conecta adaptadores con puertos.
+- **Frontend:** los componentes dependen de los puertos de `core/puertos` (clases abstractas usadas como tokens de inyección); `infraestructura/http` los implementa.
+
+## Estado sin base de datos
+
+- v1 no tiene base de datos [CONF: bitácora 07-12-2026, C-01].
+- La sesión de trabajo (escenario importado, fotografía y movimientos aplicados) vive en la memoria del servidor, identificada por `escenarioId`, con un número de `version` para rechazar cambios hechos sobre una versión vieja (409) [PROP].
+- **Al reiniciar el servidor, la sesión se pierde.** El trabajo se conserva exportando el horario, que se puede volver a importar [PROP].
+
+## Módulos del motor (destino de las funciones de docs/INVENTARIO.md) [PROP]
 
 | Módulo | Qué hace | Viene de | Reglas del HANDOFF |
 |---|---|---|---|
-| `config.py` | Valores por defecto | `pfConfigPorDefecto` | HANDOFF v2, «Configuración por defecto» |
-| `formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | R-MET-07 |
-| `catalogo.py` | Normalización, catálogo del horario, salas | PF_Indice | R-NOR-01 a 04, R-CAT-01 a 04 |
-| `fotografia.py` | Asignación de alumnos a paralelos, mulberry32, codificación PF1 | PF_Indice, PF_Io | R-FOT-01 a 04; HANDOFF v2, «Formatos que conviene conservar» (PF1) |
-| `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | R-MET-01 a 06 |
-| `resumen.py` | Cifras globales y tablas del resumen | PF_Io | R-MET-05 |
-| `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | R-VIG-01 a 03 |
-| `recursos.py` | Profesores, disponibilidad | PF_Recursos | R-PRO-01 a 06 |
-| `movimientos.py` | Estimación incremental y sugerencias | PF_Delta | R-MOV-01 a 06 |
-| `cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | R-MOV-07 a 11, R-EDI, R-ASG, R-GUA |
-| `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | R-DIA-01 a 08, R-ASG-01 |
-| `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | R-EXP-01 a 03 |
+| `dominio/config.py` | Configuración tipada con los valores por defecto | `pfConfigPorDefecto` | HANDOFF v2, «Configuración por defecto» |
+| `dominio/formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | R-MET-07 |
+| `dominio/azar.py` | Generador con semilla (mulberry32) y barajado | `pfRandom_`, `pfBarajar_` | HANDOFF v2, «Requisitos de paridad Python ↔ JS» |
+| `dominio/normalizacion.py` | Normalización de paralelos, asignaturas y días | PF_Indice | R-NOR-01 a 03, B-01 a B-03 |
+| `dominio/catalogo.py` | Catálogo del horario, filtros, réplicas | PF_Indice | R-CAT-01 a 04 |
+| `dominio/fotografia.py` | Asignación de alumnos a paralelos, codificación PF1 | PF_Indice, PF_Io | R-FOT-01 a 04; HANDOFF v2, «Formatos que conviene conservar» (PF1) |
+| `dominio/metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | R-MET-01 a 06 |
+| `dominio/resumen.py` | Cifras globales y tablas del resumen | PF_Io | R-MET-05 |
+| `dominio/vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | R-VIG-01 a 03 |
+| `dominio/recursos.py` | Profesores, disponibilidad, conflictos, salas libres | PF_Recursos | R-PRO-01 a 06, R-MOV-04, R-MOV-07 |
+| `dominio/movimientos.py` | Estimación incremental y sugerencias | PF_Delta | R-MOV-01 a 06 |
+| `dominio/cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | R-MOV-07 a 11, R-EDI, R-ASG, R-GUA |
+| `dominio/diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | R-DIA-01 a 08, R-ASG-01 |
+| `dominio/exportar.py` | Contenido de la tabla de horarios y ResumenHorarios | PF_ResumenHorarios, PF_App.html | R-EXP-01 a 03 |
+
+Solo se crean los módulos que la v1 usa (ver `specs/prototipo-v1/SPEC.md`). Los demás son el destino previsto.
+
+### Ruta antigua → ruta nueva
+
+Hasta el 2026-12-09, los documentos proponían un motor plano. Con la arquitectura hexagonal, las rutas cambian así:
+
+| Ruta antigua | Ruta nueva |
+|---|---|
+| `backend/motor/config.py` | `backend/motor/dominio/config.py`. El encargo del prototipo la ponía en `motor/aplicacion/config.py`, pero el dominio necesita esos valores y no puede depender de la capa de aplicación [EQUIPO] |
+| `backend/motor/formato.py` | `backend/motor/dominio/formato.py` |
+| `backend/motor/catalogo.py` | `backend/motor/dominio/catalogo.py`. La normalización va a `dominio/normalizacion.py` y `pfBarajar_` a `dominio/azar.py` |
+| `backend/motor/fotografia.py` | `backend/motor/dominio/fotografia.py`. `pfRandom_` va a `dominio/azar.py` |
+| `backend/motor/metricas.py` | `backend/motor/dominio/metricas.py` |
+| `backend/motor/resumen.py` | `backend/motor/dominio/resumen.py` |
+| `backend/motor/vigencia.py` | `backend/motor/dominio/vigencia.py` |
+| `backend/motor/recursos.py` | `backend/motor/dominio/recursos.py` |
+| `backend/motor/movimientos.py` | `backend/motor/dominio/movimientos.py` |
+| `backend/motor/cambios.py` | `backend/motor/dominio/cambios.py` |
+| `backend/motor/diagnosticos.py` | `backend/motor/dominio/diagnosticos.py` |
+| `backend/motor/exportar.py` | `backend/motor/dominio/exportar.py` (contenido) y `backend/app/exportacion/` (archivo) |
+| `backend/motor/prediccion.py` | `backend/motor/dominio/prediccion.py` |
+| `backend/motor/fo.py` | `backend/motor/dominio/fo.py` |
+| `backend/motor/fotografia_io.py` (revisar destino) | `backend/motor/dominio/` (revisar destino) |
+| `backend/app/ (API)` | `backend/app/http/` (API) y `backend/motor/aplicacion/casos_uso/` |
 
 ## Decisiones tomadas
 
-| # | Decisión | Quién | Fuente |
+| # | Decisión | Estado | Fuente |
 |---|---|---|---|
-| A1 | Angular + TypeScript para la interfaz; FastAPI + Python para el cálculo | Ignacio | Bitácora 07-12-2026 |
-| A2 | Sin base de datos en v1 | Ignacio | Bitácora 07-12-2026 |
-| A3 | Datos por importación de CSV o XLSX con formato definido | Equipo, con Ignacio | CLAUDE.md del proyecto |
-| A4 | El motor es lógica pura, separada de la API, y se verifica con pruebas de paridad contra el código antiguo | Propuesta del equipo | Guía «Línea Aplicaciones» §6–7 |
+| A1 | Angular + TypeScript para la interfaz; FastAPI + Python para el cálculo | [CONF] | Bitácora 07-12-2026 (C-01) |
+| A2 | Sin base de datos en v1 | [CONF] | Bitácora 07-12-2026 (C-01) |
+| A3 | Datos por importación de CSV o XLSX con formato definido | [CONF] el medio; el formato concreto es [PROP] (V-02) | CLAUDE.md del proyecto (C-02) |
+| A4 | El motor es lógica pura, separada de la API, y se verifica con pruebas de paridad contra el código antiguo | [EQUIPO] | Guía «Línea Aplicaciones» §6–7 |
+| A5 | Arquitectura hexagonal con capas `dominio`, `aplicacion` y adaptadores en `app/` | [EQUIPO] | Encargo prototipo-v1 (2026-12-09) |
+| A6 | `motor/dominio` usa solo la biblioteca estándar, para no cerrar la opción de Pyodide (V-15) | [EQUIPO] | Decisión del equipo, 2026-12-09 |
+| A7 | El código antiguo de `legacy/` se ejecuta en Node para generar los resultados esperados; nunca se edita | [EQUIPO] | `tools/paridad/README.md` |
+| A8 | El orden canónico del catálogo (R-CAT-03) viene explícito en el archivo importado (`bloques.fila_planilla`, `salas.columna_planilla`) y no depende del orden de las filas del archivo | [PROP] | `specs/importacion/SPEC.md` |
 
 ## Decisiones abiertas
 
-| # | Pregunta | Opciones | Quién decide |
-|---|---|---|---|
-| D1 | GitHub Pages solo publica archivos estáticos: ¿dónde corre el Python? | (a) FastAPI alojado aparte; (b) Python en el navegador con Pyodide; (c) motor en TypeScript | Ignacio |
-| D2 | ¿La estimación de movimientos se duplica en TypeScript para que sea inmediata? | Medir primero el tiempo en Python | Equipo |
-| D3 | Persistencia del escenario sin base de datos | Archivo exportable + autoguardado en el navegador | Equipo |
-| D4 | Autenticación y quién puede usarla | Ninguna en v1 / cuentas PUCV | Ignacio |
+| # | Pregunta | Opciones | Quién decide | HANDOFF |
+|---|---|---|---|---|
+| D1 | GitHub Pages solo publica archivos estáticos: ¿dónde corre el Python? | (1) motor en el navegador con Pyodide; (2) backend alojado en otro servidor; (3) demos locales en la v1. Por ahora el prototipo corre en local | Ignacio | V-15 |
+| D2 | ¿La estimación de movimientos se duplica en TypeScript para que sea inmediata? | Medir primero el tiempo en Python | Equipo | V-13 |
+| D3 | Persistencia del escenario sin base de datos | Archivo exportable + autoguardado en el navegador | Equipo | V-14 |
+| D4 | Autenticación y quién puede usarla | Ninguna en v1 / cuentas PUCV | Ignacio | V-15 |
+| D5 | Formato de importación definitivo | Ver `specs/importacion/SPEC.md` | Ignacio | V-01 a V-04 |
 
 Más decisiones pendientes de negocio: HANDOFF v2, «Vacíos y decisiones pendientes» (V-01 a V-17).

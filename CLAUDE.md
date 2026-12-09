@@ -4,10 +4,10 @@ Migración de la app de horarios de Google Sheets/Apps Script a una app web.
 Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (frontend/), FastAPI + Python (backend/), sin base de datos en v1, datos importados desde CSV o XLSX.
 
 ## Comandos
-- Pruebas del motor: `cd backend && pytest`
+- Pruebas, estilo y tipos del backend: `cd backend && pytest && ruff check . && mypy`
 - Servidor: `cd backend && uvicorn app.main:app --reload`
-- Frontend: `cd frontend && ng serve` · pruebas: `ng test`
-- Resultados esperados del código antiguo: ver `tools/paridad/README.md`
+- Frontend: `cd frontend && npx ng serve` · pruebas: `npx ng test` · compilación: `npx ng build`
+- Resultados esperados del código antiguo: `node tools/paridad/generar_esperados.mjs` (ver `tools/paridad/README.md`)
 - Regenerar el inventario: `node tools/generar_inventario.mjs legacy/apps-script-2026-12-07 docs/INVENTARIO.md` (sobrescribe los estados: úsalo solo si cambia legacy/)
 
 ## Reglas
