@@ -5,8 +5,8 @@ Las pruebas de paridad comparan el motor Python con el código antiguo de dos fo
 - ``esperado("G-01")`` lee ``tools/paridad/esperados/G-01.json`` (generado con
   ``node tools/paridad/generar-esperados.js``). Igualdad exacta, no aproximada.
 - ``legacy_js(expresion)`` evalúa una expresión en ``PF_Todo.gs`` cargado con
-  ``tools/paridad/cargar-legacy.js`` y devuelve su resultado en JSON. Se omite si no
-  hay ``node`` **falla**: los criterios del SPEC dependen de estas comparaciones.
+  ``tools/paridad/cargar-legacy.js`` y devuelve su resultado en JSON. Si no hay
+  ``node``, **falla**: los criterios del SPEC dependen de estas comparaciones.
   Para omitirlas a propósito (p. ej. una máquina sin Node), define
   ``PARIDAD_SIN_NODE=1``. Sirve para casos que no están en ``esperados/``.
 

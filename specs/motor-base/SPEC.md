@@ -4,7 +4,7 @@
 - Funcionalidad y responsable: base del motor Python (`backend/motor/`). Sesión 3, equipo con Claude Code.
 - Tarjeta del tablero: Sesión 3 — esqueleto del backend y primeras funciones del motor.
 - Usuario, situación concreta y decisión que necesita tomar: ninguna directa. Son piezas que usan todas las funcionalidades siguientes. La fotografía necesita el generador con semilla (R-FOT-01). Toda cifra que ve el usuario pasa por `pfFmt_`. Cada cálculo parte de la configuración por defecto.
-- Estado: borrador. No requiere revisión de Ignacio: solo reproduce comportamiento observado.
+- Estado: entregado (Sesión 3, 2026-12-09), en revisión en el PR #4. No requiere revisión de Ignacio: solo reproduce comportamiento observado.
 - Fecha y resultado de la revisión: 2026-12-09. El equipo decidió el destino de `pfRandom_` (ver «Funciones antiguas que cubre»).
 
 ## Comportamiento actual y cambio solicitado
