@@ -59,5 +59,6 @@ class DatosSemestre:
     clases: tuple[Clase, ...]
     prediccion: tuple[str, ...]  # asignaturas de cada alumno simulado, en el orden de PREDICCION
     profesores: tuple[Profesor, ...] = ()
-    disponibilidad: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # bloque → siglas
+    # Bloque → siglas de quienes pueden venir. None = no hay datos de disponibilidad: no se revisa.
+    disponibilidad: Mapping[str, tuple[str, ...]] | None = None
     horas_taller: Mapping[str, int] = field(default_factory=dict)  # asignatura → horas de taller

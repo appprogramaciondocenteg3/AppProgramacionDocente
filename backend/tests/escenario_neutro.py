@@ -23,7 +23,8 @@ def datos_y_config(esc: dict[str, Any], mejora_local: bool = True) -> tuple[Dato
                            bool(c.get("pide_a3")), _entero(c.get("est"))) for c in esc["clases"]),
         prediccion=tuple(esc["prediccion"]),
         profesores=tuple(Profesor(p["sigla"], p["nombre"], p.get("tipo", "")) for p in esc.get("profesores", [])),
-        disponibilidad={b: tuple(s) for b, s in esc.get("disponibilidad", {}).items()},
+        disponibilidad=(None if esc.get("disponibilidad") is None
+                        else {b: tuple(s) for b, s in esc["disponibilidad"].items()}),
         horas_taller=dict(esc.get("horas_taller", {})),
     )
     config = Config(

@@ -91,6 +91,11 @@ export function esperadosVariantes(legacy, escB) {
     { paralelo: " EEE5005-2 ", bloque: "Mi 11 - 12", sala: "S2", actividad: " taller ", profesores: " ANA, BETO ", est: 12, pide_a3: true },
   );
   replica.prediccion.push("EEE5005, AAA1001-01, eee5005, AAA1001", "", "FFF9999");
+  // Profesor con tildes, Ñ y espacios dobles (R-NOR-04), con disponibilidad escrita en minúscula.
+  replica.profesores.push({ sigla: "F", nombre: "Mónica  Ñúñez" });
+  replica.clases.push({ paralelo: "EEE5005-2", bloque: "Ju 1 - 2", sala: "S3", actividad: "CATEDRA", profesores: "monica ñuñez", est: 12, pide_a3: false });
+  replica.disponibilidad["Lu 1 - 2"].push("F");
+  replica.disponibilidad["Ma 1 - 2"].push(" f ");
 
   const filtros = sin(base());
   filtros.config.asignaturasSemestre = ["AAA1001", "BBB2002", "CCC3003", "MAT1000"];
@@ -102,8 +107,40 @@ export function esperadosVariantes(legacy, escB) {
 
   return [["replica", replica], ["filtros", filtros], ["filtrosVacios", filtrosVacios]].map(([nombre, esc]) => {
     const calc = calcular(legacy, esc, construirGrilla(esc), true);
-    return { nombre, escenario: esc, catalogo: catalogoSimple(calc.catalogo), cursosPorAlumno: deLegacy(calc.cursos) };
+    const salida = { nombre, escenario: esc, catalogo: catalogoSimple(calc.catalogo), cursosPorAlumno: deLegacy(calc.cursos) };
+    // Recursos, conflictos y salas libres solo donde cambian: con réplica, taller, A3 y nombres con tildes.
+    if (nombre !== "replica") return salida;
+    return { ...salida, recursos: recursosSimples(calc.recursos), conflictos: conflictosDe(legacy, calc),
+             salasLibres: salasLibresDe(legacy, calc, [null, 12, 20, 30]) };
   });
+}
+
+/** Conflictos (R-MOV-06) de mover cada bloque de cada paralelo a cada uno de los 35 bloques. */
+function conflictosDe(legacy, calc) {
+  const bpp = deLegacy(calc.catalogo.bloquesPorParalelo), salida = [];
+  for (const paralelo of deLegacy(calc.catalogo.paralelos)) {
+    for (const desde of bpp[paralelo]) {
+      for (let hasta = 0; hasta < TOTAL_BLOQUES; hasta++) {
+        salida.push({ paralelo, desde, hasta, lista: deLegacy(legacy.pfConflictos_(calc.recursos, paralelo, desde, hasta)) });
+      }
+    }
+  }
+  return salida;
+}
+
+/** Salas libres (R-MOV-07) en cada bloque, desde cada sala de origen (o ninguna, −1), para varios tamaños. */
+function salasLibresDe(legacy, calc, tamanos) {
+  const columnas = deLegacy(legacy.pfColumnasDeSala_(calc.grilla)), salida = [];
+  for (let id = 0; id < TOTAL_BLOQUES; id++) {
+    const fila = legacy.pfFilaDeBloque_(calc.grilla, id);
+    for (const columnaOrigen of [-1, ...columnas]) {
+      for (const estudiantes of tamanos) {
+        salida.push({ idBloque: id, columnaOrigen, estudiantes,
+          lista: deLegacy(legacy.pfSalasLibres_(calc.grilla, fila, columnaOrigen, estudiantes, calc.cfg)) });
+      }
+    }
+  }
+  return salida;
 }
 
 /** Fotografía, métricas y resumen de una grilla, con o sin mejora local. */
@@ -124,7 +161,7 @@ export function esperadosEscenario(legacy, esc, movimientoDeReparto) {
   const bpp = deLegacy(con.catalogo.bloquesPorParalelo);
 
   // Movimientos de un bloque de cada paralelo a cada destino (sobre la fotografía con mejora local).
-  const movimientos = [], sugerencias = [], conflictos = [];
+  const movimientos = [], sugerencias = [];
   for (const paralelo of deLegacy(con.catalogo.paralelos)) {
     for (const desde of bpp[paralelo]) {
       for (const reubicar of [false, true]) {
@@ -132,7 +169,6 @@ export function esperadosEscenario(legacy, esc, movimientoDeReparto) {
           con.estado, con.contexto, paralelo, desde, TOTAL_BLOQUES, aLegacy(legacy, { reubicar }))) });
       }
       for (let hasta = 0; hasta < TOTAL_BLOQUES; hasta++) {
-        conflictos.push({ paralelo, desde, hasta, lista: deLegacy(legacy.pfConflictos_(con.recursos, paralelo, desde, hasta)) });
         if (hasta === desde || bpp[paralelo].includes(hasta)) continue;
         const r = legacy.pfAplicarMovimiento_(con.estado, con.contexto, paralelo, desde, hasta, aLegacy(legacy, { reubicar: true }));
         movimientos.push({ paralelo, desde, hasta, reubicar: true, estado: deLegacy(r.estado),
@@ -141,18 +177,8 @@ export function esperadosEscenario(legacy, esc, movimientoDeReparto) {
     }
   }
 
-  // Salas libres (R-MOV-07) en cada bloque, desde cada sala de origen, para varios tamaños.
-  const columnas = deLegacy(legacy.pfColumnasDeSala_(con.grilla));
-  const salasLibres = [];
-  for (let id = 0; id < TOTAL_BLOQUES; id++) {
-    const fila = legacy.pfFilaDeBloque_(con.grilla, id);
-    for (const columnaOrigen of [-1, ...columnas]) {
-      for (const estudiantes of [null, 20, 25, 35, 50]) {
-        salasLibres.push({ idBloque: id, columnaOrigen, estudiantes,
-          lista: deLegacy(legacy.pfSalasLibres_(con.grilla, fila, columnaOrigen, estudiantes, con.cfg)) });
-      }
-    }
-  }
+  const conflictos = conflictosDe(legacy, con);
+  const salasLibres = salasLibresDe(legacy, con, [null, 20, 25, 35, 50]);
 
   // Reparto completo tras mover (R-MOV-09, PF_App.html › repartirDeNuevo; supuesto de V-08).
   const m = movimientoDeReparto;

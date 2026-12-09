@@ -65,7 +65,7 @@ def _nombre_comparable(nombre: str | None) -> str:
     return colapsar_espacios(texto(nombre).upper())
 
 
-def _salas_reales(salas: Sequence[Sala]) -> dict[str, str]:
+def salas_reales(salas: Sequence[Sala]) -> dict[str, str]:
     """Sala réplica → su sala real, solo si las dos existen.
 
     Origen: PF_Todo.gs › pfColumnasReplica_ (por nombre de sala en vez de por columna)
@@ -89,7 +89,7 @@ def construir_catalogo(datos: DatosSemestre, config: Config) -> Catalogo:
     cat = Catalogo()
     bloques_de: dict[str, set[int]] = {}
     salas = sorted(datos.salas, key=lambda s: s.columna_planilla)
-    reales = _salas_reales(salas)
+    reales = salas_reales(salas)
     permitidas = set(config.asignaturas_semestre) if config.asignaturas_semestre else None
     paralelos_ok = (set(config.paralelos_cursos)
                     if config.exigir_paralelo_en_cursos and config.paralelos_cursos else None)

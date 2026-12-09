@@ -49,9 +49,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
-| `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
-| `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
-| `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
+| `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | — | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
+| `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | — | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
+| `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | — | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
 | `pfConstruirCatalogo_` | PF_Todo.gs:272 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfCursosPorAlumno_` | PF_Todo.gs:357 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfConstruirFotografia_` | PF_Todo.gs:381 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | con paridad |
@@ -91,18 +91,18 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfProfesoresDeClase_` | PF_Todo.gs:879 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfParalelosConTaller_` | PF_Todo.gs:896 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfNombreComparable_` | PF_Todo.gs:907 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfBuscarColumna_` | PF_Todo.gs:913 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfSepararIniciales_` | PF_Todo.gs:920 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfRecursos_` | PF_Todo.gs:934 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfProfesorDelParalelo_` | PF_Todo.gs:1005 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfOtrosEn_` | PF_Todo.gs:1024 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfConflictos_` | PF_Todo.gs:1038 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfSiglaDeProfesor_` | PF_Todo.gs:1072 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfPuedeEnBloque_` | PF_Todo.gs:1082 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
-| `pfListaProfesores_` | PF_Todo.gs:1090 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | pendiente |
+| `pfProfesoresDeClase_` | PF_Todo.gs:879 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfParalelosConTaller_` | PF_Todo.gs:896 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfNombreComparable_` | PF_Todo.gs:907 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfBuscarColumna_` | PF_Todo.gs:913 | PF_Recursos | — | R-PRO, R-MOV-04, R-MOV-07 | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
+| `pfSepararIniciales_` | PF_Todo.gs:920 | PF_Recursos | backend/motor/dominio/recursos.py (_iniciales) | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfRecursos_` | PF_Todo.gs:934 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfProfesorDelParalelo_` | PF_Todo.gs:1005 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | portada |
+| `pfOtrosEn_` | PF_Todo.gs:1024 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfConflictos_` | PF_Todo.gs:1038 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfSiglaDeProfesor_` | PF_Todo.gs:1072 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | con paridad |
+| `pfPuedeEnBloque_` | PF_Todo.gs:1082 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | probada |
+| `pfListaProfesores_` | PF_Todo.gs:1090 | PF_Recursos | backend/motor/dominio/recursos.py | R-PRO, R-MOV-04, R-MOV-07 | portada |
 
 ## PF_Todo.gs › PF_Delta
 
@@ -263,12 +263,12 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
 | `pfIdBloqueDeFila_` | PF_Todo.gs:4314 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
-| `pfFilaDeBloque_` | PF_Todo.gs:4322 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
-| `pfSalas_` | PF_Todo.gs:4333 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
+| `pfFilaDeBloque_` | PF_Todo.gs:4322 | PF_Mover | backend/motor/dominio/salas.py (etiqueta_de_id) | R-MOV, R-EDI | con paridad |
+| `pfSalas_` | PF_Todo.gs:4333 | PF_Mover | — | R-MOV, R-EDI | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
 | `pfEsMarcaA3_` | PF_Todo.gs:4358 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfOffsetsAMover_` | PF_Todo.gs:4364 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfOffsetsALimpiar_` | PF_Todo.gs:4377 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
-| `pfSalasLibres_` | PF_Todo.gs:4387 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
+| `pfSalasLibres_` | PF_Todo.gs:4387 | PF_Mover | backend/motor/dominio/salas.py | R-MOV, R-EDI | con paridad |
 | `pfValidarOrigen_` | PF_Todo.gs:4415 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfEstudiantesDeCelda_` | PF_Todo.gs:4426 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
 | `pfOpcionesSala` | PF_Todo.gs:4432 | PF_Mover | backend/motor/dominio/cambios.py | R-MOV, R-EDI | pendiente |
