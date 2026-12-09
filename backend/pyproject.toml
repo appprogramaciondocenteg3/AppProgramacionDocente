@@ -3,3 +3,58 @@ name = "programacion-docente-backend"
 version = "0.1.0"
 description = "API y motor de cálculo de la app de horarios (Programación Docente PUCV)"
 requires-python = ">=3.12"
+# Solo las usa app/ (adaptadores). motor/ no depende de nada fuera de la biblioteca estándar.
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "httpx2>=2.0",  # cliente HTTP de starlette.testclient (Starlette ≥ 1.10 desaconseja httpx)
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "import-linter>=2.1",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["motor*", "app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+files = ["motor", "app", "tests"]
+strict = true
+
+# Regla de dependencias de la arquitectura hexagonal (docs/ARQUITECTURA.md).
+# La comprueba tests/test_dependencias.py.
+[tool.importlinter]
+root_packages = ["app", "motor"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas: app -> motor.aplicacion -> motor.dominio, nunca en sentido inverso"
+type = "layers"
+layers = ["app", "motor.aplicacion", "motor.dominio"]
+
+[[tool.importlinter.contracts]]
+name = "El motor no importa app/, frameworks web ni bibliotecas de archivos"
+type = "forbidden"
+source_modules = ["motor"]
+forbidden_modules = ["app", "fastapi", "starlette", "pydantic", "openpyxl", "pandas", "uvicorn", "multipart"]

@@ -21,3 +21,8 @@ dist/
 
 # Configuración local de Claude Code
 .claude/settings.local.json
+
+# Herramientas de Python
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
