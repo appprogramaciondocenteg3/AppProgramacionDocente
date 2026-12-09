@@ -54,17 +54,17 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | no migrar (lee la grilla; el formato nuevo trae el orden explícito, ver specs/importacion) |
 | `pfConstruirCatalogo_` | PF_Todo.gs:272 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfCursosPorAlumno_` | PF_Todo.gs:357 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | con paridad |
-| `pfConstruirFotografia_` | PF_Todo.gs:381 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfAsignarAlumno_` | PF_Todo.gs:402 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfOcupacionCompleta_` | PF_Todo.gs:450 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfCambiarOcupacion_` | PF_Todo.gs:458 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfCeros_` | PF_Todo.gs:464 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfSumarBloques_` | PF_Todo.gs:470 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfBacktrack_` | PF_Todo.gs:485 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfBusquedaLocal_` | PF_Todo.gs:519 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
+| `pfConstruirFotografia_` | PF_Todo.gs:381 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfAsignarAlumno_` | PF_Todo.gs:402 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfOcupacionCompleta_` | PF_Todo.gs:450 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfCambiarOcupacion_` | PF_Todo.gs:458 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | portada |
+| `pfCeros_` | PF_Todo.gs:464 | PF_Indice | backend/motor/dominio/ventanas.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfSumarBloques_` | PF_Todo.gs:470 | PF_Indice | backend/motor/dominio/ventanas.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfBacktrack_` | PF_Todo.gs:485 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfBusquedaLocal_` | PF_Todo.gs:519 | PF_Indice | backend/motor/dominio/fotografia.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/dominio/ventanas.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/dominio/ventanas.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/dominio/catalogo.py (_salas_reales, por nombre de sala) | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/dominio/semana.py (id_bloque) | R-NOR, R-CAT, R-FOT | probada |
 | `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | backend/motor/dominio/semana.py | R-NOR, R-CAT, R-FOT | probada |
@@ -73,13 +73,13 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfVentana_` | PF_Todo.gs:628 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfVentanaCruda_` | PF_Todo.gs:657 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfVentanaDia_` | PF_Todo.gs:686 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfUmbralVentana_` | PF_Todo.gs:708 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfPenalizarVentana_` | PF_Todo.gs:712 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
+| `pfVentana_` | PF_Todo.gs:628 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
+| `pfVentanaCruda_` | PF_Todo.gs:657 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
+| `pfVentanaDia_` | PF_Todo.gs:686 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
+| `pfUmbralVentana_` | PF_Todo.gs:708 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
+| `pfPenalizarVentana_` | PF_Todo.gs:712 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
 | `pfBloquesDeAlumno_` | PF_Todo.gs:716 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
-| `pfChoques_` | PF_Todo.gs:726 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
+| `pfChoques_` | PF_Todo.gs:726 | PF_Metricas | backend/motor/dominio/ventanas.py | R-MET | con paridad |
 | `pfMetricasAlumno_` | PF_Todo.gs:736 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
 | `pfEstadoDesdeFotografia_` | PF_Todo.gs:750 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
 | `pfDesbalanceAsignatura_` | PF_Todo.gs:773 | PF_Metricas | backend/motor/dominio/metricas.py | R-MET | pendiente |
@@ -220,7 +220,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfRegenerarDesdePanel` | PF_Todo.gs:3468 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfEscribirFotografia_` | PF_Todo.gs:3480 | PF_Io | — | R-FOT, R-VIG, R-GUA | no migrar (plataforma Sheets) |
 | `pfClavesFoto_` | PF_Todo.gs:3515 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
-| `pfCodificarFotografia_` | PF_Todo.gs:3522 | PF_Io | backend/motor/dominio/fotografia.py | R-FOT, R-VIG, R-GUA | pendiente |
+| `pfCodificarFotografia_` | PF_Todo.gs:3522 | PF_Io | backend/motor/dominio/fotografia.py (codificar) | R-FOT, R-VIG, R-GUA | con paridad |
 | `pfDecodificarFotografia_` | PF_Todo.gs:3544 | PF_Io | backend/motor/dominio/fotografia.py | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfGuardarFotoCache_` | PF_Todo.gs:3565 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
 | `pfLeerFotoCache_` | PF_Todo.gs:3580 | PF_Io | backend/motor/dominio/ (revisar destino) | R-FOT, R-VIG, R-GUA | pendiente |
