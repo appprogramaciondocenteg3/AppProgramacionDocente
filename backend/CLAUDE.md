@@ -16,4 +16,5 @@
 - Pruebas: `pytest` con el entorno activado, o `.venv/Scripts/python -m pytest`. Las comparaciones en vivo con el código antiguo (fixture `legacy_js`) necesitan `node`; sin él fallan. Para omitirlas a propósito, define `PARIDAD_SIN_NODE=1`.
 - Servidor: `.venv/Scripts/python -m uvicorn app.main:app --reload` → `GET /salud`.
 - Fixtures de pruebas (`tests/conftest.py`): `esperado("G-01")` lee `tools/paridad/esperados/`; `legacy_js("m.pfFmt_(2.35)")` evalúa una expresión en `PF_Todo.gs` vía `tools/paridad/cargar-legacy.js`.
-- Ya portado: `motor/azar.py` (`mulberry32`), `motor/formato.py` (`fmt`, `miles`, `redondear_js`, `texto_js`), `motor/config.py` (`config_por_defecto`).
+- Ya portado: `motor/azar.py` (`mulberry32`), `motor/formato.py` (`fmt`, `miles`, `redondear_js`, `texto_js`, `recortar_js`), `motor/config.py` (`config_por_defecto`), `motor/catalogo.py` (`texto`, `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo`, `normalizar_curso`).
+- Al portar código que usa `length`, `slice` o `trim()` de JS, usa `recortar_js` y los auxiliares UTF-16 de `catalogo.py` (`_largo_js`, `_cortar_js`; si otro módulo los necesita, muévelos a `formato.py`): `len()` y `str.strip()` de Python no dan lo mismo.

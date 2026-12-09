@@ -91,6 +91,14 @@ def texto_js(x: object) -> str:
     raise TypeError(f"texto_js no admite {type(x).__name__}")
 
 
+def recortar_js(s: str) -> str:
+    """``String.prototype.trim()`` de JS: quita sus espacios (no los de ``str.strip()``).
+
+    JS recorta ``\\ufeff`` y no recorta ``\\x1c``–``\\x1f`` ni ``\\x85``; Python, al revés.
+    """
+    return s.strip(_ESPACIOS_JS)
+
+
 def numero_js(x: object) -> float:
     """``Number(x)`` de JS para texto, número, bool y None.
 

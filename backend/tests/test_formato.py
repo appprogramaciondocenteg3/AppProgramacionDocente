@@ -7,7 +7,7 @@ from fractions import Fraction
 
 import pytest
 
-from motor.formato import fmt, miles, redondear_js, texto_js
+from motor.formato import fmt, miles, recortar_js, redondear_js, texto_js
 
 
 # --- G-03, parte de números (la de paralelos es del catálogo) ---
@@ -131,3 +131,17 @@ def test_tipos_no_previstos_avisan(x):
         fmt(x)
     with pytest.raises(TypeError):
         texto_js(x)
+
+
+# --- String.prototype.trim() de JS ---
+
+def test_recortar_js_como_trim(legacy_js):
+    """Los caracteres del plano básico que trim() quita son exactamente los que quita recortar_js."""
+    de_js = legacy_js(
+        "(function () { var s = []; for (var i = 0; i < 0x10000; i++) {"
+        " if (String.fromCharCode(i).trim() === '') s.push(i); } return s; })()"
+    )
+    de_python = [i for i in range(0x10000) if recortar_js(chr(i)) == ""]
+    assert de_python == de_js
+    assert recortar_js("﻿ ICI1241 　") == "ICI1241"
+    assert recortar_js("\x85ICI1241\x1c") == "\x85ICI1241\x1c"  # str.strip() sí los quitaría

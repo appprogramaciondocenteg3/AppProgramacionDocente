@@ -14,6 +14,30 @@ Formato:
 
 ---
 
+## 2026-12-09 · Samuel · sesion-4-catalogo-normalizacion (revisión)
+- Hecho: segunda mirada sobre el diff, el original y G-03. El código no cambia. Se corrigió el SPEC en tres puntos:
+  - El `TypeError` con fechas es una diferencia con el original. `getValues()` entrega `Date`, y en la zona de Chile `String(fecha)` lleva `GMT-0300`, así que `pfNormalizarParalelo_` lo acepta como paralelo. Queda como decisión al portar la importación (V-01…V-03, B-22).
+  - `corregirSiglasConGuion` corrige B-01 solo en parte: `FIN100-1401` se sigue perdiendo, y si `FIN100` existe el alumno queda en esa asignatura. Las dos llamadas comparan con conjuntos distintos (catálogo y lista del semestre).
+  - Hay 3 preguntas nuevas para Ignacio en el SPEC. También se anotó en qué difiere el HANDOFF (§10 B-01 y §13 V-09); el HANDOFF no se editó.
+- Verificado: `pytest`, 162 en verde. `run-tests-pf.js`, 292 afirmaciones y 0 fallas. El backend arranca y `GET /salud` responde 200. El diff no toca `backend/app/` ni `frontend/`.
+- Sigue: llevar las preguntas a Ignacio y abrir el PR de la rama.
+- Bloqueado: nada.
+
+## 2026-12-09 · Samuel · sesion-4-catalogo-normalizacion
+- Hecho:
+  - `specs/catalogo-normalizacion/SPEC.md`: 5 funciones portadas y 1 que queda fuera con su motivo. Reglas R-NOR-01…03 y rarezas B-01…B-03 marcadas [OBS], con detalles del código que el HANDOFF no menciona (sigla sin número, número sin sigla, recortes). Decisiones [PROP]: `TypeError` con tipos no previstos y `asignaturas` como `Mapping[str, bool]`. Sin preguntas nuevas para Ignacio; V-09 sigue abierta.
+  - `motor/catalogo.py` (147 líneas): `texto` ← pfTexto_, `normalizar_paralelo` ← pfNormalizarParalelo_, `curso_desde_paralelo` ← pfCursoDesdeParalelo_, `es_externo` ← pfEsExterno_, `normalizar_curso` ← pfNormalizarCurso_. Reproduce `length`/`slice` de JS en unidades UTF-16 y las expresiones `\d`/`$` de JS (solo ASCII, final exacto).
+  - `corregirSiglasConGuion` sí cambia `pfNormalizarCurso_`: se porta como el parámetro `corregir` (por defecto `False`, que reproduce B-01), igual que el original.
+  - `motor/formato.py`: + `recortar_js` (`trim()` de JS; `str.strip()` recorta otros espacios).
+  - `pfNormalizarDia_` no entra: no la usa el núcleo ni la prueba runTestsPF. Se porta con `pfConstruirCatalogo_`.
+  - INVENTARIO: pfTexto_, pfNormalizarParalelo_, pfCursoDesdeParalelo_, pfEsExterno_ y pfNormalizarCurso_ pasan a `con paridad`. Resumen: 272 pendientes del motor o la API, 9 con paridad.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest`: 162 pruebas pasan, ninguna omitida (92 anteriores + 70 nuevas). Cubren G-03 `paralelos` y `token`, los asertos de runTestsPF (l. 5701-5708 y 5796-5799) y 63 casos límite comparados en vivo con Node en las cinco funciones: espacios Unicode, números, `None`, `bool`, varios guiones, dígitos no ASCII, emoji, `-xx`, claves del prototipo de JS. `recortar_js` se comparó con `trim()` en los 65 536 caracteres del plano básico.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+  - `legacy/` y `tools/paridad/esperados/` sin cambios.
+- Sigue: Sesión 5, resto del catálogo en `motor/catalogo.py`: `pfNormalizarDia_`, `pfLeerReplicas_`, `pfColumnasDeSala_`, `pfValidarColumnas_` y `pfConstruirCatalogo_` (G-02, R-CAT). Si el módulo pasa de 400 líneas, dividirlo en `motor/catalogo/`. Antes, decidir con el equipo qué tipos de celda entrega la lectura de XLSX (fechas, por ejemplo), porque hoy lanzan `TypeError`.
+- Bloqueado: importación (V-01…V-03). V-09 (corregir B-01…B-03) sigue pendiente con Ignacio.
+
 ## 2026-12-09 · Samuel · sesion-3-motor-base
 - Hecho:
   - `specs/motor-base/SPEC.md`: 4 funciones, reglas marcadas [OBS]/[PROP], criterios de aceptación, sin preguntas para Ignacio.
