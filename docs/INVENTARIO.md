@@ -38,17 +38,17 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
 | `pfConfigPorDefecto` | PF_Todo.gs:40 | PF_Indice | backend/motor/dominio/config.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfFmt_` | PF_Todo.gs:109 | PF_Indice | backend/motor/dominio/formato.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfMiles_` | PF_Todo.gs:120 | PF_Indice | backend/motor/dominio/formato.py | R-NOR, R-CAT, R-FOT | pendiente |
+| `pfFmt_` | PF_Todo.gs:109 | PF_Indice | backend/motor/dominio/formato.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfMiles_` | PF_Todo.gs:120 | PF_Indice | backend/motor/dominio/formato.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfLeerReplicas_` | PF_Todo.gs:131 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfTexto_` | PF_Todo.gs:139 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfRandom_` | PF_Todo.gs:144 | PF_Indice | backend/motor/dominio/azar.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfBarajar_` | PF_Todo.gs:155 | PF_Indice | backend/motor/dominio/azar.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfNormalizarDia_` | PF_Todo.gs:163 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfNormalizarParalelo_` | PF_Todo.gs:169 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | pendiente |
-| `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | pendiente |
+| `pfTexto_` | PF_Todo.gs:139 | PF_Indice | backend/motor/dominio/normalizacion.py (texto) | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfRandom_` | PF_Todo.gs:144 | PF_Indice | backend/motor/dominio/azar.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfBarajar_` | PF_Todo.gs:155 | PF_Indice | backend/motor/dominio/azar.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfNormalizarDia_` | PF_Todo.gs:163 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfNormalizarParalelo_` | PF_Todo.gs:169 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
+| `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/dominio/normalizacion.py | R-NOR, R-CAT, R-FOT | con paridad |
 | `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
 | `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
 | `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/dominio/catalogo.py | R-NOR, R-CAT, R-FOT | pendiente |
