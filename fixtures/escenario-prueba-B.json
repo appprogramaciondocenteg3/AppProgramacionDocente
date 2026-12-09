@@ -1,0 +1,873 @@
+{
+ "_descripcion": "Escenario B, reconstruido desde HANDOFF v2, «Pruebas doradas». Datos inventados. Formato neutro (no es el de importación): lo leen tools/paridad/ y las pruebas de backend/. Ver fixtures/README.md.",
+ "_supuestos_reconstruccion": [
+  "Toda clase es CATEDRA: el HANDOFF no dice la actividad.",
+  "La grilla tiene una fila por cada uno de los 35 bloques, de Lu 1 - 2 a Vi 13 - 14, en ese orden (fila_planilla).",
+  "Las columnas de sala van en el orden S1, S2, S3 (columna_planilla).",
+  "MAT1000-XX no tiene profesor (el HANDOFF dice «—»).",
+  "Sin listas del semestre (sin filtros de R-CAT-02) y sin salas réplica.",
+  "Ju 7 - 8 es clave protegida, como en la configuración por defecto."
+ ],
+ "config": {
+  "semilla": 12345,
+  "replicas": 1,
+  "ventanaIdeal": 4,
+  "asignaturasSemestre": null,
+  "paralelosCursos": null
+ },
+ "bloques": [
+  {
+   "bloque": "Lu 1 - 2",
+   "fila_planilla": 3,
+   "protegido": false
+  },
+  {
+   "bloque": "Lu 3 - 4",
+   "fila_planilla": 4,
+   "protegido": false
+  },
+  {
+   "bloque": "Lu 5 - 6",
+   "fila_planilla": 5,
+   "protegido": false
+  },
+  {
+   "bloque": "Lu 7 - 8",
+   "fila_planilla": 6,
+   "protegido": false
+  },
+  {
+   "bloque": "Lu 9 - 10",
+   "fila_planilla": 7,
+   "protegido": false
+  },
+  {
+   "bloque": "Lu 11 - 12",
+   "fila_planilla": 8,
+   "protegido": false
+  },
+  {
+   "bloque": "Lu 13 - 14",
+   "fila_planilla": 9,
+   "protegido": false
+  },
+  {
+   "bloque": "Ma 1 - 2",
+   "fila_planilla": 10,
+   "protegido": false
+  },
+  {
+   "bloque": "Ma 3 - 4",
+   "fila_planilla": 11,
+   "protegido": false
+  },
+  {
+   "bloque": "Ma 5 - 6",
+   "fila_planilla": 12,
+   "protegido": false
+  },
+  {
+   "bloque": "Ma 7 - 8",
+   "fila_planilla": 13,
+   "protegido": false
+  },
+  {
+   "bloque": "Ma 9 - 10",
+   "fila_planilla": 14,
+   "protegido": false
+  },
+  {
+   "bloque": "Ma 11 - 12",
+   "fila_planilla": 15,
+   "protegido": false
+  },
+  {
+   "bloque": "Ma 13 - 14",
+   "fila_planilla": 16,
+   "protegido": false
+  },
+  {
+   "bloque": "Mi 1 - 2",
+   "fila_planilla": 17,
+   "protegido": false
+  },
+  {
+   "bloque": "Mi 3 - 4",
+   "fila_planilla": 18,
+   "protegido": false
+  },
+  {
+   "bloque": "Mi 5 - 6",
+   "fila_planilla": 19,
+   "protegido": false
+  },
+  {
+   "bloque": "Mi 7 - 8",
+   "fila_planilla": 20,
+   "protegido": false
+  },
+  {
+   "bloque": "Mi 9 - 10",
+   "fila_planilla": 21,
+   "protegido": false
+  },
+  {
+   "bloque": "Mi 11 - 12",
+   "fila_planilla": 22,
+   "protegido": false
+  },
+  {
+   "bloque": "Mi 13 - 14",
+   "fila_planilla": 23,
+   "protegido": false
+  },
+  {
+   "bloque": "Ju 1 - 2",
+   "fila_planilla": 24,
+   "protegido": false
+  },
+  {
+   "bloque": "Ju 3 - 4",
+   "fila_planilla": 25,
+   "protegido": false
+  },
+  {
+   "bloque": "Ju 5 - 6",
+   "fila_planilla": 26,
+   "protegido": false
+  },
+  {
+   "bloque": "Ju 7 - 8",
+   "fila_planilla": 27,
+   "protegido": true
+  },
+  {
+   "bloque": "Ju 9 - 10",
+   "fila_planilla": 28,
+   "protegido": false
+  },
+  {
+   "bloque": "Ju 11 - 12",
+   "fila_planilla": 29,
+   "protegido": false
+  },
+  {
+   "bloque": "Ju 13 - 14",
+   "fila_planilla": 30,
+   "protegido": false
+  },
+  {
+   "bloque": "Vi 1 - 2",
+   "fila_planilla": 31,
+   "protegido": false
+  },
+  {
+   "bloque": "Vi 3 - 4",
+   "fila_planilla": 32,
+   "protegido": false
+  },
+  {
+   "bloque": "Vi 5 - 6",
+   "fila_planilla": 33,
+   "protegido": false
+  },
+  {
+   "bloque": "Vi 7 - 8",
+   "fila_planilla": 34,
+   "protegido": false
+  },
+  {
+   "bloque": "Vi 9 - 10",
+   "fila_planilla": 35,
+   "protegido": false
+  },
+  {
+   "bloque": "Vi 11 - 12",
+   "fila_planilla": 36,
+   "protegido": false
+  },
+  {
+   "bloque": "Vi 13 - 14",
+   "fila_planilla": 37,
+   "protegido": false
+  }
+ ],
+ "salas": [
+  {
+   "sala": "S1",
+   "columna_planilla": 4,
+   "capacidad": 40,
+   "genesis": false,
+   "replica_de": null
+  },
+  {
+   "sala": "S2",
+   "columna_planilla": 9,
+   "capacidad": 30,
+   "genesis": false,
+   "replica_de": null
+  },
+  {
+   "sala": "S3",
+   "columna_planilla": 14,
+   "capacidad": 20,
+   "genesis": false,
+   "replica_de": null
+  }
+ ],
+ "horas_taller": {},
+ "clases": [
+  {
+   "paralelo": "AAA1001-1",
+   "bloque": "Lu 1 - 2",
+   "sala": "S1",
+   "actividad": "CATEDRA",
+   "profesores": "ANA",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "AAA1001-1",
+   "bloque": "Mi 1 - 2",
+   "sala": "S1",
+   "actividad": "CATEDRA",
+   "profesores": "ANA",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "AAA1001-2",
+   "bloque": "Lu 3 - 4",
+   "sala": "S1",
+   "actividad": "CATEDRA",
+   "profesores": "BETO",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "AAA1001-2",
+   "bloque": "Mi 3 - 4",
+   "sala": "S1",
+   "actividad": "CATEDRA",
+   "profesores": "BETO",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "BBB2002-1",
+   "bloque": "Lu 1 - 2",
+   "sala": "S2",
+   "actividad": "CATEDRA",
+   "profesores": "CARLA",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "BBB2002-1",
+   "bloque": "Ju 5 - 6",
+   "sala": "S2",
+   "actividad": "CATEDRA",
+   "profesores": "CARLA",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "BBB2002-2",
+   "bloque": "Lu 3 - 4",
+   "sala": "S2",
+   "actividad": "CATEDRA",
+   "profesores": "DANI",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "BBB2002-2",
+   "bloque": "Ju 9 - 10",
+   "sala": "S2",
+   "actividad": "CATEDRA",
+   "profesores": "DANI",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "CCC3003-1",
+   "bloque": "Lu 3 - 4",
+   "sala": "S3",
+   "actividad": "CATEDRA",
+   "profesores": "EVA",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "CCC3003-1",
+   "bloque": "Vi 1 - 2",
+   "sala": "S3",
+   "actividad": "CATEDRA",
+   "profesores": "EVA",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "DDD4004-1",
+   "bloque": "Mi 5 - 6",
+   "sala": "S2",
+   "actividad": "CATEDRA",
+   "profesores": "ANA",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "MAT1000-XX",
+   "bloque": "Ma 1 - 2",
+   "sala": "S1",
+   "actividad": "CATEDRA",
+   "profesores": "",
+   "est": 20,
+   "pide_a3": false
+  },
+  {
+   "paralelo": "MAT1000-XX",
+   "bloque": "Ju 1 - 2",
+   "sala": "S1",
+   "actividad": "CATEDRA",
+   "profesores": "",
+   "est": 20,
+   "pide_a3": false
+  }
+ ],
+ "profesores": [
+  {
+   "sigla": "A",
+   "nombre": "ANA"
+  },
+  {
+   "sigla": "B",
+   "nombre": "BETO"
+  },
+  {
+   "sigla": "C",
+   "nombre": "CARLA"
+  },
+  {
+   "sigla": "D",
+   "nombre": "DANI"
+  },
+  {
+   "sigla": "E",
+   "nombre": "EVA"
+  }
+ ],
+ "disponibilidad": {
+  "Lu 1 - 2": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Lu 3 - 4": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "Lu 5 - 6": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Lu 7 - 8": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Lu 9 - 10": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Lu 11 - 12": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Lu 13 - 14": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ma 1 - 2": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ma 3 - 4": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ma 5 - 6": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "Ma 7 - 8": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ma 9 - 10": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ma 11 - 12": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ma 13 - 14": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Mi 1 - 2": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Mi 3 - 4": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Mi 5 - 6": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Mi 7 - 8": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Mi 9 - 10": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Mi 11 - 12": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Mi 13 - 14": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ju 1 - 2": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ju 3 - 4": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ju 5 - 6": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ju 7 - 8": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ju 9 - 10": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ju 11 - 12": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Ju 13 - 14": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Vi 1 - 2": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "Vi 3 - 4": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Vi 5 - 6": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Vi 7 - 8": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Vi 9 - 10": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Vi 11 - 12": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "Vi 13 - 14": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ]
+ },
+ "prediccion": [
+  "AAA1001, BBB2002",
+  "AAA1001, BBB2002, CCC3003",
+  "AAA1001, CCC3003",
+  "BBB2002, CCC3003",
+  "AAA1001, MAT1000",
+  "AAA1001, BBB2002, MAT1000",
+  "CCC3003",
+  "AAA1001, BBB2002",
+  "AAA1001, DDD4004"
+ ],
+ "esperados_handoff": {
+  "_nota": "Copiados de las tablas de HANDOFF v2, «Pruebas doradas». R = 1, semilla 12345, V = 4. Un valor «aprox» es el prefijo que da el HANDOFF (que escribe «1,2222…»): se compara que el número obtenido empiece con esos dígitos.",
+  "G-04": {
+   "mejoraLocal": true,
+   "pf1": "PF1;2;9;AAA1001-01,BBB2002-02,CCC3003-01,AAA1001-02,BBB2002-01,MAT1000-XX,DDD4004-01\n0001,020304,0200,0204,0503,050001,02,0304,0603"
+  },
+  "G-05": {
+   "mejoraLocal": false,
+   "pf1": "PF1;2;9;AAA1001-01,BBB2002-02,CCC3003-01,AAA1001-02,BBB2002-01,MAT1000-XX,DDD4004-01\n0001,020304,0200,0204,0503,050001,02,0304,0600"
+  },
+  "G-06": {
+   "mejoraLocal": true,
+   "estado": {
+    "totVentana": 17,
+    "totVentanaCruda": 11,
+    "totChoques": 1,
+    "conCarga": 9,
+    "histVentanaCruda": {
+     "0": 7,
+     "4": 1,
+     "7": 1
+    },
+    "histChoques": {
+     "0": 8,
+     "1": 1
+    }
+   },
+   "resumen": {
+    "alumnos": 9,
+    "alumnosConChoque": 1,
+    "porcentajeConChoque": {
+     "aprox": "11.1"
+    },
+    "choques": 1,
+    "ventanasPorAlumno": {
+     "aprox": "1.2222"
+    },
+    "desbalance": 0.5
+   },
+   "choquesTop": [
+    {
+     "a": "AAA1001-02",
+     "b": "CCC3003-01",
+     "bloque": "Lu 3 - 4",
+     "alumnos": 1
+    }
+   ]
+  },
+  "G-07": {
+   "mejoraLocal": false,
+   "estado": {
+    "totVentana": 18,
+    "totVentanaCruda": 12,
+    "totChoques": 1,
+    "conCarga": 9,
+    "histVentanaCruda": {
+     "0": 6,
+     "1": 1,
+     "4": 1,
+     "7": 1
+    },
+    "histChoques": {
+     "0": 8,
+     "1": 1
+    }
+   },
+   "resumen": {
+    "alumnos": 9,
+    "alumnosConChoque": 1,
+    "porcentajeConChoque": {
+     "aprox": "11.1"
+    },
+    "choques": 1,
+    "ventanasPorAlumno": {
+     "aprox": "1.3333"
+    },
+    "desbalance": 0.5
+   },
+   "choquesTop": [
+    {
+     "a": "AAA1001-02",
+     "b": "CCC3003-01",
+     "bloque": "Lu 3 - 4",
+     "alumnos": 1
+    }
+   ]
+  },
+  "G-08": {
+   "conMejora": {
+    "ratioDesbalance": {
+     "aprox": "1.6666"
+    },
+    "ratioVentana": {
+     "aprox": "0.47222"
+    },
+    "foTotal": {
+     "aprox": "0.787037"
+    }
+   },
+   "sinMejora": {
+    "ratioDesbalance": {
+     "aprox": "1.6666"
+    },
+    "ratioVentana": 0.5,
+    "foTotal": {
+     "aprox": "0.83333"
+    }
+   }
+  },
+  "G-09": {
+   "mejoraLocal": true,
+   "reubicar": false,
+   "paralelo": "CCC3003-01",
+   "bloqueDesde": 1,
+   "primeras": [
+    {
+     "idHasta": 9,
+     "hacia": "Ma 5 - 6",
+     "deltaAlumnosConChoque": -1,
+     "deltaChoques": -1,
+     "deltaVentanaCruda": -7,
+     "conflictos": []
+    },
+    {
+     "idHasta": 7,
+     "hacia": "Ma 1 - 2",
+     "deltaAlumnosConChoque": -1,
+     "deltaChoques": -1,
+     "deltaVentanaCruda": -7,
+     "conflictos": [
+      "EVA no está disponible en ese bloque"
+     ]
+    },
+    {
+     "idHasta": 8,
+     "hacia": "Ma 3 - 4",
+     "deltaAlumnosConChoque": -1,
+     "deltaChoques": -1,
+     "deltaVentanaCruda": -7,
+     "conflictos": [
+      "EVA no está disponible en ese bloque"
+     ]
+    },
+    {
+     "idHasta": 10,
+     "hacia": "Ma 7 - 8",
+     "deltaAlumnosConChoque": -1,
+     "deltaChoques": -1,
+     "deltaVentanaCruda": -7,
+     "conflictos": [
+      "EVA no está disponible en ese bloque"
+     ]
+    },
+    {
+     "idHasta": 11,
+     "hacia": "Ma 9 - 10",
+     "deltaAlumnosConChoque": -1,
+     "deltaChoques": -1,
+     "deltaVentanaCruda": -7,
+     "conflictos": [
+      "EVA no está disponible en ese bloque"
+     ]
+    }
+   ]
+  },
+  "G-10": {
+   "mejoraLocal": true,
+   "reubicar": true,
+   "paralelo": "CCC3003-01",
+   "bloqueDesde": 1,
+   "primeras": [
+    {
+     "idHasta": 9,
+     "hacia": "Ma 5 - 6",
+     "deltaAlumnosConChoque": -1,
+     "deltaChoques": -1,
+     "deltaVentanaCruda": -7,
+     "conflictos": []
+    },
+    {
+     "idHasta": 2,
+     "hacia": "Lu 5 - 6",
+     "deltaAlumnosConChoque": -1,
+     "deltaAlumnosConChoqueSinReubicar": -1,
+     "reubicados": 2,
+     "conflictos": [
+      "EVA no está disponible en ese bloque"
+     ]
+    },
+    {
+     "idHasta": 7,
+     "hacia": "Ma 1 - 2"
+    },
+    {
+     "idHasta": 8,
+     "hacia": "Ma 3 - 4"
+    },
+    {
+     "idHasta": 10,
+     "hacia": "Ma 7 - 8"
+    }
+   ]
+  },
+  "G-11": {
+   "mover": {
+    "paralelo": "CCC3003-1",
+    "desde": "Lu 3 - 4",
+    "hasta": "Mi 1 - 2",
+    "sala": "S3"
+   },
+   "conMejora": {
+    "alumnosConChoque": 0,
+    "choques": 0,
+    "ventanasPorAlumno": {
+     "aprox": "0.4444"
+    },
+    "desbalance": 0.5,
+    "foTotal": {
+     "aprox": "0.185185"
+    }
+   },
+   "sinMejora": {
+    "ventanasPorAlumno": {
+     "aprox": "0.5555"
+    }
+   },
+   "deltaAlumnosConChoqueContraG06": -1
+  },
+  "G-12": {
+   "combinaciones": [
+    {
+     "asignaturas": [
+      "AAA1001",
+      "BBB2002"
+     ],
+     "total": 4,
+     "sinChoque": 2,
+     "mejores": [
+      [
+       "AAA1001-01",
+       "BBB2002-02"
+      ],
+      [
+       "AAA1001-02",
+       "BBB2002-01"
+      ]
+     ]
+    },
+    {
+     "asignaturas": [
+      "AAA1001",
+      "BBB2002",
+      "CCC3003"
+     ],
+     "total": 4,
+     "sinChoque": 0,
+     "minimoChoques": 1,
+     "combinacionesConMinimo": 3,
+     "siempreChocan": [],
+     "sinEstaSePuede": [
+      "CCC3003",
+      "AAA1001",
+      "BBB2002"
+     ]
+    }
+   ],
+   "salasLibres": {
+    "bloque": "Ju 7 - 8",
+    "idBloque": 24,
+    "estudiantes": 25,
+    "esperado": [
+     {
+      "nombre": "S2",
+      "cabe": true
+     },
+     {
+      "nombre": "S1",
+      "cabe": true
+     },
+     {
+      "nombre": "S3",
+      "cabe": false
+     }
+    ]
+   }
+  }
+ }
+}

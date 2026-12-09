@@ -18,6 +18,8 @@ export function cargarLegacy() {
   const contexto = { Logger: { log() {} } };
   vm.createContext(contexto);
   vm.runInContext(codigo, contexto, { filename: RUTA_PF_TODO });
+  // Los objetos integrados del contexto (JSON, Array…) no se ven como propiedades desde fuera.
+  contexto.__JSON = vm.runInContext("JSON", contexto);
   return contexto;
 }
 
@@ -26,7 +28,7 @@ export function cargarLegacy() {
  * prototipos que los del código antiguo. Pasarlos por el JSON del contexto los hace nativos allá.
  */
 export function aLegacy(legacy, valor) {
-  return legacy.JSON.parse(JSON.stringify(valor));
+  return legacy.__JSON.parse(JSON.stringify(valor));
 }
 
 /** Copia un resultado del código antiguo a objetos simples de este lado. */
