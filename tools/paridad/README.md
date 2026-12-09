@@ -15,4 +15,7 @@ Termina con código 0 solo si todo calza:
 - `runTestsPF` responde «TODO OK (293 comprobaciones)» (V-17: la bitácora decía 153).
 - El escenario B reconstruido (`fixtures/escenario-prueba-B.json`) da, en el código antiguo, los resultados de HANDOFF v2, «Pruebas doradas».
 
-[Por construir en la etapa B del plan del prototipo v1.]
+## Archivos
+
+- `legacy.mjs`: carga `PF_Todo.gs` en un contexto `vm` de Node y entrega sus funciones globales.
+- `generar_esperados.mjs`: el comando de arriba.
