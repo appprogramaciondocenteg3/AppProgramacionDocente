@@ -20,11 +20,14 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 - Al portar una función: lee su original en legacy/ y su fila en `docs/INVENTARIO.md`. No está terminada hasta que pase su prueba de paridad. Para el procedimiento completo, usa la skill `portar-funcion`.
 - Al cerrar una sesión: actualiza `docs/PROGRESO.md` y los estados de `docs/INVENTARIO.md`. Deja el código funcionando, sin nada a medio hacer.
 
-## Arquitectura
-- `backend/motor/` es lógica pura: sin E/S, sin FastAPI, sin leer archivos. Recibe y devuelve estructuras de datos. Módulos de menos de 400 líneas.
-- `backend/app/` (API) solo traduce HTTP ⇄ motor e importa archivos.
-- Las cifras de alumnos se guardan en alumnos simulados; la interfaz divide por las réplicas (R) para mostrarlas.
-- Decisiones de arquitectura y las que siguen abiertas: `docs/ARQUITECTURA.md`.
+## Arquitectura (hexagonal)
+- Dependencias: `app → motor.aplicacion → motor.dominio`, nunca al revés. Lo comprueba una prueba de pytest (import-linter).
+- `backend/motor/dominio/`: lógica pura portada desde legacy/ (catálogo, fotografía, métricas, movimientos, generador con semilla). Solo biblioteca estándar de Python, para que pueda correr en el navegador con Pyodide (V-15). Sin E/S ni estado global. Módulos de menos de 400 líneas.
+- `backend/motor/aplicacion/`: casos de uso (uno por clase) y puertos (`Protocol`, con lectura y escritura separadas). Tampoco lee archivos.
+- `backend/app/`: adaptadores. Contiene la API FastAPI (`http/`) y la importación y exportación (`importacion/`, `exportacion/`), que son los únicos que conocen el formato de archivo [PROP], provisional hasta V-02 y V-03. También la sesión en memoria (`sesion/`) y `contenedor.py`, el único lugar que conecta adaptadores con puertos. Sin reglas de negocio.
+- Sin base de datos en v1 (confirmado por Ignacio): la sesión vive en memoria y se pierde al reiniciar el servidor. El trabajo se conserva exportando.
+- Las cifras de alumnos se guardan en alumnos simulados; la interfaz divide por las réplicas (R).
+- Decisiones tomadas y abiertas: `docs/ARQUITECTURA.md`.
 
 ## Trampas conocidas
 - La paridad exige reproducir mulberry32 con aritmética de 32 bits, órdenes estables, el orden de iteración de objetos de JS y el redondeo de JS (`Math.round` sube los .5; `round` de Python redondea al par). Ver HANDOFF v2, «Requisitos de paridad Python ↔ JS».
