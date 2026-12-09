@@ -28,7 +28,7 @@ Formato:
     - más casos en la clasificación de problemas;
     - tres preguntas nuevas para Ignacio.
 - Verificado:
-  - `pytest`: 489 pruebas pasan. `ruff` y `mypy` no reportan errores. `node tools/paridad/generar_esperados.mjs` termina con «Todo calza».
+  - `pytest`: 484 pruebas pasan. `ruff` y `mypy` no reportan errores. `node tools/paridad/generar_esperados.mjs` termina con «Todo calza».
   - En el demo se detectan las tres mutaciones de control. Entre ellas está la memoria por combinación al reubicar, que el escenario B no cubría.
   - En los adaptadores, dos de tres mutaciones se detectaban con las pruebas de flujo completo. La tercera, la conversión de celdas `3.0`, tiene ahora su prueba unitaria.
 - Sigue: etapa F (API, interfaz Angular y cierre).
