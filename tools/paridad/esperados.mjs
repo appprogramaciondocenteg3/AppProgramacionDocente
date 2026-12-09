@@ -1,0 +1,141 @@
+// Resultados esperados del código antiguo, en el formato que leen las pruebas de backend/tests/.
+// Cada caso guarda su entrada y la salida del código antiguo, para que la prueba en Python
+// ejecute la misma entrada y exija igualdad exacta.
+import { aLegacy, deLegacy } from "./legacy.mjs";
+import { calcular, construirGrilla, moverEnGrilla } from "./escenario.mjs";
+
+const TOTAL_BLOQUES = 35;
+
+/** Casos sueltos, que no dependen de un escenario: generador, normalización, formato, ventanas. */
+export function esperadosUnidades(legacy) {
+  const L = (v) => aLegacy(legacy, v);
+
+  const semillas = [0, 1, 7, 12345, 2147483647, 2147483648, 4294967295];
+  const mulberry32 = semillas.map((semilla) => {
+    const r = legacy.pfRandom_(semilla);
+    return { semilla, valores: Array.from({ length: 12 }, () => r()) };
+  });
+  const barajar = [1, 2, 3, 5, 8, 13].map((n) => {
+    const entrada = Array.from({ length: n }, (_, i) => i);
+    return { semilla: 12345, entrada, salida: deLegacy(legacy.pfBarajar_(L(entrada), legacy.pfRandom_(12345))) };
+  });
+
+  const paralelos = ["ICI1241-1", "ICI124101", "FIN100-14-6", "MAT1002-X", "IER010-100", "ABC12", "CLAVE PROTEGIDA",
+    "", "  ICI1241-1  ", "MAT1000-XX", "ICI1241-01", "ICI1241", "ICI1241-", "-ICI1241", "OII1234-1", "RESERVA S1",
+    "ici1241-1", "FIN100-14-06", "A-B-C-D-1", 12345678];
+  const normalizarParalelo = paralelos.map((entrada) => {
+    const salida = legacy.pfNormalizarParalelo_(L(entrada));
+    return { entrada, salida, asignatura: salida === null ? null : legacy.pfCursoDesdeParalelo_(salida),
+             externo: legacy.pfEsExterno_(L(entrada)) };
+  });
+  const catalogoAsig = { "FIN100-14": true, ICI1241: true };
+  const tokens = ["FIN100-14", " ICI1241", "ICI124101", "MAT1002", "ICI12410", "ABC", "", "ICI1241-01", "INF12345", "X-"];
+  const normalizarCurso = tokens.flatMap((entrada) => [false, true].map((corregir) => ({
+    entrada, corregir, salida: legacy.pfNormalizarCurso_(entrada, L(catalogoAsig), corregir) })));
+  const normalizarDia = ["Lu", "lu", "Lunes", "Ma ", "Mi 1 - 2", "Sa", "", "J"].map((entrada) => ({
+    entrada, salida: legacy.pfNormalizarDia_(entrada) }));
+
+  const numeros = [2.35, -2.35, 0.04, -0.04, 0.05, 25700.5, 1234567.25, 0, 1.25, -1.25, 2.45, 0.15, 100, 1e-9,
+    999.95, -999.95, 1000, 0.5, 11.11111111111111, 1.2222222222222223];
+  const formato = numeros.map((entrada) => ({ entrada, salida: legacy.pfFmt_(entrada) }));
+
+  // Ventanas y choques (R-MET-01 a 03): G-02 más listas generadas con semilla fija.
+  const listas = [[0, 2, 4], [0, 6], [0, 0], [0, 1], [0, 2], [2, 2], [0, 4], [0, 7], [], [34], [32, 33, 34], [28, 34, 34]];
+  const r = legacy.pfRandom_(777);
+  for (let k = 0; k < 200; k++) {
+    const n = Math.floor(r() * 9);
+    listas.push(Array.from({ length: n }, () => Math.floor(r() * TOTAL_BLOQUES)));
+  }
+  const umbrales = [4, 6, 0, -1, "x", null];
+  const ventanas = listas.map((bloques) => ({
+    bloques,
+    cruda: legacy.pfVentanaCruda_(L(bloques)),
+    choques: legacy.pfChoques_(L(bloques)),
+    penalizada: umbrales.map((v) => ({ ventanaIdeal: v, valor: legacy.pfVentana_(L(bloques), L(v)) })),
+  }));
+
+  return { _origen: "PF_Todo.gs, ejecutado en Node por tools/paridad/generar_esperados.mjs",
+           mulberry32, barajar, normalizarParalelo, normalizarCurso, normalizarDia, formato, ventanas };
+}
+
+function catalogoSimple(cat) {
+  const c = deLegacy(cat);
+  return { asignaturas: c.asignaturas, paralelos: c.paralelos, bloquesPorParalelo: c.bloquesPorParalelo,
+           cursoParalelos: c.cursoParalelos, excluidas: c.excluidas,
+           entradas: c.entradas.map((e) => ({ paralelo: e.paralelo, bloque: e.bloque, actividad: e.actividad,
+                                              profesor: e.profesor, sala: e.sala, replica: e.replica })) };
+}
+
+function recursosSimples(rec) {
+  const r = deLegacy(rec);
+  return { disponibilidad: r.disponibilidad, siglaPorNombre: r.siglaPorNombre, nombrePorSigla: r.nombrePorSigla,
+           profesorEnBloque: r.profesorEnBloque, conTaller: r.conTaller, tieneDisponibilidad: r.tieneDisponibilidad };
+}
+
+/** Fotografía, métricas y resumen de una grilla, con o sin mejora local. */
+function fotografiaYResumen(calc) {
+  return { cursosPorAlumno: deLegacy(calc.cursos), fotografia: deLegacy(calc.foto.fotografia),
+           ocupacion: deLegacy(calc.ocupacion), pf1: calc.pf1, estado: deLegacy(calc.estado),
+           resumen: deLegacy(calc.resumen), razones: deLegacy(calc.razones) };
+}
+
+/**
+ * Todo lo que el motor nuevo debe reproducir para un escenario: catálogo, fotografía, métricas,
+ * conflictos, movimientos con sus deltas, sugerencias, salas libres y el reparto completo tras mover.
+ */
+export function esperadosEscenario(legacy, esc, movimientoDeReparto) {
+  const grilla = construirGrilla(esc);
+  const con = calcular(legacy, esc, grilla, true);
+  const sin = calcular(legacy, esc, grilla, false);
+  const bpp = deLegacy(con.catalogo.bloquesPorParalelo);
+
+  // Movimientos de un bloque de cada paralelo a cada destino (sobre la fotografía con mejora local).
+  const movimientos = [], sugerencias = [], conflictos = [];
+  for (const paralelo of deLegacy(con.catalogo.paralelos)) {
+    for (const desde of bpp[paralelo]) {
+      for (const reubicar of [false, true]) {
+        sugerencias.push({ paralelo, desde, reubicar, lista: deLegacy(legacy.pfSugerencias_(
+          con.estado, con.contexto, paralelo, desde, TOTAL_BLOQUES, aLegacy(legacy, { reubicar }))) });
+      }
+      for (let hasta = 0; hasta < TOTAL_BLOQUES; hasta++) {
+        conflictos.push({ paralelo, desde, hasta, lista: deLegacy(legacy.pfConflictos_(con.recursos, paralelo, desde, hasta)) });
+        if (hasta === desde || bpp[paralelo].includes(hasta)) continue;
+        const r = legacy.pfAplicarMovimiento_(con.estado, con.contexto, paralelo, desde, hasta, aLegacy(legacy, { reubicar: true }));
+        movimientos.push({ paralelo, desde, hasta, reubicar: true, estado: deLegacy(r.estado),
+                           reubicaciones: deLegacy(r.reubicaciones), resumen: deLegacy(r.resumen) });
+      }
+    }
+  }
+
+  // Salas libres (R-MOV-07) en cada bloque, desde cada sala de origen, para varios tamaños.
+  const columnas = deLegacy(legacy.pfColumnasDeSala_(con.grilla));
+  const salasLibres = [];
+  for (let id = 0; id < TOTAL_BLOQUES; id++) {
+    const fila = legacy.pfFilaDeBloque_(con.grilla, id);
+    for (const columnaOrigen of [-1, ...columnas]) {
+      for (const estudiantes of [null, 20, 25, 35, 50]) {
+        salasLibres.push({ idBloque: id, columnaOrigen, estudiantes,
+          lista: deLegacy(legacy.pfSalasLibres_(con.grilla, fila, columnaOrigen, estudiantes, con.cfg)) });
+      }
+    }
+  }
+
+  // Reparto completo tras mover (R-MOV-09, PF_App.html › repartirDeNuevo; supuesto de V-08).
+  const m = movimientoDeReparto;
+  const grillaMovida = moverEnGrilla(esc, grilla, m.paralelo, m.desde, m.hasta, m.sala);
+  const tras = calcular(legacy, esc, grillaMovida, true);
+  const fotoAntes = deLegacy(con.foto.fotografia), fotoDespues = deLegacy(tras.foto.fotografia);
+  const cambian = fotoDespues.filter((f, i) => f.join(",") !== (fotoAntes[i] || []).join(",")).length;
+
+  return {
+    _origen: "PF_Todo.gs, ejecutado en Node por tools/paridad/generar_esperados.mjs sobre el escenario indicado",
+    replicas: esc.config.replicas,
+    catalogo: catalogoSimple(con.catalogo),
+    recursos: recursosSimples(con.recursos),
+    conMejoraLocal: fotografiaYResumen(con),
+    sinMejoraLocal: fotografiaYResumen(sin),
+    conflictos, movimientos, sugerencias, salasLibres,
+    repartoTrasMover: { movimiento: m, catalogo: catalogoSimple(tras.catalogo), alumnosQueCambian: cambian,
+                        ...fotografiaYResumen(tras) },
+  };
+}

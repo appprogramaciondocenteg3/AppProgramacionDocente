@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { aLegacy, cargarLegacy, deLegacy, RAIZ, RUTA_PF_TODO } from "./legacy.mjs";
 import { calcular, construirGrilla, moverEnGrilla, sugerencias } from "./escenario.mjs";
+import { esperadosEscenario, esperadosUnidades } from "./esperados.mjs";
 
 let fallas = 0;
 function informar(nombre, ok, detalle = "") {
@@ -109,5 +110,31 @@ comprobar("G-12 combinaciones y salas libres",
   { combinaciones, salasLibres: libres.map((s) => ({ nombre: s.nombre, cabe: s.cabe })) },
   { combinaciones: g12.combinaciones.map(({ asignaturas, ...resto }) => resto), salasLibres: sl.esperado });
 
-console.log(fallas ? `\n${fallas} comprobación(es) con diferencias.` : "\nTodo calza.");
-process.exit(fallas ? 1 : 0);
+// ---------------------------------------------------------------------------------------------
+// 3. Resultados esperados para las pruebas de backend/tests/. Solo se escriben si todo calzó.
+// ---------------------------------------------------------------------------------------------
+if (fallas) {
+  console.log(`\n${fallas} comprobación(es) con diferencias. No se escriben los resultados esperados.`);
+  process.exit(1);
+}
+const carpeta = path.join(RAIZ, "fixtures", "esperados");
+fs.mkdirSync(carpeta, { recursive: true });
+// JSON con un caso por línea: cada clave de primer nivel en su línea y, si es una lista, un
+// elemento por línea. Es más compacto que con sangría y deja diffs legibles.
+function serializar(datos) {
+  const partes = Object.entries(datos).map(([clave, valor]) => {
+    const v = Array.isArray(valor) ? `[\n${valor.map((x) => "  " + JSON.stringify(x)).join(",\n")}\n ]` : JSON.stringify(valor);
+    return ` ${JSON.stringify(clave)}: ${v}`;
+  });
+  return `{\n${partes.join(",\n")}\n}\n`;
+}
+function escribir(nombre, datos) {
+  const ruta = path.join(carpeta, nombre);
+  fs.writeFileSync(ruta, serializar(datos), "utf8");
+  console.log(`Escrito ${path.relative(RAIZ, ruta)} (${Math.round(fs.statSync(ruta).size / 1024)} KB)`);
+}
+console.log("");
+escribir("unidades.json", esperadosUnidades(legacy));
+escribir("escenario-B.json", esperadosEscenario(legacy, escB, H["G-11"].mover));
+console.log("\nTodo calza.");
+process.exit(0);
