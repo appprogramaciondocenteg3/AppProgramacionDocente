@@ -65,12 +65,12 @@ for n,name,plat in funcs(L/'PF_App.html'):
     app.append(fila('PF_App.html', n, name, 'PF_App.html (cliente)', dest, '§4.12, §6', est))
 
 OTROS = {
- 'Prediccion.gs':('backend/motor/prediccion.py','§2.2 (D), §12','decisión pendiente (HANDOFF V-04)'),
- 'ParametrosPrediccion.gs':('frontend/ (si se migra la predicción)','§2.2 (D), §12','decisión pendiente (HANDOFF V-04)'),
- 'evaluar_fo.gs':('backend/motor/fo.py','§4.3, §2.2 (E)','decisión pendiente (HANDOFF V-05, V-12)'),
- 'ConfiguracionFO.html':('—','§2.2 (E)','decisión pendiente (HANDOFF V-05)'),
- 'copiarCursosAProfes.gs':('—','§2.2 (F)','decisión pendiente (HANDOFF V-05)'),
- 'test.gs':('fixtures/ o archivo importable','§2.2 (G)','decisión pendiente (HANDOFF V-05)'),
+ 'Prediccion.gs':('backend/motor/prediccion.py','§2.2 (D), §12','pendiente'),
+ 'ParametrosPrediccion.gs':('frontend/ (parámetros de la predicción)','§2.2 (D), §12','pendiente (UI)'),
+ 'evaluar_fo.gs':('backend/motor/fo.py','§4.3, §2.2 (E), V-12','pendiente'),
+ 'ConfiguracionFO.html':('frontend/ (configuración de la FO)','§2.2 (E)','pendiente (UI)'),
+ 'copiarCursosAProfes.gs':('backend/ (revisar destino: copia de cursos sobre CursosYProfes importada)','§2.2 (F)','pendiente'),
+ 'test.gs':('backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio)','§2.2 (G)','pendiente'),
  'DebugHorario.gs':('—','§2.2 (H)','no migrar (fórmula de la planilla)'),
  'Código.gs':('—','§2.2 (H, I)','no migrar (fórmula de la planilla / interruptor externo)'),
  'menu.gs':('—','§2.2 (C)','no migrar (menús de Sheets)'),

@@ -26,6 +26,10 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | `cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | §4.6–4.8, §4.10 |
 | `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | §4.9 |
 | `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | §4.11 |
+| `prediccion.py` | Predicción de inscripciones: genera PREDICCION (componente D) | `Prediccion.gs` | §2.2 (D), §12 |
+| `fo.py` | Evaluación de la FO (componente E) | `evaluar_fo.gs` | §4.3, §2.2 (E), V-12 |
+
+Además, la importación de backend/app/ incluye la carga de la aprobación por sigla y de los paralelos del semestre anterior (componente G, que antes estaba escrito en `test.gs`) y la copia de cursos a CursosYProfes (F).
 
 ## Decisiones tomadas
 
@@ -35,14 +39,16 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | A2 | Sin base de datos en v1 | Ignacio | Bitácora 07-12-2026 |
 | A3 | Datos por importación de CSV o XLSX con formato definido | Equipo, con Ignacio | CLAUDE.md del proyecto |
 | A4 | El motor es lógica pura, separada de la API, y se verifica con pruebas de paridad contra el código antiguo | Propuesta del equipo | Guía «Línea Aplicaciones» §6–7 |
+| A5 | (Antes D1.) El Python corre como FastAPI en un servidor propio entregado al equipo; los datos de acceso están pendientes. Se descartan Pyodide y el motor en TypeScript | Ignacio | Respuesta del 2026-12-09 (HANDOFF V-15) |
+| A6 | Alcance: se migra todo, A, B, C, D, E, F y G. C y F se migran como su equivalente web y G como importación, sin datos reales en el repositorio | Ignacio | Respuesta del 2026-12-09 (HANDOFF V-04, V-05) |
 
 ## Decisiones abiertas
 
 | # | Pregunta | Opciones | Quién decide |
 |---|---|---|---|
-| D1 | GitHub Pages solo publica archivos estáticos: ¿dónde corre el Python? | (a) FastAPI alojado aparte; (b) Python en el navegador con Pyodide; (c) motor en TypeScript | Ignacio |
+| D5 | ¿Dónde se publica el frontend? | GitHub Pages (y llama al servidor de A5) / el mismo servidor de A5 | Equipo, con los datos del servidor |
 | D2 | ¿La estimación de movimientos se duplica en TypeScript para que sea inmediata? | Medir primero el tiempo en Python | Equipo |
 | D3 | Persistencia del escenario sin base de datos | Archivo exportable + autoguardado en el navegador | Equipo |
 | D4 | Autenticación y quién puede usarla | Ninguna en v1 / cuentas PUCV | Ignacio |
 
-Más decisiones pendientes de negocio: HANDOFF §9.
+Más decisiones pendientes de negocio: HANDOFF §13.

@@ -23,7 +23,7 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 **Orden sugerido para empezar:**
 1. Leer §1–§4 (alcance, glosario y reglas).
 2. Portar el motor (§5) a Python y pasar las pruebas doradas de §11.
-3. Resolver con Ignacio los vacíos que bloquean la importación (V-01 a V-04).
+3. Resolver con Ignacio los vacíos que bloquean la importación (V-01 a V-03; V-04 se resolvió el 2026-12-09).
 4. Recién entonces diseñar con la propuesta de §9 como borrador.
 
 **Etiquetas de estado** (obligatorias en cada regla):
@@ -80,12 +80,12 @@ Los choques se estiman con **alumnos simulados** (PREDICCION: qué asignaturas t
 | # | Componente | Archivo › función | ¿Se migra? |
 |---|---|---|---|
 | A | **App de horarios**: interfaz de 3 paneles; el motor se ejecuta en el navegador | `PF_Todo.gs › pfAbrirApp, pfDatosApp, pfGuardarTodoApp`; `PF_App.html` | **Sí, es el núcleo** [OBS, indicado por el equipo] |
-| B | Panel de sugerencias lateral (mismo motor) | `pfAbrirPanel`, `PF_Panel.html` embebido | V-05 |
-| C | Menú «Panel de horario»: marcar o quitar choques, regenerar, resumen, restaurar estimación, ResumenHorarios | `pfMarcarChoques` … `pfActualizarResumenHorarios` | V-05 |
-| D | Predicción de inscripciones (genera PREDICCION) | `Prediccion.gs › ejecutarPrediccion_` | V-04 |
-| E | Evaluación FO | `evaluar_fo.gs › evaluarFuncionObjetivo` | V-05, V-12 |
-| F | Copiar cursos a CursosYProfes | `copiarCursosAProfes.gs` | V-05 |
-| G | Carga de datos 2026-1 escritos en el código | `test.gs` | V-05 |
+| B | Panel de sugerencias lateral (mismo motor) | `pfAbrirPanel`, `PF_Panel.html` embebido | **Sí** [CONF Ignacio, 2026-12-09] (V-05) |
+| C | Menú «Panel de horario»: marcar o quitar choques, regenerar, resumen, restaurar estimación, ResumenHorarios | `pfMarcarChoques` … `pfActualizarResumenHorarios` | **Sí**, como su equivalente web: las marcas pasan a la grilla y no a la hoja [CONF Ignacio, 2026-12-09] (V-05) |
+| D | Predicción de inscripciones (genera PREDICCION) | `Prediccion.gs › ejecutarPrediccion_` | **Sí**: la web también genera PREDICCION [CONF Ignacio, 2026-12-09] (V-04) |
+| E | Evaluación FO | `evaluar_fo.gs › evaluarFuncionObjetivo` | **Sí** [CONF Ignacio, 2026-12-09] (V-05). Sigue abierta V-12 (semilla, mostrar la FO) |
+| F | Copiar cursos a CursosYProfes | `copiarCursosAProfes.gs` | **Sí**, sobre los datos importados [CONF Ignacio, 2026-12-09] (V-05) |
+| G | Carga de datos 2026-1 escritos en el código | `test.gs` | **Sí, como importación**: se migra la función de cargar la aprobación y los paralelos, y los datos los sube el usuario en un archivo. Los datos reales nunca van al repositorio [CONF Ignacio, 2026-12-09] (V-05) |
 | H | Fórmulas `DEBUGHORARIO` y `CONTARACTIVIDADES` | `DebugHorario.gs`, `Código.gs` | [PROP] No (son vistas de la planilla) |
 | I | Interruptor del script Python externo | `Código.gs › activarScriptPython` | V-06 |
 
@@ -965,11 +965,11 @@ También existe la batería `runTestsPF` (`pfFixture_`: salas S1 y S2, profesore
 |---|---|---|
 | Google Sheets y Apps Script | Datos, concurrencia, caché, interfaz | Se reemplazan (C-01, C-02) |
 | Script Python de `ProgramacionEnNavegador!K1` | Se pone en TRUE; algo externo lo vuelve a FALSE | V-06 |
-| Navegador Académico PUCV | Origen de los % de aprobación y paralelos 2026-1 escritos en `test.gs` | V-05 |
+| Navegador Académico PUCV | Origen de los % de aprobación y paralelos 2026-1 escritos en `test.gs` | Se importará como archivo (V-05, resuelto) |
 | Notebook «Predictor2026» | Base conceptual de `Prediccion.gs` | Referencia |
 | Google Fonts (IBM Plex) | Tipografía | Opcional |
 
-Resumen del componente D (predicción), por si V-04 lo incluye [OBS]:
+Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 - 20 réplicas, semilla 12345, `mulberry32`; ruido de ±0,1 en la probabilidad de aprobar.
 - Cada alumno de ALUMNOS (carrera traducida a su malla con expresiones regulares) aprueba o reprueba lo que cursa.
 - Sus pendientes disponibles son los que se dictan y tienen los prerrequisitos aprobados. Los ramos HOM se toman por su curso de reemplazo, elegido al azar.
@@ -989,13 +989,13 @@ Resumen del componente D (predicción), por si V-04 lo incluye [OBS]:
 | V-01 | Contrastar §7.1 con la planilla real (acceso denegado al conector); significado de CursosYProfes!I, R, S y T | Equipo |
 | V-02 | ¿Archivos normalizados (§9.1), XLSX con la forma actual, o ambos? | Ignacio |
 | V-03 | ¿Qué errores bloquean y cuáles avisan? (incluye «semestre con el nombre de un profesor») | Ignacio |
-| V-04 | ¿PREDICCION se importa ya hecha, o la web también la genera (componente D)? | Ignacio |
+| V-04 | **Resuelto (2026-12-09).** ¿PREDICCION se importa ya hecha, o la web también la genera (componente D)? → **La web también la genera: se migra D** [CONF Ignacio]. Falta acordar, junto con V-02, si además se puede importar una PREDICCION ya hecha. | Ignacio |
 
 **Alcance**
 
 | Id | Pregunta | Responsable |
 |---|---|---|
-| V-05 | Confirmar que se migra A; decidir sobre B, C, E, F y G (README, preguntas 1, 2 y 5) | Ignacio |
+| V-05 | **Resuelto (2026-12-09).** Confirmar que se migra A; decidir sobre B, C, E, F y G → **Se migra todo: A, B, C, D, E, F y G** [CONF Ignacio]. C y F se migran como su equivalente web. G se migra como importación, sin datos reales en el repositorio (ver §2.2). H queda fuera ([PROP]) e I depende de V-06. | Ignacio |
 | V-06 | ¿Qué hace el script Python de K1, dónde corre y sigue en uso? | Ignacio |
 
 **Reglas de negocio**
@@ -1015,6 +1015,6 @@ Resumen del componente D (predicción), por si V-04 lo incluye [OBS]:
 |---|---|---|
 | V-13 | ¿Motor solo en Python o estimación también en TS? Tiempos objetivo | Equipo (prueba de rendimiento) |
 | V-14 | Formato del archivo «escenario», autoguardado, reinicio del servidor | Equipo |
-| V-15 | Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI) | Equipo e Ignacio |
+| V-15 | Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI). **Parcial (2026-12-09):** FastAPI corre en un servidor propio que entregaron al equipo [CONF Ignacio]; faltan los datos de acceso. Siguen abiertos: autenticación, roles y dónde se publica el frontend (GitHub Pages o el mismo servidor). | Equipo e Ignacio |
 | V-16 | ¿Hace falta exportar el XLSX con la forma de HorariosYSalas durante la transición? ¿Se consigue App_de_horarios.pdf? | Ignacio / Equipo |
 | V-17 | **Resuelto (2026-12-09).** ¿Cuántas comprobaciones tiene `runTestsPF`? La cifra distinta que anotó la bitácora venía de una ejecución cortada y se descarta [CONF por el equipo]. Comprobado con `node tools/paridad/run-tests-pf.js`, con `PF_Todo.gs` sin modificar: «TODO OK (293 comprobaciones)» y 0 fallas. [OBS] El número incluye una línea vacía que `runTestsPF` agrega antes de contar (l. 6474-6475), así que son **292 afirmaciones**. | Equipo |

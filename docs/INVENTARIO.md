@@ -25,10 +25,10 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 203 |
-| Pendiente (interfaz) | 162 |
+| Pendiente (motor o API) | 281 |
+| Pendiente (interfaz) | 168 |
 | No migrar | 82 |
-| Decisión pendiente | 84 |
+| Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 
 ## PF_Todo.gs › PF_Indice
@@ -545,90 +545,90 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `recalcularPrediccion` | Prediccion.gs:100 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `ejecutarPrediccion_` | Prediccion.gs:105 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `leerMallas_` | Prediccion.gs:199 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `leerAlumnos_` | Prediccion.gs:302 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `carreraDe_` | Prediccion.gs:337 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `simularAlumno_` | Prediccion.gs:350 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `simularIngreso_` | Prediccion.gs:450 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `cursandoEnMalla_` | Prediccion.gs:476 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `contarMaxReal_` | Prediccion.gs:494 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `cargarParametrosGuardados_` | Prediccion.gs:519 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `escribirAsignaciones_` | Prediccion.gs:534 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `escribirResumen_` | Prediccion.gs:545 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `dejarVisibleSoloMatriz_` | Prediccion.gs:640 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `mostrarTodoPrediccion` | Prediccion.gs:654 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `dibujarBordesSemestre_` | Prediccion.gs:664 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `prepararIncompatibles_` | Prediccion.gs:723 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `paresIncompatibles_` | Prediccion.gs:750 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `chocaConTomados_` | Prediccion.gs:794 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `textoIncompatibles_` | Prediccion.gs:808 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `mulberry32_` | Prediccion.gs:839 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `hoja_` | Prediccion.gs:850 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `indiceColumnas_` | Prediccion.gs:856 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `texto_` | Prediccion.gs:867 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `numero_` | Prediccion.gs:871 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `lista_` | Prediccion.gs:879 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `avisar_` | Prediccion.gs:883 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `abrirPrediccion` | ParametrosPrediccion.gs:9 | ParametrosPrediccion.gs | frontend/ (si se migra la predicción) | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `obtenerParametrosPrediccion` | ParametrosPrediccion.gs:15 | ParametrosPrediccion.gs | frontend/ (si se migra la predicción) | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `obtenerValoresPorDefectoPrediccion` | ParametrosPrediccion.gs:23 | ParametrosPrediccion.gs | frontend/ (si se migra la predicción) | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `guardarParametrosPrediccion` | ParametrosPrediccion.gs:30 | ParametrosPrediccion.gs | frontend/ (si se migra la predicción) | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `ejecutarPrediccionDesdeVentana` | ParametrosPrediccion.gs:63 | ParametrosPrediccion.gs | frontend/ (si se migra la predicción) | §2.2 (D), §12 | decisión pendiente (HANDOFF V-04) |
-| `_pairKey_` | evaluar_fo.gs:16 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_splitPairKey_` | evaluar_fo.gs:22 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_acumularMapaDeMapasNumericos_` | evaluar_fo.gs:27 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_topBlocksSummary_` | evaluar_fo.gs:38 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_pct_` | evaluar_fo.gs:43 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_topPairs_` | evaluar_fo.gs:50 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_topPairsWithRates_` | evaluar_fo.gs:72 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_defaultConfigEvaluacion_` | evaluar_fo.gs:127 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_normalizarConfigEvaluacion_` | evaluar_fo.gs:138 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_getUIConfigOverride_` | evaluar_fo.gs:151 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_setUIConfigOverride_` | evaluar_fo.gs:169 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `mostrarConfiguracionFO_` | evaluar_fo.gs:174 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `guardarConfiguracionFO_` | evaluar_fo.gs:188 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `guardarConfiguracionFO` | evaluar_fo.gs:202 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `restaurarConfiguracionFO_` | evaluar_fo.gs:206 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_leerConfigEvaluacion_` | evaluar_fo.gs:221 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_numOrDefault_` | evaluar_fo.gs:260 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_textOrDefault_` | evaluar_fo.gs:265 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_bool01OrDefault_` | evaluar_fo.gs:270 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_asegurarPlantillaConfigEvaluacion_` | evaluar_fo.gs:288 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_calcularVentana` | evaluar_fo.gs:339 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_obtenerBloquesDeParalelo` | evaluar_fo.gs:393 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_construirCatalogoDesdeHorario_` | evaluar_fo.gs:422 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_normalizarDiaClaveADia_` | evaluar_fo.gs:480 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_normalizarMateriaACurso_` | evaluar_fo.gs:488 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_normalizarMateriaAParalelo_` | evaluar_fo.gs:513 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_buildParalelosDesdeMatricula_` | evaluar_fo.gs:540 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_buildBloquesYOcupacionDesdeParalelos_` | evaluar_fo.gs:561 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_buildCursoParalelosMap_` | evaluar_fo.gs:578 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_shuffleInPlace_` | evaluar_fo.gs:590 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_bloquesDesdeConteos_` | evaluar_fo.gs:600 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_resolverSegmentacionEstudiantes_` | evaluar_fo.gs:609 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `evaluarFuncionObjetivo` | evaluar_fo.gs:793 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_escribirComparativaTierDesbalance_` | evaluar_fo.gs:876 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_ejecutarCorridaEvaluacion_` | evaluar_fo.gs:924 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_calcularAnaliticasAdicionales` | evaluar_fo.gs:1034 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_calcularMetricasEstudianteDetalladas` | evaluar_fo.gs:1234 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_acumularMapaNumerico` | evaluar_fo.gs:1388 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_cursoDesdeParalelo` | evaluar_fo.gs:1395 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_topFromMap` | evaluar_fo.gs:1401 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_escribirPanelAnaliticas` | evaluar_fo.gs:1411 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_mapToSortedPairs` | evaluar_fo.gs:1562 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_mapToCumulativePairsWithPct_` | evaluar_fo.gs:1582 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_mapToSortedPairsByValueDesc_` | evaluar_fo.gs:1595 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_tryParseNumber` | evaluar_fo.gs:1605 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| `_round` | evaluar_fo.gs:1610 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E) | decisión pendiente (HANDOFF V-05, V-12) |
-| (archivo completo) | ConfiguracionFO.html | ConfiguracionFO.html | — | §2.2 (E) | decisión pendiente (HANDOFF V-05) |
-| `copiarCursosAProfes` | copiarCursosAProfes.gs:23 | copiarCursosAProfes.gs | — | §2.2 (F) | decisión pendiente (HANDOFF V-05) |
-| `letraAColumna_` | copiarCursosAProfes.gs:122 | copiarCursosAProfes.gs | — | §2.2 (F) | decisión pendiente (HANDOFF V-05) |
-| `actualizarProbAprobacion` | test.gs:73 | test.gs | fixtures/ o archivo importable | §2.2 (G) | decisión pendiente (HANDOFF V-05) |
-| `calcularProbAprobacion_` | test.gs:92 | test.gs | fixtures/ o archivo importable | §2.2 (G) | decisión pendiente (HANDOFF V-05) |
-| `actualizarParalelos2026` | test.gs:123 | test.gs | fixtures/ o archivo importable | §2.2 (G) | decisión pendiente (HANDOFF V-05) |
-| `calcularParalelos_` | test.gs:138 | test.gs | fixtures/ o archivo importable | §2.2 (G) | decisión pendiente (HANDOFF V-05) |
+| `recalcularPrediccion` | Prediccion.gs:100 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `ejecutarPrediccion_` | Prediccion.gs:105 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `leerMallas_` | Prediccion.gs:199 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `leerAlumnos_` | Prediccion.gs:302 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `carreraDe_` | Prediccion.gs:337 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `simularAlumno_` | Prediccion.gs:350 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `simularIngreso_` | Prediccion.gs:450 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `cursandoEnMalla_` | Prediccion.gs:476 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `contarMaxReal_` | Prediccion.gs:494 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `cargarParametrosGuardados_` | Prediccion.gs:519 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `escribirAsignaciones_` | Prediccion.gs:534 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `escribirResumen_` | Prediccion.gs:545 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `dejarVisibleSoloMatriz_` | Prediccion.gs:640 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `mostrarTodoPrediccion` | Prediccion.gs:654 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `dibujarBordesSemestre_` | Prediccion.gs:664 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `prepararIncompatibles_` | Prediccion.gs:723 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `paresIncompatibles_` | Prediccion.gs:750 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `chocaConTomados_` | Prediccion.gs:794 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `textoIncompatibles_` | Prediccion.gs:808 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `mulberry32_` | Prediccion.gs:839 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `hoja_` | Prediccion.gs:850 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `indiceColumnas_` | Prediccion.gs:856 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `texto_` | Prediccion.gs:867 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `numero_` | Prediccion.gs:871 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `lista_` | Prediccion.gs:879 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `avisar_` | Prediccion.gs:883 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `abrirPrediccion` | ParametrosPrediccion.gs:9 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `obtenerParametrosPrediccion` | ParametrosPrediccion.gs:15 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `obtenerValoresPorDefectoPrediccion` | ParametrosPrediccion.gs:23 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `guardarParametrosPrediccion` | ParametrosPrediccion.gs:30 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `ejecutarPrediccionDesdeVentana` | ParametrosPrediccion.gs:63 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `_pairKey_` | evaluar_fo.gs:16 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_splitPairKey_` | evaluar_fo.gs:22 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_acumularMapaDeMapasNumericos_` | evaluar_fo.gs:27 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_topBlocksSummary_` | evaluar_fo.gs:38 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_pct_` | evaluar_fo.gs:43 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_topPairs_` | evaluar_fo.gs:50 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_topPairsWithRates_` | evaluar_fo.gs:72 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_defaultConfigEvaluacion_` | evaluar_fo.gs:127 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_normalizarConfigEvaluacion_` | evaluar_fo.gs:138 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_getUIConfigOverride_` | evaluar_fo.gs:151 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_setUIConfigOverride_` | evaluar_fo.gs:169 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `mostrarConfiguracionFO_` | evaluar_fo.gs:174 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `guardarConfiguracionFO_` | evaluar_fo.gs:188 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `guardarConfiguracionFO` | evaluar_fo.gs:202 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `restaurarConfiguracionFO_` | evaluar_fo.gs:206 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_leerConfigEvaluacion_` | evaluar_fo.gs:221 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_numOrDefault_` | evaluar_fo.gs:260 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_textOrDefault_` | evaluar_fo.gs:265 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_bool01OrDefault_` | evaluar_fo.gs:270 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_asegurarPlantillaConfigEvaluacion_` | evaluar_fo.gs:288 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_calcularVentana` | evaluar_fo.gs:339 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_obtenerBloquesDeParalelo` | evaluar_fo.gs:393 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_construirCatalogoDesdeHorario_` | evaluar_fo.gs:422 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_normalizarDiaClaveADia_` | evaluar_fo.gs:480 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_normalizarMateriaACurso_` | evaluar_fo.gs:488 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_normalizarMateriaAParalelo_` | evaluar_fo.gs:513 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_buildParalelosDesdeMatricula_` | evaluar_fo.gs:540 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_buildBloquesYOcupacionDesdeParalelos_` | evaluar_fo.gs:561 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_buildCursoParalelosMap_` | evaluar_fo.gs:578 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_shuffleInPlace_` | evaluar_fo.gs:590 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_bloquesDesdeConteos_` | evaluar_fo.gs:600 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_resolverSegmentacionEstudiantes_` | evaluar_fo.gs:609 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `evaluarFuncionObjetivo` | evaluar_fo.gs:793 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_escribirComparativaTierDesbalance_` | evaluar_fo.gs:876 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_ejecutarCorridaEvaluacion_` | evaluar_fo.gs:924 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_calcularAnaliticasAdicionales` | evaluar_fo.gs:1034 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_calcularMetricasEstudianteDetalladas` | evaluar_fo.gs:1234 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_acumularMapaNumerico` | evaluar_fo.gs:1388 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_cursoDesdeParalelo` | evaluar_fo.gs:1395 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_topFromMap` | evaluar_fo.gs:1401 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_escribirPanelAnaliticas` | evaluar_fo.gs:1411 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_mapToSortedPairs` | evaluar_fo.gs:1562 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_mapToCumulativePairsWithPct_` | evaluar_fo.gs:1582 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_mapToSortedPairsByValueDesc_` | evaluar_fo.gs:1595 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_tryParseNumber` | evaluar_fo.gs:1605 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_round` | evaluar_fo.gs:1610 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| (archivo completo) | ConfiguracionFO.html | ConfiguracionFO.html | frontend/ (configuración de la FO) | §2.2 (E) | pendiente (UI) |
+| `copiarCursosAProfes` | copiarCursosAProfes.gs:23 | copiarCursosAProfes.gs | backend/ (revisar destino: copia de cursos sobre CursosYProfes importada) | §2.2 (F) | pendiente |
+| `letraAColumna_` | copiarCursosAProfes.gs:122 | copiarCursosAProfes.gs | backend/ (revisar destino: copia de cursos sobre CursosYProfes importada) | §2.2 (F) | pendiente |
+| `actualizarProbAprobacion` | test.gs:73 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
+| `calcularProbAprobacion_` | test.gs:92 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
+| `actualizarParalelos2026` | test.gs:123 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
+| `calcularParalelos_` | test.gs:138 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
 | `debugCodigoBase_` | DebugHorario.gs:16 | DebugHorario.gs | — | §2.2 (H) | no migrar (fórmula de la planilla) |
 | `debugParaleloNormal_` | DebugHorario.gs:23 | DebugHorario.gs | — | §2.2 (H) | no migrar (fórmula de la planilla) |
 | `DEBUGHORARIO` | DebugHorario.gs:32 | DebugHorario.gs | — | §2.2 (H) | no migrar (fórmula de la planilla) |
