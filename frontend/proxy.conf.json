@@ -1,0 +1,4 @@
+{
+  "/escenarios": { "target": "http://localhost:8000", "secure": false },
+  "/salud": { "target": "http://localhost:8000", "secure": false }
+}

@@ -7,4 +7,12 @@
 - Seguridad: nada de `innerHTML` ni `bypassSecurityTrust*` con datos importados. Usa la interpolación de Angular.
 - Probar también en ancho de celular.
 
-[Actualizar con los comandos exactos al crear el proyecto.]
+## Comandos (desde `frontend/`)
+- Creado con `npx -y @angular/cli@22 new horarios --directory frontend --skip-git --style=css --ssr=false --routing=false --interactive=false --package-manager=npm`.
+- Dependencias: `npm ci` · desarrollo: `npx ng serve` (proxy a `:8000` en `proxy.conf.json`) · pruebas: `npx ng test --watch=false` · compilación: `npx ng build`.
+- Desde Claude Code: `.claude/launch.json` tiene las configuraciones `backend` y `frontend` para el navegador integrado.
+- Comprobación de seguridad: `grep -rnE 'innerHTML|bypassSecurityTrust|toFixed' src` no debe encontrar nada.
+
+## Estructura
+- `core/modelo` (tipos de la API, `formato.ts` copiado de pfFmt_ y tono), `core/puertos` (`EscenariosPuerto`, clase abstracta como token), `infraestructura/http` (su adaptador, conectado solo en `app.config.ts`) y `features/` (`importacion`, `grilla`, `panel-movimiento`, `horario`, `comun`).
+- El estado de la pantalla está en `features/horario/horario.store.ts` (señales). Las pruebas usan `PuertoFalso` de `vista-de-prueba.ts`, que la compilación de la app excluye.
