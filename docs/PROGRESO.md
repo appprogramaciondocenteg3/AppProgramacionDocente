@@ -17,12 +17,20 @@ Formato:
 ## 2026-12-09 · Samuel · sesion-3-motor-base
 - Hecho:
   - `specs/motor-base/SPEC.md`: 4 funciones, reglas marcadas [OBS]/[PROP], criterios de aceptación, sin preguntas para Ignacio.
-  - `backend/` como proyecto Python: `pyproject.toml` (Python ≥3.12, como dice backend/CLAUDE.md; FastAPI y uvicorn; extra `dev` con pytest y httpx), `app/main.py` con `GET /salud`, `tests/conftest.py` con los fixtures `esperado` (lee `tools/paridad/esperados/`) y `legacy_js` (evalúa `PF_Todo.gs` en Node y se omite si no hay `node`).
+  - `backend/` como proyecto Python: `pyproject.toml` (Python ≥3.12, como dice backend/CLAUDE.md; FastAPI y uvicorn; extra `dev` con pytest y httpx), `app/main.py` con `GET /salud`, `tests/conftest.py` con los fixtures `esperado` (lee `tools/paridad/esperados/`) y `legacy_js` (evalúa `PF_Todo.gs` en Node; sin `node` falla, salvo con `PARIDAD_SIN_NODE=1`).
   - Portadas: `pfRandom_` → `motor/azar.py` (`mulberry32`), `pfFmt_` y `pfMiles_` → `motor/formato.py` (`fmt`, `miles`, con `redondear_js` = Math.round y `texto_js` = String() de JS), `pfConfigPorDefecto` → `motor/config.py` (`config_por_defecto`, dict nuevo en cada llamada).
   - **Decisión del equipo:** `pfRandom_` va en un módulo propio, `motor/azar.py`, y no en `fotografia.py`. Lo usan la fotografía, los movimientos con reubicación y la verificación completa (§5.6.2). Se movieron la fila del INVENTARIO y la tabla de ARQUITECTURA. Además, ARQUITECTURA cita ahora §7.4 para `config.py` (antes decía §4.6).
   - INVENTARIO: las 4 filas pasan a `con paridad`. Resumen: 277 pendientes del motor o la API y 4 con paridad.
 - Verificado:
-  - `cd backend && .venv/Scripts/python -m pytest`: 69 pruebas pasan y ninguna se omite. Cubren G-01 (`==`), la parte `fmt` de G-03, los asertos de runTestsPF l. 5877-5894 y la comparación en vivo con Node: 200 valores para 10 semillas (negativas y ≥2³² incluidas), 38 entradas de `pfFmt_` (texto, None, bool, 1e21, ±Infinity, NaN) y 12 de `pfMiles_`. También comparan la configuración (claves, orden y valores) y comprueban que `motor/` no importa módulos de E/S y que sus módulos tienen menos de 400 líneas.
+  - `cd backend && .venv/Scripts/python -m pytest`: 90 pruebas pasan y ninguna se omite. Cubren G-01 (`==`), la parte `fmt` de G-03, los asertos de runTestsPF l. 5877-5894 y la comparación en vivo con Node:
+    - 200 valores para 26 semillas: negativas, ≥2³², >2^53, decimales, texto, None, bool, NaN y ±Infinity.
+    - 42 entradas de `pfFmt_`: texto, None, bool, 1e21, 10**400, ±Infinity y NaN.
+    - 14 entradas de `pfMiles_`.
+  - Segunda mirada en una sesión nueva: 0 diferencias en unas 104 000 entradas de `fmt`, `miles` y `texto_js`. Encontró 5 problemas y todos se corrigieron:
+    - Los enteros enormes hacían caer el formato.
+    - La semilla mayor que 2^53 daba otra secuencia, y las semillas no enteras se rechazaban. Ahora se aplica ToUint32 completo, así que 12345.0 ya no hace caer el motor.
+    - Sin Node, las pruebas en vivo se omitían en silencio. Ahora fallan, salvo con `PARIDAD_SIN_NODE=1`.
+    - Los tipos no previstos valían 0 sin avisar. Ahora lanzan `TypeError`; `numbers.Real` y numpy se aceptan. También comparan la configuración (claves, orden y valores) y comprueban que `motor/` no importa módulos de E/S y que sus módulos tienen menos de 400 líneas.
   - `uvicorn app.main:app` → `GET /salud` responde 200 `{"estado":"ok"}`.
   - `legacy/` y `tools/paridad/esperados/` sin cambios.
 - Diferencia con el HANDOFF (manda el código): §5.6.3 recomendaba `floor(x + 0.5)` para `Math.round`. Con 0.49999999999999994 esa fórmula da 1 y `Math.round` da 0, así que se implementó `x − floor(x) ≥ 0.5`. No cambia ningún G-xx. §5.6.3 ya está corregido y apunta a `redondear_js`.

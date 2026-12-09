@@ -1,6 +1,7 @@
 """Paridad de pfRandom_ (PF_Todo.gs l. 144) → motor.azar.mulberry32. HANDOFF §5.1."""
 
 import json
+import math
 
 import pytest
 
@@ -32,18 +33,42 @@ def test_valores_en_rango_0_1():
         assert 0.0 <= rnd() < 1.0
 
 
-@pytest.mark.parametrize("semilla", [True, 1.5, "12345", None])
-def test_semilla_no_entera_se_rechaza(semilla):
+def test_semilla_12345_0_igual_que_12345():
+    """Una configuración leída de JSON o XLSX puede traer 12345.0: no debe caerse."""
+    assert mulberry32(12345.0)() == mulberry32(12345)()
+
+
+def test_semilla_de_tipo_no_previsto_se_rechaza():
     with pytest.raises(TypeError):
-        mulberry32(semilla)
+        mulberry32([12345])
 
 
-@pytest.mark.parametrize("semilla", [0, 1, 99, 12345, -1, -12345, 2**32, 2**32 + 12345, 2**53, 0xFFFFFFFF])
+SEMILLAS = [
+    0, 1, 99, 12345, -1, -12345, 2**32, 2**32 + 12345, 2**53, 0xFFFFFFFF,
+    # Mayores que 2^53: JS redondea a flotante antes de `>>> 0`.
+    2**53 + 1, 2**60 + 7, -(2**53) - 3, 10**400,
+    # No enteras: ToUint32 de JS (trunca hacia 0; NaN, null e ±Infinity dan 0).
+    12345.0, 1.5, -1.5, -2.9, 1e300, "12345", " 7 ", "abc", "", None, True, False,
+]
+
+
+@pytest.mark.parametrize("semilla", SEMILLAS, ids=repr)
 def test_paridad_en_vivo_200_valores(legacy_js, semilla):
-    """Semillas negativas o fuera de 32 bits: se reducen como `semilla >>> 0`."""
+    """La semilla pasa por `semilla >>> 0` (ToUint32), como en el original."""
     js = legacy_js(
         f"(function () {{ var r = m.pfRandom_({json.dumps(semilla)}), s = [];"
         " for (var i = 0; i < 200; i++) s.push(r()); return s; })()"
     )
     rnd = mulberry32(semilla)
     assert [rnd() for _ in range(200)] == js
+
+
+def test_semillas_no_finitas_en_vivo(legacy_js):
+    js = legacy_js(
+        "[NaN, Infinity, -Infinity].map(function (s) { var r = m.pfRandom_(s); return [r(), r()]; })"
+    )
+    py = []
+    for s in (math.nan, math.inf, -math.inf):
+        r = mulberry32(s)
+        py.append([r(), r()])
+    assert py == js

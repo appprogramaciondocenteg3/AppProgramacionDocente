@@ -6,7 +6,9 @@ Las pruebas de paridad comparan el motor Python con el código antiguo de dos fo
   ``node tools/paridad/generar-esperados.js``). Igualdad exacta, no aproximada.
 - ``legacy_js(expresion)`` evalúa una expresión en ``PF_Todo.gs`` cargado con
   ``tools/paridad/cargar-legacy.js`` y devuelve su resultado en JSON. Se omite si no
-  hay ``node``. Sirve para casos que no están en ``esperados/``.
+  hay ``node`` **falla**: los criterios del SPEC dependen de estas comparaciones.
+  Para omitirlas a propósito (p. ej. una máquina sin Node), define
+  ``PARIDAD_SIN_NODE=1``. Sirve para casos que no están en ``esperados/``.
 
 El motor nunca lee estos archivos: solo las pruebas.
 """
@@ -14,6 +16,7 @@ El motor nunca lee estos archivos: solo las pruebas.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -45,7 +48,12 @@ def legacy_js() -> Callable[[str], Any]:
     """Evalúa ``expresion`` con el motor antiguo (``m`` = contexto de PF_Todo.gs)."""
     node = shutil.which("node")
     if node is None:
-        pytest.skip("node no está instalado: se omite la comparación en vivo con el código antiguo")
+        if os.environ.get("PARIDAD_SIN_NODE") == "1":
+            pytest.skip("PARIDAD_SIN_NODE=1: se omite la comparación en vivo con el código antiguo")
+        pytest.fail(
+            "node no está instalado: las comparaciones en vivo con PF_Todo.gs no pueden correr. "
+            "Instala Node 18+ o define PARIDAD_SIN_NODE=1 para omitirlas a propósito."
+        )
 
     def evaluar(expresion: str) -> Any:
         programa = (

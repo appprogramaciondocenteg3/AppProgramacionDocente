@@ -2,6 +2,8 @@
 
 import json
 import math
+from decimal import Decimal
+from fractions import Fraction
 
 import pytest
 
@@ -86,8 +88,10 @@ CASOS_FMT = [
     1234567.25, -1234567.25, 25700.5, 1e15 + 0.3, 1e21, 1.5e22, 123.456, 7, -7,
     None, True, False, "3,5", " 12.25 ", "", "  ", "abc", "0x1A", "1e3", "+5", ".5", "5.",
     "-Infinity", "Infinity", "-0x1A", "1_000",
+    # Enteros que no caben en un flotante: JS da ±Infinity.
+    10**400, -(10**400), "0x" + "f" * 300, "1e400",
 ]
-CASOS_MILES = [0, 7, 128, 1000, 25700, -1234567, 1234.5678, 1e21, "abc1234", "1234567", "", 0.5]
+CASOS_MILES = [0, 7, 128, 1000, 25700, -1234567, 1234.5678, 1e21, "abc1234", "1234567", "", 0.5, 10**400, -(10**400)]
 
 
 def test_fmt_en_vivo(legacy_js):
@@ -104,3 +108,26 @@ def test_fmt_no_finitos_en_vivo(legacy_js):
 def test_miles_en_vivo(legacy_js):
     js = legacy_js(f"{json.dumps(CASOS_MILES)}.map(function (x) {{ return m.pfMiles_(x); }})")
     assert [miles(x) for x in CASOS_MILES] == js
+
+
+# --- Tipos ---
+
+def test_enteros_enormes_no_se_caen():
+    assert fmt(10**400) == "Infinity"
+    assert texto_js(10**400) == "Infinity"
+    assert miles(-(10**400)) == "-Infinity"
+
+
+def test_numeros_reales_de_otras_clases():
+    """numbers.Real (Fraction, y numpy.int64/float64 si llegan de la importación) se aceptan."""
+    assert fmt(Fraction(47, 20)) == "2,4"
+    assert texto_js(Fraction(5, 2)) == "2.5"
+
+
+@pytest.mark.parametrize("x", [Decimal("2.35"), [2.35], {"a": 1}, object()])
+def test_tipos_no_previstos_avisan(x):
+    """No valen 0 en silencio: un tipo inesperado es un error del que llama."""
+    with pytest.raises(TypeError):
+        fmt(x)
+    with pytest.raises(TypeError):
+        texto_js(x)

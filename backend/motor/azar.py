@@ -10,7 +10,10 @@ Decisión de la Sesión 3 (2026-12-09): ``pfRandom_`` vive aquí y no en
 
 from __future__ import annotations
 
+import math
 from typing import Callable
+
+from motor.formato import numero_js
 
 _MASCARA_32 = 0xFFFFFFFF
 
@@ -20,19 +23,29 @@ def _imul(x: int, y: int) -> int:
     return (x * y) & _MASCARA_32
 
 
-def mulberry32(semilla: int) -> Callable[[], float]:
+def _a_uint32(x: object) -> int:
+    """``x >>> 0`` de JS (ToUint32): Number(x), sin decimales hacia 0, módulo 2³².
+
+    NaN, ±Infinity, None y el texto no numérico dan 0. Los enteros mayores que 2^53
+    primero se redondean a flotante, como en JS.
+    """
+    n = numero_js(x)
+    if not math.isfinite(n):
+        return 0
+    return math.trunc(n) & _MASCARA_32
+
+
+def mulberry32(semilla: object) -> Callable[[], float]:
     """Generador con semilla (mulberry32): devuelve una función que da flotantes en [0, 1).
 
     Reproduce el original bit a bit con aritmética de enteros sin signo de 32 bits.
-    La semilla se reduce como ``semilla >>> 0`` (las negativas y las mayores de 2³²
-    dan la vuelta). Solo acepta enteros: el código antiguo siempre la recibe de la
-    configuración (12345).
+    La semilla se reduce como ``semilla >>> 0``: las negativas y las mayores de 2³²
+    dan la vuelta, 12345.0 vale 12345 y "12345" también (una configuración leída
+    de JSON o XLSX no hace caer el motor).
 
     Origen: PF_Todo.gs › pfRandom_
     """
-    if isinstance(semilla, bool) or not isinstance(semilla, int):
-        raise TypeError(f"la semilla debe ser un entero, no {type(semilla).__name__}")
-    a = semilla & _MASCARA_32
+    a = _a_uint32(semilla)
 
     def rnd() -> float:
         nonlocal a

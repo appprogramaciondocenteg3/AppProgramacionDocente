@@ -13,7 +13,7 @@
 
 ## Comandos (desde backend/)
 - Entorno (una vez): `python -m venv .venv` y `.venv/Scripts/python -m pip install -e ".[dev]"` (en Linux/macOS, `.venv/bin/python`). `.venv/` no se sube.
-- Pruebas: `pytest` con el entorno activado, o `.venv/Scripts/python -m pytest`. Las comparaciones en vivo con el código antiguo (fixture `legacy_js`) necesitan `node`; sin él se omiten.
+- Pruebas: `pytest` con el entorno activado, o `.venv/Scripts/python -m pytest`. Las comparaciones en vivo con el código antiguo (fixture `legacy_js`) necesitan `node`; sin él fallan. Para omitirlas a propósito, define `PARIDAD_SIN_NODE=1`.
 - Servidor: `.venv/Scripts/python -m uvicorn app.main:app --reload` → `GET /salud`.
 - Fixtures de pruebas (`tests/conftest.py`): `esperado("G-01")` lee `tools/paridad/esperados/`; `legacy_js("m.pfFmt_(2.35)")` evalúa una expresión en `PF_Todo.gs` vía `tools/paridad/cargar-legacy.js`.
 - Ya portado: `motor/azar.py` (`mulberry32`), `motor/formato.py` (`fmt`, `miles`, `redondear_js`, `texto_js`), `motor/config.py` (`config_por_defecto`).

@@ -8,6 +8,7 @@ HANDOFF §5.6.3.
 from __future__ import annotations
 
 import math
+import numbers
 import re
 
 # Espacios que recorta Number() de JS: WhiteSpace y LineTerminator (ECMA-262, StrWhiteSpaceChar).
@@ -65,37 +66,45 @@ def _texto_de_flotante(x: float) -> str:
 
 
 def _a_flotante(x: int) -> float:
+    """Entero de Python → flotante, como un literal de JS: ±Infinity si no cabe."""
     try:
         return float(x)
     except OverflowError:
-        return math.copysign(math.inf, x)
+        return math.inf if x > 0 else -math.inf
 
 
 def texto_js(x: object) -> str:
-    """``String(x)`` de JS para los tipos que llegan al motor (texto, número, bool, None)."""
+    """``String(x)`` de JS para los tipos que llegan al motor (texto, número, bool, None).
+
+    Acepta cualquier ``numbers.Real`` (también numpy). Otro tipo es un error del que llama.
+    """
     if isinstance(x, str):
         return x
     if x is None:
         return "null"
     if isinstance(x, bool):
         return "true" if x else "false"
-    if isinstance(x, int):
-        return _texto_de_flotante(_a_flotante(x))
-    if isinstance(x, float):
-        return _texto_de_flotante(x)
+    if isinstance(x, numbers.Integral):
+        return _texto_de_flotante(_a_flotante(int(x)))
+    if isinstance(x, numbers.Real):
+        return _texto_de_flotante(float(x))
     raise TypeError(f"texto_js no admite {type(x).__name__}")
 
 
-def _numero_js(x: object) -> float:
-    """``Number(x)`` de JS para texto, número, bool y None. Lo demás es NaN."""
+def numero_js(x: object) -> float:
+    """``Number(x)`` de JS para texto, número, bool y None.
+
+    Acepta cualquier ``numbers.Real`` (también numpy). Otro tipo (Decimal, listas,
+    fechas…) lanza ``TypeError`` en vez de valer 0 en silencio [PROP, SPEC motor-base].
+    """
     if x is None:
         return 0.0
     if isinstance(x, bool):
         return 1.0 if x else 0.0
-    if isinstance(x, int):
-        return _a_flotante(x)
-    if isinstance(x, float):
-        return x
+    if isinstance(x, numbers.Integral):
+        return _a_flotante(int(x))
+    if isinstance(x, numbers.Real):
+        return float(x)
     if isinstance(x, str):
         t = x.strip(_ESPACIOS_JS)
         if t == "":
@@ -105,7 +114,7 @@ def _numero_js(x: object) -> float:
         if _ENTERO_BASE_JS.fullmatch(t):
             return _a_flotante(int(t, 0))
         return math.nan
-    return math.nan
+    raise TypeError(f"numero_js no admite {type(x).__name__}")
 
 
 def fmt(x: object) -> str:
@@ -117,7 +126,7 @@ def fmt(x: object) -> str:
 
     Origen: PF_Todo.gs › pfFmt_
     """
-    n = _numero_js(x)
+    n = numero_js(x)
     if math.isnan(n) or n == 0:
         return "0"
     r = (-1.0 if n < 0 else 1.0) * redondear_js(abs(n) * 10) / 10
