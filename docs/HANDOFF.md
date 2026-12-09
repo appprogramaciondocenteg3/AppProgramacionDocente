@@ -901,7 +901,7 @@ Valores en alumnos simulados; la interfaz divide por R.
 
 ## 11. Pruebas doradas (resultados del motor actual)
 
-Obtenidas ejecutando las funciones originales en Node el 2026-12-08. El detalle completo estaba en el anexo `escenario-prueba-B.json`, que no se conservó; se rehace en `fixtures/escenario-b/` y `tools/paridad/esperados/`. Configuración: R = 1, semilla 12345, V = 4, sin listas del semestre (sin filtros de R-CAT-02) y `reubicar` según cada caso.
+Obtenidas ejecutando las funciones originales en Node el 2026-12-08. El detalle completo estaba en el anexo `escenario-prueba-B.json`, que no se conservó; se rehace en `fixtures/escenario-b/` y `tools/paridad/esperados/`. **Reverificado el 2026-12-09:** `node tools/paridad/comparar-handoff.js` compara 112 cifras de esta sección con los esperados regenerados y no hay diferencias. Si cambian, mandan `tools/paridad/esperados/`. Configuración: R = 1, semilla 12345, V = 4, sin listas del semestre (sin filtros de R-CAT-02) y `reubicar` según cada caso.
 
 **Escenario B (inventado).**
 - Salas: S1 (capac. 40), S2 (30), S3 (20).
@@ -1017,4 +1017,4 @@ Resumen del componente D (predicción), por si V-04 lo incluye [OBS]:
 | V-14 | Formato del archivo «escenario», autoguardado, reinicio del servidor | Equipo |
 | V-15 | Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI) | Equipo e Ignacio |
 | V-16 | ¿Hace falta exportar el XLSX con la forma de HorariosYSalas durante la transición? ¿Se consigue App_de_horarios.pdf? | Ignacio / Equipo |
-| V-17 | La bitácora registra «153 pruebas OK»; esta copia de `runTestsPF` da 293 comprobaciones. ¿Se contó otra cosa o era otra versión? | Equipo |
+| V-17 | La bitácora registra «153 pruebas OK»; esta copia de `runTestsPF` da 293 comprobaciones. ¿Se contó otra cosa o era otra versión? **Confirmado el 2026-12-09** con `node tools/paridad/run-tests-pf.js` (`PF_Todo.gs` sin modificar, en vm): «TODO OK (293 comprobaciones)», 0 fallas. [OBS] El número incluye una línea vacía que `runTestsPF` agrega antes de contar (l. 6474-6475): son **292 afirmaciones**. Ninguna de las dos explica el 153; sigue abierta la pregunta de si la bitácora contó otra versión. | Equipo |

@@ -14,6 +14,22 @@ Formato:
 
 ---
 
+## 2026-12-09 · Felipe · sesion-2-paridad
+- Hecho:
+  - `tools/paridad/`: `cargar-legacy.js` carga `PF_Todo.gs` sin modificarlo, en `vm` y con stubs vacíos de las APIs de Google. También se agregaron `run-tests-pf.js`, `generar-esperados.js`, `handoff-11.js` (cifras de §11 como datos) y `comparar-handoff.js`. Se reescribió el README.
+  - `fixtures/escenario-b/`: escenario B de §11 (inventado) con la forma de la grilla antigua (`horario.json`, `prediccion.json`, `config.json`) y su README.
+  - `tools/paridad/esperados/G-01.json … G-12.json`, generados con las funciones originales. G-11 reproduce `simularCompleto` (PF_App.html) con las mismas llamadas a `PF_Todo.gs`.
+  - HANDOFF: V-17 actualizado con el resultado. §11 dice que fue reverificado.
+  - `specs/paridad/SPEC.md`.
+- Verificado:
+  - `node tools/paridad/run-tests-pf.js` → «TODO OK (293 comprobaciones)», 0 fallas. Son 292 afirmaciones: runTestsPF cuenta una línea vacía (l. 6474-6475). El 153 de la bitácora sigue sin explicación (V-17 abierta).
+  - `node tools/paridad/comparar-handoff.js` → 112/112 cifras de §11 coinciden con el código: ninguna diferencia.
+  - `generar-esperados.js` es determinista: el md5 de los 12 archivos no cambió entre dos ejecuciones.
+  - `legacy/` sin cambios.
+  - INVENTARIO sin cambios de estado: no se portó ninguna función, y `runTestsPF`/`pfFixture_` siguen en «portar como pruebas».
+- Sigue: portar `runTestsPF` a pytest (primera batería, sobre `pfFixture_`) y empezar el motor Python con `pfRandom_` → G-01 como primera prueba de paridad contra `esperados/`.
+- Bloqueado: formato de importación (V-01…V-04, pendiente con Ignacio). V-17 queda para el equipo.
+
 ## 2026-12-09 · Felipe · sesion-1-higiene
 - Hecho:
   - Hook de `legacy/` multiplataforma: usa `python3` si funciona y si no `python` (en Windows `python3` era el alias roto de la Store y el hook no bloqueaba nada). Mensaje en UTF-8.

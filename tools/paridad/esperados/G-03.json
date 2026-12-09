@@ -1,0 +1,91 @@
+{
+  "id": "G-03",
+  "caso": "Normalización (pfNormalizarParalelo_, pfCursoDesdeParalelo_, pfNormalizarCurso_) y pfFmt_",
+  "entradas": {
+    "paralelos": [
+      "ICI1241-1",
+      "ICI124101",
+      "FIN100-14-6",
+      "MAT1002-X",
+      "IER010-100",
+      "ABC12",
+      "CLAVE PROTEGIDA"
+    ],
+    "setAsignaturas": {
+      "FIN100-14": true
+    },
+    "numeros": [
+      2.35,
+      -2.35,
+      0.04,
+      25700.5,
+      1234567.25
+    ]
+  },
+  "resultado": {
+    "paralelos": [
+      {
+        "entrada": "ICI1241-1",
+        "paralelo": "ICI1241-01",
+        "asignatura": "ICI1241"
+      },
+      {
+        "entrada": "ICI124101",
+        "paralelo": "ICI1241-01",
+        "asignatura": "ICI1241"
+      },
+      {
+        "entrada": "FIN100-14-6",
+        "paralelo": "FIN100-14-06",
+        "asignatura": "FIN100-14"
+      },
+      {
+        "entrada": "MAT1002-X",
+        "paralelo": "MAT1002-0X",
+        "asignatura": "MAT1002"
+      },
+      {
+        "entrada": "IER010-100",
+        "paralelo": "IER010-100",
+        "asignatura": "IER010-"
+      },
+      {
+        "entrada": "ABC12",
+        "paralelo": null,
+        "asignatura": null
+      },
+      {
+        "entrada": "CLAVE PROTEGIDA",
+        "paralelo": null,
+        "asignatura": null
+      }
+    ],
+    "token": {
+      "entrada": "FIN100-14",
+      "sinCorregir": "FIN100",
+      "corregido": "FIN100-14"
+    },
+    "fmt": [
+      {
+        "entrada": 2.35,
+        "texto": "2,4"
+      },
+      {
+        "entrada": -2.35,
+        "texto": "-2,4"
+      },
+      {
+        "entrada": 0.04,
+        "texto": "≈0"
+      },
+      {
+        "entrada": 25700.5,
+        "texto": "25.700,5"
+      },
+      {
+        "entrada": 1234567.25,
+        "texto": "1.234.567,3"
+      }
+    ]
+  }
+}

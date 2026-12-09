@@ -1,0 +1,37 @@
+{
+  "id": "G-02",
+  "caso": "Ventanas (R-MET-01/02) y choques con V = 4",
+  "entradas": {
+    "ventanaIdeal": 4
+  },
+  "resultado": [
+    {
+      "bloques": [
+        0,
+        2,
+        4
+      ],
+      "cruda": 3,
+      "penalizada": 3,
+      "choques": 0
+    },
+    {
+      "bloques": [
+        0,
+        6
+      ],
+      "cruda": 6,
+      "penalizada": 8,
+      "choques": 0
+    },
+    {
+      "bloques": [
+        0,
+        0
+      ],
+      "cruda": 7,
+      "penalizada": 13,
+      "choques": 1
+    }
+  ]
+}

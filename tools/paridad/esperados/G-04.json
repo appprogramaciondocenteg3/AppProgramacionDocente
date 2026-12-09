@@ -1,0 +1,53 @@
+{
+  "id": "G-04",
+  "caso": "Fotografía con mejora local (pfCodificarFotografia_)",
+  "entradas": {
+    "usarBusquedaLocal": true,
+    "escenario": "fixtures/escenario-b",
+    "replicas": 1,
+    "semilla": 12345,
+    "ventanaIdeal": 4
+  },
+  "resultado": {
+    "texto": "PF1;2;9;AAA1001-01,BBB2002-02,CCC3003-01,AAA1001-02,BBB2002-01,MAT1000-XX,DDD4004-01\n0001,020304,0200,0204,0503,050001,02,0304,0603",
+    "fotografia": [
+      [
+        "AAA1001-01",
+        "BBB2002-02"
+      ],
+      [
+        "CCC3003-01",
+        "AAA1001-02",
+        "BBB2002-01"
+      ],
+      [
+        "CCC3003-01",
+        "AAA1001-01"
+      ],
+      [
+        "CCC3003-01",
+        "BBB2002-01"
+      ],
+      [
+        "MAT1000-XX",
+        "AAA1001-02"
+      ],
+      [
+        "MAT1000-XX",
+        "AAA1001-01",
+        "BBB2002-02"
+      ],
+      [
+        "CCC3003-01"
+      ],
+      [
+        "AAA1001-02",
+        "BBB2002-01"
+      ],
+      [
+        "DDD4004-01",
+        "AAA1001-02"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "G-08",
+  "caso": "FO (pfRazones_, R-MET-06) con y sin mejora local",
+  "entradas": {
+    "escenario": "fixtures/escenario-b",
+    "replicas": 1,
+    "semilla": 12345,
+    "ventanaIdeal": 4
+  },
+  "resultado": {
+    "conMejoraLocal": {
+      "ratioDesbalance": 1.6666666666666665,
+      "ratioVentana": 0.4722222222222222,
+      "foTotal": 0.787037037037037,
+      "choques": 1,
+      "conCarga": 9
+    },
+    "sinMejoraLocal": {
+      "ratioDesbalance": 1.6666666666666665,
+      "ratioVentana": 0.5,
+      "foTotal": 0.8333333333333333,
+      "choques": 1,
+      "conCarga": 9
+    }
+  }
+}

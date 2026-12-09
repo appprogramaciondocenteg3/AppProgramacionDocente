@@ -1,0 +1,90 @@
+{
+  "id": "G-06",
+  "caso": "Estado (pfEstadoDesdeFotografia_) y resumen (pfArmarResumen_) con mejora local",
+  "entradas": {
+    "usarBusquedaLocal": true,
+    "escenario": "fixtures/escenario-b",
+    "replicas": 1,
+    "semilla": 12345,
+    "ventanaIdeal": 4
+  },
+  "resultado": {
+    "estado": {
+      "totVentana": 17,
+      "totVentanaCruda": 11,
+      "totChoques": 1,
+      "conCarga": 9,
+      "histVentanaCruda": {
+        "0": 7,
+        "4": 1,
+        "7": 1
+      },
+      "histChoques": {
+        "0": 8,
+        "1": 1
+      }
+    },
+    "resumen": {
+      "busquedaLocal": true,
+      "replicas": 1,
+      "alumnos": 9,
+      "alumnosConChoque": 1,
+      "porcentajeConChoque": 11.11111111111111,
+      "choques": 1,
+      "ventanasPorAlumno": 1.2222222222222223,
+      "desbalance": 0.5,
+      "asignaturasConVarios": 2,
+      "peores": [
+        {
+          "curso": "AAA1001",
+          "desviacion": 0.5,
+          "promedio": 3.5,
+          "paralelos": [
+            {
+              "paralelo": "AAA1001-01",
+              "numero": "1",
+              "alumnos": 3
+            },
+            {
+              "paralelo": "AAA1001-02",
+              "numero": "2",
+              "alumnos": 4
+            }
+          ]
+        },
+        {
+          "curso": "BBB2002",
+          "desviacion": 0.5,
+          "promedio": 2.5,
+          "paralelos": [
+            {
+              "paralelo": "BBB2002-01",
+              "numero": "1",
+              "alumnos": 3
+            },
+            {
+              "paralelo": "BBB2002-02",
+              "numero": "2",
+              "alumnos": 2
+            }
+          ]
+        }
+      ],
+      "choquesTop": [
+        {
+          "a": "AAA1001-02",
+          "b": "CCC3003-01",
+          "alumnos": 1,
+          "servicio": false,
+          "bloques": [
+            {
+              "idBloque": 1,
+              "bloque": "Lu 3 - 4",
+              "alumnos": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
