@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger_legacy.py\""
+            "command": "command -v node >/dev/null 2>&1 || { echo 'Hook proteger_legacy: no encuentro Node; bloqueo por precaución. Instala Node (lo usa también Angular).' >&2; exit 2; }; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger_legacy.mjs\" || exit 2"
           }
         ]
       }

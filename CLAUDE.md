@@ -8,7 +8,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 - Servidor: `cd backend && uvicorn app.main:app --reload`
 - Frontend: `cd frontend && ng serve` · pruebas: `ng test`
 - Resultados esperados del código antiguo: ver `tools/paridad/README.md`
-- Regenerar el inventario: `python3 tools/generar_inventario.py legacy/apps-script-2026-12-07 > docs/INVENTARIO.md` (sobrescribe los estados: úsalo solo si cambia legacy/)
+- Regenerar el inventario: `node tools/generar_inventario.mjs legacy/apps-script-2026-12-07 docs/INVENTARIO.md` (sobrescribe los estados: úsalo solo si cambia legacy/)
 
 ## Reglas
 - Responde en español.

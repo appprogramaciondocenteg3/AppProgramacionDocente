@@ -1,0 +1,5 @@
+[project]
+name = "programacion-docente-backend"
+version = "0.1.0"
+description = "API y motor de cálculo de la app de horarios (Programación Docente PUCV)"
+requires-python = ">=3.12"
