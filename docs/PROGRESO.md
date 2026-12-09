@@ -22,4 +22,4 @@ Formato:
   2. Revisar el INVENTARIO: las 42 filas «revisar destino» y las que mezclan lógica con lectura de hojas.
   3. Script de paridad (tools/paridad/) con los datos de prueba de `pfFixture_`.
   4. Prototipo de la semana 1: cargar datos inventados, mostrar la semana y las cifras globales.
-- Bloqueado: formato de importación (HANDOFF §9.A, pendiente con Ignacio).
+- Bloqueado: formato de importación (V-02, V-03 y V-04 del HANDOFF, pendientes con Ignacio).

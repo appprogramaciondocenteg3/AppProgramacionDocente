@@ -24,9 +24,21 @@ DEST_POR_MOD = {
  'PF_Mover':'backend/motor/cambios.py','PF_Nuevo':'backend/motor/cambios.py','PF_Congelar':'—',
  'PF_ResumenHorarios':'backend/motor/exportar.py','PF_App (servidor)':'backend/app/ (API)','PF_Tests':'backend/tests/',
  'PF_Panel.html (cliente del panel)':'—'}
-HANDOFF = {'PF_Indice':'§3.2–3.3','PF_Metricas':'§3.4','PF_Recursos':'§3.10','PF_Delta':'§3.6, §3.9','PF_Marcas':'§5.1',
- 'PF_Io':'§3.1, §3.5, §3.11','PF_Mover':'§3.6','PF_Nuevo':'§3.8','PF_Congelar':'§5.6','PF_ResumenHorarios':'§3.12',
- 'PF_App (servidor)':'§3.1, §3.11','PF_Tests':'§5.5','PF_Panel.html (cliente del panel)':'§1.2 (B)'}
+# Citas al HANDOFF v2 por identificador estable (R-, V-, B-, G-), nunca por número de sección.
+HANDOFF = {'PF_Indice':'R-NOR, R-CAT, R-FOT','PF_Metricas':'R-MET','PF_Recursos':'R-PRO, R-MOV-04, R-MOV-07',
+ 'PF_Delta':'R-MOV, R-DIA','PF_Marcas':'V-05 (componente C)','PF_Io':'R-FOT, R-VIG, R-GUA','PF_Mover':'R-MOV, R-EDI',
+ 'PF_Nuevo':'R-ASG','PF_Congelar':'R-EXP-03','PF_ResumenHorarios':'R-EXP-03','PF_App (servidor)':'R-VIG-03, R-GUA',
+ 'PF_Tests':'G-01 a G-12','PF_Panel.html (cliente del panel)':'V-05 (componente B)'}
+# Funciones de cálculo de PF_App.html: regla del HANDOFF que implementan.
+HANDOFF_APP = {'choquesDeMalla':'R-DIA-02','choquesDeMallaTodos':'R-DIA-02','chocanEntre':'R-DIA-02','textoChoqueMalla':'R-DIA-02',
+ 'fueraDePlanilla':'R-DIA-07','tipoFuera':'R-DIA-07','sugerenciasSalasPropias':'R-DIA-05',
+ 'conflictosDeProfesores':'R-DIA-03','profesoresAsig':'R-DIA-03','conflictosProfesorAsig':'R-DIA-03',
+ 'clasesMoviblesDeSala':'R-DIA-06','sugerenciasDistribucion':'R-DIA-06','sobrecupoTotal':'R-DIA-06',
+ 'solicitudesA3':'R-DIA-04','marcasA3Cambiadas':'R-EDI-04','tablaHorarios':'R-EXP-01','audienciasTabla':'R-EXP-01',
+ 'carrerasTabla':'R-EXP-01','codigoTabla':'R-EXP-01','semanaComoTabla':'R-EXP-02','moverEnGrilla':'R-MOV-08',
+ 'celdasCambiadas':'R-GUA-03','horasFaltantes':'R-ASG-01','estimarAgregar':'R-ASG-03','simularAgregar':'R-ASG-03',
+ 'grillaConClase':'R-ASG-03','simularCompleto':'R-MOV-06','simularDestino':'R-MOV-06','repartirDeNuevo':'R-MOV-09',
+ 'filasPrediccion':'R-FOT-02','paralelosSinHorario':'R-ASG-02'}
 
 def fila(orig, n, name, mod, dest, hand, estado):
     return f'| `{name}` | {orig}:{n} | {mod} | {dest} | {hand} | {estado} |'
@@ -48,7 +60,7 @@ for n,name,plat in funcs(L/'PF_Todo.gs'):
     if plat: dest, estado = '—', 'no migrar (plataforma Sheets)'
     if mod == 'PF_Congelar': dest, estado = '—', 'no migrar (plataforma Sheets)'
     if mod == 'PF_Tests': estado = 'portar como pruebas'
-    if mod.startswith('PF_Panel'): estado = 'decisión pendiente (HANDOFF §9.5)'
+    if mod.startswith('PF_Panel'): estado = 'decisión pendiente (V-05)'
     if mod == 'PF_Marcas' and not DIAG.search(name) and not plat: estado = 'revisar (marcas en la hoja → capa visual)'
     rows.setdefault(mod, []).append(fila('PF_Todo.gs', n, name, mod, dest, HANDOFF.get(mod,''), estado))
 
@@ -62,18 +74,18 @@ for n,name,plat in funcs(L/'PF_App.html'):
     if name in LOGICA_APP: dest, est = 'backend/motor/ (diagnosticos.py, cambios.py o exportar.py)', 'pendiente'
     else: dest, est = 'frontend/ (componente o servicio de interfaz)', 'pendiente (UI)'
     if plat and name not in LOGICA_APP: est = 'pendiente (UI; reemplazar llamada al servidor por la API)'
-    app.append(fila('PF_App.html', n, name, 'PF_App.html (cliente)', dest, '§3, §5.2–5.3', est))
+    app.append(fila('PF_App.html', n, name, 'PF_App.html (cliente)', dest, HANDOFF_APP.get(name, 'R-UI'), est))
 
 OTROS = {
- 'Prediccion.gs':('backend/motor/prediccion.py','§3.13','decisión pendiente (HANDOFF §9.4)'),
- 'ParametrosPrediccion.gs':('frontend/ (si se migra la predicción)','§3.13','decisión pendiente (HANDOFF §9.4)'),
- 'evaluar_fo.gs':('backend/motor/fo.py','§3.4, §3.13','decisión pendiente (HANDOFF §9.5, §9.12)'),
- 'ConfiguracionFO.html':('—','§1.2 (E)','decisión pendiente (HANDOFF §9.5)'),
- 'copiarCursosAProfes.gs':('—','§3.13','decisión pendiente (HANDOFF §9.5)'),
- 'test.gs':('fixtures/ o archivo importable','§6.2','decisión pendiente (HANDOFF §9.5)'),
- 'DebugHorario.gs':('—','§1.2 (H)','no migrar (fórmula de la planilla)'),
- 'Código.gs':('—','§1.2 (H, I)','no migrar (fórmula de la planilla / interruptor externo)'),
- 'menu.gs':('—','§1.2','no migrar (menús de Sheets)'),
+ 'Prediccion.gs':('backend/motor/prediccion.py','V-04 (componente D)','decisión pendiente (V-04)'),
+ 'ParametrosPrediccion.gs':('frontend/ (si se migra la predicción)','V-04 (componente D)','decisión pendiente (V-04)'),
+ 'evaluar_fo.gs':('backend/motor/fo.py','R-MET-06, V-12 (componente E)','decisión pendiente (V-05, V-12)'),
+ 'ConfiguracionFO.html':('—','V-05 (componente E)','decisión pendiente (V-05)'),
+ 'copiarCursosAProfes.gs':('—','V-05 (componente F)','decisión pendiente (V-05)'),
+ 'test.gs':('fixtures/ o archivo importable','V-05 (componente G)','decisión pendiente (V-05)'),
+ 'DebugHorario.gs':('—','HANDOFF v2, «Componentes actuales y alcance» (H)','no migrar (fórmula de la planilla)'),
+ 'Código.gs':('—','HANDOFF v2, «Componentes actuales y alcance» (H); V-06 (I)','no migrar (fórmula de la planilla / interruptor externo)'),
+ 'menu.gs':('—','HANDOFF v2, «Componentes actuales y alcance»','no migrar (menús de Sheets)'),
  'Dialogos.gs':('—','—','no migrar (diálogos de Sheets)'),
 }
 otros = []
@@ -94,7 +106,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 ## Cómo se usa
 
-- Antes de portar una función: lee su original (archivo:línea), la sección del HANDOFF y esta fila.
+- Antes de portar una función: lee su original (archivo:línea), las reglas del HANDOFF que cita la fila y esta fila.
+- La columna HANDOFF cita por identificador estable (R-xxx-nn, V-nn, B-nn, G-nn; un prefijo como `R-MOV` abarca
+  todas sus reglas) o, sin identificador, por «HANDOFF v2, título de la sección». Nunca por número de sección.
 - Al terminar, cambia el estado. Una función no está «con paridad» hasta que su prueba compara
   contra los resultados del código antiguo (`tools/paridad/`).
 - Si una función se divide, se fusiona o cambia de destino, anótalo en la fila.

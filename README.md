@@ -18,7 +18,7 @@ Reemplaza a la app que hoy funciona dentro de Google Sheets con Apps Script (cop
 
 ## Cómo actualizar los datos
 
-[Formato de los archivos CSV o XLSX que se importan. Pendiente de definir con Ignacio: ver docs/HANDOFF.md §9.A.]
+[Formato de los archivos CSV o XLSX que se importan. Pendiente de definir con Ignacio: ver V-02, V-03 y V-04 en docs/HANDOFF.md.]
 
 ## Estructura del repositorio
 
@@ -34,4 +34,4 @@ Reemplaza a la app que hoy funciona dentro de Google Sheets con Apps Script (cop
 
 ## Qué falta y qué se descartó
 
-[Completar a medida que se decida. Ver docs/ARQUITECTURA.md y docs/HANDOFF.md §9.]
+[Completar a medida que se decida. Ver docs/ARQUITECTURA.md y docs/HANDOFF.md, «Vacíos y decisiones pendientes».]

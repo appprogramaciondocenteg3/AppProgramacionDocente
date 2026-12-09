@@ -14,7 +14,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 - Responde en español.
 - Solo datos inventados (en fixtures/). Nunca datos reales de alumnos, profesores ni de la planilla en el repositorio ni en GitHub Pages.
 - `legacy/` es de solo lectura (un hook lo impide): es la referencia del comportamiento actual.
-- Las reglas de negocio están en `docs/HANDOFF.md`. Léelo por secciones, no entero. Si una regla no está clara o choca con el código antiguo, no la inventes: anótala como pregunta para Ignacio en el SPEC.
+- Las reglas de negocio están en `docs/HANDOFF.md`. Léelo por secciones, no entero. Cítalo por identificador estable (R-xxx-nn, V-nn, B-nn, G-nn) o, si el párrafo no tiene, como «HANDOFF v2, título de la sección»; nunca por número de sección. Si una regla no está clara o choca con el código antiguo, no la inventes: anótala como pregunta para Ignacio en el SPEC.
 - Al documentar una regla, indica si es comportamiento observado, propuesta o decisión confirmada por Ignacio.
 - Una funcionalidad por sesión, con su SPEC en `specs/<funcionalidad>/SPEC.md` (plantilla en `specs/_plantilla/`). Para cambios de varios archivos, usa el modo plan primero.
 - Al portar una función: lee su original en legacy/ y su fila en `docs/INVENTARIO.md`. No está terminada hasta que pase su prueba de paridad. Para el procedimiento completo, usa la skill `portar-funcion`.
@@ -27,6 +27,6 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 - Decisiones de arquitectura y las que siguen abiertas: `docs/ARQUITECTURA.md`.
 
 ## Trampas conocidas
-- La paridad exige reproducir mulberry32 con aritmética de 32 bits, órdenes estables, el orden de iteración de objetos de JS y el redondeo de JS (`Math.round` sube los .5; `round` de Python redondea al par). Ver HANDOFF §5.5.
-- Las rarezas de normalización del código antiguo (HANDOFF §6.1, B1–B3) se reproducen tal cual hasta que Ignacio decida corregirlas.
+- La paridad exige reproducir mulberry32 con aritmética de 32 bits, órdenes estables, el orden de iteración de objetos de JS y el redondeo de JS (`Math.round` sube los .5; `round` de Python redondea al par). Ver HANDOFF v2, «Requisitos de paridad Python ↔ JS».
+- Las rarezas de normalización del código antiguo (casos borde B-01, B-02 y B-03 del HANDOFF; reglas R-NOR-01, R-NOR-02 y R-NOR-03) se reproducen tal cual hasta que Ignacio decida corregirlas.
 - No uses `innerHTML` ni `bypassSecurityTrust*` con datos importados (XSS). El código antiguo lo hace; la versión nueva no.

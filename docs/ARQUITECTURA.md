@@ -12,20 +12,20 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 
 ## Módulos del motor (propuesta inicial, según docs/INVENTARIO.md)
 
-| Módulo | Qué hace | Viene de | HANDOFF |
+| Módulo | Qué hace | Viene de | Reglas del HANDOFF |
 |---|---|---|---|
-| `config.py` | Valores por defecto | `pfConfigPorDefecto` | §4.6 |
-| `formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | §3.4 |
-| `catalogo.py` | Normalización, catálogo del horario, salas | PF_Indice | §3.2 |
-| `fotografia.py` | Asignación de alumnos a paralelos, mulberry32, codificación PF1 | PF_Indice, PF_Io | §3.3, §4.5 |
-| `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | §3.4 |
-| `resumen.py` | Cifras globales y tablas del resumen | PF_Io | §3.4 |
-| `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | §3.5 |
-| `recursos.py` | Profesores, disponibilidad | PF_Recursos | §3.10 |
-| `movimientos.py` | Estimación incremental y sugerencias | PF_Delta | §3.6 |
-| `cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | §3.6–3.8, §3.11 |
-| `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | §3.9 |
-| `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | §3.12 |
+| `config.py` | Valores por defecto | `pfConfigPorDefecto` | HANDOFF v2, «Configuración por defecto» |
+| `formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | R-MET-07 |
+| `catalogo.py` | Normalización, catálogo del horario, salas | PF_Indice | R-NOR-01 a 04, R-CAT-01 a 04 |
+| `fotografia.py` | Asignación de alumnos a paralelos, mulberry32, codificación PF1 | PF_Indice, PF_Io | R-FOT-01 a 04; HANDOFF v2, «Formatos que conviene conservar» (PF1) |
+| `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | R-MET-01 a 06 |
+| `resumen.py` | Cifras globales y tablas del resumen | PF_Io | R-MET-05 |
+| `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | R-VIG-01 a 03 |
+| `recursos.py` | Profesores, disponibilidad | PF_Recursos | R-PRO-01 a 06 |
+| `movimientos.py` | Estimación incremental y sugerencias | PF_Delta | R-MOV-01 a 06 |
+| `cambios.py` | Aplicar y validar cambios, deshacer | PF_Mover, PF_Nuevo, PF_App | R-MOV-07 a 11, R-EDI, R-ASG, R-GUA |
+| `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | R-DIA-01 a 08, R-ASG-01 |
+| `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | R-EXP-01 a 03 |
 
 ## Decisiones tomadas
 
@@ -45,4 +45,4 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | D3 | Persistencia del escenario sin base de datos | Archivo exportable + autoguardado en el navegador | Equipo |
 | D4 | Autenticación y quién puede usarla | Ninguna en v1 / cuentas PUCV | Ignacio |
 
-Más decisiones pendientes de negocio: HANDOFF §9.
+Más decisiones pendientes de negocio: HANDOFF v2, «Vacíos y decisiones pendientes» (V-01 a V-17).
