@@ -1,0 +1,65 @@
+"""Configuración común de las pruebas.
+
+Las pruebas de paridad comparan el motor Python con el código antiguo de dos formas:
+
+- ``esperado("G-01")`` lee ``tools/paridad/esperados/G-01.json`` (generado con
+  ``node tools/paridad/generar-esperados.js``). Igualdad exacta, no aproximada.
+- ``legacy_js(expresion)`` evalúa una expresión en ``PF_Todo.gs`` cargado con
+  ``tools/paridad/cargar-legacy.js`` y devuelve su resultado en JSON. Se omite si no
+  hay ``node``. Sirve para casos que no están en ``esperados/``.
+
+El motor nunca lee estos archivos: solo las pruebas.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any, Callable
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[2]
+ESPERADOS = RAIZ / "tools" / "paridad" / "esperados"
+CARGAR_LEGACY = RAIZ / "tools" / "paridad" / "cargar-legacy.js"
+
+
+@pytest.fixture(scope="session")
+def esperado() -> Callable[[str], dict[str, Any]]:
+    """Devuelve una función que carga ``esperados/<id>.json``."""
+
+    def cargar(id_caso: str) -> dict[str, Any]:
+        ruta = ESPERADOS / f"{id_caso}.json"
+        with ruta.open(encoding="utf-8") as f:
+            datos = json.load(f)
+        assert datos["id"] == id_caso
+        return datos
+
+    return cargar
+
+
+@pytest.fixture(scope="session")
+def legacy_js() -> Callable[[str], Any]:
+    """Evalúa ``expresion`` con el motor antiguo (``m`` = contexto de PF_Todo.gs)."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node no está instalado: se omite la comparación en vivo con el código antiguo")
+
+    def evaluar(expresion: str) -> Any:
+        programa = (
+            f"const m = require({json.dumps(str(CARGAR_LEGACY))}).cargarMotor();"
+            f"const r = (function () {{ return {expresion}; }})();"
+            "process.stdout.write(JSON.stringify(r));"
+        )
+        salida = subprocess.run(
+            [node, "-e", programa],
+            capture_output=True,
+            check=True,
+            cwd=RAIZ,
+            encoding="utf-8",
+        )
+        return json.loads(salida.stdout)
+
+    return evaluar
