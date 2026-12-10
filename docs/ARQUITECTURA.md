@@ -16,8 +16,10 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 |---|---|---|---|
 | `config.py` | Valores por defecto | `pfConfigPorDefecto` | §7.4 |
 | `formato.py` | Números con coma decimal, ≈0 | `pfFmt_`, `pfMiles_` | §4.3, §5.6 |
-| `azar.py` | Generador con semilla `mulberry32` (decisión de la Sesión 3, 2026-12-09: sale de `fotografia.py` porque también lo usan los movimientos y la verificación completa) | `pfRandom_` | §5.1, §5.6 |
-| `catalogo.py` | Normalización, catálogo del horario, salas | PF_Indice | §4.1 |
+| `azar.py` | Generador con semilla `mulberry32` (decisión de la Sesión 3, 2026-12-09: sale de `fotografia.py` porque también lo usan los movimientos y la verificación completa) y `barajar` (Sesión 5, 2026-12-10: sale del catálogo; solo consume el generador) | `pfRandom_`, `pfBarajar_` | §5.1, §5.6 |
+| `constantes.py` | Días y bloques de la grilla (`DIAS`, `BLOQUES`, `TOTAL_BLOQUES`…) | `PF_DIAS` … `PF_TOTAL_BLOQUES` | §4.1 |
+| `objeto_js.py` | Semántica de objetos de JS que cambia resultados: claves del prototipo, orden de claves, `sort` de V8 con `NaN` (Sesión 5) | — | §5.6 |
+| `catalogo/` | Subpaquete desde la Sesión 5 (2026-12-10; antes `catalogo.py`, pasaba de 400 líneas): `normalizacion.py` (paralelos, cursos, días, réplicas), `grilla.py` (forma de la grilla, ids de bloque), `salas.py` (salas, A3, réplicas; `pfSalas_` y `pfEsMarcaA3_` venían de `cambios.py` porque las necesita el catálogo), `construccion.py` (`construir_catalogo`), `ocupacion.py` | PF_Indice, `pfSalas_`, `pfEsMarcaA3_` | §4.1 |
 | `fotografia.py` | Asignación de alumnos a paralelos, codificación PF1 | PF_Indice, PF_Io | §4.2, §5.1–5.2 |
 | `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | §4.3, §5.3 |
 | `resumen.py` | Cifras globales y tablas del resumen | PF_Io | §4.3 |

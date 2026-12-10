@@ -11,11 +11,13 @@ Decisión de la Sesión 3 (2026-12-09): ``pfRandom_`` vive aquí y no en
 from __future__ import annotations
 
 import math
-from typing import Callable
+from collections.abc import MutableSequence
+from typing import Callable, TypeVar
 
 from motor.formato import numero_js
 
 _MASCARA_32 = 0xFFFFFFFF
+T = TypeVar("T")
 
 
 def _imul(x: int, y: int) -> int:
@@ -56,3 +58,18 @@ def mulberry32(semilla: object) -> Callable[[], float]:
         return ((t ^ (t >> 14)) & _MASCARA_32) / 4294967296
 
     return rnd
+
+
+def barajar(lista: MutableSequence[T], rnd: Callable[[], float]) -> MutableSequence[T]:
+    """Baraja ``lista`` en el sitio (Fisher-Yates desde el final) y la devuelve.
+
+    Usa ``floor(rnd() * (i + 1))``, como el original: con el mismo generador da la
+    misma permutación. Decisión de la Sesión 5: vive aquí y no en el catálogo
+    (specs/catalogo-grilla/SPEC.md).
+
+    Origen: PF_Todo.gs › pfBarajar_
+    """
+    for i in range(len(lista) - 1, 0, -1):
+        j = math.floor(rnd() * (i + 1))
+        lista[i], lista[j] = lista[j], lista[i]
+    return lista

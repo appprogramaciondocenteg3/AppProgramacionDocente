@@ -12,7 +12,7 @@ Reconstrucción del escenario de HANDOFF §11, cuyo anexo `escenario-prueba-B.js
   - Filas 2-36: Lu…Vi × bloques 1-2…13-14, en ese orden.
   - Disponibilidad: «A, B, C, D» en todos los bloques. E (EVA) solo en «Disponibilidad Agregados» de Lu 3-4, Ma 5-6 y Vi 1-2.
   - Diccionario sigla → profesor (A ANA … E EVA) en las filas 2-6.
-  - 12 clases, todas CATEDRA con Est = 20:
+  - 13 clases, todas CATEDRA con Est = 20:
 
     | Paralelo | Clases | Profesor |
     |---|---|---|

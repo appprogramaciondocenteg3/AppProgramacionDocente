@@ -61,8 +61,11 @@ def legacy_js() -> Callable[[str], Any]:
             f"const r = (function () {{ return {expresion}; }})();"
             "process.stdout.write(JSON.stringify(r));"
         )
+        # El programa va por la entrada estándar: con ``-e``, una grilla grande pasa
+        # el límite de largo de la línea de comandos de Windows (32 767 caracteres).
         salida = subprocess.run(
-            [node, "-e", programa],
+            [node, "-"],
+            input=programa,
             capture_output=True,
             check=True,
             cwd=RAIZ,

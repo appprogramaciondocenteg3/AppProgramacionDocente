@@ -1,0 +1,167 @@
+"""Semántica de los objetos de JS que cambia resultados del código antiguo.
+
+El original usa objetos planos como diccionarios. Tres detalles de JS cambian lo que
+devuelve, y se reproducen aquí (specs/catalogo-grilla/SPEC.md, P-01):
+
+- ``k in obj`` y ``obj[k]`` también encuentran las 12 claves de ``Object.prototype``
+  (``constructor``, ``toString``…). Su valor se representa por su ``String()``, que es
+  lo único que el original llega a usar (``0 + función`` → ``"0function Object() …"``).
+- ``for…in`` y ``JSON.stringify`` recorren primero las claves de índice entero
+  (``"0"``, ``"34"``), de menor a mayor, y después las demás en orden de inserción.
+- ``lista.sort((x, y) => x - y)`` con ``NaN``: el comparador da ``NaN`` y V8 lo toma
+  como «no menor»; el resultado depende de su algoritmo.
+"""
+
+from __future__ import annotations
+
+import math
+import numbers
+import re
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from motor.formato import cortar_js, largo_js, texto_js
+
+_NATIVA = "function {}() {{ [native code] }}"
+
+# String() de cada propiedad de Object.prototype (V8: Node y Apps Script).
+PROTOTIPO: Mapping[str, str] = {
+    "constructor": _NATIVA.format("Object"),
+    "__defineGetter__": _NATIVA.format("__defineGetter__"),
+    "__defineSetter__": _NATIVA.format("__defineSetter__"),
+    "hasOwnProperty": _NATIVA.format("hasOwnProperty"),
+    "__lookupGetter__": _NATIVA.format("__lookupGetter__"),
+    "__lookupSetter__": _NATIVA.format("__lookupSetter__"),
+    "isPrototypeOf": _NATIVA.format("isPrototypeOf"),
+    "propertyIsEnumerable": _NATIVA.format("propertyIsEnumerable"),
+    "toString": _NATIVA.format("toString"),
+    "valueOf": _NATIVA.format("valueOf"),
+    "__proto__": "[object Object]",
+    "toLocaleString": _NATIVA.format("toLocaleString"),
+}
+
+_INDICE = re.compile(r"0|[1-9][0-9]*")
+_MAX_INDICE = 2**32 - 1
+
+
+def clave_js(k: object) -> str:
+    """Clave de propiedad de JS (``ToPropertyKey``): siempre texto, como en JS.
+
+    ``5`` y ``"5"`` son la misma clave (revisión de la Sesión 5, H1); un ``int`` como
+    clave haría de ellas dos claves distintas en Python.
+    """
+    return texto_js(k)
+
+
+def _indice(k: object) -> int | None:
+    """Valor numérico si ``k`` es una clave de índice entero de JS; si no, ``None``.
+
+    Se mira la clave de JS (``clave_js``): ``5.0`` y ``-0.0`` son ``"5"`` y ``"0"``
+    (tercera revisión de la Sesión 5, H9).
+    """
+    if isinstance(k, int) and not isinstance(k, bool):
+        return k if 0 <= k < _MAX_INDICE else None
+    s = k if isinstance(k, str) else clave_js(k)
+    if _INDICE.fullmatch(s):
+        n = int(s)
+        return n if n < _MAX_INDICE else None
+    return None
+
+
+def ordenar_claves(d: Mapping[Any, Any]) -> dict[Any, Any]:
+    """Dict nuevo con las claves en el orden de ``for…in`` de JS.
+
+    Conserva las claves de ``d`` tal cual (``int`` o texto); solo cambia el orden.
+    """
+    indices = sorted(((n, k) for k in d if (n := _indice(k)) is not None), key=lambda par: par[0])
+    resto = [k for k in d if _indice(k) is None]
+    return {k: d[k] for k in [k for _, k in indices] + resto}
+
+
+def pares_for_in(x: object) -> list[tuple[str, Any]]:
+    """``for (var k in x)`` con su valor ``x[k]``, para un valor que llega de la configuración.
+
+    Un dict, en el orden de JS; una lista, sus índices (``"0"``, ``"1"``…); un texto,
+    los de sus unidades UTF-16; otra cosa (número, bool, ``None``), nada. Segunda
+    revisión de la Sesión 5 (H5): antes se suponía que siempre era un dict.
+    """
+    if isinstance(x, Mapping):
+        return [(clave_js(k), v) for k, v in ordenar_claves(x).items()]
+    if isinstance(x, (list, tuple)):
+        return [(str(i), v) for i, v in enumerate(x)]
+    if isinstance(x, str):
+        return [(str(i), cortar_js(x, i, i + 1)) for i in range(largo_js(x))]
+    return []
+
+
+def en_objeto(k: object, d: Mapping[Any, Any]) -> bool:
+    """``k in obj`` para un objeto plano de JS."""
+    return k in d or k in PROTOTIPO
+
+
+def leer(d: Mapping[Any, Any], k: object) -> Any:
+    """``obj[k]``: el valor propio; el ``String()`` del prototipo; o ``None`` (undefined)."""
+    if k in d:
+        return d[k]
+    return PROTOTIPO.get(k) if isinstance(k, str) else None
+
+
+def verdadero(x: object) -> bool:
+    """Veracidad de JS: ``None``, ``False``, 0, ``NaN`` y ``""`` son falsos; listas y dicts vacíos, no."""
+    if x is None or isinstance(x, bool):
+        return bool(x)
+    if isinstance(x, numbers.Real):
+        return not (x == 0 or math.isnan(x))
+    if isinstance(x, str):
+        return x != ""
+    return True
+
+
+def ordenar_numeros(valores: Iterable[float]) -> list[float]:
+    """``lista.sort((x, y) => x - y)`` de V8, también con ``NaN``.
+
+    Sin ``NaN`` basta ``sorted``. Con ``NaN`` el resultado depende del algoritmo de
+    V8, que se reproduce (comprobado en Node 26 registrando las comparaciones; ver
+    tests/test_objeto_js.py). El comparador da ``NaN``, que nunca es «menor que 0»:
+    - hasta 7 elementos, inserción binaria desde el segundo;
+    - de 8 a 63, TimSort: una corrida inicial (si baja, se invierte; una bajante se
+      corta también en un NaN) y luego inserción
+      binaria del resto.
+    Con 64 o más y ``NaN`` lanza ``NotImplementedError``: un paralelo tiene a lo sumo
+    35 bloques más 60 claves raras, y nunca se ha visto.
+    """
+    a = list(valores)
+    if not any(isinstance(x, float) and math.isnan(x) for x in a):
+        return sorted(a)
+    n = len(a)
+    if n >= 64:
+        raise NotImplementedError("sort de V8 con NaN y 64 o más elementos")
+    corrida = 1
+    if n >= 8:
+        # CountAndMakeRun: order = actual - anterior. Baja si order < 0. La corrida
+        # bajante se corta si no order < 0 (NaN corta); la subiente, si order < 0
+        # (NaN no corta).
+        corrida = 2
+        descendente = a[1] - a[0] < 0
+        anterior = a[1]
+        for actual in a[2:]:
+            order = actual - anterior
+            if (not order < 0) if descendente else (order < 0):
+                break
+            anterior = actual
+            corrida += 1
+        if descendente:
+            a[:corrida] = a[:corrida][::-1]
+    # BinaryInsertionSort desde el final de la corrida.
+    for inicio in range(corrida, n):
+        pivote = a[inicio]
+        izq, der = 0, inicio
+        while izq < der:
+            medio = izq + ((der - izq) >> 1)
+            if pivote - a[medio] < 0:
+                der = medio
+            else:
+                izq = medio + 1
+        a[izq + 1 : inicio + 1] = a[izq:inicio]
+        a[izq] = pivote
+    return a

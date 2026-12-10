@@ -14,6 +14,91 @@ Formato:
 
 ---
 
+## 2026-12-10 · equipo · sesion-5-catalogo-grilla (tercera revisión)
+- Hecho: revisión independiente de `git diff 58b7c26..2de7a42` y de lo que ninguna revisión cubrió, contra `PF_Todo.gs` en Node 26.15.0 (V8 14.6.202.34) y Python 3.12.10, en Windows. Primero la lista de hallazgos con evidencia; después, las correcciones:
+  - H8 [decisión del equipo, PROP]: `ordenar_numeros` con `NaN` depende de V8. En Linux con Node 22.23 fallaba `test_ordenar_numeros_igual_a_v8` (2 de 410 listas: `[1, 8, NaN, 1]` y `[NaN, 1, 6, NaN, 4, 1, NaN]`). Aquí no hay Node 22: se reprodujo con una simulación del TimSort de V8 12 (corrida inicial también con menos de 8 elementos), que da exactamente lo de Node 22. Decisión (a + b + c, SPEC «Diferencias JS/Python»): se fija V8 14.6; la prueba en vivo compara solo 405 listas sin `NaN`; 11 casos con `NaN` quedan escritos en la prueba; y se comprobó que en el catálogo la lista siempre llega como ids ascendentes seguidos de los `NaN`, forma en que Node 22, Node 26 y Python dan lo mismo (200 listas). Dato agregado a la pregunta 2 del SPEC. La prueba que fallaba en Node 22 ya no existe; las nuevas no dependen de la versión.
+  - H9 [corregido]: `ordenar_claves` (y `pares_for_in`) no veía `5.0` ni `-0.0` como claves de índice: `{"b": 1, 5.0: 2, -0.0: 3}` → `["b", "5", "0"]`, Node `["0", "5", "b"]`; con `5` y `"5"` juntos, `TypeError`. Solo alcanzable desde Python (el JSON trae texto). Prueba: `test_orden_de_claves_float_como_node` (fallaba antes).
+  - H10 [corregido]: `cambiar_ocupacion({5: 1, "x": 2}, [5, "x"], 1)` lanzaba `TypeError` (Node: `{"5": 2, "x": 3}`) y `({5: 1}, ["6"], 1)` dejaba `{5: 1, "6": 1}`, con lo que una consulta por `"5"` fallaba sin aviso. Ahora pasa las claves a texto y lanza `ValueError` si chocan. Pruebas: 2 en `test_catalogo_ocupacion.py` (fallaban antes).
+  - H11 [documentación]: contrato para la Sesión 6. `Ocupacion` pasa a `dict[str, Any]` con comentario, `ocupacion_desde_fotografia` dice qué es una fotografía y los campos de `Catalogo` dicen qué guardan. Todas las funciones exportadas de `motor.catalogo` y `motor.azar` tienen «Origen:» (los ayudantes de `objeto_js` no son portes). Convención de claves con ejemplo en `backend/CLAUDE.md`, y sus fronteras en el SPEC: hoy solo `c in replicas` (int con int); quedan tres por portar (l. 1364, 4214, 5253) donde la clave puede llegar como texto desde la API.
+  - Bien, sin cambios: `pares_for_in` igual a `for…in` de Node en 15 casos (huecos y propiedades extra en arreglos no se pueden representar en JSON ni en Python). Revertir H4 hace fallar solo las 2 pruebas de `test_apoyo.py`: ninguna otra pasaba por el cambio de comparador, y el `AssertionError` no salta en ninguna prueba con datos legítimos. Revertir H5 hace fallar 7. H7: ningún nombre ni capacidad de las grillas de l. 5963-5965 y 6465-6467 en la rama ni en los mensajes de commit (solo números de línea); `docs/HANDOFF.md`, anterior a la rama, usa «IBC 2-1» y «capac: 80» como ejemplo de formato. Las 3 preguntas del SPEC se pueden responder sin abrir el código.
+  - Anotado, sin cambios: el aviso de Starlette 1.10 es solo un aviso hoy (usa `httpx` si no hay `httpx2`), pero una versión que quite ese respaldo haría fallar al importar `TestClient`, y `pyproject.toml` no tiene techo de versiones (`fastapi>=0.110`). Opciones para el equipo: agregar `httpx2` a `dev` o fijar `starlette<2`. `test_prototipo_igual_a_node` compara el orden de las propiedades de `Object.prototype`, que es de V8 (estable desde hace años).
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: 280 pruebas pasan, ninguna omitida (265 − 1 prueba de `sort` reemplazada + 1 sin `NaN` + 11 con `NaN` fijados + 1 de forma del catálogo + 1 de H9 + 2 de H10), con Node 26.15.0.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `GET /salud` responde 200.
+  - `git diff --stat 0a8dfe4..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío. Módulos del motor de menos de 400 líneas (el mayor, `objeto_js.py`, 167).
+  - No se pudo correr en Linux ni macOS ni con Python 3.13: esta máquina no tiene WSL, Docker ni otra versión de Python, y el repositorio no tiene CI.
+- Sigue: CI en Linux con Python 3.12/3.13 y Node 22/26; decidir lo de `httpx2`; llevar las 3 preguntas del SPEC al equipo e Ignacio; PR hacia main cuando el equipo lo pida. Después, Sesión 6 (métricas).
+- Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
+
+## 2026-12-10 · equipo · sesion-5-catalogo-grilla (segunda revisión)
+- Hecho: revisión independiente de `git diff 0a8dfe4..58b7c26`, contra `PF_Todo.gs` en Node 26.15.0 (V8 14.6.202.34), sin dar por bueno el SPEC ni la primera revisión. Primero la lista de hallazgos con evidencia; después, las correcciones, cada una con una prueba que antes fallaba:
+  - H4 [corregido]: `tests/apoyo.py › json_js` escribía las claves con `str()` de Python (`{True: 1}` → `{"True": 1}`, `{5.0: 1}` → `{"5.0": 1}`; Node da `"true"` y `"5"`) y fundía sin avisar dos claves que en JS son una (`{5: 1, "5": 2}` → `{"5": 2}`), lo que podía ocultar errores como H1. Ahora usa `texto_js` y lanza `AssertionError` si chocan. Prueba: `tests/test_apoyo.py` (2 de 3 fallaban antes).
+  - H5 [corregido]: `columnas_replica` (y `construir_catalogo`) lanzaba `TypeError` si `salasReplica` no era un objeto. Node: `["1", "0"]` y `"10"` → `{replica: {3: 8, 8: 3}, real: {3: 8, 8: 3}}` (recorre índices); `5`, `true`, `["S2", "S1"]` → vacío. Nuevo `objeto_js.pares_for_in`. Prueba: 11 casos en `test_catalogo_salas.py` (7 fallaban antes).
+  - H6 [documentación]: la convención «claves siempre texto, salvo ids de bloque y columnas» no estaba escrita como regla para quien porte después; tampoco la versión de V8, el alcance exacto del `NotImplementedError` de `__proto__` ni el objeto con `length` en los filtros. Las preguntas 1–3 del SPEC usaban términos del código (`str`, `None`, `salasReplica`): reescritas para Ignacio. SPEC y `backend/CLAUDE.md` actualizados.
+  - H7 [corregido]: resto de H3. Tests y fixtures ya estaban limpios, pero el SPEC y el docstring de `salas` citaban las capacidades de la grilla de l. 5963, y el SPEC y la entrada anterior de PROGRESO, sus dos nombres. Ahora son inventados o no se nombran. La grilla inventada se sigue comparando con Node.
+  - Ajeno a esta rama (desde fbdd7ad): el resumen del INVENTARIO no contaba las 2 filas «revisar (marcas en la hoja → capa visual)», así que sus filas sumaban 535 y no 537. Se agregó la fila.
+  - Bien, sin cambios: H1 en todos sus usos (escritura y lectura con la misma forma de clave en catálogo, filtros, ocupación y réplicas; `ids_bloques` y `columnas_replica` devuelven `int` de verdad y se consultan con `int`); escenario B con 3 mapas de réplicas (entradas `replica` true y false) y ocupación con `5`, `"5"`, `"05"`, `5.0`, `-1`, `4294967295`, `"1e3"`, `0`, `-0`, `constructor` y `__proto__`: JSON igual a Node, orden incluido, y todas las claves de texto. H2 con emoji, sustituto suelto, tupla, `None`, `0`, `""`, `True` y lista mixta: igual (el dict con `length` ya estaba documentado). `ordenar_numeros`: 9 894 listas de largo 0 a 63 con `NaN` en cada posición y 6 listas sin `NaN` de 64 a 1000, sin diferencias; con `NaN` y 64 o más lanza, documentado. `PROTOTIPO` = las 12 claves de `Object.prototype` (Node y el vm) y su `String()`. `ESPACIO_JS` = `/\s/` en todo U+0000…U+10FFFF (25 caracteres) e igual a `trim()`; `cortar_js` = `slice` en 936 casos (negativos, fuera de rango, mitad de un par). `__proto__`: lanza solo con el paralelo que pasa los filtros; en los otros 7 caminos, igual a Node y sin contaminar. `azar.py`: `mulberry32` sin cambios (solo se agregó `barajar`). `legacy_js` falla (no se omite) con error de Node o salida vacía.
+  - Mutaciones: revertir H1 hace fallar 5 pruebas; revertir H2, 3. Se dejaron como estaban.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: 265 pruebas pasan, ninguna omitida (251 + 3 de `test_apoyo.py` + 11 de `salasReplica`).
+  - Instalación limpia: clon nuevo de 58b7c26, venv nuevo con `pip install -e ".[dev]"` en Windows: 251 pasan. No se pudo probar en Linux ni macOS (esta máquina no tiene WSL); `conftest.py` usa `shutil.which("node")`, `pathlib` y UTF-8 explícito, sin rutas de Windows.
+  - Rendimiento: catálogo de una grilla inventada de 35 filas × 60 salas llenas (2 100 entradas): ~20 ms, igual a Node.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `GET /salud` responde 200.
+  - `git diff --stat 0a8dfe4..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+  - INVENTARIO: 25 con paridad y 256 pendientes del motor o la API, iguales a las filas; `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_` con destino por decidir en la Sesión 6.
+- Sigue: probar `pytest` en Linux o macOS (CI); llevar las 3 preguntas del SPEC al equipo e Ignacio; PR hacia main cuando el equipo lo pida. Después, Sesión 6 (métricas).
+- Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
+
+## 2026-12-10 · equipo · sesion-5-catalogo-grilla (revisión)
+- Hecho: segunda mirada sobre `git diff 0a8dfe4..980cd34`, comparando contra `PF_Todo.gs` y Node 26, no contra el SPEC. Tres hallazgos, los tres corregidos con una prueba que antes fallaba:
+  - H1: `objeto_js.clave_js` dejaba los `int` como `int`, así que `5` y `"5"` eran claves distintas. `asignaturasSemestre: [1234567]` excluía `1234567-01` (Node lo acepta) y la ocupación con `"5"` y `5` lanzaba `TypeError` (Node da `{"5": 2}`). Ahora la clave siempre es texto.
+  - H2: `ids_bloques` recorría las claves de un dict y lanzaba `TypeError` con un número o un bool; Node da `{}` en los tres casos. Ahora solo recorre una lista o un texto.
+  - H3: `test_catalogo_salas.py` copiaba dos nombres de sala de runTestsPF (l. 6465 y 6467), nombres de la grilla que el equipo decidió no copiar. Ahora son inventados (`ZZ 9-1`, `ORION`). No bloqueante: no hay datos de personas.
+  - Sin diferencias en el resto: alcance (16 funciones, sin `pfVentanaDeConteos_` ni `pfBloquesDesdeConteos_`), importaciones de la Sesión 4, motor sin E/S y módulos de menos de 400 líneas (`test_motor_puro.py` recorre `motor/catalogo/` con `rglob`), fixtures inventados, decisiones movidas iguales en SPEC, INVENTARIO y ARQUITECTURA. Unos 170 casos comparados en vivo con Node: claves del prototipo, regex con espacios Unicode y dígitos no ASCII, avisos letra por letra, `letra_columna`, `leer_replicas`, `barajar`, ocupación, constantes y el escenario B entero (8 claves, en orden).
+  - Todos los asertos de runTestsPF que tocan estas funciones están en pytest. Mutaciones a mano (orden de excluidas, orden de claves de una excluida, paso de 5, `>= 3` de `normalizar_dia`, `i + 1` de `barajar`, límite 35 de `sumar_bloques`, primera capacidad de `salas`): las 7 hacen fallar alguna prueba; se revirtieron.
+  - SPEC: sección «Revisión», claves siempre texto e `ids_bloques` sin lista en «Diferencias JS/Python». INVENTARIO: notas de pfIdsBloques_, pfConstruirCatalogo_ y pfOcupacionDesdeFotografia_. El HANDOFF no difiere del original en estas reglas.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest`: 251 pruebas pasan, ninguna omitida (247 + 4 casos nuevos).
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+  - `uvicorn app.main:app`: `GET /salud` responde 200.
+  - `legacy/`, `tools/paridad/esperados/`, `backend/app/` y `frontend/` sin cambios.
+  - Diferencia que queda, ya documentada: `ceros` lanza `ValueError` donde JS lanza `RangeError`.
+- Sigue: llevar las 3 preguntas abiertas del SPEC al equipo e Ignacio y abrir el PR de la rama. Después, Sesión 6 (métricas).
+- Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
+
+## 2026-12-10 · equipo · sesion-5-catalogo-grilla
+- Hecho:
+  - Entorno: esta máquina no tenía Python ni Node. Se instalaron Python 3.12.10 y Node 26.15.0 (winget) y se creó `backend/.venv`.
+  - `specs/catalogo-grilla/SPEC.md`: 16 funciones, constantes, R-CAT-01…04 y la configuración de §7.4 marcadas [OBS]/[PROP]. Paso 0 [PROP]: el motor recibe solo `str`, números, `bool` y `None`, y la importación convierte las fechas (falta decidir a qué texto). El código no cambia: `texto` sigue lanzando `TypeError`.
+  - `motor/catalogo.py` pasa a ser el subpaquete `motor/catalogo/` (`normalizacion`, `grilla`, `salas`, `construccion`, `ocupacion`). `from motor.catalogo import …` sigue funcionando.
+  - Nuevos: `motor/constantes.py` (PF_DIAS…PF_TOTAL_BLOQUES) y `motor/objeto_js.py` (claves del prototipo, orden de claves de JS, `sort` de V8 con `NaN`). En `formato.py`: `largo_js`, `cortar_js`, `ESPACIO_JS`, `colapsar_espacios_js`.
+  - Portadas: pfNormalizarDia_, pfLeerReplicas_, pfColumnasDeSala_, pfValidarColumnas_, pfLetraColumna_, pfIdsBloques_, pfConstruirCatalogo_, pfColumnasReplica_, pfSalas_, pfEsMarcaA3_, las 5 de ocupación y pfBarajar_.
+  - **Decisiones del equipo [PROP]:**
+    - `pfSalas_` y `pfEsMarcaA3_` pasan de `cambios.py` a `catalogo/salas.py`, porque el catálogo las necesita.
+    - `pfBarajar_` va a `azar.py` (pendiente desde la Sesión 3).
+    - El catálogo es un `TypedDict` con las mismas 8 claves camelCase que JS.
+    - Se movieron las filas del INVENTARIO y la tabla de ARQUITECTURA.
+  - Rarezas reproducidas, comprobadas en Node (SPEC, P-01):
+    - Una celda de bloque `constructor` da un id de texto y `NaN` en `bloquesPorParalelo`.
+    - `constructor-01` lanza `TypeError`, como el original.
+    - Las claves numéricas van primero en los objetos.
+    - El `sort` de V8 con `NaN` se dedujo registrando sus comparaciones.
+    - **No se reproduce** el paralelo `__proto__`, que en JS contamina `Object.prototype`: aquí lanza `NotImplementedError`.
+  - La grilla «salas como en la planilla» de runTestsPF (l. 5963) parece usar salas reales. No se copió: la prueba usa una equivalente inventada y se compara con Node.
+  - Apoyo: `tests/apoyo.py` (`pf_fixture`, `json_js` para comparar con orden). `legacy_js` pasa el programa a Node por la entrada estándar (límite de la línea de comandos de Windows). `fixtures/escenario-b/README.md`: «12 clases» → 13.
+  - INVENTARIO: 16 filas pasan a `con paridad (Sesión 5: …)`. Resumen: 256 pendientes del motor o la API, 25 con paridad. `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_` quedan con destino por decidir en la Sesión 6.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest`: 247 pruebas pasan, ninguna omitida (162 anteriores, 71 nuevas y 14 de `test_motor_puro.py` por los módulos nuevos).
+  - El catálogo del escenario B y 31 grillas límite dan el mismo JSON que Node, orden incluido.
+  - `barajar` da la misma permutación que `pfBarajar_` con 5 semillas y 7 largos.
+  - `ordenar_numeros` ordena igual que V8 en 405 listas con `NaN`.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `legacy/` y `tools/paridad/esperados/` sin cambios. Ningún G-xx cambia.
+  - No existe `docs/hoja-de-ruta.html` en el repositorio, así que no se actualizó. El plan de sesiones no cambió.
+- Sigue:
+  - Sesión 6: métricas en `motor/metricas.py`, con G-02 y G-08. Incluye `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_`, que dependen de `pfVentanaDia_`, `pfUmbralVentana_` y `pfPenalizarVentana_`; se decide ahí si van a `metricas.py` o al catálogo.
+  - Antes: una segunda mirada de esta sesión en una sesión nueva, y llevar 3 preguntas del SPEC al equipo e Ignacio (fechas en celdas, filas con bloque mal escrito y réplicas inexistentes). La cuarta (la grilla que parece real) quedó resuelta por el equipo: se usa la inventada.
+- Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
+
 ## 2026-12-09 · Samuel · sesion-4-catalogo-normalizacion (revisión)
 - Hecho: segunda mirada sobre el diff, el original y G-03. El código no cambia. Se corrigió el SPEC en tres puntos:
   - El `TypeError` con fechas es una diferencia con el original. `getValues()` entrega `Date`, y en la zona de Chile `String(fecha)` lleva `GMT-0300`, así que `pfNormalizarParalelo_` lo acepta como paralelo. Queda como decisión al portar la importación (V-01…V-03, B-22).
