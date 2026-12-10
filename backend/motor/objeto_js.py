@@ -20,7 +20,7 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from motor.formato import texto_js
+from motor.formato import cortar_js, largo_js, texto_js
 
 _NATIVA = "function {}() {{ [native code] }}"
 
@@ -68,6 +68,22 @@ def ordenar_claves(d: Mapping[Any, Any]) -> dict[Any, Any]:
     indices = sorted((n, k) for k in d if (n := _indice(k)) is not None)
     resto = [k for k in d if _indice(k) is None]
     return {k: d[k] for k in [k for _, k in indices] + resto}
+
+
+def pares_for_in(x: object) -> list[tuple[str, Any]]:
+    """``for (var k in x)`` con su valor ``x[k]``, para un valor que llega de la configuración.
+
+    Un dict, en el orden de JS; una lista, sus índices (``"0"``, ``"1"``…); un texto,
+    los de sus unidades UTF-16; otra cosa (número, bool, ``None``), nada. Segunda
+    revisión de la Sesión 5 (H5): antes se suponía que siempre era un dict.
+    """
+    if isinstance(x, Mapping):
+        return [(clave_js(k), v) for k, v in ordenar_claves(x).items()]
+    if isinstance(x, (list, tuple)):
+        return [(str(i), v) for i, v in enumerate(x)]
+    if isinstance(x, str):
+        return [(str(i), cortar_js(x, i, i + 1)) for i in range(largo_js(x))]
+    return []
 
 
 def en_objeto(k: object, d: Mapping[Any, Any]) -> bool:

@@ -14,7 +14,7 @@ from motor.catalogo.grilla import Grilla, celda, columnas_de_sala, fila_de
 from motor.catalogo.normalizacion import texto
 from motor.config import config_por_defecto
 from motor.formato import ESPACIO_JS, colapsar_espacios_js
-from motor.objeto_js import ordenar_claves
+from motor.objeto_js import ordenar_claves, pares_for_in
 
 # /^cap[a-z]*\.?\s*:?\s*(\d+)/i de JS: [a-z] con /i y \d son solo ASCII.
 _CAPACIDAD = re.compile(r"[cC][aA][pP][a-zA-Z]*\.?" + ESPACIO_JS + "*:?" + ESPACIO_JS + "*([0-9]+)")
@@ -40,7 +40,7 @@ def _numero(digitos: str) -> int | float:
 def salas(datos: Grilla, columnas: Sequence[int]) -> list[Sala]:
     """Nombre, capacidad y marcas de cada sala, leídos de la fila 1.
 
-    En las 5 celdas de la sala: la primera que dice ``capac: 80`` (``capc``, ``cap.``…)
+    En las 5 celdas de la sala: la primera que dice ``capac: 41`` (``capc``, ``cap.``…)
     da la capacidad; la primera otra, el nombre; las demás son marcas en mayúsculas
     (``GENESIS``). Sin nombre, se toma el primer texto de la columna Sala que no pida
     A3; si no hay, ``Sala k``.
@@ -110,9 +110,11 @@ def columnas_replica(datos: Grilla, config: Mapping[str, Any] | None = None) -> 
         por_nombre[_clave_sala(s["nombre"])] = s["columna"]
     replica: dict[int, int] = {}
     real: dict[int, int] = {}
-    for r in ordenar_claves(mapa):
+    # Si salasReplica no es un objeto, for…in recorre los índices de una lista o un
+    # texto, y nada en un número o un bool (segunda revisión de la Sesión 5, H5).
+    for r, valor in pares_for_in(mapa):
         cr = por_nombre.get(_clave_sala(r))
-        cl = por_nombre.get(_clave_sala(mapa[r]))
+        cl = por_nombre.get(_clave_sala(valor))
         if cr is None or cl is None:
             continue
         replica[cr] = cl

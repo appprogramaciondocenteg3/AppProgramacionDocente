@@ -31,6 +31,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | No migrar | 82 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
+| Revisar (marcas en la hoja → capa visual) | 2 |
 
 ## PF_Todo.gs › PF_Indice
 
@@ -64,7 +65,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfBusquedaLocal_` | PF_Todo.gs:519 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/catalogo/ o metricas.py (se decide en la Sesión 6: depende de pfVentanaDia_) | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/catalogo/ o metricas.py (se decide en la Sesión 6) | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/catalogo/salas.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6388 y 20 configuraciones, comparado en vivo con Node) |
+| `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/catalogo/salas.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6388 y 20 configuraciones, comparado en vivo con Node; segunda revisión: `salasReplica` que no es objeto) |
 | `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6262 y 11 listas, comparado en vivo con Node; revisión: objeto, número y bool sin largo) |
 | `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | — | §4.1–4.2, §5.1–5.2 | no migrar (plataforma Sheets) |
 

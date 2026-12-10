@@ -3,8 +3,10 @@
 - ``pf_fixture()`` es ``pfFixture_`` (PF_Todo.gs:5648). Sus datos son inventados:
   salas S1 y S2, profesores ANA, BETO y CARLA, siglas ICI1111…ICI4444.
 - ``json_js(x)`` da el texto de ``JSON.stringify`` para comparar con Node **con orden**:
-  ``NaN`` e infinitos → ``null``, claves enteras → texto. ``==`` entre dicts de Python
-  no mira el orden; estas pruebas sí deben mirarlo (R-CAT-03).
+  ``NaN`` e infinitos → ``null``; cada clave pasa a texto con ``String()`` de JS
+  (``5`` y ``5.0`` → ``"5"``, ``True`` → ``"true"``), y dos claves que en JS serían la
+  misma (``5`` y ``"5"``) lanzan ``AssertionError`` en vez de fundirse. ``==`` entre
+  dicts de Python no mira el orden; estas pruebas sí deben mirarlo (R-CAT-03).
 """
 
 from __future__ import annotations
@@ -13,6 +15,8 @@ import json
 import math
 from pathlib import Path
 from typing import Any
+
+from motor.formato import texto_js
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 
@@ -52,7 +56,13 @@ def _plano(x: Any) -> Any:
         if x.is_integer() and abs(x) < 1e21:  # JSON.stringify(8.0) es "8"
             return int(x)
     if isinstance(x, dict):
-        return {str(k): _plano(v) for k, v in x.items()}
+        plano: dict[str, Any] = {}
+        for k, v in x.items():
+            clave = texto_js(k)
+            # Segunda revisión de la Sesión 5 (H4): fundirlas ocultaría un dict mal formado.
+            assert clave not in plano, f"{k!r} y otra clave son la misma clave en JS: {clave!r}"
+            plano[clave] = _plano(v)
+        return plano
     if isinstance(x, (list, tuple)):
         return [_plano(v) for v in x]
     return x

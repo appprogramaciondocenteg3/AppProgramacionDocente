@@ -120,3 +120,18 @@ def test_columnas_replica_igual_a_node(legacy_js, mapa):
             js = legacy_js(f"m.pfColumnasReplica_({a_js(g)}, Object.assign(m.pfConfigPorDefecto(), {{salasReplica: {a_js(mapa)}}}))")
             py = columnas_replica(g, cfg(salasReplica=mapa))
         assert json_js(py) == json_js(js)
+
+
+# Segunda revisión de la Sesión 5 (H5): salasReplica viene de la configuración del
+# usuario. Si no es un objeto, ``for (var r in mapa)`` recorre los índices de una
+# lista o de un texto, y nada en un número o un bool; antes aquí lanzaba TypeError.
+MAPAS_NO_OBJETO = [["S2", "S1"], ["1", "0"], "10", "1", 5, True, 0, "", False, [], ["1", None]]
+
+
+@pytest.mark.parametrize("mapa", MAPAS_NO_OBJETO, ids=lambda m: repr(m))
+def test_columnas_replica_mapa_que_no_es_objeto(legacy_js, mapa):
+    g = pf_fixture()
+    g[0][3] = "0"  # salas llamadas como los índices, para que for…in encuentre algo
+    g[0][8] = "1"
+    js = legacy_js(f"m.pfColumnasReplica_({a_js(g)}, Object.assign(m.pfConfigPorDefecto(), {{salasReplica: {a_js(mapa)}}}))")
+    assert json_js(columnas_replica(g, cfg(salasReplica=mapa))) == json_js(js)
