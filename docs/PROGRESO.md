@@ -14,7 +14,7 @@ Formato:
 
 ---
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla (tercera revisión)
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla (tercera revisión)
 - Hecho: revisión independiente de `git diff 58b7c26..2de7a42` y de lo que ninguna revisión cubrió, contra `PF_Todo.gs` en Node 26.15.0 (V8 14.6.202.34) y Python 3.12.10, en Windows. Primero la lista de hallazgos con evidencia; después, las correcciones:
   - H8 [decisión del equipo, PROP]: `ordenar_numeros` con `NaN` depende de V8. En Linux con Node 22.23 fallaba `test_ordenar_numeros_igual_a_v8` (2 de 410 listas: `[1, 8, NaN, 1]` y `[NaN, 1, 6, NaN, 4, 1, NaN]`). Aquí no hay Node 22: se reprodujo con una simulación del TimSort de V8 12 (corrida inicial también con menos de 8 elementos), que da exactamente lo de Node 22. Decisión (a + b + c, SPEC «Diferencias JS/Python»): se fija V8 14.6; la prueba en vivo compara solo 405 listas sin `NaN`; 11 casos con `NaN` quedan escritos en la prueba; y se comprobó que en el catálogo la lista siempre llega como ids ascendentes seguidos de los `NaN`, forma en que Node 22, Node 26 y Python dan lo mismo (200 listas). Dato agregado a la pregunta 2 del SPEC. La prueba que fallaba en Node 22 ya no existe; las nuevas no dependen de la versión.
   - H9 [corregido]: `ordenar_claves` (y `pares_for_in`) no veía `5.0` ni `-0.0` como claves de índice: `{"b": 1, 5.0: 2, -0.0: 3}` → `["b", "5", "0"]`, Node `["0", "5", "b"]`; con `5` y `"5"` juntos, `TypeError`. Solo alcanzable desde Python (el JSON trae texto). Prueba: `test_orden_de_claves_float_como_node` (fallaba antes).
