@@ -30,7 +30,7 @@ Formato:
 - Sigue: CI en Linux con Python 3.12/3.13 y Node 22/26; decidir lo de `httpx2`; llevar las 3 preguntas del SPEC al equipo e Ignacio; PR hacia main cuando el equipo lo pida. Después, Sesión 6 (métricas).
 - Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla (segunda revisión)
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla (segunda revisión)
 - Hecho: revisión independiente de `git diff 0a8dfe4..58b7c26`, contra `PF_Todo.gs` en Node 26.15.0 (V8 14.6.202.34), sin dar por bueno el SPEC ni la primera revisión. Primero la lista de hallazgos con evidencia; después, las correcciones, cada una con una prueba que antes fallaba:
   - H4 [corregido]: `tests/apoyo.py › json_js` escribía las claves con `str()` de Python (`{True: 1}` → `{"True": 1}`, `{5.0: 1}` → `{"5.0": 1}`; Node da `"true"` y `"5"`) y fundía sin avisar dos claves que en JS son una (`{5: 1, "5": 2}` → `{"5": 2}`), lo que podía ocultar errores como H1. Ahora usa `texto_js` y lanza `AssertionError` si chocan. Prueba: `tests/test_apoyo.py` (2 de 3 fallaban antes).
   - H5 [corregido]: `columnas_replica` (y `construir_catalogo`) lanzaba `TypeError` si `salasReplica` no era un objeto. Node: `["1", "0"]` y `"10"` → `{replica: {3: 8, 8: 3}, real: {3: 8, 8: 3}}` (recorre índices); `5`, `true`, `["S2", "S1"]` → vacío. Nuevo `objeto_js.pares_for_in`. Prueba: 11 casos en `test_catalogo_salas.py` (7 fallaban antes).
@@ -49,7 +49,7 @@ Formato:
 - Sigue: probar `pytest` en Linux o macOS (CI); llevar las 3 preguntas del SPEC al equipo e Ignacio; PR hacia main cuando el equipo lo pida. Después, Sesión 6 (métricas).
 - Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla (revisión)
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla (revisión)
 - Hecho: segunda mirada sobre `git diff 0a8dfe4..980cd34`, comparando contra `PF_Todo.gs` y Node 26, no contra el SPEC. Tres hallazgos, los tres corregidos con una prueba que antes fallaba:
   - H1: `objeto_js.clave_js` dejaba los `int` como `int`, así que `5` y `"5"` eran claves distintas. `asignaturasSemestre: [1234567]` excluía `1234567-01` (Node lo acepta) y la ocupación con `"5"` y `5` lanzaba `TypeError` (Node da `{"5": 2}`). Ahora la clave siempre es texto.
   - H2: `ids_bloques` recorría las claves de un dict y lanzaba `TypeError` con un número o un bool; Node da `{}` en los tres casos. Ahora solo recorre una lista o un texto.
@@ -66,7 +66,7 @@ Formato:
 - Sigue: llevar las 3 preguntas abiertas del SPEC al equipo e Ignacio y abrir el PR de la rama. Después, Sesión 6 (métricas).
 - Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla
 - Hecho:
   - Entorno: esta máquina no tenía Python ni Node. Se instalaron Python 3.12.10 y Node 26.15.0 (winget) y se creó `backend/.venv`.
   - `specs/catalogo-grilla/SPEC.md`: 16 funciones, constantes, R-CAT-01…04 y la configuración de §7.4 marcadas [OBS]/[PROP]. Paso 0 [PROP]: el motor recibe solo `str`, números, `bool` y `None`, y la importación convierte las fechas (falta decidir a qué texto). El código no cambia: `texto` sigue lanzando `TypeError`.
