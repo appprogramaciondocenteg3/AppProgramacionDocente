@@ -44,7 +44,7 @@ Formato:
   - No existe `docs/hoja-de-ruta.html` en el repositorio, así que no se actualizó. El plan de sesiones no cambió.
 - Sigue:
   - Sesión 6: métricas en `motor/metricas.py`, con G-02 y G-08. Incluye `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_`, que dependen de `pfVentanaDia_`, `pfUmbralVentana_` y `pfPenalizarVentana_`; se decide ahí si van a `metricas.py` o al catálogo.
-  - Antes: una segunda mirada de esta sesión en una sesión nueva, y llevar las 4 preguntas del SPEC al equipo e Ignacio (fechas en celdas, filas con bloque mal escrito, réplicas inexistentes y la grilla que parece real).
+  - Antes: una segunda mirada de esta sesión en una sesión nueva, y llevar 3 preguntas del SPEC al equipo e Ignacio (fechas en celdas, filas con bloque mal escrito y réplicas inexistentes). La cuarta (la grilla que parece real) quedó resuelta por el equipo: se usa la inventada.
 - Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
 
 ## 2026-12-09 · Samuel · sesion-4-catalogo-normalizacion (revisión)

@@ -144,7 +144,7 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
 1. (Paso 0, equipo + Ignacio, con V-01/V-02 y B-22) ¿La importación convierte las fechas a texto, y a cuál? ¿O excluye la celda con aviso? Propuesta: el motor recibe solo `str`, números, `bool` y `None`.
 2. (Ignacio) Una celda de bloque mal escrita (`1 -2`, `1 a 2`) hace que **toda la fila** se ignore sin aviso (R-CAT-01). ¿Debe avisarse en la importación? (Lo mismo con un día `LU` en mayúsculas.)
 3. (Ignacio) Con `salasReplica`, si una de las salas no existe en la grilla, el par se ignora sin aviso. ¿Se avisa?
-4. (Equipo) La grilla de runTestsPF «salas como en la planilla» (l. 5963) usa nombres y capacidades que parecen de salas reales. No se copió: la prueba usa nombres inventados con la misma forma (`capc:`, marca, nombre ausente) y se compara en vivo con Node. ¿Está bien así?
+4. (Equipo) La grilla de runTestsPF «salas como en la planilla» (l. 5963) usa nombres y capacidades que parecen de salas reales. No se copió: la prueba usa nombres inventados con la misma forma (`capc:`, marca, nombre ausente) y se compara en vivo con Node. **Resuelta (2026-12-10, decisión del equipo):** se deja así, con la grilla inventada.
 
 ## Criterios de aceptación
 1. Dado `pfFixture_`, cuando se construye el catálogo con la configuración por defecto, entonces se cumplen los asertos de runTestsPF: `ICI4444-01` → `[34]`, 4 asignaturas, `ICI2222` con 2 paralelos, sin excluidas.
