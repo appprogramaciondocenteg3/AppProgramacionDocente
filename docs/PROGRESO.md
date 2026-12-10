@@ -20,7 +20,7 @@ Formato:
 - Sigue: llevar V-01 a V-03 y V-18 a V-20 a Ignacio. No se abrieron los XLSX subidos el 2026-12-10, porque el conector de Sheets solo lee hojas nativas.
 - Bloqueado: importación (V-01…V-03).
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla (tercera revisión)
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla (tercera revisión)
 - Hecho: revisión independiente de `git diff 58b7c26..2de7a42` y de lo que ninguna revisión cubrió, contra `PF_Todo.gs` en Node 26.15.0 (V8 14.6.202.34) y Python 3.12.10, en Windows. Primero la lista de hallazgos con evidencia; después, las correcciones:
   - H8 [decisión del equipo, PROP]: `ordenar_numeros` con `NaN` depende de V8. En Linux con Node 22.23 fallaba `test_ordenar_numeros_igual_a_v8` (2 de 410 listas: `[1, 8, NaN, 1]` y `[NaN, 1, 6, NaN, 4, 1, NaN]`). Aquí no hay Node 22: se reprodujo con una simulación del TimSort de V8 12 (corrida inicial también con menos de 8 elementos), que da exactamente lo de Node 22. Decisión (a + b + c, SPEC «Diferencias JS/Python»): se fija V8 14.6; la prueba en vivo compara solo 405 listas sin `NaN`; 11 casos con `NaN` quedan escritos en la prueba; y se comprobó que en el catálogo la lista siempre llega como ids ascendentes seguidos de los `NaN`, forma en que Node 22, Node 26 y Python dan lo mismo (200 listas). Dato agregado a la pregunta 2 del SPEC. La prueba que fallaba en Node 22 ya no existe; las nuevas no dependen de la versión.
   - H9 [corregido]: `ordenar_claves` (y `pares_for_in`) no veía `5.0` ni `-0.0` como claves de índice: `{"b": 1, 5.0: 2, -0.0: 3}` → `["b", "5", "0"]`, Node `["0", "5", "b"]`; con `5` y `"5"` juntos, `TypeError`. Solo alcanzable desde Python (el JSON trae texto). Prueba: `test_orden_de_claves_float_como_node` (fallaba antes).
@@ -36,7 +36,7 @@ Formato:
 - Sigue: CI en Linux con Python 3.12/3.13 y Node 22/26; decidir lo de `httpx2`; llevar las 3 preguntas del SPEC al equipo e Ignacio; PR hacia main cuando el equipo lo pida. Después, Sesión 6 (métricas).
 - Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla (segunda revisión)
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla (segunda revisión)
 - Hecho: revisión independiente de `git diff 0a8dfe4..58b7c26`, contra `PF_Todo.gs` en Node 26.15.0 (V8 14.6.202.34), sin dar por bueno el SPEC ni la primera revisión. Primero la lista de hallazgos con evidencia; después, las correcciones, cada una con una prueba que antes fallaba:
   - H4 [corregido]: `tests/apoyo.py › json_js` escribía las claves con `str()` de Python (`{True: 1}` → `{"True": 1}`, `{5.0: 1}` → `{"5.0": 1}`; Node da `"true"` y `"5"`) y fundía sin avisar dos claves que en JS son una (`{5: 1, "5": 2}` → `{"5": 2}`), lo que podía ocultar errores como H1. Ahora usa `texto_js` y lanza `AssertionError` si chocan. Prueba: `tests/test_apoyo.py` (2 de 3 fallaban antes).
   - H5 [corregido]: `columnas_replica` (y `construir_catalogo`) lanzaba `TypeError` si `salasReplica` no era un objeto. Node: `["1", "0"]` y `"10"` → `{replica: {3: 8, 8: 3}, real: {3: 8, 8: 3}}` (recorre índices); `5`, `true`, `["S2", "S1"]` → vacío. Nuevo `objeto_js.pares_for_in`. Prueba: 11 casos en `test_catalogo_salas.py` (7 fallaban antes).
@@ -55,7 +55,7 @@ Formato:
 - Sigue: probar `pytest` en Linux o macOS (CI); llevar las 3 preguntas del SPEC al equipo e Ignacio; PR hacia main cuando el equipo lo pida. Después, Sesión 6 (métricas).
 - Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla (revisión)
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla (revisión)
 - Hecho: segunda mirada sobre `git diff 0a8dfe4..980cd34`, comparando contra `PF_Todo.gs` y Node 26, no contra el SPEC. Tres hallazgos, los tres corregidos con una prueba que antes fallaba:
   - H1: `objeto_js.clave_js` dejaba los `int` como `int`, así que `5` y `"5"` eran claves distintas. `asignaturasSemestre: [1234567]` excluía `1234567-01` (Node lo acepta) y la ocupación con `"5"` y `5` lanzaba `TypeError` (Node da `{"5": 2}`). Ahora la clave siempre es texto.
   - H2: `ids_bloques` recorría las claves de un dict y lanzaba `TypeError` con un número o un bool; Node da `{}` en los tres casos. Ahora solo recorre una lista o un texto.
@@ -72,7 +72,7 @@ Formato:
 - Sigue: llevar las 3 preguntas abiertas del SPEC al equipo e Ignacio y abrir el PR de la rama. Después, Sesión 6 (métricas).
 - Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
 
-## 2026-12-10 · equipo · sesion-5-catalogo-grilla
+## 2026-12-10 · Sofía · sesion-5-catalogo-grilla
 - Hecho:
   - Entorno: esta máquina no tenía Python ni Node. Se instalaron Python 3.12.10 y Node 26.15.0 (winget) y se creó `backend/.venv`.
   - `specs/catalogo-grilla/SPEC.md`: 16 funciones, constantes, R-CAT-01…04 y la configuración de §7.4 marcadas [OBS]/[PROP]. Paso 0 [PROP]: el motor recibe solo `str`, números, `bool` y `None`, y la importación convierte las fechas (falta decidir a qué texto). El código no cambia: `texto` sigue lanzando `TypeError`.
