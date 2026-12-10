@@ -1,0 +1,226 @@
+# SPEC — fotografia: asignación de alumnos a paralelos, codificación PF1 y estimación por fila
+
+## Encargo
+- Funcionalidad y responsable: la fotografía del semestre (`backend/motor/fotografia/`). Dice qué paralelo toma cada alumno simulado. Sesión 7, equipo con Claude Code.
+- Tarjeta del tablero: Sesión 7 — fotografía: asignación de alumnos a paralelos.
+- Usuario, situación concreta y decisión que necesita tomar: la coordinación quiere saber cuántos alumnos quedan con choques o ventanas con el horario propuesto y cuántos irían a cada paralelo. Para eso, el motor reparte a los alumnos de la predicción entre los paralelos del catálogo. Todo lo que se muestra después sale de esta fotografía: las métricas (Sesión 6), el resumen (Sesión 8), los movimientos (Sesiones 10 y 11) y la estimación por paralelo.
+- Estado: borrador del equipo. Reproduce el comportamiento observado y no cambia reglas. Propone el destino de 5 funciones que no son lógica pura. Las preguntas del final son para el equipo e Ignacio.
+- Fecha y resultado de la revisión: 2026-12-10, Sesión 7. El plan se aprobó en modo plan. Falta la revisión independiente.
+
+## Comportamiento actual y cambio solicitado
+Se conserva el comportamiento de `legacy/apps-script-2026-12-07/PF_Todo.gs`, rarezas incluidas.
+
+Ejemplo observado (escenario B, G-04: réplicas 1, semilla 12345, ventanaIdeal 4, con mejora local; datos inventados). El alumno 2 pide `AAA1001, BBB2002, CCC3003`:
+- los cursos se ordenan por cantidad de paralelos, de forma estable: `CCC3003` (1), `AAA1001` (2), `BBB2002` (2);
+- el backtracking elige `CCC3003-01`, `AAA1001-02` y `BBB2002-01`, sin choques;
+- la fotografía guarda los paralelos en ese orden.
+
+El texto PF1 empieza con `PF1;2;9;AAA1001-01,BBB2002-02,…`, y la fila de ese alumno es `020304`.
+
+Fuera de esta entrega:
+- el resumen y su texto o HTML (Sesión 8);
+- la vigencia y las huellas de la fotografía (Sesión 9);
+- los movimientos y la reubicación (Sesiones 10 y 11): `asignar_alumno` se porta aquí, pero su uso para reubicar se prueba allí;
+- la caché de la fotografía (`pfGuardarFotoCache_` y similares);
+- la normalización corregida de V-09, la importación, el frontend y el servidor.
+
+## Datos e interfaces
+Lógica pura, sin E/S. Las estructuras devueltas conservan las claves camelCase de JS y su orden, como el catálogo y las métricas. Las cifras están en **alumnos simulados**: la interfaz las divide por las réplicas (R).
+
+### Módulos [PROP]
+Es un subpaquete desde el inicio, como `catalogo/` y `metricas/`. Todo se importa desde `motor.fotografia`.
+
+| Módulo | Contenido |
+|---|---|
+| `fotografia/asignacion.py` | `cursos_por_alumno`, `construir_fotografia`, `asignar_alumno`, `backtrack`, `busqueda_local` |
+| `fotografia/codificacion.py` | `codificar_fotografia`, `decodificar_fotografia` (formato PF1) |
+| `fotografia/estimacion.py` | `estimaciones_por_fila` |
+
+`motor/catalogo/ocupacion.py` gana dos ayudantes públicos, sacados del código que ya tenía y sin cambiar su comportamiento:
+- `sumar_ocupacion`, que antes era `_sumar`: `ocupacion[p] = (ocupacion[p] || 0) + signo`;
+- `claves_texto`, que antes estaba dentro de `cambiar_ocupacion`: pasa a texto las claves de una ocupación que llega de fuera y lanza `ValueError` si dos chocan.
+
+### Entradas y salidas
+- `cursos_por_alumno(datos_matricula, catalogo, config)`: `datos_matricula` es la matriz de PREDICCION **ya armada**. La fila 0 es el encabezado y se salta. Cada fila da una lista de asignaturas del catálogo, sin repetir y en el orden de la celda. [OBS] La celda se lee por posición (`fila[1]`, asignaturas separadas por coma). Con V-02 [CONF Ignacio 2026-12-10], la importación lee el XLSX por encabezado y entrega al motor esta misma matriz: la asignatura en la columna 1. El motor no cambia.
+- `construir_fotografia(cursos, catalogo, config)` → `{"fotografia": [[paralelo, …], …], "ocupacion": {paralelo: alumnos}}`.
+  - Hay una lista por alumno, en el orden de las asignaturas ya ordenadas (no en el de la celda).
+  - La ocupación trae todos los paralelos del catálogo, en el orden de JS.
+- `asignar_alumno(crudos, curso_paralelos, bloques_por_paralelo, ocupacion, config, rnd)` → la lista de paralelos del alumno. Suma al alumno en `ocupacion`, en el sitio. Es la pieza que reutiliza la reubicación.
+- `backtrack(cursos, curso_paralelos, bloques_por_paralelo, ocupacion)` → `{"choques", "path"}`: lo que deja el original en `mejor`.
+- `busqueda_local(cursos, asignacion, conteos, ocupacion, curso_paralelos, bloques_por_paralelo, ventana_ideal, rnd)` modifica `asignacion`, `conteos` y `ocupacion` en el sitio.
+- `codificar_fotografia(fotografia)` → texto PF1 y `decodificar_fotografia(texto)` → fotografía, o `None` donde JS da `null`.
+- `estimaciones_por_fila(paralelos_en_hoja, ocupacion, replicas)` → `{"valores": [[n] o [""]], "conDato", "fuera"}`.
+
+### Formato PF1 [OBS]
+`PF1;<ancho>;<n alumnos>;<paralelos separados por coma>\n<fila>,<fila>,…`.
+- Cada fila es la concatenación de los índices de sus paralelos en base 36 (minúsculas), rellenados con ceros a `ancho` caracteres.
+- `ancho` es 2 si hay hasta 1 296 paralelos distintos (36²) y 3 si hay más.
+- Ejemplo (runTestsPF, l. 6048): `[["ICI1111-01","ICI2222-02"],[],["FIN100-14-06"]]` → `PF1;2;3;ICI1111-01,ICI2222-02,FIN100-14-06\n0001,,02`.
+
+## Funciones antiguas que cubre
+
+| Función | Origen | Destino | Estado |
+|---|---|---|---|
+| `pfCursosPorAlumno_` | PF_Todo.gs:357 | `fotografia/asignacion.py › cursos_por_alumno` | se porta |
+| `pfConstruirFotografia_` | PF_Todo.gs:381 | `fotografia/asignacion.py › construir_fotografia` | se porta |
+| `pfAsignarAlumno_` | PF_Todo.gs:402 | `fotografia/asignacion.py › asignar_alumno` | se porta |
+| `pfBacktrack_` | PF_Todo.gs:485 | `fotografia/asignacion.py › backtrack` | se porta |
+| `pfBusquedaLocal_` | PF_Todo.gs:519 | `fotografia/asignacion.py › busqueda_local` | se porta |
+| `pfCodificarFotografia_` | PF_Todo.gs:3522 | `fotografia/codificacion.py › codificar_fotografia` | se porta |
+| `pfDecodificarFotografia_` | PF_Todo.gs:3544 | `fotografia/codificacion.py › decodificar_fotografia` | se porta |
+| `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | `fotografia/estimacion.py › estimaciones_por_fila` | se porta |
+| `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | `backend/app/` (Sesión 13) | [PROP], ver abajo |
+| `pfFijarMejoraLocal_` | PF_Todo.gs:2603 | `backend/app/` (Sesión 13) | [PROP] |
+| `pfRegenerarFotografia` | PF_Todo.gs:3344 | no migrar (menú de Sheets) | [PROP] |
+| `pfTextoReplicas` | PF_Todo.gs:3450 | no migrar (panel; V-11) | [PROP] |
+| `pfCambiarReplicas` | PF_Todo.gs:3456 | no migrar (panel; V-11) | [PROP] |
+
+### Destino de las 5 funciones que no son lógica pura [PROP]
+- **`pfSugerenciaReplicas_` → `backend/app/` (Sesión 13).**
+  - Lee la hoja PREDICCION (cuántas filas tiene) y la meta de la fotografía guardada (las réplicas anteriores). Propone R (la anterior, o 20) y arma el texto «PREDICCION tiene N filas: con R réplicas son X alumnos por semestre».
+  - Con V-11 [CONF Ignacio 2026-12-10], R sale de la predicción y nadie lo propone ni lo escribe, así que la sugerencia y su texto dejan de tener uso.
+  - Su único cálculo, `filas / R` con `fmt`, ya está portado (`motor.formato.fmt`).
+  - La importación (Sesión 13) obtendrá R de la predicción y lo guardará con el escenario. Por eso no se porta por paridad.
+  - Esto se aparta de la nota de la fila («se sigue portando por paridad»): ver la pregunta 2.
+- **`pfFijarMejoraLocal_` → `backend/app/` (Sesión 13).** Guarda `usarBusquedaLocal` en la configuración y la relee. En la web, eso es la configuración del escenario en memoria (D3/V-14). La única lógica (no guardar si no es un bool o si no cambió) es una comparación, sin resultado que medir.
+- **`pfRegenerarFotografia` → no migrar (menú de Sheets).**
+  - Encadena preguntas de la interfaz (`ui.alert`), `pfFijarMejoraLocal_`, `pfRegenerarFotografia_` y el mensaje final.
+  - En la web lo reemplaza el endpoint «regenerar» (Sesión 13), que llama a `construir_fotografia` con la configuración del escenario.
+  - El texto del mensaje (réplicas, FO, choques por semestre) es del resumen (Sesión 8, `pfTextoModo_`).
+- **`pfTextoReplicas` y `pfCambiarReplicas` → no migrar (panel).** Muestran la ayuda de R y permiten cambiarlo sin regenerar. Con V-11 la interfaz no pide R ni lo cambia. `pfLeerReplicas_`, que valida R, ya está portada (`leer_replicas`), por si la importación la necesita.
+
+## Reglas y decisiones abiertas
+Todas son obligatorias por paridad. Estados: [OBS] comportamiento observado en el código · [PROP] propuesta del equipo · [CONF] decisión de Ignacio.
+
+### R-FOT-01 Determinista [OBS]
+Con la misma predicción, el mismo catálogo, la misma configuración y la misma semilla sale la misma fotografía.
+- Se usa **un solo** generador, `mulberry32(cfg.semilla)`, para todos los alumnos, en el orden de la predicción.
+- Solo lo consume `barajar`, dentro de la mejora local: `len(cursos) − 1` números por alumno con cursos. Con `usarBusquedaLocal` falso no se consume ninguno. Por eso, activar o desactivar la mejora local cambia el azar de los alumnos siguientes (HANDOFF §5.6.2).
+
+### R-FOT-02 Un paralelo por asignatura con paralelos [OBS]
+Cada alumno recibe un paralelo por cada asignatura que tiene paralelos en el catálogo; las demás se ignoran. Un alumno sin ninguna queda con `[]` (sin carga) y no consume números aleatorios. Algoritmo (§5.2, comprobado con G-04/G-05):
+1. Los cursos con `cursoParalelos[c]` no vacío se ordenan de forma **estable** por cantidad de paralelos («variable más restringida primero»).
+2. Backtracking: los paralelos de cada curso se ordenan de forma **estable** por `ocupacion[p] || 0` («valor menos cargado primero»). Los choques se cuentan bloque a bloque contra los ya ocupados, incluidos los del mismo paralelo. Se poda con `choques + nuevos >= mejor`. El mejor empieza en `Infinity`, así que la primera rama completa siempre gana. Solo la reemplaza una con **menos** choques.
+3. Se suma el alumno a la ocupación y se arman los conteos por bloque (35).
+4. Si `usarBusquedaLocal` es verdadero, se aplica la mejora local (R-FOT-03).
+5. Se devuelven los paralelos en el orden de los cursos ordenados.
+
+### R-FOT-03 La mejora local nunca agrega choques [OBS]
+- Recorre los cursos del alumno en un orden barajado y prueba los otros paralelos del curso, **en el orden del catálogo** (no por ocupación).
+- Descarta un candidato si alguno de sus bloques 0–34 ya tiene una clase (así nunca agrega choques).
+- Acepta el primero que baja **estrictamente** la ventana penalizada del alumno (`ventana_de_conteos`, `<`). Si no acepta ninguno, deshace los conteos.
+- Repite mientras haya alguna mejora. Puede desbalancear los paralelos (`PF_TEXTO_MEJORA_LOCAL`).
+- Comprobado: runTestsPF l. 6149-6150 sobre `pfFixture_`.
+
+### R-FOT-04 Réplicas [CONF Ignacio 2026-12-10] (V-11)
+- R se toma automáticamente de la predicción y la interfaz no lo pide.
+- La fotografía no depende de R: un alumno simulado es una fila de PREDICCION.
+- R solo divide lo que se muestra (`estimaciones_por_fila`, el resumen).
+- Antes [OBS]: R lo declaraba quien regeneraba (1–1000), sin validarlo contra PREDICCION.
+
+### Estimación por fila (R-GUA-04) [OBS] y su uso con V-22
+- `estimaciones_por_fila` da, por cada fila de la hoja de cursos, `[Math.round(ocupación / R)]`. Si el paralelo normalizado no está en la ocupación (como clave propia), da `[""]`.
+- `conDato` cuenta las filas con dato. `fuera` lista los paralelos con ocupación > 0 que no están en la hoja, ordenados con `sort()` de JS (por unidades UTF-16).
+- `replicas` falso (0, `None`, `""`) vale 1.
+- Ejemplo de runTestsPF, l. 6083: `ICD1341-1` con 580 alumnos simulados y R = 20 → 29.
+- **Cómo se usará (V-22 [CONF Ignacio 2026-12-10]).** La columna Est. deja de ser necesaria: la app calcula la estimación de cada paralelo con este mismo redondeo, `redondear_js(ocupacion[p] / R)`. Esa cifra la mostrarán el resumen (Sesión 8) y la vista de paralelos.
+- La forma «una fila por fila de CursosYProfes» solo sirve si se exporta esa hoja (exportación, Sesión 12, V-16). Por eso se porta completa y con paridad, pero el resumen no necesita llamarla.
+
+### Configuración usada (HANDOFF §7.4)
+| Clave | Por defecto | Estado | Efecto aquí |
+|---|---|---|---|
+| `semilla` | 12345 | [OBS] | Semilla del único `mulberry32`. Se lee como `semilla >>> 0`. Si falta, vale 0. |
+| `usarBusquedaLocal` | `true` | [OBS] | Se lee con la veracidad de JS (`0`, `""`, `NaN` y `None` la apagan). Si es verdadero, se aplican la mejora local y `barajar`. |
+| `ventanaIdeal` | 4 | [OBS] | Umbral de la ventana penalizada en la mejora local (`umbral_ventana`: `""`, 0 o un negativo valen 4). |
+| `corregirSiglasConGuion` | `false` | [OBS] | Parámetro `corregir` de `normalizar_curso` en `cursos_por_alumno`, con la veracidad de JS (B-01; V-09 pendiente). |
+
+Sin configuración (`None`), se usa `config_por_defecto()`. Una clave ausente es undefined en JS.
+
+### Diferencias JS/Python resueltas en la traducción [OBS] (comprobadas en Node)
+- **Máscaras de bloques.** El original usa dos enteros de 32 bits (`lo` para 0–31 y `hi` para 32–34) porque los operadores de bits de JS truncan a 32 (B-20). Aquí hay un solo `int` de Python. Una ranura reproduce lo que hace JS con cada bloque `b`:
+  - si `Number(b) < 0` o `≥ 35`, se salta;
+  - si es `NaN` (el filtro `b < 0 || b >= 35` no lo detiene, `b < 32` es falso y `NaN − 32` desplaza 0), cuenta como el **bloque 32**;
+  - si es decimal, se trunca (`1.5` es el 1, `33.7` es el 33);
+  - `null` y `-0` son el 0.
+  - Comprobado en Node: `NaN` frente a 32, `1.5` frente a 1 y `33.7` frente a 33 chocan. El `NaN` puede venir del catálogo (P-01, H8 de la Sesión 5).
+- **Recursión.** `pfBacktrack_` es recursivo; aquí hay una pila explícita con el mismo orden de visita y la misma poda contra el mejor de ese momento. No depende del límite de recursión de Python: se prueba con un alumno de 1 500 cursos.
+- **`path`.** El original copia el camino con `for…in` en cada nivel. Aquí se arma en la hoja, recorriendo las posiciones en orden: es el mismo diccionario, y un curso repetido queda con el último paralelo, como `np[curso] = idp`.
+- **Órdenes estables.** El `sort` de V8 es estable y `sorted` de Python también. Las claves son enteros (largo de la lista, ocupación), así que los empates conservan el orden del catálogo. Una ocupación de texto se convierte con `Number()`, como la resta de JS. Si da `NaN` (el orden dependería de V8), se lanza `NotImplementedError`; es inalcanzable con la ocupación del motor.
+- **Claves del prototipo.** `cursoParalelos[c] && cursoParalelos[c].length`: para un curso que es clave de `Object.prototype` y no es propia, JS encuentra una función.
+  - Las que tienen `length ≥ 1` (`constructor`, `hasOwnProperty`, `isPrototypeOf`, `propertyIsEnumerable`, `__defineGetter__`, `__defineSetter__`, `__lookupGetter__`, `__lookupSetter__`) pasan el filtro, y `pfBacktrack_` lanza `TypeError: cursoParalelos[curso].slice is not a function`. Aquí también se lanza `TypeError`.
+  - `toString`, `valueOf` y `toLocaleString` (largo 0) y `__proto__` (sin largo) se ignoran.
+  - Desde `cursos_por_alumno` es inalcanzable: `vistos[curso]` también hereda del prototipo, así que esos cursos nunca se agregan.
+  - Un paralelo del prototipo en `bloquesPorParalelo` o en la ocupación, si no es clave propia, lanza `NotImplementedError`. Es inalcanzable: el catálogo no pone esos paralelos en `cursoParalelos`.
+- **Claves de texto.** `asignacion`, `path` y las búsquedas en `cursoParalelos` usan `clave_js`. Una ocupación que llega de fuera con claves no de texto se convierte en el sitio (`claves_texto`, convención de la Sesión 5).
+- **`if (!idp) continue`** y `if (asignacion[c])`: veracidad de JS (un paralelo `""` no se asigna).
+- **Conteos con bloques raros** en la mejora local: `counts[b] > 0` solo mira un índice entero 0–34 escrito de forma canónica, igual que `sumar_bloques`. Un decimal o un `NaN` nunca choca ni suma; en JS crea una propiedad `NaN` que no se lee.
+- **PF1, `p in ids` con el prototipo.** Un paralelo `constructor` no entra en la lista: su código es `ids.constructor.toString(36)`, el texto de la función, que se pega entero en la fila. `__proto__` escribe `[object Object]`. Se reproduce con `objeto_js.PROTOTIPO`.
+- **PF1, `lista.join(",")`**: `None` se escribe como `""`, y un número como en JS.
+- **PF1 con más de 46 656 paralelos** (36³): el ancho sigue en 3 y el código 46 656 sale con 4 caracteres (`1000`). La decodificación lee de a 3 y devuelve **otra** fotografía, sin dar `null`. Se reproduce. Ver la pregunta 4.
+- **PF1 vacía**: `[]` → `"PF1;2;0;\n"`, que al decodificarla da `null`, porque `"".split(",")` tiene un elemento y no 0. `[[]]` va y vuelve bien.
+- **`decodificar_fotografia`**:
+  - `!texto` → `None`. Una lista o tupla → `None` (`slice` da un arreglo, nunca igual a `"PF1;"`). Otro valor que no es texto → `TypeError`, como `.slice is not a function`.
+  - `indexOf`, `slice` y `substr` cuentan unidades UTF-16. Sin `\n`, `salto` es −1 y se reproduce lo que hace JS.
+  - `Number(cab[i])` de JS: si falta, `NaN`.
+  - `parseInt(x, 36)` de JS: salta los espacios iniciales de `trim`, acepta un signo y toma el prefijo válido más largo. Sin ninguno da `NaN`, y `lista[NaN]` es undefined → `None`. `"-0"` es el índice 0. Python `int(x, 36)` lanzaría.
+  - Un `ancho` decimal se trunca en cada `substr`. Un `ancho` ≤ 0 o `NaN` da `None` en la primera fila no vacía.
+  - Un paralelo con `;` sobrevive, porque la cabecera vuelve a unir con `;`. Uno con `,` se parte en dos.
+- **`estimaciones_por_fila`**:
+  - `ocupacion.hasOwnProperty(id)` mira solo las claves propias; `usados[p]`, en cambio, hereda del prototipo, así que un paralelo `constructor` nunca entra en `fuera`.
+  - `ocupacion[p] > 0` sigue la comparación de JS (`"5"` > 0 es verdadero; `None` y `NaN`, no).
+  - `fuera.sort()` sin comparador ordena por unidades UTF-16 (`"10"` < `"Zeta"` < `"alfa"` < `"Ábaco"`). Aquí la clave es `s.encode("utf-16-be")`, no el orden de código de Python, que difiere con caracteres fuera del plano básico.
+  - `Math.round(x / R)` es `redondear_js(numero_js(x) / numero_js(R))`, con `NaN` y ±∞ como en JS.
+
+### Preguntas para el equipo e Ignacio
+1. (Ignacio y equipo, V-11 y Sesiones 13–14) R se toma «automáticamente de la predicción». ¿De qué dato sale al importar una PREDICCION ya hecha? Por ejemplo, el parámetro de réplicas de ParametrosPrediccion (`N_SIMULACIONES`, hoy 20) o una columna o celda del archivo importado. Hoy el código no lo puede deducir de las filas, porque un alumno simulado es una fila.
+2. (Equipo) La nota del 2026-12-10 dice que `pfSugerenciaReplicas_` «se sigue portando por paridad», pero esa función lee la hoja y la fotografía guardada para proponer un R que la interfaz ya no pide. Se propone no portarla (destino `backend/app/`, donde la importación fija R). ¿De acuerdo?
+3. (Ignacio) Una celda de bloque rara (por ejemplo `Lu constructor`) deja un bloque `NaN` en el paralelo. El reparto lo cuenta como si fuera Vi 13-14 (bloque 32): puede evitar un paralelo de ese bloque por un choque que no existe. La mejora local y las ventanas lo ignoran. Hoy se reproduce. ¿La importación debería saltar esa fila con aviso, como las fechas (V-03)?
+4. (Equipo) El formato PF1 falla sin avisar con más de 46 656 paralelos distintos: decodifica otra fotografía. Es inalcanzable con el horario real (cientos de paralelos), pero si la versión web lo usa para la caché o la persistencia (D3/V-14), ¿se valida el tamaño o se usa otro formato?
+
+## Criterios de aceptación
+1. Dados el escenario B, réplicas 1, semilla 12345 y ventanaIdeal 4, con y sin mejora local, cuando se construye la fotografía en Python (catálogo, cursos por alumno y fotografía), entonces el texto PF1 y la fotografía son iguales con `==` a G-04 y G-05.
+2. G-08 de punta a punta: con esa fotografía de Python, las 5 cifras de `razones` son iguales con `==` y el estado es el de G-06/G-07.
+3. Los asertos de runTestsPF sobre estas funciones se cumplen: l. 5729-5739 (cursos, sin choques, con carga, misma semilla), 6049-6053 (PF1), 6083-6085 (estimación), 6111 (cursos con filtro) y 6147-6150 (sin mejora local).
+4. Caso límite: en grillas inventadas con varias semillas, con y sin mejora local, la fotografía y la ocupación (JSON con orden) son las de Node. Las grillas incluyen alumnos sin cursos, cursos sin paralelos, paralelos sin bloques, choques inevitables, empates de ocupación, bloques fuera de 0…34, decimales y `NaN`. La codificación va y vuelve igual que en Node, y los textos PF1 malformados dan lo mismo que en Node.
+5. `motor/` sigue sin E/S y cada módulo tiene menos de 400 líneas. Ningún G-xx ni ninguna prueba de las Sesiones 3 a 6 cambia, salvo la fotografía de `test_metricas_fo.py`.
+
+## Verificación de punta a punta
+- `cd backend && .venv/bin/python -m pytest -rs`: todo en verde, nada omitido. Las comparaciones en vivo necesitan `node`.
+- `node tools/paridad/run-tests-pf.js` sigue en 292 afirmaciones y 0 fallas.
+- G-08 ya es de punta a punta: grilla y predicción del escenario B → catálogo → cursos → fotografía → ocupación → estado → FO, todo en Python.
+
+## Entrega
+- 2026-12-10, Sesión 7: `cd backend && .venv/bin/python -m pytest -rs` dio **426 pruebas en verde**, ninguna omitida. Son las 322 anteriores más 104 nuevas:
+  - 53 en `tests/test_fotografia.py` y 42 en `tests/test_fotografia_pf1.py`;
+  - 1 en `test_metricas_fo.py`: la fotografía de `runtests_js` es la de Python;
+  - 8 de `test_motor_puro.py`, que revisa los 4 módulos nuevos.
+  - Python 3.13.18 y Node 22.23.5 (V8 12.4), en Linux. Se cumplen los criterios 1 a 5.
+- G-04 y G-05: el texto PF1 y la fotografía son iguales con `==`. G-08 es de punta a punta: las 5 cifras con `==`, y el estado de G-06/G-07 no cambia.
+- runTestsPF en pytest: l. 5729-5740, 6049-6053, 6083-6086, 6099-6111 y 6147-6150.
+- En vivo con Node (JSON con orden):
+  - 14 catálogos inventados × 4 semillas × con y sin mejora local × 2 ventanas ideales (224 fotografías), más un caso de empates de ocupación y choques inevitables. Los catálogos tienen 3 bloques `NaN`, 19 decimales, 9 fuera de 0…34, 2 de texto, 15 alumnos `None` y 5 cursos sin paralelos. En las 56 combinaciones de catálogo y semilla, la mejora local cambia la fotografía y hay choques.
+  - 11 casos de máscara de `pfBacktrack_`.
+  - Las 12 claves del prototipo en `pfAsignarAlumno_`.
+  - 1 500 cursos en `pfBacktrack_`.
+  - 3 matrices de matrícula (14 filas raras) × 5 valores de `corregirSiglasConGuion`.
+  - 13 fotografías de ida y vuelta, más una de 46 660 paralelos.
+  - 48 textos PF1 malformados y 8 entradas que no son texto.
+  - 15 casos de `pfEstimacionesPorFila_`.
+  - Ningún caso ordena con `NaN`, así que no dependen de la versión de V8 (H8).
+- Mutaciones a mano: 13 en total, todas detectadas y revertidas.
+  - Detectadas por una prueba que falla: poda `>`, sin ordenar por ocupación, `NaN` como bloque 0, decimal hacia arriba, deshacer los conteos siempre, sin barajar, cursos en orden inverso, paralelos en orden inverso, relleno de 3 a 2, `sort` por código de Python y `usados` sin prototipo.
+  - Con `<=` en la mejora local, el `while mejora` no termina: la prueba cuelga.
+  - Sin el signo de `parseInt`, ninguna prueba fallaba al principio. Se agregó el caso `"PF1;2;1;a,b\n-1"` y ahora falla.
+- Rendimiento, con una grilla inventada de 60 asignaturas, 1–4 paralelos cada una y 2 000 alumnos de 3 a 7 cursos (misma fotografía en los dos lenguajes):
+
+  | | Python 3.13 | Node 22 |
+  |---|---|---|
+  | Con mejora local | 0,96 s | 0,13 s |
+  | Sin mejora local | 0,18 s | 0,04 s |
+
+  - Es razonable para regenerar (menos de 1 s) y no se optimizó.
+  - Es unas 7 veces más lento que Node, y eso pesa en la verificación completa (R-MOV-06), que arma una fotografía por destino (35 destinos ≈ 35 s frente a ≈ 5 s). Queda anotado para D2/V-13.
+- `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+- `legacy/`, `tools/paridad/esperados/`, `backend/app/` y `frontend/` no cambian. De las pruebas anteriores solo cambia `test_metricas_fo.py`.
+- Diferencias pendientes con el código antiguo: los casos inalcanzables que lanzan `NotImplementedError` (paralelos del prototipo que no son claves propias y ocupación no numérica), descritos arriba.
+- Revisión: pendiente. Se sugiere una revisión independiente en una sesión nueva, que vea solo el diff, el original y el criterio de paridad.

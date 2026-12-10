@@ -19,17 +19,19 @@ from motor.catalogo.normalizacion import (
 from motor.catalogo.ocupacion import (
     cambiar_ocupacion,
     ceros,
+    claves_texto,
     ocupacion_completa,
     ocupacion_desde_fotografia,
     sumar_bloques,
+    sumar_ocupacion,
 )
 from motor.catalogo.salas import Sala, columnas_replica, es_marca_a3, salas
 
 __all__ = [
     "Catalogo", "Entrada", "Excluida", "Sala",
-    "cambiar_ocupacion", "ceros", "columnas_de_sala", "columnas_replica", "construir_catalogo",
+    "cambiar_ocupacion", "ceros", "claves_texto", "columnas_de_sala", "columnas_replica", "construir_catalogo",
     "curso_desde_paralelo", "es_externo", "es_marca_a3", "ids_bloques", "leer_replicas",
     "letra_columna", "normalizar_curso", "normalizar_dia", "normalizar_paralelo",
-    "ocupacion_completa", "ocupacion_desde_fotografia", "salas", "sumar_bloques", "texto",
+    "ocupacion_completa", "ocupacion_desde_fotografia", "salas", "sumar_bloques", "sumar_ocupacion", "texto",
     "validar_columnas",
 ]

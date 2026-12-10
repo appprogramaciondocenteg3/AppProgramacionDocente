@@ -14,6 +14,45 @@ Formato:
 
 ---
 
+## 2026-12-10 · equipo · sesion-7-fotografia
+- Hecho:
+  - `specs/fotografia/SPEC.md` con la plantilla. El plan se aprobó en modo plan. El SPEC incluye:
+    - las 8 funciones puras;
+    - R-FOT-01…03 [OBS] y R-FOT-04 [CONF Ignacio 2026-12-10];
+    - el algoritmo de §5.2 y la configuración de §7.4 (`semilla`, `usarBusquedaLocal`, `ventanaIdeal`, `corregirSiglasConGuion`);
+    - V-02: el motor recibe la matriz de matrícula ya armada;
+    - V-22: cómo se usa la estimación;
+    - las diferencias JS/Python comprobadas en Node y 4 preguntas.
+  - `motor/fotografia/`, un subpaquete con todo importable desde `motor.fotografia`:
+    - `asignacion.py`: `cursos_por_alumno`, `construir_fotografia`, `asignar_alumno`, `backtrack` (pila explícita; las máscaras lo/hi como un `int`, con `NaN` como bloque 32 y los decimales truncados) y `busqueda_local`;
+    - `codificacion.py`: PF1, con `parseInt(…, 36)` y `substr` de JS;
+    - `estimacion.py`: `estimaciones_por_fila`.
+    - Los módulos tienen entre 62 y 342 líneas.
+  - `catalogo/ocupacion.py` gana `sumar_ocupacion` (antes `_sumar`) y `claves_texto` (sacado de `cambiar_ocupacion`). El comportamiento no cambia.
+  - **Decisión [PROP] de las 5 funciones no puras** (SPEC, INVENTARIO y ARQUITECTURA):
+    - `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_` → `backend/app/` (Sesión 13). Con V-11, R sale de la predicción importada, y la mejora local es parte de la configuración del escenario.
+    - `pfRegenerarFotografia`, `pfTextoReplicas` y `pfCambiarReplicas` → no migrar (son el menú y el panel de Sheets).
+    - Se conservan las notas «Decisión 2026-12-10». La de `pfSugerenciaReplicas_` decía «se sigue portando por paridad»: queda como pregunta 2 para el equipo.
+  - `test_metricas_fo.py`: la fotografía de G-08 sale de Python. Se quitó la marca «Sesión 7» de la prueba y del SPEC de métricas.
+  - INVENTARIO: las 8 puras quedan «con paridad (Sesión 7: …)» y las 5 no puras, con su destino. Resumen: 230 pendientes del motor o la API, 48 con paridad y 85 «no migrar» (537 filas). También se actualizaron HOJA-DE-RUTA y `backend/CLAUDE.md`.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **426 pruebas pasan**, ninguna omitida (322 + 104 nuevas). Python 3.13.18 y Node 22.23.5 (V8 12.4), en Linux. Es la primera corrida completa en Linux y con Python 3.13; las 322 anteriores también pasan aquí.
+  - G-04 y G-05: el texto PF1 y la fotografía son iguales con `==`. G-08 es de punta a punta: las 5 cifras con `==`, y el estado de G-06/G-07 no cambia.
+  - Los asertos de runTestsPF l. 5729-5740, 6049-6053, 6083-6086, 6099-6111 y 6147-6150 pasan en pytest.
+  - En vivo con Node: 224 fotografías de catálogos inventados (bloques `NaN`, decimales, fuera de rango, de texto; alumnos `None`; cursos sin paralelos; choques), empates de ocupación, máscaras, claves del prototipo, 1 500 cursos, PF1 de ida y vuelta (hasta 46 660 paralelos), 48 textos malformados y la estimación. Detalle en el SPEC.
+  - 13 mutaciones a mano, todas detectadas y revertidas. Una (el signo de `parseInt`) solo después de agregar un caso.
+  - Rendimiento, con 2 000 alumnos y 60 asignaturas inventadas: Python 0,96 s y Node 0,13 s con mejora local; 0,18 s y 0,04 s sin ella. No se optimizó; queda anotado en D2/V-13 por la verificación completa.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `legacy/`, `tools/paridad/esperados/`, `backend/app/` y `frontend/` sin cambios. De las pruebas anteriores solo cambia `test_metricas_fo.py`.
+- Sigue:
+  - Revisión independiente de la rama en una sesión nueva.
+  - Llevar las 4 preguntas del SPEC fotografia: R desde la predicción y el bloque `NaN` para Ignacio; `pfSugerenciaReplicas_` y el límite de PF1 para el equipo.
+  - PR hacia main cuando el equipo lo pida.
+  - **Sesión 8 sugerida:** estado y resumen en `motor/resumen.py` (`pfArmarResumen_`, `pfFilasResumen_`, `pfTextoResumen_` sin HTML, `pfResumenDeContexto_`…), con G-06 y G-07 de punta a punta sobre la fotografía de Python.
+    - Se muestran choques y ventanas; la FO queda interna (V-12).
+    - La estimación por paralelo es `redondear_js(ocupación / R)` (V-22).
+    - El texto de cabecera de `pfRegenerarFotografia` (`pfTextoModo_`) va allí.
+- Bloqueado: nada nuevo. V-09 sigue con Ignacio; el alcance de E (V-12), con el equipo; y falta el dato de la predicción del que sale R (pregunta 1).
+
 ## 2026-12-10 · Sofía · sesion-6-metricas (revisión)
 - Hecho: revisión independiente de la Sesión 6 (`fde91a8..c02c5cd`) contra `PF_Todo.gs` ejecutado en Node. Detalle con entradas y salidas en `specs/metricas/SPEC.md › Revisión`.
   - **H1 [corregido]** `choques` con un bloque que es clave de `Object.prototype` (`"constructor"`, `"toString"`…): en JS `vistos[k]` ya es verdadero y cuenta un choque cada vez. `["constructor"]`: Node 1, Python 0. Inalcanzable desde el catálogo. Corregido con `en_objeto`; prueba en vivo nueva.

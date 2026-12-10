@@ -32,8 +32,12 @@ def _mas(x: Any, signo: Any) -> Any:
     return x + signo
 
 
-def _sumar(ocupacion: MutableMapping[Any, Any], paralelo: object, signo: Any) -> None:
-    """``ocupacion[p] = (ocupacion[p] || 0) + signo``."""
+def sumar_ocupacion(ocupacion: MutableMapping[Any, Any], paralelo: object, signo: Any) -> None:
+    """``ocupacion[p] = (ocupacion[p] || 0) + signo``, en el sitio y sin reordenar.
+
+    Las claves de ``ocupacion`` deben ser texto (``claves_texto``). Una clave nueva queda
+    al final: quien necesite el orden de JS llama a ``ordenar_claves`` al terminar.
+    """
     k = clave_js(paralelo)
     actual = leer(ocupacion, k)
     valor = _mas(actual if verdadero(actual) else 0, signo)
@@ -54,7 +58,7 @@ def ocupacion_desde_fotografia(fotografia: Iterable[Iterable[object] | None]) ->
     ocupacion: Ocupacion = {}
     for lista in fotografia:
         for p in lista or []:
-            _sumar(ocupacion, p, 1)
+            sumar_ocupacion(ocupacion, p, 1)
     return ordenar_claves(ocupacion)
 
 
@@ -84,20 +88,30 @@ def cambiar_ocupacion(ocupacion: MutableMapping[Any, Any], paralelos: Iterable[o
 
     Origen: PF_Todo.gs › pfCambiarOcupacion_
     """
-    if any(not isinstance(k, str) for k in ocupacion):
-        textos: dict[str, Any] = {}
-        for k, v in ocupacion.items():
-            clave = clave_js(k)
-            if clave in textos:
-                raise ValueError(f"{k!r} y otra clave son la misma clave en JS: {clave!r}")
-            textos[clave] = v
-        ocupacion.clear()
-        ocupacion.update(textos)
+    claves_texto(ocupacion)
     for p in paralelos:
-        _sumar(ocupacion, p, signo)
+        sumar_ocupacion(ocupacion, p, signo)
     ordenada = ordenar_claves(ocupacion)
     ocupacion.clear()
     ocupacion.update(ordenada)
+
+
+def claves_texto(ocupacion: MutableMapping[Any, Any]) -> None:
+    """Pasa a texto (``clave_js``), en el sitio, las claves de una ocupación que llega de fuera.
+
+    ``{5: 1}`` queda ``{"5": 1}``, sin cambiar el orden. Si dos claves son la misma en JS
+    (``5`` y ``"5"``), lanza ``ValueError`` (tercera revisión de la Sesión 5, H10).
+    """
+    if all(isinstance(k, str) for k in ocupacion):
+        return
+    textos: dict[str, Any] = {}
+    for k, v in ocupacion.items():
+        clave = clave_js(k)
+        if clave in textos:
+            raise ValueError(f"{k!r} y otra clave son la misma clave en JS: {clave!r}")
+        textos[clave] = v
+    ocupacion.clear()
+    ocupacion.update(textos)
 
 
 def ceros(n: int) -> list[int]:

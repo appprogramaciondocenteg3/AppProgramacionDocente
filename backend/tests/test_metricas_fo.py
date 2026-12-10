@@ -3,11 +3,10 @@
 pfDesbalanceAsignatura_ (l. 773), pfDesbalancePromedio_ (l. 798), pfRazones_ (l. 810) y
 ``Math.pow``. También los asertos de runTestsPF que necesitan una fotografía.
 
-**La fotografía viene de Node.** Hasta que la Sesión 7 porte ``pfConstruirFotografia_``,
-estas pruebas piden la fotografía al código antiguo (``legacy_js``, con las mismas
-llamadas que ``tools/paridad/generar-esperados.js``) y calculan en Python el catálogo,
-la ocupación, el estado y las razones. G-08 se completará de punta a punta (fotografía
-también en Python) en la Sesión 7.
+G-08 es de punta a punta: el catálogo, los cursos por alumno, la fotografía (Sesión 7),
+la ocupación, el estado y las razones salen de Python, con las mismas llamadas que
+``tools/paridad/generar-esperados.js``. Los asertos de runTestsPF que necesitan
+movimientos siguen pidiéndolos a Node (``runtests_js``) hasta las Sesiones 10 y 11.
 """
 
 from __future__ import annotations
@@ -20,6 +19,7 @@ from apoyo import FIXTURES, json_js, pf_fixture
 
 from motor.catalogo import construir_catalogo, ocupacion_completa
 from motor.config import config_por_defecto
+from motor.fotografia import construir_fotografia, cursos_por_alumno
 from motor.metricas import (
     desbalance_asignatura,
     desbalance_promedio,
@@ -60,20 +60,14 @@ def _config_b(busqueda_local):
 
 
 @pytest.fixture(scope="module")
-def fotos_b(legacy_js):
-    """Fotografías del escenario B (con y sin mejora local), generadas por el código antiguo."""
-    return legacy_js("""(function () {
-      var fs = require("fs"), leer = function (n) {
-        return JSON.parse(fs.readFileSync("fixtures/escenario-b/" + n, "utf8"));
-      };
-      var H = leer("horario.json"), P = leer("prediccion.json"), C = leer("config.json");
-      return [true, false].map(function (bl) {
-        var cfg = m.pfConfigPorDefecto();
-        cfg.semilla = C.semilla; cfg.ventanaIdeal = C.ventanaIdeal; cfg.usarBusquedaLocal = bl;
-        var cat = m.pfConstruirCatalogo_(H, cfg);
-        return m.pfConstruirFotografia_(m.pfCursosPorAlumno_(P, cat, cfg), cat, cfg).fotografia;
-      });
-    })()""")
+def fotos_b():
+    """Fotografías del escenario B (con y sin mejora local), generadas en Python."""
+    fotos = []
+    for busqueda_local in (True, False):
+        cfg = _config_b(busqueda_local)
+        cat = construir_catalogo(_leer("horario.json"), cfg)
+        fotos.append(construir_fotografia(cursos_por_alumno(_leer("prediccion.json"), cat, cfg), cat, cfg)["fotografia"])
+    return fotos
 
 
 @pytest.mark.parametrize("variante,i,g_foto,g_estado", [
@@ -99,7 +93,7 @@ def test_g08_fo_y_estado(esperado, fotos_b, variante, i, g_foto, g_estado):
 
 @pytest.fixture(scope="module")
 def runtests_js(legacy_js):
-    """Lo que runTestsPF arma con funciones aún no portadas: fotografías y movimientos.
+    """Lo que runTestsPF arma con funciones aún no portadas: movimientos (y su fotografía).
 
     Para cada caso devuelve la fotografía y los bloques que runTestsPF pasa a
     pfEstadoDesdeFotografia_, su resultado en Node y, si existe, el estado incremental.
@@ -149,6 +143,19 @@ def runtests_js(legacy_js):
       }
       return { casos: casos, destinos: destinos };
     })()""")
+
+
+def test_runtests_fotografia_de_node_igual_a_python(runtests_js):
+    """La fotografía que usa ``runtests_js`` (l. 5732 y 6147) es la que da Python."""
+    por_linea = {c["linea"]: c for c in runtests_js["casos"]}
+    cfg = config_por_defecto()
+    cat = construir_catalogo(pf_fixture(), cfg)
+    matricula = [["rut", "asignaturas"], [1, "ICI1111, ICI2222"], [2, "ICI1111, ICI3333"],
+                 [3, "ICI2222, ICI4444"], [4, "ICI1111, ICI2222, ICI3333, ICI4444"]]
+    cursos = cursos_por_alumno(matricula, cat, cfg)
+    assert construir_fotografia(cursos, cat, cfg)["fotografia"] == por_linea[5733]["foto"]
+    cfg_sin = dict(cfg, usarBusquedaLocal=False)
+    assert construir_fotografia(cursos, cat, cfg_sin)["fotografia"] == por_linea[6148]["foto"]
 
 
 def test_runtests_estado_de_la_fotografia(runtests_js):
