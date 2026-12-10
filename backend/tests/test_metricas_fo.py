@@ -173,8 +173,8 @@ def test_runtests_incremental_igual_a_recalculo(runtests_js):
         assert inc["totVentana"] == completo["totVentana"], c["linea"]
         assert json_js(inc["histVentanaCruda"]) == json_js(completo["histVentanaCruda"]), c["linea"]
         assert json_js(inc["histChoques"]) == json_js(completo["histChoques"]), c["linea"]
-    linea_5805 = next(c for c in runtests_js["casos"] if c["linea"] == 5832)
-    assert estado_desde_fotografia(linea_5805["foto"], linea_5805["bpp"], 4)["totChoques"] == 1  # l. 5833
+    linea_5832 = next(c for c in runtests_js["casos"] if c["linea"] == 5832)
+    assert estado_desde_fotografia(linea_5832["foto"], linea_5832["bpp"], 4)["totChoques"] == 1  # l. 5833
 
 
 def test_runtests_metricas_tras_mover(runtests_js):
@@ -235,6 +235,32 @@ def test_desbalance_igual_a_node(legacy_js):
     py = [[[[desbalance_asignatura(lista, o, cv) for _, cv in cvs] for lista in listas], desbalance_promedio(CATALOGO, o)]
           for _, o in OCUPACIONES]
     assert _canon(py) == _canon(json_js(js))
+
+
+def test_desbalance_total_mayor_que_2_53_igual_a_node(legacy_js):
+    # Revisión de la Sesión 6, H2: la suma de enteros de Python era exacta; en JS, un double.
+    o = {"a": 9007199254740993, "b": 9007199254740993, "c": 2**60 + 1}
+    js = legacy_js(f'[m.pfDesbalanceAsignatura_(["a", "b"], {json.dumps(o)}, 0.1),'
+                   f' m.pfDesbalanceAsignatura_(["a", "b", "c"], {json.dumps(o)}, 0.1)]')
+    py = [desbalance_asignatura(["a", "b"], o, 0.1), desbalance_asignatura(["a", "b", "c"], o, 0.1)]
+    # == numérico exacto contra los números de Node leídos como double (su texto corto
+    # vuelve al mismo double). _canon sobre los dos lados escondería la diferencia,
+    # porque también redondea el int exacto de Python. El orden de las claves, con _canon.
+    assert py == json.loads(json.dumps(js), parse_int=float)
+    assert _canon(py) == _canon(json_js(js))
+
+
+def test_razones_orden_de_las_sumas_igual_a_node(legacy_js):
+    # Revisión de la Sesión 6, H3: sumar σ e ideal en otro orden cambia el último bit.
+    # Ninguna prueba lo detectaba (G-08 y CATALOGO dan lo mismo en cualquier orden).
+    cat = {"asignaturas": ["A", "B", "C", "D"],
+           "cursoParalelos": {"A": ["a1", "a2"], "B": ["b1", "b2"], "C": ["c1", "c2"], "D": ["d1", "d2"]}}
+    o = {"a1": 0, "a2": 0.2, "b1": 0, "b2": 0.4, "c1": 0, "c2": 0.6, "d1": 0.7, "d2": 0}
+    e = {"totVentana": 3, "conCarga": 2, "totChoques": 0}
+    cfg = {"ventanaIdeal": 4, "cvIdeal": 0.1, "alfa": 1}
+    js = legacy_js(f"[m.pfRazones_({json.dumps(cat)}, {json.dumps(o)}, {json.dumps(e)}, {json.dumps(cfg)}),"
+                   f" m.pfDesbalancePromedio_({json.dumps(cat)}, {json.dumps(o)})]")
+    assert json_js([razones(cat, o, e, cfg), desbalance_promedio(cat, o)]) == json_js(js)
 
 
 def test_desbalance_sin_paralelos_ni_asignaturas():

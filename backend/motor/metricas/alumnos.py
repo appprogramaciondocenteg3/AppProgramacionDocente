@@ -12,7 +12,7 @@ from typing import Any
 from motor.formato import numero_js, redondear_js
 from motor.metricas.numeros import _dividir
 from motor.metricas.ventanas import ventana, ventana_cruda
-from motor.objeto_js import PROTOTIPO, clave_js, leer, ordenar_claves, ordenar_numeros, verdadero
+from motor.objeto_js import PROTOTIPO, clave_js, en_objeto, leer, ordenar_claves, ordenar_numeros, verdadero
 
 # Claves de Object.prototype cuyo valor no tiene largo (``__proto__``) o tiene largo 0:
 # en ``pfBloquesDeAlumno_`` no agregan nada. Las demás funciones tienen largo ≥ 1 y
@@ -50,7 +50,10 @@ def choques(bloques: Sequence[object]) -> int:
     """Choques de un alumno (R-MET-03): Σ por bloque de (clases en el bloque − 1).
 
     El bloque se compara como clave de JS: ``5``, ``5.0`` y ``"5"`` son el mismo, y
-    dos ``NaN`` también (clave ``"NaN"``).
+    dos ``NaN`` también (clave ``"NaN"``). Una clave de ``Object.prototype``
+    (``"constructor"``, ``"toString"``…) ya «está» en ``vistos``: cada aparición cuenta
+    como choque, también la primera (inalcanzable desde el catálogo, cuyos bloques son
+    números; revisión de la Sesión 6, H1).
 
     Origen: PF_Todo.gs › pfChoques_
     """
@@ -58,7 +61,7 @@ def choques(bloques: Sequence[object]) -> int:
     repetidos = 0
     for b in bloques:
         k = clave_js(b)
-        if k in vistos:
+        if en_objeto(k, vistos):
             repetidos += 1
         else:
             vistos.add(k)

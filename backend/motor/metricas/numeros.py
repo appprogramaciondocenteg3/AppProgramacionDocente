@@ -26,7 +26,12 @@ def _numero(x: object) -> float | int:
 
 
 def _cuadrado(x: float) -> float:
-    """``Math.pow(x, 2)``: V8 (fdlibm) devuelve ``x * x`` con exponente 2."""
+    """``Math.pow(x, 2)``: V8 (fdlibm) devuelve ``x * x`` con exponente 2.
+
+    En double, como JS: con un ``int`` de Python, ``x * x`` sería exacto y pasado 2⁵³
+    daría otra cifra (revisión de la Sesión 6, H2: ``penalizar_ventana(10**9, 1)``).
+    """
+    x = float(x)
     return x * x
 
 
@@ -61,7 +66,12 @@ def pow_js(x: float, y: float) -> float:
 
 
 def _max_js(a: float, b: float) -> float:
-    """``Math.max(a, b)``: con un NaN da NaN (``max`` de Python depende del orden)."""
+    """``Math.max(a, b)``: con un NaN da NaN (``max`` de Python depende del orden).
+
+    No distingue los ceros: ``_max_js(-0.0, 0.0)`` da ``-0.0`` y JS da ``+0``. Hoy
+    inalcanzable: los dos usos (``pfRazones_``) comparan con ``1e-6``. Quien lo use con
+    dos valores que puedan ser ceros debe tratar ese caso.
+    """
     if math.isnan(a) or math.isnan(b):
         return math.nan
     return a if a >= b else b

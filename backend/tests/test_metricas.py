@@ -160,6 +160,23 @@ def test_ventanas_con_nan_fijadas():
     assert choques([5, "5", -0.0, 0, 5.0]) == 3
 
 
+def test_choques_claves_del_prototipo_igual_a_node(legacy_js):
+    # Revisión de la Sesión 6, H1: ``vistos["constructor"]`` es la función heredada
+    # (verdadera), así que en JS cada aparición cuenta como choque, también la primera.
+    listas = [["constructor"], ["constructor", "constructor"], ["toString", 3, "__proto__", "hasOwnProperty"],
+              ["valueOf", "valueOf", 3, 3], [1, "1", 1.0, None, "null"]]
+    js = legacy_js(f"{json.dumps(listas)}.map(function (b) {{ return m.pfChoques_(b); }})")
+    assert [choques(b) for b in listas] == js
+
+
+def test_penalizar_entero_grande_como_double(legacy_js):
+    # Revisión de la Sesión 6, H2: (total − umbral)² con enteros de Python era exacto;
+    # en JS es un double. Inalcanzable desde ventana() (el umbral ya es float).
+    casos = [(10**9, 1), (134217729, 0), (2**60, 3)]
+    js = legacy_js(f"{json.dumps(casos)}.map(function (c) {{ return m.pfPenalizarVentana_(c[0], c[1]); }})")
+    assert [penalizar_ventana(t, u) for t, u in casos] == js
+
+
 def test_penalizar_igual_a_node(legacy_js):
     casos = [(0, 4), (4, 4), (5, 4), (7, 4), (6.5, 4), (-3, 4), (5, 2.5), (100, 1)]
     js = legacy_js(f"{json.dumps(casos)}.map(function (c) {{ return m.pfPenalizarVentana_(c[0], c[1]); }})")

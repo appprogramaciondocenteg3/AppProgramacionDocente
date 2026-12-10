@@ -14,6 +14,22 @@ Formato:
 
 ---
 
+## 2026-12-10 · Sofía · sesion-6-metricas (revisión)
+- Hecho: revisión independiente de la Sesión 6 (`fde91a8..c02c5cd`) contra `PF_Todo.gs` ejecutado en Node. Detalle con entradas y salidas en `specs/metricas/SPEC.md › Revisión`.
+  - **H1 [corregido]** `choques` con un bloque que es clave de `Object.prototype` (`"constructor"`, `"toString"`…): en JS `vistos[k]` ya es verdadero y cuenta un choque cada vez. `["constructor"]`: Node 1, Python 0. Inalcanzable desde el catálogo. Corregido con `en_objeto`; prueba en vivo nueva.
+  - **H2 [corregido]** Enteros de Python pasado 2⁵³: `penalizar_ventana(10**9, 1)` daba 999999998000000002 (JS …000) y el `total` del desbalance con dos ocupaciones de 2⁵³ + 1 daba 18014398509481986 (JS …984). Inalcanzable con datos reales. `_cuadrado` y la ocupación pasan a double; 2 pruebas nuevas con `==` exacto (`_canon` en los dos lados escondía la diferencia).
+  - **H3 [pruebas]** Invertir el orden de las sumas de σ en `razones` o en `desbalance_promedio` no hacía fallar nada. Prueba nueva con σ que cambian el último bit según el orden, comparada con Node.
+  - **H4 [documentación]** La decisión de `Math.pow` quedó anotada para la sesión de E (ARQUITECTURA, fila `fo.py`; INVENTARIO, `_ejecutarCorridaEvaluacion_`, que usa ALFA editable). La pregunta 1 del SPEC, reescrita para Ignacio con un ejemplo (0,375 frente a 3 000 000).
+  - Anotado sin cambio: `_max_js(-0.0, 0.0)` da `-0.0` (JS `+0`); sus dos usos comparan con `1e-6`. Nombre de variable `linea_5805` → `linea_5832` en `test_metricas_fo.py` (sin cambio de comportamiento).
+  - INVENTARIO: notas de la revisión en `pfChoques_`, `pfPenalizarVentana_` y `pfDesbalanceAsignatura_` (siguen con paridad); el resumen no cambia (40 con paridad, 241 + 168 pendientes, 537 filas).
+- Bien, sin cambios: alcance (las 13 de PF_Metricas + `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_`, nada de la fotografía ni del resumen); `test_motor_puro.py` recorre `motor/metricas/` (`rglob`); módulos de 44 a 159 líneas; `motor.metricas` exporta las 17 funciones del SPEC, sin importación circular (el catálogo no importa métricas); `backend/CLAUDE.md` coherente con el raíz; filas movidas iguales en SPEC, INVENTARIO y ARQUITECTURA; las 27 notas «Decisión 2026-12-10» siguen. Cada aserto de runTestsPF sobre estas funciones (l. 5711-5717, 5723, 5733-5735, 5763-5767, 5805, 5832-5833, 5942-5946, 5997-6002, 6020-6041, 6144, 6148-6150) está en pytest. G-08 usa las mismas llamadas que `generar-esperados.js` y compara con `==`; queda marcado para la Sesión 7. Los 5 000 casos al azar se comparan cifra por cifra. Las pruebas en vivo no dependen de la versión de V8 (los `NaN` en un `sort` están escritos; las demás ordenaciones son estables o sin empates; `pow` solo exacto con 1 y 2). V-12: el SPEC separa lo que se muestra (choques, ventanas, distribución) de lo interno (FO, `totVentana`).
+- Verificado:
+  - Casos límite Node = Python (JSON con orden) en ventanas, `pfVentanaDia_`, choques, estado, desbalance, razones y distribución: ver SPEC. `pow_js` = `Math.pow` bit a bit en 437 pares especiales; 40 000 pares al azar: 15 difieren, todos en 1 ulp (la sesión midió 20 con otra muestra); exponente 2: 0 de 20 000.
+  - Mutaciones: 3 de la sesión (almuerzo `< 3`, traslape 6, varianza muestral) y 3 nuevas (almuerzo `+2`, ocupación sin `|| 0`, orden de `sumaReal`): las 6 fallan; la del orden solo después de H3. Más 2 sobre las correcciones (orden de la suma de `desbalance_promedio`, ocupación otra vez `int`): fallan. Todas revertidas.
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: **322 pruebas pasan**, ninguna omitida (318 + 4 nuevas). Node 26.15.0, Python 3.12.10, Windows. `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `GET /salud` → 200. `git diff --stat fde91a8..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+- Sigue: PR hacia `main` cuando el equipo lo pida. Llevar las 2 preguntas del SPEC a Ignacio. `PR-sesion-5.md` sigue sin seguimiento en la raíz (no se tocó).
+- Bloqueado: nada nuevo (V-09 con Ignacio; el alcance de E, V-12, con el equipo).
+
 ## 2026-12-10 · Sofía · sesion-6-metricas
 - Hecho:
   - `specs/metricas/SPEC.md`: 15 funciones, R-MET-01…04 y 06 marcadas [OBS], qué cifras se muestran según V-12 (choques y ventanas con su distribución; la FO, `totVentana` y las razones quedan internas), configuración de §7.4, diferencias JS/Python y 2 preguntas para el equipo e Ignacio.

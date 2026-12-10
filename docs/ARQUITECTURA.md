@@ -30,7 +30,7 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | §4.9 |
 | `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | §4.11 |
 | `prediccion.py` | Predicción de inscripciones: genera PREDICCION (componente D) | `Prediccion.gs` | §2.2 (D), §12 |
-| `fo.py` | Evaluación de la FO (componente E) | `evaluar_fo.gs` | §4.3, §2.2 (E), V-12 |
+| `fo.py` | Evaluación de la FO (componente E). Si E entra al alcance con ALFA editable, decidir antes si se porta el `pow` de fdlibm (`Math.pow` de V8): `metricas.pow_js` usa la libm de Python y puede diferir 1 ulp con alfa distinto de 1 y 2 [PROP, Sesión 6; SPEC metricas] | `evaluar_fo.gs` | §4.3, §2.2 (E), V-12 |
 
 Además, la importación de backend/app/ incluye la carga de la aprobación por sigla y de los paralelos del semestre anterior (componente G, que antes estaba escrito en `test.gs`) y la copia de cursos a CursosYProfes (F). Desde el 2026-12-10 (A3) lee el XLSX de la planilla por encabezado y entrega un informe de validación. La normalización del motor reproduce B-01…B-03 por paridad; la corrección pedida en V-09 va en una sesión futura de «normalización corregida» (specs/catalogo-normalizacion).
 

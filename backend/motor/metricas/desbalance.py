@@ -11,16 +11,21 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.config import config_por_defecto
+from motor.formato import numero_js
 from motor.metricas.numeros import _cuadrado, _dividir, _max_js, _numero, pow_js
 from motor.objeto_js import clave_js, leer, verdadero
 
 def _inscritos(ocupacion: Mapping[str, Any], paralelo: object) -> Any:
-    """``ocupacion[p] || 0``. Un texto lanza ``TypeError`` (en JS concatenaría)."""
+    """``ocupacion[p] || 0`` como double de JS. Un texto lanza ``TypeError`` (en JS concatenaría).
+
+    Se pasa a ``float`` para que ``total`` se sume como en JS: con ``int`` de Python la
+    suma pasado 2⁵³ sería exacta y daría otra cifra (revisión de la Sesión 6, H2).
+    """
     v = leer(ocupacion, clave_js(paralelo))
     v = v if verdadero(v) else 0
     if isinstance(v, str):
         raise TypeError(f"ocupación de {paralelo!r} no es un número: {v!r}")
-    return v
+    return numero_js(v)
 
 
 def desbalance_asignatura(paralelos: Sequence[object], ocupacion: Mapping[str, Any],
