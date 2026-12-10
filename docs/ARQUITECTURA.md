@@ -21,7 +21,7 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | `objeto_js.py` | Semántica de objetos de JS que cambia resultados: claves del prototipo, orden de claves, `sort` de V8 con `NaN` (Sesión 5) | — | §5.6 |
 | `catalogo/` | Subpaquete desde la Sesión 5 (2026-12-10; antes `catalogo.py`, pasaba de 400 líneas): `normalizacion.py` (paralelos, cursos, días, réplicas), `grilla.py` (forma de la grilla, ids de bloque), `salas.py` (salas, A3, réplicas; `pfSalas_` y `pfEsMarcaA3_` venían de `cambios.py` porque las necesita el catálogo), `construccion.py` (`construir_catalogo`), `ocupacion.py` | PF_Indice, `pfSalas_`, `pfEsMarcaA3_` | §4.1 |
 | `fotografia.py` | Asignación de alumnos a paralelos, codificación PF1 | PF_Indice, PF_Io | §4.2, §5.1–5.2 |
-| `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | §4.3, §5.3 |
+| `metricas/` | Subpaquete desde la Sesión 6 (2026-12-10; en un archivo pasaba de 400 líneas): `numeros.py` (`Math.pow`, `Math.max` y `/` de JS), `ventanas.py` (ventanas desde bloques o conteos), `alumnos.py` (choques, métricas por alumno, estado, distribución), `desbalance.py` (desbalance y FO). `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_` vienen de PF_Indice [PROP, Sesión 6]: dependen de las ventanas y las usa la mejora local de la fotografía | PF_Metricas, `pfVentanaDeConteos_`, `pfBloquesDesdeConteos_` | §4.3, §5.3 |
 | `resumen.py` | Cifras globales y tablas del resumen | PF_Io | §4.3 |
 | `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | §4.4 |
 | `recursos.py` | Profesores, disponibilidad | PF_Recursos | §4.5 |

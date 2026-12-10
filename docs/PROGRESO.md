@@ -14,6 +14,26 @@ Formato:
 
 ---
 
+## 2026-12-10 · Sofía · sesion-6-metricas
+- Hecho:
+  - `specs/metricas/SPEC.md`: 15 funciones, R-MET-01…04 y 06 marcadas [OBS], qué cifras se muestran según V-12 (choques y ventanas con su distribución; la FO, `totVentana` y las razones quedan internas), configuración de §7.4, diferencias JS/Python y 2 preguntas para el equipo e Ignacio.
+  - `motor/metricas/` (subpaquete: en un archivo eran 483 líneas): `numeros.py` (`pow_js`, `Math.max`, `/`), `ventanas.py`, `alumnos.py` (choques, estado, distribución) y `desbalance.py` (desbalance y FO). Se importa todo desde `motor.metricas`. Las salidas conservan las claves camelCase de JS.
+  - **Decisión [PROP]:** `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_` van a `metricas/ventanas.py` (dependen de las ventanas; las usa `pfBusquedaLocal_`). Se movieron su fila del INVENTARIO y la tabla de ARQUITECTURA.
+  - **Decisión [PROP] `Math.pow`:** 20 de 40 000 pares difieren en 1 ulp entre `Math.pow` de Node y `math.pow` de Python con exponente no entero (y con 3); con 2, ninguno. El cuadrado se hace con `x * x` y `alfa` con `pow_js`, que reproduce los casos especiales de JS. Exacto con `alfa` 1 (el de PF) y 2; con otro `alfa`, ≤ 1 ulp, documentado en el SPEC.
+  - Diferencias código/HANDOFF anotadas en el SPEC [OBS]: `pfRazones_` usa `ventanaIdeal` tal cual, no el umbral (con `""` o 0 la razón de ventanas se multiplica por un millón); tres clases en un mismo bloque cobran 14 ventanas; dos `NaN` del catálogo cuentan como choque. Las dos rarezas del original (traslape = 7, almuerzo) están en el HANDOFF igual.
+  - Pruebas: `tests/test_metricas.py` y `tests/test_metricas_fo.py`. G-08 usa la fotografía de Node (mismas llamadas que `generar-esperados.js`; se comprueba que es la de G-04/G-05) y calcula en Python el catálogo, la ocupación, el estado y las razones.
+  - INVENTARIO: las 15 filas pasan a `con paridad (Sesión 6: …)`; la nota «Decisión 2026-12-10» de `pfRazones_` se conserva. Resumen: 241 pendientes del motor o la API y 40 con paridad. `backend/CLAUDE.md`: `motor/metricas/` en «Ya portado» y la regla de `Math.pow`.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: 318 pruebas pasan, ninguna omitida (280 + 28 nuevas + 10 de `test_motor_puro.py` sobre los 5 módulos nuevos), con Node 26.15.0 (V8 14.6.202.34) y Python 3.12.10 en Windows.
+  - G-02 exacto. G-08: las 5 cifras con `==` en las dos variantes, y además el estado de G-06/G-07.
+  - runTestsPF en pytest: l. 5711-5717, 5722-5723, 5733-5735, 6020-6031 (los 5 000 casos al azar con `mulberry32(99)`, cifra por cifra iguales a Node), 6143-6150; y las de movimientos (l. 5763, 5805, 5832, 5942, 5997, 6033-6041) comparando el recálculo de Python con el estado incremental y `pfMetricasTrasMover_` de Node.
+  - En vivo con Node (JSON con orden): 20 listas de bloques × 13 `ventanaIdeal`, 15 conteos × 9 inicios, 4 fotografías, 5 ocupaciones × 6 listas × 4 `cvIdeal`, 220 combinaciones de `pfRazones_`, 12 histogramas y 25 casos especiales de `Math.pow`. Los casos con `NaN` en un `sort` van escritos en la prueba (H8).
+  - 7 mutaciones a mano detectadas y revertidas. `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `legacy/`, `tools/paridad/esperados/` y las pruebas de las Sesiones 3 a 5 sin cambios.
+- Sigue:
+  - Revisión independiente de la rama en una sesión nueva. Llevar las 2 preguntas del SPEC al equipo e Ignacio. PR hacia main cuando el equipo lo pida.
+  - Sesión 7 sugerida: fotografía en `motor/fotografia.py` (`pfCursosPorAlumno_`, `pfConstruirFotografia_`, `pfAsignarAlumno_`, `pfBacktrack_`, `pfBusquedaLocal_` y la codificación PF1), con G-04, G-05 y G-08 de punta a punta (sin la fotografía de Node). Ojo con V-11: R se toma de la predicción y la interfaz no lo pide.
+- Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio; el alcance de E (V-12) lo decide el equipo.
+
 ## 2026-12-10 · equipo · decisiones-ignacio-2026-12-10
 - Hecho: se anotaron las respuestas de Ignacio del 2026-12-10, con la marca [CONF Ignacio 2026-12-10]. Solo documentación. La rama sale de `v01-contraste-planilla` y tiene `main` fusionado (el conflicto en PROGRESO se resolvió dejando la entrada de V-01 arriba).
   - HANDOFF §13: V-01, V-08, V-11, V-21 y V-22 quedan **Resueltos**; V-02, V-03, V-06, V-07, V-09, V-10, V-12, V-15, V-16, V-18, V-19 y V-20 quedan **Parciales**, cada uno con lo que falta. Ids nuevos: V-21 (reservas «RESERVADO …» = bloqueo de sala) y V-22 (columna Est.: la app calcula la estimación).
