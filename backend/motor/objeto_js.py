@@ -54,18 +54,26 @@ def clave_js(k: object) -> str:
 
 
 def _indice(k: object) -> int | None:
-    """Valor numérico si ``k`` es una clave de índice entero de JS; si no, ``None``."""
+    """Valor numérico si ``k`` es una clave de índice entero de JS; si no, ``None``.
+
+    Se mira la clave de JS (``clave_js``): ``5.0`` y ``-0.0`` son ``"5"`` y ``"0"``
+    (tercera revisión de la Sesión 5, H9).
+    """
     if isinstance(k, int) and not isinstance(k, bool):
         return k if 0 <= k < _MAX_INDICE else None
-    if isinstance(k, str) and _INDICE.fullmatch(k):
-        n = int(k)
+    s = k if isinstance(k, str) else clave_js(k)
+    if _INDICE.fullmatch(s):
+        n = int(s)
         return n if n < _MAX_INDICE else None
     return None
 
 
 def ordenar_claves(d: Mapping[Any, Any]) -> dict[Any, Any]:
-    """Dict nuevo con las claves en el orden de ``for…in`` de JS."""
-    indices = sorted((n, k) for k in d if (n := _indice(k)) is not None)
+    """Dict nuevo con las claves en el orden de ``for…in`` de JS.
+
+    Conserva las claves de ``d`` tal cual (``int`` o texto); solo cambia el orden.
+    """
+    indices = sorted(((n, k) for k in d if (n := _indice(k)) is not None), key=lambda par: par[0])
     resto = [k for k in d if _indice(k) is None]
     return {k: d[k] for k in [k for _, k in indices] + resto}
 

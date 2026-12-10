@@ -42,14 +42,17 @@ class Excluida(TypedDict):
 
 
 class Catalogo(TypedDict):
-    asignaturas: list[str]
-    paralelos: list[str]
+    """Lo que devuelve ``construir_catalogo``. Claves de los dicts: siempre texto (``clave_js``)."""
+
+    asignaturas: list[str]  # siglas ("ICI1111"), en orden de lectura
+    paralelos: list[str]  # "ICI1111-01", en orden de lectura
+    # paralelo → ids de bloque 0–34 ascendentes, sin repetir. float = NaN, solo en P-01.
     bloquesPorParalelo: dict[str, list[int | float]]
-    cursoParalelos: dict[str, list[str]]
-    setAsignaturas: dict[str, bool]
-    entradas: list[Entrada]
-    excluidas: list[Excluida]
-    columnasDeSala: list[int]
+    cursoParalelos: dict[str, list[str]]  # sigla → sus paralelos, en orden de lectura
+    setAsignaturas: dict[str, bool]  # sigla → True; solo para preguntar «¿está?»
+    entradas: list[Entrada]  # una por celda de curso leída, réplicas incluidas
+    excluidas: list[Excluida]  # celdas que no pasaron los filtros de la configuración
+    columnasDeSala: list[int]  # columna (0-based) de la celda Curso de cada sala
 
 
 def _conjunto(lista: Any) -> dict[str, bool] | None:

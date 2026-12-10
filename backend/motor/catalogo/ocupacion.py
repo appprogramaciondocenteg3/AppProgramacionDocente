@@ -16,7 +16,9 @@ from motor.constantes import TOTAL_BLOQUES
 from motor.formato import numero_js, texto_js
 from motor.objeto_js import clave_js, leer, ordenar_claves, verdadero
 
-Ocupacion = dict[Any, Any]
+# Paralelo (siempre texto, ``clave_js``) → alumnos simulados. El valor es un ``int``
+# salvo en las rarezas de JS: un texto (paralelo ``constructor``, P-01) o ``NaN``.
+Ocupacion = dict[str, Any]
 
 
 def _mas(x: Any, signo: Any) -> Any:
@@ -41,6 +43,11 @@ def _sumar(ocupacion: MutableMapping[Any, Any], paralelo: object, signo: Any) ->
 
 def ocupacion_desde_fotografia(fotografia: Iterable[Iterable[object] | None]) -> Ocupacion:
     """Alumnos por paralelo según la fotografía, en orden de primera aparición.
+
+    ``fotografia`` tiene una lista por alumno simulado con los paralelos que toma
+    (``[["ICI1111-01", "ICI2222-02"], …]``; ``None`` cuenta como lista vacía). Devuelve
+    ``{paralelo: alumnos}`` sin dividir por las réplicas; los paralelos sin alumnos no
+    aparecen (para eso, ``ocupacion_completa``).
 
     Origen: PF_Todo.gs › pfOcupacionDesdeFotografia_
     """
@@ -71,8 +78,21 @@ def ocupacion_completa(catalogo: Mapping[str, Any], fotografia: Iterable[Iterabl
 def cambiar_ocupacion(ocupacion: MutableMapping[Any, Any], paralelos: Iterable[object], signo: Any) -> None:
     """Suma ``signo`` a cada paralelo, en el sitio (las claves quedan en el orden de JS).
 
+    Las claves de ``ocupacion`` quedan como texto (``clave_js``): ``{5: 1}`` pasa a
+    ``{"5": …}``, como en JS. Si dos claves son la misma en JS (``5`` y ``"5"``), lanza
+    ``ValueError`` (tercera revisión de la Sesión 5, H10).
+
     Origen: PF_Todo.gs › pfCambiarOcupacion_
     """
+    if any(not isinstance(k, str) for k in ocupacion):
+        textos: dict[str, Any] = {}
+        for k, v in ocupacion.items():
+            clave = clave_js(k)
+            if clave in textos:
+                raise ValueError(f"{k!r} y otra clave son la misma clave en JS: {clave!r}")
+            textos[clave] = v
+        ocupacion.clear()
+        ocupacion.update(textos)
     for p in paralelos:
         _sumar(ocupacion, p, signo)
     ordenada = ordenar_claves(ocupacion)

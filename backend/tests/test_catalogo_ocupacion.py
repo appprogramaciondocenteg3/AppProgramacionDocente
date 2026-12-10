@@ -109,3 +109,21 @@ RESPUESTAS = ["", "  ", "10", " 10 ", "0010", "0", "1", "1000", "1001", "2.5", "
 def test_leer_replicas_igual_a_node(legacy_js):
     js = legacy_js(f"{a_js(RESPUESTAS)}.map(function(t){{return m.pfLeerReplicas_(t, 20)}})")
     assert [leer_replicas(t, 20) for t in RESPUESTAS] == js
+
+
+def test_cambiar_ocupacion_con_claves_int_como_node(legacy_js):
+    # Tercera revisión de la Sesión 5 (H10): un dict de ocupación que llega con claves
+    # int ({5: 1}) lanzaba TypeError al ordenar o dejaba 5 y "5" como dos claves. En JS
+    # son la misma: pfCambiarOcupacion_({5: 1, x: 2}, [5, "x"], 1) → {"5": 2, "x": 3}.
+    o = {5: 1, "x": 2}
+    cambiar_ocupacion(o, [5, "x"], 1)
+    assert json_js(o) == json_js(legacy_js('(function () { var o = {5: 1, x: 2}; m.pfCambiarOcupacion_(o, [5, "x"], 1); return o; })()'))
+    assert list(o) == ["5", "x"]
+    o = {5: 1}
+    cambiar_ocupacion(o, ["6"], 1)
+    assert list(o) == ["5", "6"]
+
+
+def test_cambiar_ocupacion_rechaza_dos_claves_que_en_js_son_una():
+    with pytest.raises(ValueError, match="misma clave"):
+        cambiar_ocupacion({5: 1, "5": 2}, ["x"], 1)

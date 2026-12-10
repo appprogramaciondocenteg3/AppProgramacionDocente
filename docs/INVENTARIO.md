@@ -58,7 +58,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfAsignarAlumno_` | PF_Todo.gs:402 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 9 fotografías, revisión: 5 y "5" misma clave; JSON con orden, comparado en vivo con Node) |
 | `pfOcupacionCompleta_` | PF_Todo.gs:450 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6087-6089 y 8 fotografías, comparado en vivo con Node) |
-| `pfCambiarOcupacion_` | PF_Todo.gs:458 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 3 signos, comparado en vivo con Node) |
+| `pfCambiarOcupacion_` | PF_Todo.gs:458 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 3 signos, comparado en vivo con Node; tercera revisión: dict con claves int) |
 | `pfCeros_` | PF_Todo.gs:464 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: a través de pfSumarBloques_, comparado en vivo con Node) |
 | `pfSumarBloques_` | PF_Todo.gs:470 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 7 casos, comparado en vivo con Node) |
 | `pfBacktrack_` | PF_Todo.gs:485 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
