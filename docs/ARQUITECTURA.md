@@ -32,7 +32,7 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | `prediccion.py` | Predicción de inscripciones: genera PREDICCION (componente D) | `Prediccion.gs` | §2.2 (D), §12 |
 | `fo.py` | Evaluación de la FO (componente E) | `evaluar_fo.gs` | §4.3, §2.2 (E), V-12 |
 
-Además, la importación de backend/app/ incluye la carga de la aprobación por sigla y de los paralelos del semestre anterior (componente G, que antes estaba escrito en `test.gs`) y la copia de cursos a CursosYProfes (F).
+Además, la importación de backend/app/ incluye la carga de la aprobación por sigla y de los paralelos del semestre anterior (componente G, que antes estaba escrito en `test.gs`) y la copia de cursos a CursosYProfes (F). Desde el 2026-12-10 (A3) lee el XLSX de la planilla por encabezado y entrega un informe de validación. La normalización del motor reproduce B-01…B-03 por paridad; la corrección pedida en V-09 va en una sesión futura de «normalización corregida» (specs/catalogo-normalizacion).
 
 ## Decisiones tomadas
 
@@ -40,10 +40,12 @@ Además, la importación de backend/app/ incluye la carga de la aprobación por 
 |---|---|---|---|
 | A1 | Angular + TypeScript para la interfaz; FastAPI + Python para el cálculo | Ignacio | Bitácora 07-12-2026 |
 | A2 | Sin base de datos en v1 | Ignacio | Bitácora 07-12-2026 |
-| A3 | Datos por importación de CSV o XLSX con formato definido | Equipo, con Ignacio | CLAUDE.md del proyecto |
+| A3 | Datos por importación de CSV o XLSX con formato definido. [CONF Ignacio 2026-12-10] Se importa la planilla actual descargada como XLSX (opción A); si da muchos problemas, se evalúa la de archivos normalizados (opción B, HANDOFF §9.1). La carga la hace la coordinación. Columnas leídas por encabezado, no por posición: si falta uno obligatorio, la carga se detiene e indica cuál. Un dato malo solo salta la fila, con aviso (V-03). Al final, un informe de validación: filas cargadas y saltadas, y advertencias, con hoja y celda. Pendiente con el equipo: dónde se guarda el caso de prueba con la copia anonimizada 2027-1 y su resultado esperado (no va al repositorio: CLAUDE.md, solo datos inventados) | Equipo, con Ignacio | CLAUDE.md del proyecto; respuesta del 2026-12-10 (HANDOFF V-02, V-03) |
 | A4 | El motor es lógica pura, separada de la API, y se verifica con pruebas de paridad contra el código antiguo | Propuesta del equipo | Guía «Línea Aplicaciones» §6–7 |
 | A5 | (Antes D1.) El Python corre como FastAPI en un servidor propio entregado al equipo; los datos de acceso están pendientes. Se descartan Pyodide y el motor en TypeScript | Ignacio | Respuesta del 2026-12-09 (HANDOFF V-15) |
 | A6 | Alcance: se migra todo, A, B, C, D, E, F y G. C y F se migran como su equivalente web y G como importación, sin datos reales en el repositorio | Ignacio | Respuesta del 2026-12-09 (HANDOFF V-04, V-05) |
+| A7 | (Antes D4.) Los docentes entran con su correo institucional. Un rol de coordinación tiene acceso completo (leer, editar, modificar) y puede dar permisos extra a otros usuarios. Se registra el rol, no la persona ni el dominio del correo. Siguen abiertos los datos de acceso del servidor (A5) y D5 | Ignacio | Respuesta del 2026-12-10 (HANDOFF V-15, §2.4) |
+| A8 | Después de mover una clase se implementan las dos formas, para compararlas: repartir de nuevo a todos los alumnos (como la app antigua) y mover solo a los afectados (como el panel). El motor ofrece las dos (`movimientos.py`, `cambios.py`) | Ignacio | Respuesta del 2026-12-10 (HANDOFF V-08, R-MOV-09) |
 
 ## Decisiones abiertas
 
@@ -52,6 +54,5 @@ Además, la importación de backend/app/ incluye la carga de la aprobación por 
 | D5 | ¿Dónde se publica el frontend? | GitHub Pages (y llama al servidor de A5) / el mismo servidor de A5 | Equipo, con los datos del servidor |
 | D2 | ¿La estimación de movimientos se duplica en TypeScript para que sea inmediata? | Medir primero el tiempo en Python | Equipo |
 | D3 | Persistencia del escenario sin base de datos | Archivo exportable + autoguardado en el navegador | Equipo |
-| D4 | Autenticación y quién puede usarla | Ninguna en v1 / cuentas PUCV | Ignacio |
 
 Más decisiones pendientes de negocio: HANDOFF §13.

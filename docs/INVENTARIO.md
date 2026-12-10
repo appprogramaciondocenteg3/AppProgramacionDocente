@@ -40,15 +40,15 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfConfigPorDefecto` | PF_Todo.gs:40 | PF_Indice | backend/motor/config.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: igual a Node en claves, orden y valores) |
 | `pfFmt_` | PF_Todo.gs:109 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: G-03 `fmt` y runTestsPF) |
 | `pfMiles_` | PF_Todo.gs:120 | PF_Indice | backend/motor/formato.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: runTestsPF y casos en vivo) |
-| `pfLeerReplicas_` | PF_Todo.gs:131 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5885-5889 y 22 respuestas, comparado en vivo con Node) |
+| `pfLeerReplicas_` | PF_Todo.gs:131 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5885-5889 y 22 respuestas, comparado en vivo con Node) · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
 | `pfTexto_` | PF_Todo.gs:139 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 y runTestsPF a través del núcleo, y casos en vivo) |
 | `pfRandom_` | PF_Todo.gs:144 | PF_Indice | backend/motor/azar.py (antes fotografia.py; cambio decidido en la Sesión 3, ver specs/motor-base) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 3: G-01) |
 | `pfBarajar_` | PF_Todo.gs:155 | PF_Indice | backend/motor/azar.py (antes catalogo.py; cambio decidido en la Sesión 5, ver specs/catalogo-grilla) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: misma permutación que con pfRandom_, 5 semillas × 7 largos, comparado en vivo con Node) |
 | `pfNormalizarDia_` | PF_Todo.gs:163 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: a través del catálogo y 12 celdas, comparado en vivo con Node) |
-| `pfNormalizarParalelo_` | PF_Todo.gs:169 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `paralelos`, runTestsPF y casos en vivo) |
-| `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `paralelos`, runTestsPF y casos en vivo) |
-| `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: runTestsPF y casos en vivo) |
-| `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `token`, runTestsPF y casos en vivo) |
+| `pfNormalizarParalelo_` | PF_Todo.gs:169 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `paralelos`, runTestsPF y casos en vivo) · Decisión 2026-12-10: V-09 parcial, Ignacio pide corregir B-01 (`FIN100-14` es la asignatura) y B-03 (`MAT1002-X` = paralelo 1); se mantiene la paridad G-03 y la corrección va en una sesión futura de «normalización corregida» |
+| `pfCursoDesdeParalelo_` | PF_Todo.gs:184 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `paralelos`, runTestsPF y casos en vivo) · Decisión 2026-12-10: V-09 parcial, Ignacio pide corregir B-01 (`FIN100-14` es la asignatura) y B-03 (`MAT1002-X` = paralelo 1); se mantiene la paridad G-03 y la corrección va en una sesión futura de «normalización corregida» |
+| `pfEsExterno_` | PF_Todo.gs:193 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: runTestsPF y casos en vivo) · Decisión 2026-12-10: V-09 parcial, Ignacio pide corregir B-01 (`FIN100-14` es la asignatura) y B-03 (`MAT1002-X` = paralelo 1); se mantiene la paridad G-03 y la corrección va en una sesión futura de «normalización corregida» |
+| `pfNormalizarCurso_` | PF_Todo.gs:202 | PF_Indice | backend/motor/catalogo/normalizacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 4: G-03 `token`, runTestsPF y casos en vivo) · Decisión 2026-12-10: V-09 parcial, Ignacio pide corregir B-01 (`FIN100-14` es la asignatura) y B-03 (`MAT1002-X` = paralelo 1); se mantiene la paridad G-03 y la corrección va en una sesión futura de «normalización corregida» |
 | `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5843 y 11 grillas, comparado en vivo con Node) |
 | `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5840-5844 y 11 grillas, comparado en vivo con Node) |
 | `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5845 y los índices 0-999, comparado en vivo con Node) |
@@ -84,24 +84,24 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfEstadoDesdeFotografia_` | PF_Todo.gs:750 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
 | `pfDesbalanceAsignatura_` | PF_Todo.gs:773 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
 | `pfDesbalancePromedio_` | PF_Todo.gs:798 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfRazones_` | PF_Todo.gs:810 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
+| `pfRazones_` | PF_Todo.gs:810 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente · Decisión 2026-12-10: V-12 parcial, la FO no se muestra en la app (sí los choques y las ventanas); el equipo decide si E sigue en el alcance o basta con calcularla internamente |
 | `pfDistribucion_` | PF_Todo.gs:834 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
 
 ## PF_Todo.gs › PF_Recursos
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfProfesoresDeClase_` | PF_Todo.gs:879 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfParalelosConTaller_` | PF_Todo.gs:896 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
+| `pfProfesoresDeClase_` | PF_Todo.gs:879 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-10, el profesor se registra por actividad (reemplaza «A, B»); se porta por paridad y falta saber cómo se lee del XLSX actual |
+| `pfParalelosConTaller_` | PF_Todo.gs:896 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-10, el profesor se registra por actividad (reemplaza «A, B»); se porta por paridad y falta saber cómo se lee del XLSX actual |
 | `pfNombreComparable_` | PF_Todo.gs:907 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
 | `pfBuscarColumna_` | PF_Todo.gs:913 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
 | `pfSepararIniciales_` | PF_Todo.gs:920 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
 | `pfRecursos_` | PF_Todo.gs:934 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
 | `pfProfesorDelParalelo_` | PF_Todo.gs:1005 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
 | `pfOtrosEn_` | PF_Todo.gs:1024 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfConflictos_` | PF_Todo.gs:1038 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
+| `pfConflictos_` | PF_Todo.gs:1038 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
 | `pfSiglaDeProfesor_` | PF_Todo.gs:1072 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfPuedeEnBloque_` | PF_Todo.gs:1082 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
+| `pfPuedeEnBloque_` | PF_Todo.gs:1082 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
 | `pfListaProfesores_` | PF_Todo.gs:1090 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
 
 ## PF_Todo.gs › PF_Delta
@@ -114,7 +114,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfBloquesConMovimiento_` | PF_Todo.gs:1143 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfPrepararMovimiento_` | PF_Todo.gs:1165 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfMetricasTrasMover_` | PF_Todo.gs:1201 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfAplicarMovimiento_` | PF_Todo.gs:1228 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
+| `pfAplicarMovimiento_` | PF_Todo.gs:1228 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente · Decisión 2026-12-10: V-08, se implementan las dos formas (repartir de nuevo a todos y mover solo a los afectados) para compararlas (ARQUITECTURA A8) |
 | `pfSugerencias_` | PF_Todo.gs:1348 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfCompararSugerencias_` | PF_Todo.gs:1379 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfSugerenciaMejora_` | PF_Todo.gs:1388 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
@@ -176,7 +176,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfLeerMetaFotografia_` | PF_Todo.gs:2520 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfOlvidarMeta_` | PF_Todo.gs:2536 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
 | `pfRevisarFotografia_` | PF_Todo.gs:2541 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
 | `pfPreguntarRegeneracionUi_` | PF_Todo.gs:2588 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfFijarMejoraLocal_` | PF_Todo.gs:2603 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
 | `pfChoquesPrincipales_` | PF_Todo.gs:2617 | PF_Io | backend/motor/diagnosticos.py | §4.2, §4.4, §4.10 | pendiente |
@@ -201,13 +201,13 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfNumeroColumna_` | PF_Todo.gs:3169 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfTramos_` | PF_Todo.gs:3204 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfLeerRespaldoEstimacion_` | PF_Todo.gs:3222 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfGuardarRespaldoEstimacion_` | PF_Todo.gs:3237 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfFormulaOriginal_` | PF_Todo.gs:3254 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfEscribirEstimacion_` | PF_Todo.gs:3266 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfResumenEstimacion_` | PF_Todo.gs:3316 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfResumenEstimacion_` | PF_Todo.gs:3316 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfRestaurarEstimacion` | PF_Todo.gs:3323 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
 | `pfFijarReplicas_` | PF_Todo.gs:3371 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
@@ -216,7 +216,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfFilaDeCurso_` | PF_Todo.gs:3401 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfAsignarProfesor` | PF_Todo.gs:3413 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfTextoReplicas` | PF_Todo.gs:3450 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfCambiarReplicas` | PF_Todo.gs:3456 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfCambiarReplicas` | PF_Todo.gs:3456 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
 | `pfRegenerarDesdePanel` | PF_Todo.gs:3468 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfEscribirFotografia_` | PF_Todo.gs:3480 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfClavesFoto_` | PF_Todo.gs:3515 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
@@ -275,7 +275,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfIntercambiarCeldas_` | PF_Todo.gs:4454 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
 | `pfAplicarReubicaciones_` | PF_Todo.gs:4486 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
 | `pfEscribirColumnaFotografia_` | PF_Todo.gs:4506 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
-| `pfMoverParalelo` | PF_Todo.gs:4517 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
+| `pfMoverParalelo` | PF_Todo.gs:4517 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) · Decisión 2026-12-10: V-08, se implementan las dos formas (repartir de nuevo a todos y mover solo a los afectados) para compararlas (ARQUITECTURA A8); la lógica del panel está en `pfAplicarMovimiento_`, así que esta fila sigue sin migrar (lectura y escritura de la hoja) |
 
 ## PF_Todo.gs › PF_Nuevo
 
@@ -303,7 +303,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
 | `pfColumnasResumen_` | PF_Todo.gs:4932 | PF_ResumenHorarios | backend/motor/exportar.py | §4.11 | pendiente |
-| `pfTextosResumen_` | PF_Todo.gs:4944 | PF_ResumenHorarios | backend/motor/exportar.py | §4.11 | pendiente |
+| `pfTextosResumen_` | PF_Todo.gs:4944 | PF_ResumenHorarios | backend/motor/exportar.py | §4.11 | pendiente · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `pfActualizarResumenHorarios` | PF_Todo.gs:4970 | PF_ResumenHorarios | — | §4.11 | no migrar (plataforma Sheets) |
 | `pfAvisarResumen_` | PF_Todo.gs:5012 | PF_ResumenHorarios | — | §4.11 | no migrar (plataforma Sheets) |
 
@@ -330,7 +330,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfEliminarClase_` | PF_Todo.gs:5322 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfCambiarActividadPanel` | PF_Todo.gs:5343 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfEliminarClasePanel` | PF_Todo.gs:5353 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
-| `pfExportarTablaApp` | PF_Todo.gs:5376 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
+| `pfExportarTablaApp` | PF_Todo.gs:5376 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `pfEscribirMarcasA3_` | PF_Todo.gs:5410 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfEscribirProfesores_` | PF_Todo.gs:5444 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfGuardarTodoApp` | PF_Todo.gs:5469 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
@@ -406,7 +406,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `paralelosDeProfesoresMarcados` | PF_App.html:683 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `audienciasTabla` | PF_App.html:690 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
 | `alternarFuenteTabla` | PF_App.html:703 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `tablaHorarios` | PF_App.html:708 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `tablaHorarios` | PF_App.html:708 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `gruposParaExportar` | PF_App.html:774 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `mostrarTablaProfesores` | PF_App.html:781 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `mostrarTablaAsignaturas` | PF_App.html:782 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -450,8 +450,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pintarCifras` | PF_App.html:1032 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `pintarLateral` | PF_App.html:1055 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `choquesDeMalla` | PF_App.html:1190 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `fueraDePlanilla` | PF_App.html:1213 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `tipoFuera` | PF_App.html:1223 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `fueraDePlanilla` | PF_App.html:1213 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-21, «RESERVADO …» se muestra como bloqueo de sala, no como excluida |
+| `tipoFuera` | PF_App.html:1223 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-21, «RESERVADO …» se muestra como bloqueo de sala, no como excluida |
 | `htmlFueraDePlanilla` | PF_App.html:1228 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `alternarFuera` | PF_App.html:1252 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `marcarFuera` | PF_App.html:1253 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -463,7 +463,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `descripcionVista` | PF_App.html:1355 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `alumnosConClase` | PF_App.html:1373 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `clasesVisibles` | PF_App.html:1392 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `semanaComoTabla` | PF_App.html:1404 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `semanaComoTabla` | PF_App.html:1404 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `copiarSemana` | PF_App.html:1419 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `semanaAPlanilla` | PF_App.html:1436 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `pintarGrilla` | PF_App.html:1446 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -474,7 +474,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `estimarAgregar` | PF_App.html:1703 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
 | `terminarAsignacion` | PF_App.html:1712 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `profesoresAsig` | PF_App.html:1717 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `conflictosProfesorAsig` | PF_App.html:1726 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `conflictosProfesorAsig` | PF_App.html:1726 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
 | `elegirTipoAsig` | PF_App.html:1738 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `grillaConClase` | PF_App.html:1741 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
 | `simularAgregar` | PF_App.html:1748 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
@@ -489,7 +489,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `elegirSala` | PF_App.html:1860 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `moverEnGrilla` | PF_App.html:1867 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
 | `simularCompleto` | PF_App.html:1890 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `repartirDeNuevo` | PF_App.html:1907 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `repartirDeNuevo` | PF_App.html:1907 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-08, se implementan las dos formas (repartir de nuevo a todos y mover solo a los afectados) para compararlas (ARQUITECTURA A8) |
 | `simulacionActual` | PF_App.html:1920 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `simularDestino` | PF_App.html:1929 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
 | `lineaDesbalance` | PF_App.html:1948 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -500,7 +500,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `cambiarSala` | PF_App.html:2038 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `prioridadAct` | PF_App.html:2052 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `sugerenciasSalasPropias` | PF_App.html:2060 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `conflictosDeProfesores` | PF_App.html:2095 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `conflictosDeProfesores` | PF_App.html:2095 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
 | `corregirTipo` | PF_App.html:2119 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `htmlSalaA3` | PF_App.html:2124 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `htmlConflictosProfesores` | PF_App.html:2135 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -548,7 +548,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
 | `recalcularPrediccion` | Prediccion.gs:100 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
-| `ejecutarPrediccion_` | Prediccion.gs:105 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
+| `ejecutarPrediccion_` | Prediccion.gs:105 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente · Decisión 2026-12-10: V-20 parcial, `OPT_4CR_0…2` = optativos faltantes, que se obtienen del porcentaje de avance y de la cantidad de optativos por carrera (por lo general 4); faltan las preguntas de V-20 |
 | `leerMallas_` | Prediccion.gs:199 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
 | `leerAlumnos_` | Prediccion.gs:302 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
 | `carreraDe_` | Prediccion.gs:337 | Prediccion.gs | backend/motor/prediccion.py | §2.2 (D), §12 | pendiente |
@@ -610,7 +610,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `_shuffleInPlace_` | evaluar_fo.gs:590 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_bloquesDesdeConteos_` | evaluar_fo.gs:600 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_resolverSegmentacionEstudiantes_` | evaluar_fo.gs:609 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
-| `evaluarFuncionObjetivo` | evaluar_fo.gs:793 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `evaluarFuncionObjetivo` | evaluar_fo.gs:793 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente · Decisión 2026-12-10: V-12 parcial, la FO no se muestra en la app (sí los choques y las ventanas); el equipo decide si E sigue en el alcance o basta con calcularla internamente. Se aplica a las 46 funciones de `evaluar_fo.gs` (`fo.py`) |
 | `_escribirComparativaTierDesbalance_` | evaluar_fo.gs:876 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_ejecutarCorridaEvaluacion_` | evaluar_fo.gs:924 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_calcularAnaliticasAdicionales` | evaluar_fo.gs:1034 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |

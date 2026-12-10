@@ -14,6 +14,22 @@ Formato:
 
 ---
 
+## 2026-12-10 · equipo · decisiones-ignacio-2026-12-10
+- Hecho: se anotaron las respuestas de Ignacio del 2026-12-10, con la marca [CONF Ignacio 2026-12-10]. Solo documentación. La rama sale de `v01-contraste-planilla` y tiene `main` fusionado (el conflicto en PROGRESO se resolvió dejando la entrada de V-01 arriba).
+  - HANDOFF §13: V-01, V-08, V-11, V-21 y V-22 quedan **Resueltos**; V-02, V-03, V-06, V-07, V-09, V-10, V-12, V-15, V-16, V-18, V-19 y V-20 quedan **Parciales**, cada uno con lo que falta. Ids nuevos: V-21 (reservas «RESERVADO …» = bloqueo de sala) y V-22 (columna Est.: la app calcula la estimación).
+  - Reglas editadas en su lugar, con «Antes [OBS]» como referencia de paridad: R-NOR-01 (B-03), R-NOR-02 (B-01), R-CAT-01 (nada en silencio), R-FOT-04 (R automático), R-PRO-02 (profesor por actividad), R-PRO-04 y R-MOV-04/11 (no disponible = aviso que modifica la disponibilidad; dos clases a la vez = bloquea), R-MOV-09 (las dos formas), R-DIA-07 (reservas), R-GUA-04 (Est.) y §4.11 (exportar lo útil). También §0, §1 (C-03), §2.2 (E, I), §2.4 (roles), §7.1, §7.2, §9.1 (opción A del XLSX, informe de validación), §9.2, §9.4 y §10 (B-01, B-02, B-03, B-05, B-15, B-22, B-23).
+  - ARQUITECTURA: A3 (XLSX por encabezado, informe con hoja y celda), A7 (antes D4: correo institucional y rol de coordinación) y A8 (dos formas de mover). D5 sigue abierta; A6 sin cambios.
+  - INVENTARIO: 27 filas con la nota «Decisión 2026-12-10: …» (normalización, réplicas, conflictos de profesor, profesores por actividad, movimientos, reservas, estimación, exportación, FO y predicción). Ningún estado cambia.
+  - SPEC catalogo-normalizacion: decisión V-09 y sesión futura «normalización corregida»; preguntas 1 (en parte) y 3 respondidas. SPEC catalogo-grilla: preguntas 1, 2 y 3 respondidas (la 3 por el principio general de V-03); el paso 0 [PROP] no cambia.
+  - No se agregó ningún nombre de persona ni dominio de correo: el rol de coordinación va sin nombre.
+- Verificado: `git diff --stat` contra `v01-contraste-planilla` + `main` solo muestra docs/ y specs/. Ninguna fila «Resuelto» de §13 tiene partes pendientes. El resumen del INVENTARIO sigue coincidiendo con las filas (537: 256 motor o API, 168 interfaz, 25 con paridad, 82 no migrar, 4 pruebas, 2 revisar). §11 no se tocó.
+- Sigue:
+  - Llevar a Ignacio: clave protegida (V-07); B-02 y si `MAT1002-X` = `MAT1002-01` y su relación con `-XX` (V-09); semilla de evaluar_fo (V-12); App_de_horarios.pdf (V-16); `Tabla horarios` (V-18); cómo se calcula la carga del profesor y la respuesta «la hoja es CursosYProfes» (V-19); origen del porcentaje de avance, la cantidad de optativos por carrera, el sufijo `_0/_1/_2` y el trato en la simulación (V-20); a qué tabla se refería en V-03 y si «saltar la fila» en HorariosYSalas es todo el bloque o solo la clase (V-03); cómo se lee del XLSX actual el profesor por actividad (V-10, con el equipo); el script de K1 (V-06), y si se puede importar una PREDICCION ya hecha (resto de V-04).
+  - Decidir en el equipo: dónde se guarda la copia anonimizada 2027-1 con su resultado esperado y si la anonimización basta (V-02); si se conserva el modo antiguo de normalización para la paridad (V-09); si E (`fo.py`) sigue en el alcance (V-12); en V-07, si un destino que bloquea se quita o se muestra deshabilitado, cómo se guarda la disponibilidad modificada y si los choques de profesor importados se avisan; si se anota el nombre o el dominio del rol de coordinación (V-15); D5.
+  - Sesión futura «normalización corregida» (después de las respuestas de V-09). CLAUDE.md («Trampas conocidas») todavía dice que V-09 está pendiente: actualizarlo en una sesión que pueda tocarlo.
+  - PR hacia main cuando el equipo lo pida.
+- Bloqueado: la importación ya tiene su forma (opción A), pero falta decidir el caso de prueba con datos reales (V-02) y la duda de la «fila» (V-03).
+
 ## 2026-12-10 · Samuel Astudillo · v01-contraste-planilla
 - Hecho: V-01 contrastado con la copia anonimizada de la planilla 2027-1 del Drive del equipo. Solo se revisaron encabezados y fórmulas; ningún dato entró al repositorio. HANDOFF: etiqueta nueva [OBS-P], §7.1 con la estructura vista (CursosYProfes A–T, detalles de la grilla y de PREDICCION), V-01 parcial, B-22 anotado y preguntas nuevas V-18 (hojas no usadas por el código), V-19 (estimación en J y no en K; tabla de profesores en R y S) y V-20 (marcadores `OPT_…` en PREDICCION).
 - Verificado: solo documentación; no se corrieron pruebas.
