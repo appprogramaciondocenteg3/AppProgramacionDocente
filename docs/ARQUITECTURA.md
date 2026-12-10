@@ -21,7 +21,7 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | `objeto_js.py` | Semántica de objetos de JS que cambia resultados: claves del prototipo, orden de claves, `sort` de V8 con `NaN` (Sesión 5) | — | §5.6 |
 | `catalogo/` | Subpaquete desde la Sesión 5 (2026-12-10; antes `catalogo.py`, pasaba de 400 líneas): `normalizacion.py` (paralelos, cursos, días, réplicas), `grilla.py` (forma de la grilla, ids de bloque), `salas.py` (salas, A3, réplicas; `pfSalas_` y `pfEsMarcaA3_` venían de `cambios.py` porque las necesita el catálogo), `construccion.py` (`construir_catalogo`), `ocupacion.py` | PF_Indice, `pfSalas_`, `pfEsMarcaA3_` | §4.1 |
 | `fotografia.py` | Asignación de alumnos a paralelos, codificación PF1 | PF_Indice, PF_Io | §4.2, §5.1–5.2 |
-| `metricas.py` | Ventanas, choques, desbalance, FO | PF_Metricas | §4.3, §5.3 |
+| `metricas/` | Subpaquete desde la Sesión 6 (2026-12-10; en un archivo pasaba de 400 líneas): `numeros.py` (`Math.pow`, `Math.max` y `/` de JS), `ventanas.py` (ventanas desde bloques o conteos), `alumnos.py` (choques, métricas por alumno, estado, distribución), `desbalance.py` (desbalance y FO). `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_` vienen de PF_Indice [PROP, Sesión 6]: dependen de las ventanas y las usa la mejora local de la fotografía | PF_Metricas, `pfVentanaDeConteos_`, `pfBloquesDesdeConteos_` | §4.3, §5.3 |
 | `resumen.py` | Cifras globales y tablas del resumen | PF_Io | §4.3 |
 | `vigencia.py` | Huellas y vigencia de la fotografía | PF_Io | §4.4 |
 | `recursos.py` | Profesores, disponibilidad | PF_Recursos | §4.5 |
@@ -30,7 +30,7 @@ frontend/ (Angular)  ──HTTP/JSON──▶  backend/app/ (FastAPI)  ──lla
 | `diagnosticos.py` | Combinaciones, choques de malla, conflictos, salas, horas | PF_Delta, PF_App.html | §4.9 |
 | `exportar.py` | Tabla de horarios, ResumenHorarios | PF_ResumenHorarios, PF_App.html | §4.11 |
 | `prediccion.py` | Predicción de inscripciones: genera PREDICCION (componente D) | `Prediccion.gs` | §2.2 (D), §12 |
-| `fo.py` | Evaluación de la FO (componente E) | `evaluar_fo.gs` | §4.3, §2.2 (E), V-12 |
+| `fo.py` | Evaluación de la FO (componente E). Si E entra al alcance con ALFA editable, decidir antes si se porta el `pow` de fdlibm (`Math.pow` de V8): `metricas.pow_js` usa la libm de Python y puede diferir 1 ulp con alfa distinto de 1 y 2 [PROP, Sesión 6; SPEC metricas] | `evaluar_fo.gs` | §4.3, §2.2 (E), V-12 |
 
 Además, la importación de backend/app/ incluye la carga de la aprobación por sigla y de los paralelos del semestre anterior (componente G, que antes estaba escrito en `test.gs`) y la copia de cursos a CursosYProfes (F). Desde el 2026-12-10 (A3) lee el XLSX de la planilla por encabezado y entrega un informe de validación. La normalización del motor reproduce B-01…B-03 por paridad; la corrección pedida en V-09 va en una sesión futura de «normalización corregida» (specs/catalogo-normalizacion).
 

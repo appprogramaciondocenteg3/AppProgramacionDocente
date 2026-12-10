@@ -25,8 +25,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 256 |
-| Con paridad | 25 |
+| Pendiente (motor o API) | 241 |
+| Con paridad | 40 |
 | Pendiente (interfaz) | 168 |
 | No migrar | 82 |
 | Decisión pendiente | 0 |
@@ -63,8 +63,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfSumarBloques_` | PF_Todo.gs:470 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 7 casos, comparado en vivo con Node) |
 | `pfBacktrack_` | PF_Todo.gs:485 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfBusquedaLocal_` | PF_Todo.gs:519 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/catalogo/ o metricas.py (se decide en la Sesión 6: depende de pfVentanaDia_) | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/catalogo/ o metricas.py (se decide en la Sesión 6) | §4.1–4.2, §5.1–5.2 | pendiente |
+| `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/metricas/ (Sesión 6: va a métricas porque depende de pfVentanaDia_, pfUmbralVentana_ y pfPenalizarVentana_) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 6: runTestsPF l. 6026-6031 (2 000 casos con mulberry32(99), cifras iguales a Node) y 15 conteos × 9 inicios en vivo) |
+| `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/metricas/ (Sesión 6: va a métricas porque depende de pfVentanaDia_, pfUmbralVentana_ y pfPenalizarVentana_) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 6: runTestsPF l. 6026-6031 y 15 conteos en vivo con Node (null, negativos, decimales)) |
 | `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/catalogo/salas.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6388 y 20 configuraciones, comparado en vivo con Node; segunda revisión: `salasReplica` que no es objeto) |
 | `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6262 y 11 listas, comparado en vivo con Node; revisión: objeto, número y bool sin largo) |
 | `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | — | §4.1–4.2, §5.1–5.2 | no migrar (plataforma Sheets) |
@@ -73,19 +73,19 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfVentana_` | PF_Todo.gs:628 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfVentanaCruda_` | PF_Todo.gs:657 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfVentanaDia_` | PF_Todo.gs:686 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfUmbralVentana_` | PF_Todo.gs:708 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfPenalizarVentana_` | PF_Todo.gs:712 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfBloquesDeAlumno_` | PF_Todo.gs:716 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfChoques_` | PF_Todo.gs:726 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfMetricasAlumno_` | PF_Todo.gs:736 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfEstadoDesdeFotografia_` | PF_Todo.gs:750 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfDesbalanceAsignatura_` | PF_Todo.gs:773 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfDesbalancePromedio_` | PF_Todo.gs:798 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
-| `pfRazones_` | PF_Todo.gs:810 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente · Decisión 2026-12-10: V-12 parcial, la FO no se muestra en la app (sí los choques y las ventanas); el equipo decide si E sigue en el alcance o basta con calcularla internamente |
-| `pfDistribucion_` | PF_Todo.gs:834 | PF_Metricas | backend/motor/metricas.py | §4.3, §5.3 | pendiente |
+| `pfVentana_` | PF_Todo.gs:628 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: G-02, runTestsPF l. 5711-5717 y 20 listas × 13 ventanaIdeal en vivo con Node; NaN fijado (V8 14.6)) |
+| `pfVentanaCruda_` | PF_Todo.gs:657 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: G-02, runTestsPF l. 5713 y 6020-6025 (3 000 casos) y 20 listas en vivo con Node) |
+| `pfVentanaDia_` | PF_Todo.gs:686 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: runTestsPF l. 6020-6025 (3 000 casos, cifras iguales a Node) y 15 conteos × 9 inicios en vivo) |
+| `pfUmbralVentana_` | PF_Todo.gs:708 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: 13 valores de ventanaIdeal en vivo con Node ("", null, "4", 0, -1, Infinity, true, NaN…)) |
+| `pfPenalizarVentana_` | PF_Todo.gs:712 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: G-02 y 8 casos en vivo con Node; revisión: cuadrado en double con enteros > 2⁵³) |
+| `pfBloquesDeAlumno_` | PF_Todo.gs:716 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: 4 fotografías en vivo con Node, incluidas claves del prototipo; constructor & co. lanzan NotImplementedError (inalcanzable)) |
+| `pfChoques_` | PF_Todo.gs:726 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: G-02, runTestsPF l. 5722-5723 y 20 listas en vivo con Node (5 y "5" misma clave; NaN con NaN choca); revisión: claves del prototipo cuentan como choque, como en JS) |
+| `pfMetricasAlumno_` | PF_Todo.gs:736 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: runTestsPF l. 6033-6041 (35 destinos, frente a pfMetricasTrasMover_ de Node) y 4 fotografías en vivo) |
+| `pfEstadoDesdeFotografia_` | PF_Todo.gs:750 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: G-06/G-07 (estado) y G-08 con fotografía de Node; runTestsPF l. 5733, 5763, 5805, 5832, 5942, 5997, 6148 con las entradas de Node) |
+| `pfDesbalanceAsignatura_` | PF_Todo.gs:773 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: 5 ocupaciones × 6 listas × 4 cvIdeal en vivo con Node (NaN, null, true, 1e20); revisión: suma de la ocupación en double, como en JS) |
+| `pfDesbalancePromedio_` | PF_Todo.gs:798 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: runTestsPF l. 6143-6144 y 5 ocupaciones en vivo con Node) |
+| `pfRazones_` | PF_Todo.gs:810 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: G-08 (las 5 cifras con ==, fotografía de Node hasta la Sesión 7) y 220 combinaciones en vivo con Node; Math.pow exacto con alfa 1 y 2, ≤ 1 ulp con otro alfa [PROP]) · Decisión 2026-12-10: V-12 parcial, la FO no se muestra en la app (sí los choques y las ventanas); el equipo decide si E sigue en el alcance o basta con calcularla internamente |
+| `pfDistribucion_` | PF_Todo.gs:834 | PF_Metricas | backend/motor/metricas/ | §4.3, §5.3 | con paridad (Sesión 6: 12 histogramas en vivo con Node (claves "05", "-0", "1e3", "0x10", null); NaN fijado (V8 14.6)) |
 
 ## PF_Todo.gs › PF_Recursos
 
@@ -612,7 +612,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `_resolverSegmentacionEstudiantes_` | evaluar_fo.gs:609 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `evaluarFuncionObjetivo` | evaluar_fo.gs:793 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente · Decisión 2026-12-10: V-12 parcial, la FO no se muestra en la app (sí los choques y las ventanas); el equipo decide si E sigue en el alcance o basta con calcularla internamente. Se aplica a las 46 funciones de `evaluar_fo.gs` (`fo.py`) |
 | `_escribirComparativaTierDesbalance_` | evaluar_fo.gs:876 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
-| `_ejecutarCorridaEvaluacion_` | evaluar_fo.gs:924 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
+| `_ejecutarCorridaEvaluacion_` | evaluar_fo.gs:924 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente· Nota de la revisión de la Sesión 6: usa `Math.pow(…, alfa)` con ALFA editable (celda I3); `metricas.pow_js` puede diferir 1 ulp de V8 con alfa distinto de 1 y 2. Al portarla, decidir si se porta el `pow` de fdlibm (`e_pow.c`) o se acepta la diferencia (SPEC metricas, «Math.pow») |
 | `_calcularAnaliticasAdicionales` | evaluar_fo.gs:1034 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_calcularMetricasEstudianteDetalladas` | evaluar_fo.gs:1234 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_acumularMapaNumerico` | evaluar_fo.gs:1388 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
