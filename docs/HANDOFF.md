@@ -35,6 +35,7 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 | [PROP] | Propuesta, no aprobada |
 | [VACÍO] | Falta definir (ver §13) |
 | [NV] | Estructura de planilla deducida del código y **no verificada** contra la planilla real |
+| [OBS-P] | Estructura vista en la copia anonimizada de la planilla 2027-1 (2026-12-10); no confirmada con Ignacio |
 
 **Prefijos de id:** `R-` regla de negocio · `B-` caso borde · `G-` prueba dorada · `V-` vacío o decisión pendiente.
 
@@ -670,6 +671,11 @@ Cada paso cita las reglas que aplica.
 
 ### 7.1 Fuentes actuales [NV en todas las filas: deducidas del código, sin contrastar con la planilla]
 
+**Contraste con la planilla (2026-12-10, V-01).** Se revisó la estructura (encabezados y fórmulas, no los datos) de la copia anonimizada «Copia Programacion Docencia 2027-1 Anon», en el Drive del equipo. Lo marcado **[OBS-P]** se vio en esa copia; el resto sigue [NV]. Ningún dato de la planilla entra al repositorio.
+- [OBS-P] HorariosYSalas, CursosYProfes y PREDICCION tienen la forma descrita abajo, con las diferencias anotadas en cada tabla.
+- [OBS-P] La columna C de la grilla tiene los 35 bloques como texto (`1 - 2` … `13 - 14`); no hay celdas de fecha en esa columna (B-22).
+- [OBS-P] Hojas que el código no menciona: `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador`, `Tabla horarios` y `Hoja 31` → V-18.
+
 **HorariosYSalas** (`pfConstruirCatalogo_`, `pfSalas_`, `pfRecursos_`)
 
 | Zona | Contenido | Edición |
@@ -679,12 +685,16 @@ Cada paso cita las reglas que aplica.
 | Filas 3+, una por bloque | A «Lu 1 - 2», C «1 - 2» | — |
 | Celda Curso | Texto del paralelo | **Editable** |
 | Celda Actividad | Texto | **Editable** |
-| Celda Profesores | Fórmula ← CursosYProfes!H | Derivada |
+| Celda Profesores | Fórmula ← CursosYProfes!H (busca por Clave & Par., columnas B y C; entre paréntesis si la actividad es AYUDANTIA [OBS-P]) | Derivada |
 | Celda Sala | Fórmula `=D$1`, o `A3*` | Derivada / marca |
-| Celda Est. | Fórmula ← CursosYProfes!K | Derivada |
+| Celda Est. | Fórmula ← CursosYProfes!**J** (busca por Paralelo, columna D) [OBS-P]. El código antiguo escribe la estimación en K: ver CursosYProfes y V-19 | Derivada |
 | Disponibilidad | Siglas separadas por comas, por bloque | Editable |
 
+[OBS-P] Detalles de la grilla: la capacidad aparece con y sin espacio (`capac: 80`, `capac:80`; ambas calzan con la expresión). Las salas del pool no tienen nombre ni capacidad en la fila 1 y usan `Tipo Sala` en +3. El encabezado `Est` aparece también como `Est.`, y uno de ellos tiene `#REF!` (fórmula rota; el código no lee esa celda). Al final están `Disponibilidad`, `sigla` y `profesor`. Las horas de CursosYProfes (M–P) restan las clases de la columna de la sala réplica IBC 2-B, lo que confirma R-CAT-04.
+
 **PREDICCION:** solo se lee A:B (la hoja tiene ~140 columnas). A = correlativo; B = «ICI1241, MAT1002». ~25.700 filas = alumnos × réplicas (réplica como orden principal) + ingresos.
+- [OBS-P] El encabezado de A dice `rut`, pero en la copia trae el correlativo. Desde la columna E hay una tabla de resultados por sigla (`Sigla, Créditos, Malla, Total sin HOM, HOM, max_real, Reprueban` y una columna por asignatura) con valores, no fórmulas: la escribe la predicción y no es entrada de la importación.
+- [OBS-P] La columna B trae, además de siglas, marcadores de optativos como `OPT_4CR_0` → V-20.
 
 **Asignaturas⟨año⟩-⟨n⟩:** con «auto» se usa la hoja de nombre mayor que calce con `^Asignaturas\s*\d{4}-\d$`.
 
@@ -707,9 +717,28 @@ Cada paso cita las reglas que aplica.
 | C | Número de paralelo |
 | D | Paralelo (cruce con la grilla) |
 | H | Profesores |
-| K | Estimación |
-| I, R, S, T | V-01 |
+| K | Estimación [NV]. En la copia, K es `Real` y la estimación está en J (ver abajo) |
+| I, R, S, T | Ver abajo [OBS-P] |
 | Encabezados NOMBRE, CARRERA, SEM* | Asignaturas de otras escuelas |
+
+[OBS-P] Encabezados de la copia, en orden (fila 1):
+
+| Col. | Encabezado | Contenido |
+|---|---|---|
+| A | (tipo) | `NORMAL` en las filas vistas |
+| B, C, D | Clave, Par., Paralelo | Como arriba |
+| E, F, G | Nombre asignatura, Cr., Carrera | Texto |
+| H | Profesores | Texto, separados por coma |
+| I | Correos | Fórmula ← DIRECTORIO, a partir de H |
+| J | Estimación | Número (lo lee la celda Est. de la grilla) |
+| K | Real | Fórmula ← ResumenHorarios!P |
+| L | Sem | Fórmula ← MALLAS!F |
+| M, N, O, P | C, A, T, L | Fórmula: horas de cátedra, ayudantía, taller y laboratorio en la grilla, con las de la malla entre paréntesis («4 (4)») |
+| Q | Observaciones | Texto |
+| R, S | (sin encabezado) | No son datos por paralelo: hay una tabla aparte, «Profesores Jerarquizados» y «Profesores Asociados», con un número por profesor → V-19 |
+| T | (sin encabezado) | Vacía |
+
+[OBS] Consecuencias para el código antiguo, con esta copia: (1) `columnaEstimacion: "K"` con `encabezadoEstimacion: "Estimación"` hace que «escribir la estimación» se niegue, porque K dice `Real` (PF_Todo.gs l. 3275). (2) Al crear un paralelo, `columnasLimpiarCursos` (H, I, R, S, T) no borra I porque es fórmula, y la fila nueva va al final, así que no toca la tabla de R y S.
 
 **MALLAS:** `Clave, Cr., Pre-requisitos, Semestre, Homologaciones, SeDicta? (SI | NO | HOM), Se Dicta Homologable?, Carrera, prob_aprob, CATEDRA, AYUDANTIA, TALLER, LABORATORIO` (horas). Una fila por (clave, carrera).
 
@@ -895,7 +924,7 @@ Valores en alumnos simulados; la interfaz divide por R.
 | B-19 | A3 pedida dos veces en un bloque | Aviso | Mantener |
 | B-20 | Bloques 32–34 | La versión JS usa 2 máscaras de 32 bits (antes había superposición con 0–2) | Python sin límite; probar Vi 9-10 a 13-14 |
 | B-21 | Tildes, espacios y Ñ en los nombres | R-NOR-04 | Mantener |
-| B-22 | Fechas en celdas | Se pasan a texto | Importar todo como texto |
+| B-22 | Fechas en celdas | Se pasan a texto | Importar todo como texto. [OBS-P] La columna Bloque de la copia 2027-1 no tiene fechas (§7.1); el resto de las celdas no se revisó |
 | B-23 | `evaluar_fo` | `Math.random` sin semilla; sus mensajes citan I8 e I9 pero lee de I7 e I8 | V-12 |
 
 ---
@@ -987,7 +1016,7 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 
 | Id | Pregunta | Responsable |
 |---|---|---|
-| V-01 | Contrastar §7.1 con la planilla real (acceso denegado al conector); significado de CursosYProfes!I, R, S y T | Equipo |
+| V-01 | **Parcial (2026-12-10).** Contrastar §7.1 con la planilla real; significado de CursosYProfes!I, R, S y T → Se revisó la estructura de la copia anonimizada 2027-1 [OBS-P] (§7.1): I = Correos (fórmula), R y S = tabla aparte de profesores, T vacía. La forma de HorariosYSalas y PREDICCION coincide con lo deducido. Falta: confirmar con Ignacio que la copia representa la planilla en uso, y V-18 a V-20, que salieron de la revisión. | Equipo |
 | V-02 | ¿Archivos normalizados (§9.1), XLSX con la forma actual, o ambos? | Ignacio |
 | V-03 | ¿Qué errores bloquean y cuáles avisan? (incluye «semestre con el nombre de un profesor») | Ignacio |
 | V-04 | **Resuelto (2026-12-09).** ¿PREDICCION se importa ya hecha, o la web también la genera (componente D)? → **La web también la genera: se migra D** [CONF Ignacio]. Falta acordar, junto con V-02, si además se puede importar una PREDICCION ya hecha. | Ignacio |
@@ -1018,4 +1047,7 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 | V-14 | Formato del archivo «escenario», autoguardado, reinicio del servidor | Equipo |
 | V-15 | Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI). **Parcial (2026-12-09):** FastAPI corre en un servidor propio que entregaron al equipo [CONF Ignacio]; faltan los datos de acceso. Siguen abiertos: autenticación, roles y dónde se publica el frontend (GitHub Pages o el mismo servidor). | Equipo e Ignacio |
 | V-16 | ¿Hace falta exportar el XLSX con la forma de HorariosYSalas durante la transición? ¿Se consigue App_de_horarios.pdf? | Ignacio / Equipo |
+| V-18 | ¿Se usan las hojas `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador`, `Tabla horarios` y `Hoja 31`? El código antiguo no las lee (§7.1) | Ignacio |
+| V-19 | En CursosYProfes, la estimación está en J y K dice `Real`, pero el código escribe la estimación en K y se niega si K no dice «Estimación» (§7.1). ¿Se movió la columna? ¿Qué es el número de la tabla «Profesores Jerarquizados / Asociados» de R y S, y la web lo necesita? | Ignacio |
+| V-20 | ¿Qué son los marcadores `OPT_…` (por ejemplo `OPT_4CR_0`) de PREDICCION!B: optativos sin asignar? ¿Cómo los trata la simulación? | Ignacio |
 | V-17 | **Resuelto (2026-12-09).** ¿Cuántas comprobaciones tiene `runTestsPF`? La cifra distinta que anotó la bitácora venía de una ejecución cortada y se descarta [CONF por el equipo]. Comprobado con `node tools/paridad/run-tests-pf.js`, con `PF_Todo.gs` sin modificar: «TODO OK (293 comprobaciones)» y 0 fallas. [OBS] El número incluye una línea vacía que `runTestsPF` agrega antes de contar (l. 6474-6475), así que son **292 afirmaciones**. | Equipo |
