@@ -23,7 +23,7 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 **Orden sugerido para empezar:**
 1. Leer §1–§4 (alcance, glosario y reglas).
 2. Portar el motor (§5) a Python y pasar las pruebas doradas de §11.
-3. Resolver con Ignacio los vacíos que bloquean la importación (V-01 a V-03; V-04 se resolvió el 2026-12-09).
+3. Resolver con Ignacio los vacíos que bloquean la importación (V-04 se resolvió el 2026-12-09; V-01 el 2026-12-10; V-02 y V-03 quedaron parciales el 2026-12-10).
 4. Recién entonces diseñar con la propuesta de §9 como borrador.
 
 **Etiquetas de estado** (obligatorias en cada regla):
@@ -35,6 +35,7 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 | [PROP] | Propuesta, no aprobada |
 | [VACÍO] | Falta definir (ver §13) |
 | [NV] | Estructura de planilla deducida del código y **no verificada** contra la planilla real |
+| [OBS-P] | Estructura vista en la copia anonimizada de la planilla 2027-1 (2026-12-10). [CONF Ignacio 2026-12-10]: la copia es de la planilla en uso, así que lo marcado [OBS-P] describe la planilla vigente (V-01) |
 
 **Prefijos de id:** `R-` regla de negocio · `B-` caso borde · `G-` prueba dorada · `V-` vacío o decisión pendiente.
 
@@ -52,9 +53,9 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
   - Los resultados de §11 salen de esa ejecución.
 
 **No revisado:**
-- Planilla 2027-1: el conector devolvió «Permission denied». Por eso todo §7.1 lleva [NV].
+- Planilla 2027-1: el conector devolvió «Permission denied». Por eso todo §7.1 lleva [NV]. El 2026-12-10 se revisó la estructura de la copia anonimizada ([OBS-P], §7.1), que Ignacio confirmó como la planilla en uso (V-01).
 - App_de_horarios.pdf: no se encontró.
-- El script Python de `ProgramacionEnNavegador!K1`: no hay código.
+- El script Python de `ProgramacionEnNavegador!K1`: no hay código. Ignacio lo enviará (V-06, parcial).
 
 **Decisiones confirmadas:**
 
@@ -62,6 +63,7 @@ Versión 2 (2026-12-08). Reemplaza a la versión 1 del mismo día.
 |---|---|---|
 | C-01 | Stack Angular + TS / FastAPI + Python; sin base de datos en v1 | Bitácora 07-12-2026: «Stack confirmado con Ignacio» |
 | C-02 | Importación de archivos CSV o XLSX con un formato definido | CLAUDE.md §1 |
+| C-03 | Respuestas a V-01…V-03, V-06…V-12, V-15, V-16 y V-18…V-22: ver cada fila de §13 y las reglas marcadas [CONF Ignacio 2026-12-10] | Respuesta de Ignacio del 2026-12-10 |
 
 **Indicado por el equipo, sin confirmar con Ignacio:** lo que se migra es la app que abre `pfAbrirApp` (README de legacy, «Versión de referencia»).
 
@@ -83,11 +85,11 @@ Los choques se estiman con **alumnos simulados** (PREDICCION: qué asignaturas t
 | B | Panel de sugerencias lateral (mismo motor) | `pfAbrirPanel`, `PF_Panel.html` embebido | **Sí** [CONF Ignacio, 2026-12-09] (V-05) |
 | C | Menú «Panel de horario»: marcar o quitar choques, regenerar, resumen, restaurar estimación, ResumenHorarios | `pfMarcarChoques` … `pfActualizarResumenHorarios` | **Sí**, como su equivalente web: las marcas pasan a la grilla y no a la hoja [CONF Ignacio, 2026-12-09] (V-05) |
 | D | Predicción de inscripciones (genera PREDICCION) | `Prediccion.gs › ejecutarPrediccion_` | **Sí**: la web también genera PREDICCION [CONF Ignacio, 2026-12-09] (V-04) |
-| E | Evaluación FO | `evaluar_fo.gs › evaluarFuncionObjetivo` | **Sí** [CONF Ignacio, 2026-12-09] (V-05). Sigue abierta V-12 (semilla, mostrar la FO) |
+| E | Evaluación FO | `evaluar_fo.gs › evaluarFuncionObjetivo` | **Sí** [CONF Ignacio, 2026-12-09] (V-05). V-12 parcial: la FO no se muestra en la app, sí los choques y las ventanas [CONF Ignacio 2026-12-10]. Siguen abiertas la semilla (Ignacio) y si E sigue en el alcance o basta con calcular la FO internamente (equipo) |
 | F | Copiar cursos a CursosYProfes | `copiarCursosAProfes.gs` | **Sí**, sobre los datos importados [CONF Ignacio, 2026-12-09] (V-05) |
 | G | Carga de datos 2026-1 escritos en el código | `test.gs` | **Sí, como importación**: se migra la función de cargar la aprobación y los paralelos, y los datos los sube el usuario en un archivo. Los datos reales nunca van al repositorio [CONF Ignacio, 2026-12-09] (V-05) |
 | H | Fórmulas `DEBUGHORARIO` y `CONTARACTIVIDADES` | `DebugHorario.gs`, `Código.gs` | [PROP] No (son vistas de la planilla) |
-| I | Interruptor del script Python externo | `Código.gs › activarScriptPython` | V-06 |
+| I | Interruptor del script Python externo | `Código.gs › activarScriptPython` | V-06, parcial: es un programa de scraping de horarios reales de profesores que se podría incorporar; Ignacio enviará el archivo [CONF Ignacio 2026-12-10] |
 
 ### 2.3 Cadena de datos [OBS]
 
@@ -105,8 +107,8 @@ Orden de uso: Predicción → Fotografía → (opcional) Evaluación FO. Fuente:
 
 | Rol | Hoy [OBS] | Web |
 |---|---|---|
-| Programador/a de docencia (editor) | Cualquiera con edición sobre la planilla; no hay perfiles | [PROP] Único rol en v1 |
-| Consulta | Según permisos de Drive | V-15 |
+| Programador/a de docencia (editor) | Cualquiera con edición sobre la planilla; no hay perfiles | [CONF Ignacio 2026-12-10] Un rol de coordinación con acceso completo (leer, editar, modificar) que puede dar permisos extra a otros usuarios. Antes [PROP]: único rol en v1 |
+| Consulta | Según permisos de Drive | [CONF Ignacio 2026-12-10] Los docentes entran con su correo institucional; ven lo que la coordinación les permita (V-15, parcial) |
 | Concurrencia | Lock del documento + sello de la fotografía + huella de la grilla (R-GUA-02) | [PROP] §9.4 |
 
 ### 2.5 Casos de uso (app A)
@@ -170,18 +172,23 @@ Formato: **Id** · estado · regla · fuente.
   - Con guion: el **último** separa el número (`FIN100-14-6` → `FIN100-14-06`).
   - Un número de 1 carácter se completa con un 0 a la izquierda (`-1` → `-01`, `-X` → `-0X`).
   - `pfNormalizarParalelo_`. Casos raros: B-02, B-03.
+  - [CONF Ignacio 2026-12-10] B-03: `MAT1002-X` se lee como paralelo 1. Pregunta abierta (V-09): ¿da `MAT1002-01`? ¿Y qué pasa entonces con «`-XX` = de servicio» (`pfEsExterno_`)?
+  - Antes [OBS]: `MAT1002-X` → `MAT1002-0X`, que no es de servicio. Es la referencia de paridad (G-03) y el motor la reproduce hasta la sesión de normalización corregida (SPEC catalogo-normalizacion).
 - **R-NOR-02** [OBS] Asignatura de un token de PREDICCION, con `corregirSiglasConGuion = false` (vigente):
   - Si tiene guion, se toma lo anterior al **primer** guion.
   - Si no, y tiene ≤ 7 caracteres, queda igual.
   - Si no, y termina en 2 dígitos, se quitan.
   - Con `true`, una sigla que ya existe en el catálogo se respeta tal cual.
   - `pfNormalizarCurso_`. Caso raro: B-01.
+  - [CONF Ignacio 2026-12-10] B-01: en `FIN100-14`, el número tras el guion es parte del nombre del ramo, no el paralelo: la asignatura es `FIN100-14`.
+  - Antes [OBS]: se corta en el primer guion (`FIN100-14` → `FIN100`); `corregirSiglasConGuion = true` lo corrige solo en parte. Es la referencia de paridad (G-03) y el motor la reproduce hasta la sesión de normalización corregida.
 - **R-NOR-03** [OBS] Asignatura de un paralelo: el id sin sus 3 últimos caracteres. `pfCursoDesdeParalelo_`. Caso raro: B-02.
 - **R-NOR-04** [OBS] Comparación de nombres de profesor: mayúsculas, espacios colapsados, sin tildes, **conservando la Ñ**. `pfNombreComparable_`.
 - **R-CAT-01** [OBS] Grilla.
   - Bloque: los 2 primeros caracteres de la columna A dan el día; la columna C da el bloque («1 - 2» o «1-2»). Se ignoran las filas que no calzan.
   - Salas: desde la columna D (índice 3), 5 columnas cada una (`Curso | Actividad | Profesores | Sala | Est.`), mientras la fila 2 diga «Curso».
   - `pfConstruirCatalogo_`, `pfColumnasDeSala_`. Validación de forma: `pfValidarColumnas_`.
+  - [CONF Ignacio 2026-12-10] (V-03) La app no ignora nada en silencio: carga lo que puede y avisa de todo lo demás. Hoy una fila con bloque mal escrito se ignora **sin aviso**, lo que contradice esa regla. Se resuelve al portar la importación: el motor (`catalogo/grilla.py`) conserva el comportamiento antiguo por paridad y la importación agrega el aviso.
 - **R-CAT-02** [OBS] Filtros. Lo excluido no entra en la simulación y se informa.
   - Una asignatura fuera de la lista del semestre queda excluida con motivo `asignatura`.
   - Con `exigirParaleloEnCursos`, un paralelo que no está en CursosYProfes!D queda excluido con motivo `paralelo`.
@@ -197,7 +204,8 @@ Formato: **Id** · estado · regla · fuente.
 - **R-FOT-01** [OBS] Determinista: la misma PREDICCION, la misma grilla, la misma configuración y la misma semilla (12345) dan la misma fotografía. Algoritmo exacto en §5.2.
 - **R-FOT-02** [OBS] Cada alumno recibe **un paralelo por cada una de sus asignaturas que tiene paralelos** en el catálogo; las demás se ignoran. Un alumno sin ninguna queda sin carga y no cuenta en las métricas.
 - **R-FOT-03** [OBS] La mejora local nunca agrega choques. Solo acepta cambios que bajan estrictamente la ventana penalizada del alumno. Puede desbalancear los paralelos. `PF_TEXTO_MEJORA_LOCAL`.
-- **R-FOT-04** [OBS] Las réplicas (1–1000) las declara quien regenera; no se validan contra PREDICCION. Cambiar R sin regenerar solo cambia la escala de lo mostrado. `pfLeerReplicas_`, `pfCambiarReplicas`.
+- **R-FOT-04** [CONF Ignacio 2026-12-10] (V-11) El número de réplicas R se toma automáticamente de la predicción; la interfaz no lo pide.
+  - Antes [OBS]: las réplicas (1–1000) las declara quien regenera; no se validan contra PREDICCION. Cambiar R sin regenerar solo cambia la escala de lo mostrado. `pfLeerReplicas_`, `pfCambiarReplicas` (se siguen portando por paridad).
 
 ### 4.3 Métricas (R-MET) — unidades y ejemplos en §5.3 y §11
 
@@ -245,6 +253,8 @@ Formato: **Id** · estado · regla · fuente.
   - Si el paralelo **tiene taller** (alguna clase TALLER no réplica de su asignatura en la grilla, o MALLAS con horas de taller): con dos nombres, A va a cátedra y laboratorio y B al taller; con un nombre, ese nombre va a todo.
   - Sin taller: todos los nombres son de la cátedra.
   - `pfProfesoresDeClase_`, `pfParalelosConTaller_`.
+  - [CONF Ignacio 2026-12-10] (V-10) **Regla nueva:** el profesor se registra por actividad (por ejemplo, un profesor hace una cátedra y otro hace otra cátedra y un laboratorio). Reemplaza la convención «A, B» = cátedra y taller. Lo anterior de esta regla queda como «Antes [OBS]» y es la referencia de paridad.
+  - Pregunta abierta (V-10): con la importación del XLSX actual (V-02), CursosYProfes!H trae un solo texto «A, B» por paralelo. ¿De dónde se lee el profesor de cada actividad?
 - **R-PRO-03** [OBS] Disponibilidad:
   - Las columnas «Disponibilidad» y «Disponibilidad Agregados» de la grilla traen, por fila de bloque, siglas separadas por comas.
   - El diccionario sigla ↔ nombre sale de las columnas «sigla» y «profesor», desde la fila 3.
@@ -254,6 +264,7 @@ Formato: **Id** · estado · regla · fuente.
   - Profesor sin sigla: **siempre disponible** (se avisa).
   - Bloque sin fila en la grilla: no disponible.
   - Si no, según la lista del bloque.
+  - [CONF Ignacio 2026-12-10] (V-07) Si el profesor no está disponible en el destino, la app avisa y, si el usuario acepta, se modifica la disponibilidad del profesor (se agrega ese bloque). Antes [OBS]: la disponibilidad solo se editaba en la planilla; la app solo avisaba (R-MOV-11).
 - **R-PRO-05** [OBS] El profesor de un paralelo se edita en CursosYProfes!H. La celda Profesores de la grilla es una fórmula que la lee. `pfAsignarProfesor`, `pfEscribirProfesores_`.
 - **R-PRO-06** [OBS] Tipo PLANTA o AGREGADO: por la columna de disponibilidad donde aparece su sigla, o por DIRECTORIO!TIPO. Correo: DIRECTORIO.
 
@@ -270,6 +281,8 @@ Formato: **Id** · estado · regla · fuente.
   - Si el destino es clave protegida: `"{Ju 7 - 8} es clave protegida de la Escuela"`.
   - Sin profesor en la hoja: no se valida.
   - `pfConflictos_`.
+  - [CONF Ignacio 2026-12-10] (V-07) «Ya hace clases ahí» pasa a impedimento **duro** (ver R-MOV-11). «No está disponible» sigue blando, con la opción de modificar la disponibilidad (R-PRO-04). La clave protegida sigue abierta.
+  - Antes [OBS]: los tres son blandos, en el orden de arriba; es la referencia de paridad de `pfConflictos_` y `pfSugerencias_`.
 - **R-MOV-05** [OBS] **Orden de los destinos:**
   1. Sin conflictos antes que con conflictos.
   2. `deltaAlumnosConChoque` ascendente.
@@ -289,7 +302,8 @@ Formato: **Id** · estado · regla · fuente.
   - La marca A3 viaja con la clase y el origen recupera el nombre de su sala.
   - Réplica: se mueve con la clase si el destino es su sala real y la réplica está libre ahí; si no, se borra.
   - Colores y notas acompañan a la celda.
-- **R-MOV-09** [OBS] **Después de aplicar, en la app:** reparto completo de todos los alumnos con la grilla nueva (`repartirDeNuevo`), que pasa a ser la fotografía de trabajo. En el panel B (`pfMoverParalelo`) solo se aplican las reubicaciones incrementales. → **V-08**.
+- **R-MOV-09** [CONF Ignacio 2026-12-10] (V-08) **Se implementan las dos formas** para compararlas: repartir de nuevo a todos los alumnos (como la app) y mover solo a los afectados (como el panel). ARQUITECTURA A8.
+  - Antes [OBS]: en la app, reparto completo de todos los alumnos con la grilla nueva (`repartirDeNuevo`), que pasa a ser la fotografía de trabajo; en el panel B (`pfMoverParalelo`) solo se aplican las reubicaciones incrementales. Las dos son referencia de paridad.
 - **R-MOV-10** [OBS] **Validaciones duras.** Si falla una, no se aplica nada:
 
 | Validación | Mensaje |
@@ -303,7 +317,12 @@ Formato: **Id** · estado · regla · fuente.
 | El paralelo no tiene ya clase en el destino | «{P} ya tiene clases en {bloque}.» |
 
   Solo en la planilla, sin equivalente web: «La celda del curso tiene una fórmula: muévelo a mano.»
-- **R-MOV-11** [OBS] Los conflictos de R-MOV-04 **no impiden** mover: el botón pasa a «Mover de todos modos». → **V-07**.
+- **R-MOV-11** [CONF Ignacio 2026-12-10] (V-07, parcial):
+  - Profesor no disponible en el destino: aviso; si el usuario acepta, se mueve y se modifica la disponibilidad del profesor (R-PRO-04).
+  - Profesor con dos clases a la vez: **no se permite** (bloquea, como las validaciones de R-MOV-10). Las ayudantías y las réplicas siguen sin atar al profesor (R-PRO-01, R-CAT-04).
+  - Clave protegida: sin respuesta, queda abierta en V-07.
+  - Preguntas para el equipo (V-07): ¿un destino que bloquea se quita de la lista o se muestra deshabilitado (R-MOV-05)? ¿Cómo se guarda y exporta la disponibilidad modificada? Si los datos importados ya traen un profesor con dos clases a la vez, ¿se avisa al importar (V-03) y se informa en R-DIA-03?
+  - Antes [OBS]: los conflictos de R-MOV-04 **no impiden** mover; el botón pasa a «Mover de todos modos».
 
 ### 4.7 Otras ediciones (R-EDI)
 
@@ -382,6 +401,7 @@ Formato: **Id** · estado · regla · fuente.
   - Asignaturas fuera de la hoja de asignaturas.
   - Reservas y textos sueltos (`RESERV`, `PEDIDA`).
   - Se pueden eliminar en lote.
+  - [CONF Ignacio 2026-12-10] (V-21) Las celdas «RESERVADO …» se muestran como **bloqueo de sala**: la sala queda ocupada en ese bloque. Antes [OBS]: se excluyen con aviso, en el grupo «Reservas y textos sueltos» (`PF_App.html › tipoFuera`, `/^RESERV|PEDIDA/i`). `PEDIDA` y los textos sueltos siguen como excluidas.
 - **R-DIA-08** [OBS] **Reparto entre paralelos** (`pfPorQueReparto_`, `pfDiagnosticoReparto_`):
   - Por paralelo: asignados, % a quienes les chocaría, «mejor opción para» (los empates se reparten en fracciones) y las 3 causas principales.
   - Un paralelo tiene «pocos» alumnos si < 0,8 × el promedio, y «más» si > 1,2 × el promedio.
@@ -409,12 +429,15 @@ Formato: **Id** · estado · regla · fuente.
   - Se escribe si el encabezado es «Estimación» o está vacío.
   - La primera vez se respaldan las fórmulas originales.
   - La columna Est. de la grilla lee ese valor y lo usan la capacidad y la distribución.
+  - [CONF Ignacio 2026-12-10] (V-22) La columna Est. tiene decimales porque es una estimación. No es necesaria en la planilla y se podría eliminar, pero la app debe poder calcular la estimación por su cuenta (este cálculo). Con la lectura por encabezado (V-02), Est. no es un encabezado obligatorio.
 - **R-GUA-05** [OBS] **Ruta de respaldo** (con marcas de choques puestas en la hoja):
   - Repite los cambios de uno en uno y se detiene en el primero que falla.
   - No admite intercambios de sala.
   - `pfGuardarCambiosApp`. Es propia de la planilla.
 
 ### 4.11 Exportaciones (R-EXP)
+
+[CONF Ignacio 2026-12-10] (V-16, parcial) La app exporta lo que sea útil: horarios seleccionados, el resumen, la ocupación de salas… No hace falta reproducir la forma completa de la planilla. Las reglas de abajo son el comportamiento antiguo [OBS] y siguen siendo la referencia de paridad.
 
 - **R-EXP-01** [OBS] **Tabla de paralelos y horarios** (`tablaHorarios`):
   - Junta todas las clases de las asignaturas marcadas, las clases de los profesores marcados y las clases en las salas marcadas.
@@ -670,6 +693,13 @@ Cada paso cita las reglas que aplica.
 
 ### 7.1 Fuentes actuales [NV en todas las filas: deducidas del código, sin contrastar con la planilla]
 
+**Contraste con la planilla (2026-12-10, V-01).** Se revisó la estructura (encabezados y fórmulas, no los datos) de la copia anonimizada «Copia Programacion Docencia 2027-1 Anon», en el Drive del equipo. Lo marcado **[OBS-P]** se vio en esa copia; el resto sigue [NV]. Ningún dato de la planilla entra al repositorio.
+- [CONF Ignacio 2026-12-10] (V-01) La copia anonimizada es de la planilla que se usa hoy: las marcas [OBS-P] de esta sección representan la planilla en uso.
+- [OBS-P] HorariosYSalas, CursosYProfes y PREDICCION tienen la forma descrita abajo, con las diferencias anotadas en cada tabla.
+- [OBS-P] La columna C de la grilla tiene los 35 bloques como texto (`1 - 2` … `13 - 14`); no hay celdas de fecha en esa columna (B-22).
+- [OBS-P] Hojas que el código no menciona: `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador`, `Tabla horarios` y `Hoja 31` → V-18.
+  - [CONF Ignacio 2026-12-10] `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador` y `Hoja 31` no son necesarias para la app: la importación no las lee. `Tabla horarios` sigue abierta (V-18).
+
 **HorariosYSalas** (`pfConstruirCatalogo_`, `pfSalas_`, `pfRecursos_`)
 
 | Zona | Contenido | Edición |
@@ -679,12 +709,17 @@ Cada paso cita las reglas que aplica.
 | Filas 3+, una por bloque | A «Lu 1 - 2», C «1 - 2» | — |
 | Celda Curso | Texto del paralelo | **Editable** |
 | Celda Actividad | Texto | **Editable** |
-| Celda Profesores | Fórmula ← CursosYProfes!H | Derivada |
+| Celda Profesores | Fórmula ← CursosYProfes!H (busca por Clave & Par., columnas B y C; entre paréntesis si la actividad es AYUDANTIA [OBS-P]) | Derivada |
 | Celda Sala | Fórmula `=D$1`, o `A3*` | Derivada / marca |
-| Celda Est. | Fórmula ← CursosYProfes!K | Derivada |
+| Celda Est. | Fórmula ← CursosYProfes!**J** (busca por Paralelo, columna D) [OBS-P]. El código antiguo escribe la estimación en K: ver CursosYProfes y V-19. [CONF Ignacio 2026-12-10]: tiene decimales porque es una estimación; no es necesaria y la app la calcula por su cuenta (V-22) | Derivada |
 | Disponibilidad | Siglas separadas por comas, por bloque | Editable |
 
+[OBS-P] Detalles de la grilla: la capacidad aparece con y sin espacio (`capac: 80`, `capac:80`; ambas calzan con la expresión). Las salas del pool no tienen nombre ni capacidad en la fila 1 y usan `Tipo Sala` en +3. El encabezado `Est` aparece también como `Est.`, y uno de ellos tiene `#REF!` (fórmula rota; el código no lee esa celda). Al final están `Disponibilidad`, `sigla` y `profesor`. Las horas de CursosYProfes (M–P) restan las clases de la columna de la sala réplica IBC 2-B, lo que confirma R-CAT-04.
+
 **PREDICCION:** solo se lee A:B (la hoja tiene ~140 columnas). A = correlativo; B = «ICI1241, MAT1002». ~25.700 filas = alumnos × réplicas (réplica como orden principal) + ingresos.
+- [OBS-P] El encabezado de A dice `rut`, pero en la copia trae el correlativo. Desde la columna E hay una tabla de resultados por sigla (`Sigla, Créditos, Malla, Total sin HOM, HOM, max_real, Reprueban` y una columna por asignatura) con valores, no fórmulas: la escribe la predicción y no es entrada de la importación.
+- [OBS-P] La columna B trae, además de siglas, marcadores de optativos como `OPT_4CR_0` → V-20.
+  - [CONF Ignacio 2026-12-10] `OPT_4CR_0`, `OPT_4CR_1` y `OPT_4CR_2` representan **optativos faltantes**. El archivo «Alumnos 2026-2» no los trae: se obtienen del porcentaje de avance y de la cantidad de optativos de cada carrera (generalmente 4). Siguen abiertas en V-20 las preguntas sobre su origen, el sufijo y la simulación.
 
 **Asignaturas⟨año⟩-⟨n⟩:** con «auto» se usa la hoja de nombre mayor que calce con `^Asignaturas\s*\d{4}-\d$`.
 
@@ -707,9 +742,30 @@ Cada paso cita las reglas que aplica.
 | C | Número de paralelo |
 | D | Paralelo (cruce con la grilla) |
 | H | Profesores |
-| K | Estimación |
-| I, R, S, T | V-01 |
+| K | Estimación [NV]. En la copia, K es `Real` y la estimación está en J (ver abajo) |
+| I, R, S, T | Ver abajo [OBS-P] |
 | Encabezados NOMBRE, CARRERA, SEM* | Asignaturas de otras escuelas |
+
+[OBS-P] Encabezados de la copia, en orden (fila 1):
+
+| Col. | Encabezado | Contenido |
+|---|---|---|
+| A | (tipo) | `NORMAL` en las filas vistas |
+| B, C, D | Clave, Par., Paralelo | Como arriba |
+| E, F, G | Nombre asignatura, Cr., Carrera | Texto |
+| H | Profesores | Texto, separados por coma |
+| I | Correos | Fórmula ← DIRECTORIO, a partir de H |
+| J | Estimación | Número (lo lee la celda Est. de la grilla) |
+| K | Real | Fórmula ← ResumenHorarios!P |
+| L | Sem | Fórmula ← MALLAS!F |
+| M, N, O, P | C, A, T, L | Fórmula: horas de cátedra, ayudantía, taller y laboratorio en la grilla, con las de la malla entre paréntesis («4 (4)») |
+| Q | Observaciones | Texto |
+| R, S | (sin encabezado) | No son datos por paralelo: hay una tabla aparte, «Profesores Jerarquizados» y «Profesores Asociados», con un número por profesor → V-19. [CONF Ignacio 2026-12-10]: el número es la **carga del profesor**; la app debe calcularla y mostrarla en una tabla como esa o en una presentación más clara. Falta saber cómo se calcula (V-19) |
+| T | (sin encabezado) | Vacía |
+
+[CONF Ignacio 2026-12-10] (V-19) Con la lectura de columnas por encabezado (V-02a), la posición de la estimación (J o K) deja de importar.
+
+[OBS] Consecuencias para el código antiguo, con esta copia: (1) `columnaEstimacion: "K"` con `encabezadoEstimacion: "Estimación"` hace que «escribir la estimación» se niegue, porque K dice `Real` (PF_Todo.gs l. 3275). (2) Al crear un paralelo, `columnasLimpiarCursos` (H, I, R, S, T) no borra I porque es fórmula, y la fila nueva va al final, así que no toca la tabla de R y S.
 
 **MALLAS:** `Clave, Cr., Pre-requisitos, Semestre, Homologaciones, SeDicta? (SI | NO | HOM), Se Dicta Homologable?, Carrera, prob_aprob, CATEDRA, AYUDANTIA, TALLER, LABORATORIO` (horas). Una fila por (clave, carrera).
 
@@ -731,8 +787,8 @@ Cada paso cita las reglas que aplica.
 | Bloque | id 0–34 | dia, indice, etiqueta, inicio, fin, protegido |
 | Sala | id | nombre, tipo, capacidad (o null), genesis, pool, replicaDe, orden |
 | Asignatura | clave | nombre, semestre, carreras[], audiencias[], tipo, horasMalla{4 tipos} |
-| Paralelo | `CLAVE-NN` | clave, numero, textoOriginal, profesoresTexto, externo, enCursos, estimacion (derivada) |
-| Clase | (paralelo, bloque, sala) | actividad, pideA3, esReplica |
+| Paralelo | `CLAVE-NN` | clave, numero, textoOriginal, externo, enCursos, estimacion (derivada). Antes [OBS]: además profesoresTexto («A, B») |
+| Clase | (paralelo, bloque, sala) | actividad, pideA3, esReplica, profesores (por actividad, [CONF Ignacio 2026-12-10], V-10) |
 | Profesor | nombre comparable | nombre, sigla, tipo, correo |
 | Disponibilidad | (sigla, bloque) | origen (planta o agregados) |
 | AlumnoSimulado | índice | asignaturas[] |
@@ -741,7 +797,7 @@ Cada paso cita las reglas que aplica.
 
 **Relaciones:**
 - Asignatura 1–N Paralelo; Paralelo 1–N Clase; Clase N–1 Bloque; Clase N–1 Sala; Sala réplica 0..1 → Sala real.
-- Paralelo N–M Profesor por actividad (R-PRO-02); Profesor N–M Bloque (disponibilidad).
+- Paralelo N–M Profesor por actividad: [CONF Ignacio 2026-12-10] (V-10) se registra el profesor de cada actividad, en lugar de deducirlo de «A, B» (R-PRO-02). Antes [OBS]: un texto por paralelo. Profesor N–M Bloque (disponibilidad; editable desde la app al aceptar un aviso, V-07). Profesor → carga (calculada, V-19).
 - AlumnoSimulado N–M Paralelo (fotografía).
 
 **Invariantes [OBS]:**
@@ -822,7 +878,11 @@ disponibilidad.csv sigla,bloque
 prediccion.csv     alumno,asignaturas                         1,"ICI1111, ICI2222"
 ```
 
-- Alternativa o complemento: importar el XLSX con la forma actual de la planilla (V-02).
+- [CONF Ignacio 2026-12-10] (V-02, parcial) **Se usa la opción A:** se carga la planilla actual descargada como Excel (XLSX con la forma actual). Si da muchos problemas, se evalúa la opción B (los archivos normalizados de arriba). La carga la hace la coordinación (rol de V-15). Exigencias:
+  - a) Las columnas se leen por su encabezado, no por su posición. Si falta un encabezado obligatorio, la carga se detiene e indica cuál.
+  - b) Al final de cada carga, un informe de validación: filas cargadas y saltadas, y advertencias, con hoja y celda.
+  - c) La copia anonimizada 2027-1 como caso de prueba fijo, con su resultado esperado guardado. **Pregunta para el equipo (V-02):** CLAUDE.md prohíbe datos reales en el repositorio y en GitHub Pages; la copia anonimizada sigue teniendo horarios, salas y siglas reales. ¿Dónde se guarda con su resultado esperado (por ejemplo, fuera del repositorio, con acceso restringido, y una prueba que se activa con una ruta local)? ¿Basta la anonimización? No se agrega al repositorio mientras no se decida.
+- Antes [PROP]: alternativa o complemento, importar el XLSX con la forma actual de la planilla.
 - **Informe de importación:**
 
 | Situación | Clasificación propuesta |
@@ -833,7 +893,12 @@ prediccion.csv     alumno,asignaturas                         1,"ICI1111, ICI222
 | Paralelo o asignatura fuera de las listas | Advertencia; queda excluido, como en R-CAT-02 |
 | Profesor sin sigla | Advertencia |
 | Sala sin capacidad | Advertencia |
-| Un campo con un valor de otro tipo | V-03 |
+| Un campo con un valor de otro tipo | [CONF Ignacio 2026-12-10] (V-03): un dato en la columna equivocada o una celda que Sheets convirtió en fecha («1-2» leído como 1 de febrero) → **se salta la fila y se avisa** |
+
+[CONF Ignacio 2026-12-10] (V-03, parcial) Ignacio está de acuerdo con «su tabla», que probablemente es esta (la única que clasifica qué bloquea y qué avisa; §10 también tiene una columna «Decisión»): **falta confirmar a cuál se refiere** antes de quitar el [PROP] de las filas de arriba. Reglas confirmadas:
+- La app es flexible: carga lo que puede y avisa de todo lo demás, sin ignorar nada en silencio.
+- Convive con V-02a: un encabezado obligatorio que falta detiene la carga; un dato malo solo salta la fila.
+- Pregunta abierta (V-03): en HorariosYSalas cada fila es un bloque con todas las salas. ¿«Saltar la fila» significa todo el bloque o solo la clase (las 5 columnas de esa sala)?
 
 ### 9.2 Endpoints FastAPI
 
@@ -848,7 +913,7 @@ Valores en alumnos simulados; la interfaz divide por R.
 | `POST /escenarios/{id}/cambios` | `Cambio`, `version` | Escenario actualizado; 409 si la versión no coincide |
 | `POST /escenarios/{id}/deshacer` | — | Escenario anterior |
 | `GET /escenarios/{id}/diagnosticos` | — | Secciones R-DIA |
-| `GET /escenarios/{id}/exportar?formato=` | — | Escenario, XLSX con la forma de la planilla, tabla, ResumenHorarios |
+| `GET /escenarios/{id}/exportar?formato=` | — | Escenario, tabla, ResumenHorarios, horarios seleccionados, resumen, ocupación de salas ([CONF Ignacio 2026-12-10], V-16: no hace falta la forma completa de la planilla). Antes [PROP]: también el XLSX con la forma de la planilla |
 
 ### 9.3 Vistas (Angular)
 
@@ -861,7 +926,7 @@ Valores en alumnos simulados; la interfaz divide por R.
 - Un escenario en memoria del servidor por `escenarioId`, con copia exportable en el cliente (IndexedDB) para retomarlo.
 - Control optimista por `version` en lugar del sello y la huella de R-GUA-02.
 - «Exportar escenario» reemplaza a «Guardar en la planilla».
-- Autenticación y despliegue: V-15.
+- Autenticación y despliegue: V-15. [CONF Ignacio 2026-12-10]: correo institucional y un rol de coordinación (§2.4, ARQUITECTURA A7). D5 sigue abierta.
 
 ### 9.5 Rendimiento
 
@@ -874,11 +939,11 @@ Valores en alumnos simulados; la interfaz divide por R.
 
 | Id | Caso | Comportamiento actual [OBS] | Decisión |
 |---|---|---|---|
-| B-01 | Sigla con guion en PREDICCION (`FIN100-14`) | R-NOR-02 la corta a `FIN100`, que no existe en el catálogo (`FIN100-14`): **esos alumnos pierden la asignatura** (G-03) | V-09 |
-| B-02 | Paralelo de 3 dígitos (`IER010-100`) | R-NOR-03 da la asignatura `IER010-` (G-03) | V-09 |
-| B-03 | `MAT1002-X` | Se normaliza a `MAT1002-0X` y **no** es de servicio (solo `-XX` lo es) (G-03) | V-09 |
+| B-01 | Sigla con guion en PREDICCION (`FIN100-14`) | R-NOR-02 la corta a `FIN100`, que no existe en el catálogo (`FIN100-14`): **esos alumnos pierden la asignatura** (G-03) | [CONF Ignacio 2026-12-10] (V-09): el número tras el guion es parte del nombre del ramo; `FIN100-14` es la asignatura. Se corrige en la sesión de normalización corregida; G-03 no cambia |
+| B-02 | Paralelo de 3 dígitos (`IER010-100`) | R-NOR-03 da la asignatura `IER010-` (G-03) | V-09: sin respuesta, sigue abierta |
+| B-03 | `MAT1002-X` | Se normaliza a `MAT1002-0X` y **no** es de servicio (solo `-XX` lo es) (G-03) | [CONF Ignacio 2026-12-10] (V-09): se lee como paralelo 1. Falta saber si da `MAT1002-01` y qué pasa con «`-XX` = de servicio». G-03 no cambia |
 | B-04 | ≤ 6 caracteres o `CLAVE PROTEGIDA` | Se ignoran | Mantener |
-| B-05 | Reservas o textos sueltos | Excluidos (R-DIA-07) | Advertencia |
+| B-05 | Reservas o textos sueltos | Excluidos (R-DIA-07) | [CONF Ignacio 2026-12-10] (V-21): «RESERVADO …» se muestra como bloqueo de sala. Los demás textos sueltos: advertencia [PROP] |
 | B-06 | Dos clases en el mismo bloque | +7 en la ventana y 1 choque (G-02) | Mantener |
 | B-07 | Mismo paralelo en dos salas del mismo bloque | Cuenta una vez | Mantener |
 | B-08 | Sala réplica | R-CAT-04, R-MOV-08 | Mantener |
@@ -888,15 +953,15 @@ Valores en alumnos simulados; la interfaz divide por R.
 | B-12 | Grilla sin columnas de disponibilidad | No se valida | Mantener |
 | B-13 | Destino sin fila de bloque en la grilla | Se evalúa igual; el profesor sale «no disponible»; hay 0 salas libres | [PROP] En la web los 35 bloques existen siempre |
 | B-14 | Mejora local | Puede desbalancear los paralelos (G-05) | Mantener con advertencia |
-| B-15 | Réplicas mal declaradas | No se validan (R-FOT-04) | V-11 |
+| B-15 | Réplicas mal declaradas | No se validan (R-FOT-04) | [CONF Ignacio 2026-12-10] (V-11): R se toma automáticamente de la predicción; el usuario no lo declara |
 | B-16 | Asignatura con todos sus paralelos excluidos | Aviso «sus choques no se están contando» | Advertencia |
 | B-17 | Más de 1296 paralelos | `PF1` pasa a ancho 3 | Mantener |
 | B-18 | Horas impares | R-ASG-01 | Mantener |
 | B-19 | A3 pedida dos veces en un bloque | Aviso | Mantener |
 | B-20 | Bloques 32–34 | La versión JS usa 2 máscaras de 32 bits (antes había superposición con 0–2) | Python sin límite; probar Vi 9-10 a 13-14 |
 | B-21 | Tildes, espacios y Ñ en los nombres | R-NOR-04 | Mantener |
-| B-22 | Fechas en celdas | Se pasan a texto | Importar todo como texto |
-| B-23 | `evaluar_fo` | `Math.random` sin semilla; sus mensajes citan I8 e I9 pero lee de I7 e I8 | V-12 |
+| B-22 | Fechas en celdas | Se pasan a texto | [CONF Ignacio 2026-12-10] (V-03): una celda que Sheets convirtió en fecha → se salta la fila y se avisa. Antes [PROP]: importar todo como texto. Responde el paso 0 y la pregunta 1 de specs/catalogo-grilla y la pregunta 3 de specs/catalogo-normalizacion; queda la duda de qué es «fila» en HorariosYSalas (V-03). Hoy el motor ignora sin avisar las filas con bloque mal escrito (R-CAT-01): contradice «nada en silencio» y se resuelve al portar la importación. [OBS-P] La columna Bloque de la copia 2027-1 no tiene fechas (§7.1); el resto de las celdas no se revisó |
+| B-23 | `evaluar_fo` | `Math.random` sin semilla; sus mensajes citan I8 e I9 pero lee de I7 e I8 | V-12: la semilla sigue sin respuesta |
 
 ---
 
@@ -987,9 +1052,9 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 
 | Id | Pregunta | Responsable |
 |---|---|---|
-| V-01 | Contrastar §7.1 con la planilla real (acceso denegado al conector); significado de CursosYProfes!I, R, S y T | Equipo |
-| V-02 | ¿Archivos normalizados (§9.1), XLSX con la forma actual, o ambos? | Ignacio |
-| V-03 | ¿Qué errores bloquean y cuáles avisan? (incluye «semestre con el nombre de un profesor») | Ignacio |
+| V-01 | **Resuelto (2026-12-10).** Contrastar §7.1 con la planilla real; significado de CursosYProfes!I, R, S y T → Se revisó la estructura de la copia anonimizada 2027-1 [OBS-P] (§7.1): I = Correos (fórmula), R y S = tabla aparte de profesores, T vacía. **La copia es de la planilla que se usa hoy** [CONF Ignacio 2026-12-10]: las marcas [OBS-P] representan la planilla en uso. Lo que salió de la revisión sigue en sus propias filas (V-18 a V-20). | Equipo |
+| V-02 | **Parcial (2026-12-10).** ¿Archivos normalizados (§9.1), XLSX con la forma actual, o ambos? → **Opción A: la planilla actual descargada como XLSX**; si da muchos problemas, se evalúa la B [CONF Ignacio 2026-12-10]. La carga la hace la coordinación. Exigencias: (a) columnas leídas por encabezado, y si falta uno obligatorio la carga se detiene e indica cuál; (b) informe de validación con filas cargadas y saltadas y advertencias, con hoja y celda; (c) la copia anonimizada 2027-1 como caso de prueba fijo con su resultado esperado (§9.1; ARQUITECTURA A3). Falta: **equipo**: (c) choca con CLAUDE.md («Solo datos inventados»), porque la copia tiene horarios, salas y siglas reales. ¿Dónde se guardan la copia y su resultado esperado (fuera del repositorio, con acceso restringido, y una prueba que se activa con una ruta local)? ¿Basta la anonimización? No se agrega al repositorio. Sigue lo que quedó de V-04: ¿además se puede importar una PREDICCION ya hecha? | Equipo e Ignacio |
+| V-03 | **Parcial (2026-12-10).** ¿Qué errores bloquean y cuáles avisan? (incluye «semestre con el nombre de un profesor») → Ignacio está de acuerdo con «su tabla» [CONF Ignacio 2026-12-10], probablemente la de §9.1 (Informe de importación). Reglas: un dato en la columna equivocada o una celda convertida en fecha se salta y se avisa; la app carga lo que puede y avisa de todo lo demás, sin ignorar nada en silencio; un encabezado obligatorio que falta detiene la carga (V-02a). Afecta a R-CAT-01, B-22 y las preguntas de specs/catalogo-grilla y catalogo-normalizacion. Falta: **Ignacio**: confirmar que la tabla es la de §9.1 (§10 también tiene una columna «Decisión»); en HorariosYSalas, ¿«saltar la fila» es todo el bloque o solo la clase de esa sala? | Ignacio |
 | V-04 | **Resuelto (2026-12-09).** ¿PREDICCION se importa ya hecha, o la web también la genera (componente D)? → **La web también la genera: se migra D** [CONF Ignacio]. Falta acordar, junto con V-02, si además se puede importar una PREDICCION ya hecha. | Ignacio |
 
 **Alcance**
@@ -997,18 +1062,18 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 | Id | Pregunta | Responsable |
 |---|---|---|
 | V-05 | **Resuelto (2026-12-09).** Confirmar que se migra A; decidir sobre B, C, E, F y G → **Se migra todo: A, B, C, D, E, F y G** [CONF Ignacio]. C y F se migran como su equivalente web. G se migra como importación, sin datos reales en el repositorio (ver §2.2). H queda fuera ([PROP]) e I depende de V-06. | Ignacio |
-| V-06 | ¿Qué hace el script Python de K1, dónde corre y sigue en uso? | Ignacio |
+| V-06 | **Parcial (2026-12-10).** ¿Qué hace el script Python de K1, dónde corre y sigue en uso? → Es un programa de scraping de horarios reales de profesores; se podría incorporar [CONF Ignacio 2026-12-10]. Ignacio lo enviará en unos días. Falta: el archivo. Cuando llegue, entra en `legacy/` como referencia de solo lectura; los datos que obtiene son reales y no van al repositorio. | Ignacio |
 
 **Reglas de negocio**
 
 | Id | Pregunta | Responsable |
 |---|---|---|
-| V-07 | ¿Los conflictos de profesor y la clave protegida siguen siendo avisos, o alguno bloquea? (R-MOV-11) | Ignacio |
-| V-08 | Después de mover: ¿reparto completo (app) o solo reubicación (panel)? (R-MOV-09) | Ignacio |
-| V-09 | ¿Se corrigen B-01, B-02 y B-03, aunque cambie la serie histórica de la FO? | Ignacio |
-| V-10 | ¿Se mantiene «A, B» = cátedra y taller, o se registra el profesor por actividad? | Ignacio |
-| V-11 | Valores por defecto (semilla, R, V, mejora local). ¿R se calcula desde la predicción? | Ignacio |
-| V-12 | ¿La falta de semilla en evaluar_fo es intencional? ¿Se muestra la FO en la web? | Ignacio |
+| V-07 | **Parcial (2026-12-10).** ¿Los conflictos de profesor y la clave protegida siguen siendo avisos, o alguno bloquea? (R-MOV-11) → Profesor no disponible: la app avisa y, si el usuario acepta, se modifica la disponibilidad del profesor. Profesor con dos clases a la vez: no se permite (bloquea) [CONF Ignacio 2026-12-10]. Ver R-PRO-04, R-MOV-04 y R-MOV-11. Falta: **Ignacio**: la clave protegida. **Equipo**: ¿un destino que bloquea se quita de la lista o se muestra deshabilitado (R-MOV-05)? ¿Cómo se guarda y exporta la disponibilidad modificada? Un choque de profesor que ya viene en los datos importados, ¿se avisa al importar (V-03)? | Ignacio / Equipo |
+| V-08 | **Resuelto (2026-12-10).** Después de mover: ¿reparto completo (app) o solo reubicación (panel)? (R-MOV-09) → **Se implementan las dos formas para compararlas** [CONF Ignacio 2026-12-10]. ARQUITECTURA A8. | Ignacio |
+| V-09 | **Parcial (2026-12-10).** ¿Se corrigen B-01, B-02 y B-03, aunque cambie la serie histórica de la FO? → B-01: en `FIN100-14` el número tras el guion es parte del nombre del ramo, no el paralelo. B-03: `MAT1002-X` se lee como paralelo 1 [CONF Ignacio 2026-12-10]. Choca con el código ya portado: la Sesión 4 portó B-01…B-03 tal cual, con paridad en G-03, y `corregirSiglasConGuion` corrige B-01 solo en parte. Se corrige en una sesión futura de «normalización corregida» (specs/catalogo-normalizacion); los esperados G-03 no cambian. Falta: **Ignacio**: B-02 (`IER010-100`) sin respuesta; ¿`MAT1002-X` da `MAT1002-01`? ¿Qué pasa entonces con «`-XX` = de servicio» (`pfEsExterno_`)? **Equipo**: ¿se conserva el modo antiguo para las pruebas de paridad? | Ignacio / Equipo |
+| V-10 | **Parcial (2026-12-10).** ¿Se mantiene «A, B» = cátedra y taller, o se registra el profesor por actividad? → **El profesor se registra por actividad** (por ejemplo, un profesor hace una cátedra y otro hace otra cátedra y un laboratorio) [CONF Ignacio 2026-12-10]. Ver R-PRO-02 y §7.2. Falta: **Ignacio y equipo**: con la opción A de V-02, CursosYProfes!H trae un solo texto «A, B» por paralelo. ¿De dónde se lee el profesor de cada actividad al importar? | Ignacio / Equipo |
+| V-11 | **Resuelto (2026-12-10).** Valores por defecto (semilla, R, V, mejora local). ¿R se calcula desde la predicción? → Los valores por defecto de la simulación se mantienen (§7.4). R se toma automáticamente desde la predicción; no se escribe a mano [CONF Ignacio 2026-12-10]. `pfLeerReplicas_` y `pfSugerenciaReplicas_` se siguen portando por paridad, pero la interfaz no pide R (R-FOT-04, B-15). | Ignacio |
+| V-12 | **Parcial (2026-12-10).** ¿La falta de semilla en evaluar_fo es intencional? ¿Se muestra la FO en la web? → No hace falta mostrar la FO en la app, pero sí los choques y las ventanas [CONF Ignacio 2026-12-10]. Falta: **Ignacio**: la semilla de evaluar_fo (B-23). **Equipo**: ¿el componente E (`fo.py`, 46 funciones, ARQUITECTURA A6) sigue en el alcance, o basta con calcular la FO internamente? A6 no cambia mientras no se decida. | Ignacio / Equipo |
 
 **Arquitectura y operación**
 
@@ -1016,6 +1081,11 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 |---|---|---|
 | V-13 | ¿Motor solo en Python o estimación también en TS? Tiempos objetivo | Equipo (prueba de rendimiento) |
 | V-14 | Formato del archivo «escenario», autoguardado, reinicio del servidor | Equipo |
-| V-15 | Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI). **Parcial (2026-12-09):** FastAPI corre en un servidor propio que entregaron al equipo [CONF Ignacio]; faltan los datos de acceso. Siguen abiertos: autenticación, roles y dónde se publica el frontend (GitHub Pages o el mismo servidor). | Equipo e Ignacio |
-| V-16 | ¿Hace falta exportar el XLSX con la forma de HorariosYSalas durante la transición? ¿Se consigue App_de_horarios.pdf? | Ignacio / Equipo |
+| V-15 | **Parcial (2026-12-10).** Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI). (2026-12-09) FastAPI corre en un servidor propio que entregaron al equipo [CONF Ignacio]; faltan los datos de acceso. (2026-12-10) Los docentes entran con el correo institucional; una persona de la coordinación tiene acceso completo (leer, editar, modificar) y puede dar permisos extra a otros usuarios [CONF Ignacio 2026-12-10]. Se registra el rol, no el nombre ni el dominio del correo (CLAUDE.md: sin datos de profesores en el repositorio). §2.4, ARQUITECTURA A7. Falta: dónde se publica el frontend (D5); los datos de acceso del servidor. **Equipo**: si se anota el nombre de esa persona o el dominio del correo. | Equipo e Ignacio |
+| V-16 | **Parcial (2026-12-10).** ¿Hace falta exportar el XLSX con la forma de HorariosYSalas durante la transición? ¿Se consigue App_de_horarios.pdf? → La app exporta lo que sea útil (horarios seleccionados, el resumen, la ocupación de salas…); no hace falta reproducir la forma completa de la planilla [CONF Ignacio 2026-12-10] (§4.11, §9.2). Falta: App_de_horarios.pdf, sin respuesta. | Ignacio / Equipo |
+| V-18 | **Parcial (2026-12-10).** ¿Se usan las hojas `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador`, `Tabla horarios` y `Hoja 31`? El código antiguo no las lee (§7.1) → `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador` y `Hoja 31` no son necesarias para la app [CONF Ignacio 2026-12-10]. Falta: `Tabla horarios`, que no mencionó. | Ignacio |
+| V-19 | **Parcial (2026-12-10).** En CursosYProfes, la estimación está en J y K dice `Real`, pero el código escribe la estimación en K y se niega si K no dice «Estimación» (§7.1). ¿Se movió la columna? ¿Qué es el número de la tabla «Profesores Jerarquizados / Asociados» de R y S, y la web lo necesita? → (1) Ignacio preguntó a qué hoja nos referimos y dijo que, si se leen las columnas por encabezado (V-02a), la posición deja de importar. Respuesta para Ignacio: la hoja es **CursosYProfes**; con la lectura por encabezado se resuelve. (2) El número es la **carga del profesor**; la app debe poder calcularla y mostrarla en una tabla como esa o en una presentación más clara [CONF Ignacio 2026-12-10]. Falta: **Ignacio**: ¿cómo se calcula la carga (horas o créditos, por semestre)? Se resuelve sin preguntar si las fórmulas de la planilla lo dejan claro. | Ignacio |
+| V-20 | **Parcial (2026-12-10).** ¿Qué son los marcadores `OPT_…` (por ejemplo `OPT_4CR_0`) de PREDICCION!B: optativos sin asignar? ¿Cómo los trata la simulación? → `OPT_4CR_0`, `OPT_4CR_1` y `OPT_4CR_2` representan optativos faltantes. El archivo «Alumnos 2026-2» no los trae: se obtienen del porcentaje de avance y de la cantidad de optativos de cada carrera, que generalmente es 4 [CONF Ignacio 2026-12-10]. Afecta a la predicción (componente D, `prediccion.py`). Falta, **Ignacio**: ¿de qué dato sale el porcentaje de avance? ¿Dónde se configura la cantidad de optativos por carrera? ¿Qué significa el número final (`_0`, `_1`, `_2`)? ¿Cómo trata la simulación esos marcadores? | Ignacio |
 | V-17 | **Resuelto (2026-12-09).** ¿Cuántas comprobaciones tiene `runTestsPF`? La cifra distinta que anotó la bitácora venía de una ejecución cortada y se descarta [CONF por el equipo]. Comprobado con `node tools/paridad/run-tests-pf.js`, con `PF_Todo.gs` sin modificar: «TODO OK (293 comprobaciones)» y 0 fallas. [OBS] El número incluye una línea vacía que `runTestsPF` agrega antes de contar (l. 6474-6475), así que son **292 afirmaciones**. | Equipo |
+| V-21 | **Resuelto (2026-12-10).** (Preguntado sin número junto a B-05 y R-DIA-07.) ¿Qué se hace con las celdas «RESERVADO …»? → Se muestran como **bloqueo de sala** [CONF Ignacio 2026-12-10]. Antes [OBS]: se excluyen con un aviso (B-05, R-DIA-07). | Ignacio |
+| V-22 | **Resuelto (2026-12-10).** (Preguntado sin número junto a la columna Est.) ¿Por qué Est. tiene decimales y hace falta? → Tiene decimales porque es una estimación. No es necesaria en la planilla y se podría eliminar, pero la app debe poder calcular la estimación por su cuenta [CONF Ignacio 2026-12-10] (R-GUA-04, §7.1). | Ignacio |

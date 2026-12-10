@@ -4,7 +4,7 @@
 - Funcionalidad y responsable: normalización de identificadores del catálogo (`backend/motor/catalogo.py`). Sesión 4, equipo con Claude Code.
 - Tarjeta del tablero: Sesión 4 — catálogo: normalización de paralelos y cursos.
 - Usuario, situación concreta y decisión que necesita tomar: ninguna directa. Toda lectura del horario (celdas de sala) y de PREDICCION (siglas de matrícula) pasa por estas funciones antes de cruzar alumnos con paralelos. Si la normalización cambia, cambia quién queda en qué asignatura.
-- Estado: entregado (Sesión 4, 2026-12-09). No requiere revisión de Ignacio para esta entrega: reproduce el comportamiento observado. La corrección de las rarezas B-01…B-03 sí es decisión de Ignacio (V-09) y no se toca.
+- Estado: entregado (Sesión 4, 2026-12-09). No requiere revisión de Ignacio para esta entrega: reproduce el comportamiento observado. La corrección de las rarezas B-01…B-03 sí es decisión de Ignacio (V-09) y no se toca. Desde el 2026-12-10, V-09 está parcial: Ignacio pide otro comportamiento para B-01 y B-03 (ver «Decisión de Ignacio del 2026-12-10»). Esta entrega no cambia.
 - Fecha y resultado de la revisión: 2026-12-09, segunda mirada sobre el diff, el original y G-03. El código no cambia. Se corrigieron dos afirmaciones de este SPEC: el `TypeError` con fechas es una diferencia con el original, y `corregirSiglasConGuion` corrige B-01 solo en parte. Quedan preguntas nuevas para Ignacio.
 
 ## Comportamiento actual y cambio solicitado
@@ -70,10 +70,20 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
 - **R-NOR-03** [OBS] Asignatura de un paralelo (`curso_desde_paralelo`): el id sin sus 3 últimos caracteres.
 - [OBS] Curso de servicio (`es_externo`): id que termina en `-XX`, sin distinguir mayúsculas (`-xx` también).
 
-### Rarezas que se reproducen (HANDOFF §10) → V-09, pendiente con Ignacio
+### Rarezas que se reproducen (HANDOFF §10) → V-09, parcial (2026-12-10)
 - **B-01** [OBS] `FIN100-14` en PREDICCION se corta a `FIN100`. Si `FIN100` no está en el catálogo, esos alumnos pierden la asignatura. Si está, quedan asignados a `FIN100` sin aviso (ver «Preguntas para Ignacio»).
 - **B-02** [OBS] `IER010-100` da la asignatura `IER010-`.
 - **B-03** [OBS] `MAT1002-X` se normaliza a `MAT1002-0X` y no es de servicio (solo `-XX` lo es).
+
+### Decisión de Ignacio del 2026-12-10 (V-09, parcial)
+- [CONF Ignacio 2026-12-10] **B-01:** en `FIN100-14`, el número tras el guion es parte del nombre del ramo, no el paralelo: la asignatura es `FIN100-14`.
+- [CONF Ignacio 2026-12-10] **B-03:** `MAT1002-X` se lee como paralelo 1.
+- **B-02** (`IER010-100`): sin respuesta, sigue abierta.
+- **Choque con el código ya portado (no se resuelve aquí):** la Sesión 4 portó B-01…B-03 tal cual, con paridad en G-03, y `corregirSiglasConGuion = true` corrige B-01 solo en parte (tabla de «Preguntas para Ignacio»). La decisión pide otro comportamiento. El código, sus pruebas y `tools/paridad/esperados/G-03.json` **no cambian**: G-03 sigue siendo la referencia del comportamiento antiguo.
+- **Sesión futura «normalización corregida»** (con su propio SPEC): implementar B-01 y B-03 como pide Ignacio y B-02 cuando responda.
+  - Pregunta para el equipo: ¿se conserva el modo antiguo (por ejemplo, una opción de configuración) para que las pruebas de paridad G-03 y runTestsPF sigan pasando, o se separan las pruebas de paridad de las del comportamiento nuevo?
+  - Pregunta para Ignacio: ¿«paralelo 1» significa `MAT1002-01`? Y entonces, ¿qué pasa con «`-XX` = de servicio» (`es_externo`, `pfEsExterno_`)? ¿`-X` es otra cosa que `-XX`?
+  - [OBS] Para el diseño: `pfEsExterno_` y los choques principales (R-MET-05) dependen de `-XX`; cambiar `-X` puede cambiar qué es de servicio.
 
 ### `corregirSiglasConGuion` (HANDOFF §7.4)
 - [OBS] Solo lo leen las dos llamadas a `pfNormalizarCurso_`, la huella de vigencia (l. 2473) y la configuración que se envía a la app (l. 5210). La llamada de `pfCursosPorAlumno_` (l. 365) compara con el **catálogo**. La de `pfDemandaSinParalelo_` (l. 3098) compara con la **lista del semestre**.
@@ -113,9 +123,9 @@ V-09 (corregir B-01…B-03) ya está registrada en HANDOFF §13 y no se resuelve
 - Diferencia con el HANDOFF (no se edita aquí): §10 B-01 dice que `FIN100` «no existe en el catálogo». Si existe, el alumno queda asignado a `FIN100` sin aviso, y el HANDOFF no menciona ese caso. §13 V-09 trata las tres rarezas como equivalentes: no dice que B-01 ya tiene una opción que lo corrige en parte ni que B-02 y B-03 no tienen ninguna.
 
 Preguntas nuevas:
-1. ¿`FIN100` y `FIN100-14` pueden ser asignaturas distintas? (Hoy un alumno de `FIN100-14` puede quedar en `FIN100`.)
-2. ¿PREDICCION trae siglas con guion más número de paralelo, como `FIN100-1401`?
-3. ¿Alguna celda de la grilla real queda guardada como fecha, por ejemplo los bloques `1-2` de la columna C, que Sheets suele convertir? Va con V-01 y B-22. Afecta a `pfConstruirCatalogo_`: la fila se ignoraría sin aviso.
+1. ¿`FIN100` y `FIN100-14` pueden ser asignaturas distintas? (Hoy un alumno de `FIN100-14` puede quedar en `FIN100`.) **Respondida en parte (2026-12-10, V-09):** `FIN100-14` es el nombre del ramo [CONF Ignacio 2026-12-10]. No se dijo si además existe una `FIN100` aparte; sigue abierta esa parte.
+2. ¿PREDICCION trae siglas con guion más número de paralelo, como `FIN100-1401`? **Sigue abierta.**
+3. ¿Alguna celda de la grilla real queda guardada como fecha, por ejemplo los bloques `1-2` de la columna C, que Sheets suele convertir? Va con V-01 y B-22. Afecta a `pfConstruirCatalogo_`: la fila se ignoraría sin aviso. **Respondida (2026-12-10, V-03):** una celda que Sheets convirtió en fecha → se salta la fila y se avisa [CONF Ignacio 2026-12-10]. En la copia 2027-1 la columna Bloque no tiene fechas [OBS-P]. Efecto: de las tres opciones del [PROP] de fechas (arriba), la decisión coincide con (a) «excluir con aviso», aplicada en el lector. El [PROP] del equipo (el motor lanza `TypeError`) no se cambia aquí: se decide al portar la importación. Queda la duda de qué es «fila» en HorariosYSalas (todo el bloque o solo la clase): HANDOFF V-03.
 
 ## Criterios de aceptación
 1. Dadas las celdas de G-03, cuando se normalizan, entonces el paralelo y la asignatura son exactamente los de `G-03.json › resultado.paralelos` (`null` → `None`).
