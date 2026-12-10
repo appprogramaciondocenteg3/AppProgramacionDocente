@@ -48,12 +48,12 @@ def test_runtests_genesis():
 
 
 def test_runtests_marca_a3():
-    assert [es_marca_a3(t) for t in ("A3*", "*", "a3", "IBC 2-1", "A30")] == [True, True, True, False, False]  # l. 6465
+    assert [es_marca_a3(t) for t in ("A3*", "*", "a3", "ZZ 9-1", "A30")] == [True, True, True, False, False]  # l. 6465, con una sala inventada
     fx = pf_fixture()  # l. 6466-6467
     fx[0][3] = ""
     fx[2][6] = "A3*"
-    fx[3][6] = "PISCIS"
-    assert salas(fx, [3])[0]["nombre"] == "PISCIS"
+    fx[3][6] = "ORION"  # l. 6467 usa otro nombre; aquí uno inventado
+    assert salas(fx, [3])[0]["nombre"] == "ORION"
 
 
 def test_runtests_columnas_replica():

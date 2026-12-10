@@ -52,7 +52,7 @@ class Catalogo(TypedDict):
     columnasDeSala: list[int]
 
 
-def _conjunto(lista: Any) -> dict[str | int, bool] | None:
+def _conjunto(lista: Any) -> dict[str, bool] | None:
     """``{x: true}`` de una lista de la configuración; ``None`` si falta o está vacía."""
     if not isinstance(lista, (list, tuple, str)) or not lista:  # JS: lista && lista.length
         return None

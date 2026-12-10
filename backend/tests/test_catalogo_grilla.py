@@ -168,6 +168,9 @@ def _variantes():
         (base, {"asignaturasSemestre": ["ICI1111", "constructor"], "paralelosCursos": ["ICI1111-01"]}),
         (base, {"paralelosCursos": ["ICI2222-02"], "exigirParaleloEnCursos": "no"}),
         (base, {"paralelosCursos": ["ICI2222-02"], "exigirParaleloEnCursos": 0}),
+        # Revisión de la Sesión 5 (H1): un número en la lista es la misma clave que su texto en JS.
+        (con((2, 3, "1234567-01")), {"asignaturasSemestre": [1234567, "ICI2222"]}),
+        (con((2, 3, "1234567-01")), {"asignaturasSemestre": [1234567.0, "ICI2222"]}),
     ]
 
 
@@ -188,6 +191,8 @@ ETIQUETAS = [
     ["Lu constructor", "Ma __proto__", "Mi  hasOwnProperty", "Ju 1 - 2", "Vi 7 - 8"],
     [None, "", 3, "LU 1 - 2", "Lu", "Lu 1 - 2 - 3"],
     [], None, "Ju 7 - 8", ["Vi 13 - 14", "Lu 1 - 2", "Mi 9-10", "Lu 1 - 2"],
+    # Revisión de la Sesión 5 (H2): sin .length (objeto, número, bool) JS no recorre nada.
+    {"Ju 7 - 8": 1}, 5, True,
 ]
 
 

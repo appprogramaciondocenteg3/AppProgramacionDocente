@@ -54,6 +54,8 @@ FOTOGRAFIAS = [
     [["10", "2", "b", "a"], ["2", "1234567", "-1", "01"]],
     [["constructor", "b", "10"], ["constructor", "2"], ["__proto__", "toString"]],
     [[1, 2.5, True, None]], ["ab", "ba"],
+    # Revisión de la Sesión 5 (H1): 5 y "5" son la misma clave en JS.
+    [["5", 5], [5, "10", 10]],
 ]
 
 
@@ -69,7 +71,7 @@ def test_ocupacion_igual_a_node(legacy_js, foto):
 @pytest.mark.parametrize("signo", [1, -1, 2.5])
 def test_cambiar_ocupacion_igual_a_node(legacy_js, signo):
     inicial = {"A-01": 3, "B-01": 0, "C": "x", "D": ""}
-    paralelos = ["A-01", "B-01", "nuevo", "7", "constructor", "C", "D", "__proto__", "A-01"]
+    paralelos = ["A-01", "B-01", "nuevo", "7", "constructor", "C", "D", "__proto__", "A-01", 7]
     js = legacy_js(f"(function(){{var o={a_js(inicial)}; var r=m.pfCambiarOcupacion_(o,{a_js(paralelos)},{signo}); "
                    f"return [o, r === undefined]}})()")
     oc = dict(inicial)

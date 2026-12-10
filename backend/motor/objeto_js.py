@@ -44,10 +44,12 @@ _INDICE = re.compile(r"0|[1-9][0-9]*")
 _MAX_INDICE = 2**32 - 1
 
 
-def clave_js(k: object) -> str | int:
-    """Clave de propiedad de JS (``ToPropertyKey``). Los enteros quedan como ``int``."""
-    if isinstance(k, (str, int)) and not isinstance(k, bool):
-        return k
+def clave_js(k: object) -> str:
+    """Clave de propiedad de JS (``ToPropertyKey``): siempre texto, como en JS.
+
+    ``5`` y ``"5"`` son la misma clave (revisión de la Sesión 5, H1); un ``int`` como
+    clave haría de ellas dos claves distintas en Python.
+    """
     return texto_js(k)
 
 

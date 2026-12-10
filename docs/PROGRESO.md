@@ -14,6 +14,23 @@ Formato:
 
 ---
 
+## 2026-12-10 · equipo · sesion-5-catalogo-grilla (revisión)
+- Hecho: segunda mirada sobre `git diff 0a8dfe4..980cd34`, comparando contra `PF_Todo.gs` y Node 26, no contra el SPEC. Tres hallazgos, los tres corregidos con una prueba que antes fallaba:
+  - H1: `objeto_js.clave_js` dejaba los `int` como `int`, así que `5` y `"5"` eran claves distintas. `asignaturasSemestre: [1234567]` excluía `1234567-01` (Node lo acepta) y la ocupación con `"5"` y `5` lanzaba `TypeError` (Node da `{"5": 2}`). Ahora la clave siempre es texto.
+  - H2: `ids_bloques` recorría las claves de un dict y lanzaba `TypeError` con un número o un bool; Node da `{}` en los tres casos. Ahora solo recorre una lista o un texto.
+  - H3: `test_catalogo_salas.py` copiaba `IBC 2-1` y `PISCIS` de runTestsPF (l. 6465 y 6467), nombres de la grilla que el equipo decidió no copiar. Ahora son inventados (`ZZ 9-1`, `ORION`). No bloqueante: no hay datos de personas.
+  - Sin diferencias en el resto: alcance (16 funciones, sin `pfVentanaDeConteos_` ni `pfBloquesDesdeConteos_`), importaciones de la Sesión 4, motor sin E/S y módulos de menos de 400 líneas (`test_motor_puro.py` recorre `motor/catalogo/` con `rglob`), fixtures inventados, decisiones movidas iguales en SPEC, INVENTARIO y ARQUITECTURA. Unos 170 casos comparados en vivo con Node: claves del prototipo, regex con espacios Unicode y dígitos no ASCII, avisos letra por letra, `letra_columna`, `leer_replicas`, `barajar`, ocupación, constantes y el escenario B entero (8 claves, en orden).
+  - Todos los asertos de runTestsPF que tocan estas funciones están en pytest. Mutaciones a mano (orden de excluidas, orden de claves de una excluida, paso de 5, `>= 3` de `normalizar_dia`, `i + 1` de `barajar`, límite 35 de `sumar_bloques`, primera capacidad de `salas`): las 7 hacen fallar alguna prueba; se revirtieron.
+  - SPEC: sección «Revisión», claves siempre texto e `ids_bloques` sin lista en «Diferencias JS/Python». INVENTARIO: notas de pfIdsBloques_, pfConstruirCatalogo_ y pfOcupacionDesdeFotografia_. El HANDOFF no difiere del original en estas reglas.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest`: 251 pruebas pasan, ninguna omitida (247 + 4 casos nuevos).
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+  - `uvicorn app.main:app`: `GET /salud` responde 200.
+  - `legacy/`, `tools/paridad/esperados/`, `backend/app/` y `frontend/` sin cambios.
+  - Diferencia que queda, ya documentada: `ceros` lanza `ValueError` donde JS lanza `RangeError`.
+- Sigue: llevar las 3 preguntas abiertas del SPEC al equipo e Ignacio y abrir el PR de la rama. Después, Sesión 6 (métricas).
+- Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
+
 ## 2026-12-10 · equipo · sesion-5-catalogo-grilla
 - Hecho:
   - Entorno: esta máquina no tenía Python ni Node. Se instalaron Python 3.12.10 y Node 26.15.0 (winget) y se creó `backend/.venv`.

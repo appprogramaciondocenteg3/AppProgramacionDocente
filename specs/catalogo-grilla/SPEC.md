@@ -5,7 +5,7 @@
 - Tarjeta del tablero: Sesión 5 — catálogo: lectura de la grilla y construcción del catálogo.
 - Usuario, situación concreta y decisión que necesita tomar: ninguna directa. El catálogo decide qué clases existen, en qué bloque y sala, qué paralelos tiene cada asignatura y qué queda fuera de la simulación (y se informa). Todo lo demás (fotografía, métricas, movimientos) parte de él, y su orden cambia el resultado de la fotografía (R-CAT-03, §5.6).
 - Estado: borrador del equipo. Reproduce el comportamiento observado; no cambia reglas. Las preguntas del final son para el equipo e Ignacio.
-- Fecha y resultado de la revisión: pendiente (sugerida: segunda mirada en una sesión nueva sobre el diff, el original y este SPEC).
+- Fecha y resultado de la revisión: 2026-12-10, segunda mirada sobre el diff y el original. Tres hallazgos corregidos (H1–H3, ver «Revisión»); el resto coincide con Node.
 
 ## Comportamiento actual y cambio solicitado
 Se conserva el comportamiento de `legacy/apps-script-2026-12-07/PF_Todo.gs` sin cambios, rarezas incluidas.
@@ -132,6 +132,8 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
   - Ocupación de `constructor`: `(x || 0) + 1` sobre una función da el texto `"function Object() { [native code] }1"`. Se reproduce.
   - Días (≤ 2 caracteres) y nombres de sala (en mayúsculas) no pueden ser claves del prototipo.
 - **Orden de claves**: las de índice entero van primero y en orden numérico (ver R-CAT-03). `objeto_js.ordenar_claves`.
+- **Claves siempre texto** (revisión, H1): en JS `5` y `"5"` son la misma clave. `objeto_js.clave_js` devuelve siempre texto, así que `asignaturasSemestre: [1234567]` deja pasar la asignatura `1234567` y la ocupación suma `5` y `"5"` juntos. Las únicas claves `int` del motor son los ids de bloque (`ids_bloques`, `columnas_replica`), que el código arma directamente.
+- **`ids_bloques` sin lista** (revisión, H2): `(etiquetas || []).length` solo existe en una lista o un texto (un texto se recorre carácter por carácter, en unidades UTF-16). Un objeto, un número o un bool dan `{}`. No se reproduce un objeto con una clave `length`.
 - **`sort` con `NaN`**: el comparador `x - y` da `NaN` y el resultado depende del algoritmo de V8. Se dedujo registrando en Node las comparaciones que hace: hasta 7 elementos, inserción binaria desde el segundo; de 8 a 63, una corrida inicial (si baja se invierte, y una corrida bajante se corta también en un `NaN`; una subiente no) y luego inserción binaria. `objeto_js.ordenar_numeros` lo reproduce y coincide con Node 26 en 405 listas al azar. Con `NaN` y 64 o más elementos lanza `NotImplementedError` (un paralelo tiene a lo sumo 35 bloques más 60 ids raros). Sin `NaN`, `sorted()`. [OBS] Es el V8 de Node 26; no se sabe si el de Apps Script ordena igual.
 - **Expresiones regulares**: `\s` de JS = el conjunto de `trim()` (`_ESPACIOS_JS`); `\d` y `[a-z]` con `/i` y `\b` son solo ASCII (en Python, `[a-z]` con `IGNORECASE` acepta `ſ` y `K`, y `\b` cuenta `é` como letra). `/\s*-\s*/` sin `g` reemplaza solo el primer guion.
 - **`toUpperCase`**: se usa `str.upper()`. Difiere de Node 26 (Unicode 17) en 55 caracteres agregados a Unicode después de la 15 (la de Python 3.12). No se sabe qué versión usa Apps Script; no afecta a texto latino.
@@ -144,7 +146,7 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
 1. (Paso 0, equipo + Ignacio, con V-01/V-02 y B-22) ¿La importación convierte las fechas a texto, y a cuál? ¿O excluye la celda con aviso? Propuesta: el motor recibe solo `str`, números, `bool` y `None`.
 2. (Ignacio) Una celda de bloque mal escrita (`1 -2`, `1 a 2`) hace que **toda la fila** se ignore sin aviso (R-CAT-01). ¿Debe avisarse en la importación? (Lo mismo con un día `LU` en mayúsculas.)
 3. (Ignacio) Con `salasReplica`, si una de las salas no existe en la grilla, el par se ignora sin aviso. ¿Se avisa?
-4. (Equipo) La grilla de runTestsPF «salas como en la planilla» (l. 5963) usa nombres y capacidades que parecen de salas reales. No se copió: la prueba usa nombres inventados con la misma forma (`capc:`, marca, nombre ausente) y se compara en vivo con Node. **Resuelta (2026-12-10, decisión del equipo):** se deja así, con la grilla inventada.
+4. (Equipo) La grilla de runTestsPF «salas como en la planilla» (l. 5963) usa nombres y capacidades que parecen de salas reales. No se copió: la prueba usa nombres inventados con la misma forma (`capc:`, marca, nombre ausente) y se compara en vivo con Node. **Resuelta (2026-12-10, decisión del equipo):** se deja así, con la grilla inventada. En la revisión se aplicó lo mismo a los asertos de l. 6465 y 6467, que usan dos nombres de esa grilla: la prueba usa `ZZ 9-1` y `ORION`.
 
 ## Criterios de aceptación
 1. Dado `pfFixture_`, cuando se construye el catálogo con la configuración por defecto, entonces se cumplen los asertos de runTestsPF: `ICI4444-01` → `[34]`, 4 asignaturas, `ICI2222` con 2 paralelos, sin excluidas.
@@ -167,4 +169,11 @@ Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuest
 - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `legacy/` y `tools/paridad/esperados/` sin cambios.
 - Cambios de apoyo: `legacy_js` (conftest) pasa el programa a Node por la entrada estándar, porque con `node -e` una grilla grande pasaba el límite de la línea de comandos de Windows. `fixtures/escenario-b/README.md` decía «12 clases» y su tabla suma 13: se corrigió el número.
 - Diferencias pendientes con el código antiguo: el paralelo `__proto__` (no se reproduce, lanza `NotImplementedError`) y `toUpperCase` en 55 caracteres de Unicode 16-17 (ver arriba).
-- Revisión: pendiente (segunda mirada en una sesión nueva).
+- Revisión: hecha el mismo día (ver abajo).
+
+## Revisión (2026-12-10, segunda mirada)
+Comparada contra `PF_Todo.gs` y Node 26, no contra este SPEC. Hallazgos:
+- **H1 [corregido]** `clave_js` dejaba los `int` como `int`: `construir_catalogo(g, {asignaturasSemestre: [1234567]})` excluía `1234567-01`, que Node acepta; `ocupacion_desde_fotografia([["5", 5]])` lanzaba `TypeError` donde Node da `{"5": 2}`; `cambiar_ocupacion` también. Ahora la clave siempre es texto.
+- **H2 [corregido]** `ids_bloques({"Ju 7 - 8": 1})` daba `{24: True}` y Node `{}`; con `5` o `True` lanzaba `TypeError` y Node da `{}`. `bloquesProtegidos` viene de la configuración del usuario.
+- **H3 [corregido]** `tests/test_catalogo_salas.py` copiaba `IBC 2-1` y `PISCIS` de runTestsPF (l. 6465 y 6467), nombres de la grilla que el equipo decidió no copiar (pregunta 4). Ahora son inventados. No bloqueante: no hay datos de personas y los nombres ya están en `legacy/`.
+- Sin diferencias: claves del prototipo en bloque, día y paralelo; regex con NBSP, U+2003, U+FEFF, tabuladores, dígitos no ASCII y `A3x`/`A3 x`; avisos de `validar_columnas` letra por letra; `letra_columna` 0…18278; `leer_replicas`; `barajar` (5 semillas × largos 0, 1, 2, 3, 10, 50, misma lista devuelta); ocupación y `sumar_bloques`; constantes; escenario B completo. Única diferencia que queda, ya documentada: `ceros` lanza `ValueError` donde JS lanza `RangeError`.

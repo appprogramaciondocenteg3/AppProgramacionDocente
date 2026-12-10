@@ -14,7 +14,7 @@ from typing import Any
 
 from motor.catalogo.normalizacion import texto
 from motor.constantes import BLOQUES, BLOQUES_POR_DIA, DIAS
-from motor.formato import ESPACIO_JS, colapsar_espacios_js, cortar_js
+from motor.formato import ESPACIO_JS, colapsar_espacios_js, cortar_js, largo_js
 from motor.objeto_js import PROTOTIPO, en_objeto, ordenar_claves
 
 Grilla = Sequence[Sequence[Any] | None]
@@ -119,7 +119,15 @@ def ids_bloques(etiquetas: object) -> dict[int | str, bool]:
     Origen: PF_Todo.gs › pfIdsBloques_
     """
     ids: dict[int | str, bool] = {}
-    for etiqueta in etiquetas or []:  # type: ignore[union-attr]
+    # ``(etiquetas || []).length``: solo una lista o un texto tienen largo. Un objeto,
+    # un número o un bool no recorren nada (revisión de la Sesión 5, H2).
+    if isinstance(etiquetas, str):
+        lista: Sequence[Any] = [cortar_js(etiquetas, i, i + 1) for i in range(largo_js(etiquetas))]
+    elif isinstance(etiquetas, (list, tuple)):
+        lista = etiquetas
+    else:
+        lista = []
+    for etiqueta in lista:
         t = texto(etiqueta)
         dia = cortar_js(t, 0, 2)
         bloque = colapsar_espacios_js(texto(cortar_js(t, 2)))

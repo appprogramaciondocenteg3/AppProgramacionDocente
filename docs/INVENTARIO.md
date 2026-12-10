@@ -51,11 +51,11 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfColumnasDeSala_` | PF_Todo.gs:213 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5843 y 11 grillas, comparado en vivo con Node) |
 | `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5840-5844 y 11 grillas, comparado en vivo con Node) |
 | `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5845 y los índices 0-999, comparado en vivo con Node) |
-| `pfConstruirCatalogo_` | PF_Todo.gs:272 | PF_Indice | backend/motor/catalogo/construccion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF, escenario B y 31 grillas límite, JSON con orden, comparado en vivo con Node) |
+| `pfConstruirCatalogo_` | PF_Todo.gs:272 | PF_Indice | backend/motor/catalogo/construccion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF, escenario B y 33 grillas límite (revisión: números en asignaturasSemestre), JSON con orden, comparado en vivo con Node) |
 | `pfCursosPorAlumno_` | PF_Todo.gs:357 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfConstruirFotografia_` | PF_Todo.gs:381 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfAsignarAlumno_` | PF_Todo.gs:402 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 8 fotografías, JSON con orden, comparado en vivo con Node) |
+| `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 9 fotografías, revisión: 5 y "5" misma clave; JSON con orden, comparado en vivo con Node) |
 | `pfOcupacionCompleta_` | PF_Todo.gs:450 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6087-6089 y 8 fotografías, comparado en vivo con Node) |
 | `pfCambiarOcupacion_` | PF_Todo.gs:458 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 3 signos, comparado en vivo con Node) |
 | `pfCeros_` | PF_Todo.gs:464 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: a través de pfSumarBloques_, comparado en vivo con Node) |
@@ -65,7 +65,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/catalogo/ o metricas.py (se decide en la Sesión 6: depende de pfVentanaDia_) | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/catalogo/ o metricas.py (se decide en la Sesión 6) | §4.1–4.2, §5.1–5.2 | pendiente |
 | `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/catalogo/salas.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6388 y 20 configuraciones, comparado en vivo con Node) |
-| `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6262 y 8 listas, comparado en vivo con Node) |
+| `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6262 y 11 listas, comparado en vivo con Node; revisión: objeto, número y bool sin largo) |
 | `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | — | §4.1–4.2, §5.1–5.2 | no migrar (plataforma Sheets) |
 
 ## PF_Todo.gs › PF_Metricas
