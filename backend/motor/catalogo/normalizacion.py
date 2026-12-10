@@ -1,6 +1,6 @@
-"""Catálogo: identificadores de paralelo y de asignatura.
+"""Catálogo, normalización: identificadores de paralelo, asignatura y día, y réplicas.
 
-Por ahora, la normalización (HANDOFF §4.1, R-NOR-01…03). Reproduce el código antiguo
+HANDOFF §4.1 (R-NOR-01…03, R-CAT-01) y §4.2 (R-FOT-04). Sesiones 4 y 5. Reproduce el código antiguo
 tal cual, rarezas B-01…B-03 incluidas (HANDOFF §10; su corrección es V-09, pendiente).
 
 Diferencias JS/Python que se cuidan aquí (specs/catalogo-normalizacion/SPEC.md):
@@ -14,39 +14,14 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 
+from motor.formato import cortar_js as _cortar_js
+from motor.formato import largo_js as _largo_js
 from motor.formato import recortar_js, texto_js
 
 _EXTERNO = re.compile(r"-XX\Z", re.IGNORECASE | re.ASCII)
 _DOS_DIGITOS = re.compile(r"[0-9]{2}")
 _CLAVE_PROTEGIDA = "CLAVE PROTEGIDA"
-
-
-# --- length y slice de JS (unidades UTF-16) ---
-
-def _utf16(s: str) -> bytes:
-    return s.encode("utf-16-le", "surrogatepass")
-
-
-def _largo_js(s: str) -> int:
-    """``s.length`` de JS: un carácter fuera del plano básico cuenta 2."""
-    return len(_utf16(s)) // 2
-
-
-def _cortar_js(s: str, inicio: int, fin: int | None = None) -> str:
-    """``s.slice(inicio, fin)`` de JS, con índices en unidades UTF-16 (negativos desde el final).
-
-    Puede partir un par sustituto, como JS: queda un sustituto suelto.
-    """
-    unidades = _utf16(s)
-    n = len(unidades) // 2
-    a = max(n + inicio, 0) if inicio < 0 else min(inicio, n)
-    if fin is None:
-        b = n
-    else:
-        b = max(n + fin, 0) if fin < 0 else min(fin, n)
-    if a >= b:
-        return ""
-    return unidades[2 * a : 2 * b].decode("utf-16-le", "surrogatepass")
+_SOLO_DIGITOS = re.compile(r"[0-9]+")
 
 
 # --- funciones portadas ---
@@ -145,3 +120,32 @@ def normalizar_curso(
     if _largo_js(raw) >= 3 and _DOS_DIGITOS.fullmatch(_cortar_js(raw, -2)):
         return texto(_cortar_js(raw, 0, -2))
     return raw
+
+
+def normalizar_dia(dia: object) -> str:
+    """Celda de la columna A → día: los 2 primeros caracteres si tiene 3 o más.
+
+    R-CAT-01 [OBS]: ``Lu 1 - 2`` → ``Lu``; ``Lu`` → ``Lu``; ``L`` → ``L``. Cuenta en
+    unidades UTF-16, como JS.
+
+    Origen: PF_Todo.gs › pfNormalizarDia_
+    """
+    raw = texto(dia)
+    return _cortar_js(raw, 0, 2) if _largo_js(raw) >= 3 else raw
+
+
+def leer_replicas(respuesta: object, sugerido: object) -> object:
+    """Texto del usuario → réplicas: vacío da ``sugerido``; 1–1000 da el número; si no, ``None``.
+
+    R-FOT-04 [OBS]: solo dígitos ASCII (``"2.5"``, ``"veinte"``, ``"-3"`` no valen;
+    ``"0010"`` vale 10). ``sugerido`` se devuelve tal cual, sin validar.
+
+    Origen: PF_Todo.gs › pfLeerReplicas_
+    """
+    t = texto(respuesta)
+    if t == "":
+        return sugerido
+    if not _SOLO_DIGITOS.fullmatch(t):
+        return None
+    n = float(t)
+    return int(n) if 1 <= n <= 1000 else None

@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from motor.azar import mulberry32
+from motor.azar import barajar, mulberry32
 
 
 def test_g01_tres_primeros_valores_semilla_12345(esperado):
@@ -71,4 +71,24 @@ def test_semillas_no_finitas_en_vivo(legacy_js):
     for s in (math.nan, math.inf, -math.inf):
         r = mulberry32(s)
         py.append([r(), r()])
+    assert py == js
+
+
+# --- barajar (pfBarajar_, l. 155): Sesión 5 ---
+
+@pytest.mark.parametrize("semilla", [0, 1, 12345, 2**31, 987654321])
+def test_barajar_igual_a_node(legacy_js, semilla):
+    """Misma permutación que pfBarajar_ con pfRandom_, para varios largos, y la misma lista."""
+    largos = [0, 1, 2, 3, 7, 35, 200]
+    js = legacy_js(
+        f"(function () {{ var r = m.pfRandom_({semilla}); return {json.dumps(largos)}.map(function (n) {{"
+        " var a = []; for (var i = 0; i < n; i++) a.push(i); var b = m.pfBarajar_(a, r);"
+        " return [b, b === a, r()]; }); })()"
+    )
+    rnd = mulberry32(semilla)
+    py = []
+    for n in largos:
+        a = list(range(n))
+        b = barajar(a, rnd)
+        py.append([b, b is a, rnd()])
     assert py == js

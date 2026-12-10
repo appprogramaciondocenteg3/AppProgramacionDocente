@@ -14,6 +14,39 @@ Formato:
 
 ---
 
+## 2026-12-10 · equipo · sesion-5-catalogo-grilla
+- Hecho:
+  - Entorno: esta máquina no tenía Python ni Node. Se instalaron Python 3.12.10 y Node 26.15.0 (winget) y se creó `backend/.venv`.
+  - `specs/catalogo-grilla/SPEC.md`: 16 funciones, constantes, R-CAT-01…04 y la configuración de §7.4 marcadas [OBS]/[PROP]. Paso 0 [PROP]: el motor recibe solo `str`, números, `bool` y `None`, y la importación convierte las fechas (falta decidir a qué texto). El código no cambia: `texto` sigue lanzando `TypeError`.
+  - `motor/catalogo.py` pasa a ser el subpaquete `motor/catalogo/` (`normalizacion`, `grilla`, `salas`, `construccion`, `ocupacion`). `from motor.catalogo import …` sigue funcionando.
+  - Nuevos: `motor/constantes.py` (PF_DIAS…PF_TOTAL_BLOQUES) y `motor/objeto_js.py` (claves del prototipo, orden de claves de JS, `sort` de V8 con `NaN`). En `formato.py`: `largo_js`, `cortar_js`, `ESPACIO_JS`, `colapsar_espacios_js`.
+  - Portadas: pfNormalizarDia_, pfLeerReplicas_, pfColumnasDeSala_, pfValidarColumnas_, pfLetraColumna_, pfIdsBloques_, pfConstruirCatalogo_, pfColumnasReplica_, pfSalas_, pfEsMarcaA3_, las 5 de ocupación y pfBarajar_.
+  - **Decisiones del equipo [PROP]:**
+    - `pfSalas_` y `pfEsMarcaA3_` pasan de `cambios.py` a `catalogo/salas.py`, porque el catálogo las necesita.
+    - `pfBarajar_` va a `azar.py` (pendiente desde la Sesión 3).
+    - El catálogo es un `TypedDict` con las mismas 8 claves camelCase que JS.
+    - Se movieron las filas del INVENTARIO y la tabla de ARQUITECTURA.
+  - Rarezas reproducidas, comprobadas en Node (SPEC, P-01):
+    - Una celda de bloque `constructor` da un id de texto y `NaN` en `bloquesPorParalelo`.
+    - `constructor-01` lanza `TypeError`, como el original.
+    - Las claves numéricas van primero en los objetos.
+    - El `sort` de V8 con `NaN` se dedujo registrando sus comparaciones.
+    - **No se reproduce** el paralelo `__proto__`, que en JS contamina `Object.prototype`: aquí lanza `NotImplementedError`.
+  - La grilla «salas como en la planilla» de runTestsPF (l. 5963) parece usar salas reales. No se copió: la prueba usa una equivalente inventada y se compara con Node.
+  - Apoyo: `tests/apoyo.py` (`pf_fixture`, `json_js` para comparar con orden). `legacy_js` pasa el programa a Node por la entrada estándar (límite de la línea de comandos de Windows). `fixtures/escenario-b/README.md`: «12 clases» → 13.
+  - INVENTARIO: 16 filas pasan a `con paridad (Sesión 5: …)`. Resumen: 256 pendientes del motor o la API, 25 con paridad. `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_` quedan con destino por decidir en la Sesión 6.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest`: 247 pruebas pasan, ninguna omitida (162 anteriores, 71 nuevas y 14 de `test_motor_puro.py` por los módulos nuevos).
+  - El catálogo del escenario B y 31 grillas límite dan el mismo JSON que Node, orden incluido.
+  - `barajar` da la misma permutación que `pfBarajar_` con 5 semillas y 7 largos.
+  - `ordenar_numeros` ordena igual que V8 en 405 listas con `NaN`.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `legacy/` y `tools/paridad/esperados/` sin cambios. Ningún G-xx cambia.
+  - No existe `docs/hoja-de-ruta.html` en el repositorio, así que no se actualizó. El plan de sesiones no cambió.
+- Sigue:
+  - Sesión 6: métricas en `motor/metricas.py`, con G-02 y G-08. Incluye `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_`, que dependen de `pfVentanaDia_`, `pfUmbralVentana_` y `pfPenalizarVentana_`; se decide ahí si van a `metricas.py` o al catálogo.
+  - Antes: una segunda mirada de esta sesión en una sesión nueva, y llevar las 4 preguntas del SPEC al equipo e Ignacio (fechas en celdas, filas con bloque mal escrito, réplicas inexistentes y la grilla que parece real).
+- Bloqueado: importación (V-01…V-03). V-09 sigue pendiente con Ignacio.
+
 ## 2026-12-09 · Samuel · sesion-4-catalogo-normalizacion (revisión)
 - Hecho: segunda mirada sobre el diff, el original y G-03. El código no cambia. Se corrigió el SPEC en tres puntos:
   - El `TypeError` con fechas es una diferencia con el original. `getValues()` entrega `Date`, y en la zona de Chile `String(fecha)` lleva `GMT-0300`, así que `pfNormalizarParalelo_` lo acepta como paralelo. Queda como decisión al portar la importación (V-01…V-03, B-22).

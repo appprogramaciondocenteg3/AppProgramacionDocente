@@ -9,7 +9,7 @@ MOTOR = Path(__file__).resolve().parents[1] / "motor"
 PROHIBIDOS = {"fastapi", "starlette", "json", "pathlib", "os", "io", "shutil", "subprocess", "random"}
 
 
-@pytest.mark.parametrize("archivo", sorted(MOTOR.glob("*.py")), ids=lambda p: p.name)
+@pytest.mark.parametrize("archivo", sorted(MOTOR.rglob("*.py")), ids=lambda p: p.relative_to(MOTOR).as_posix())
 def test_sin_imports_de_e_s(archivo):
     arbol = ast.parse(archivo.read_text(encoding="utf-8"))
     importados = set()
@@ -22,6 +22,6 @@ def test_sin_imports_de_e_s(archivo):
     assert "open(" not in archivo.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("archivo", sorted(MOTOR.glob("*.py")), ids=lambda p: p.name)
+@pytest.mark.parametrize("archivo", sorted(MOTOR.rglob("*.py")), ids=lambda p: p.relative_to(MOTOR).as_posix())
 def test_modulos_de_menos_de_400_lineas(archivo):
     assert len(archivo.read_text(encoding="utf-8").splitlines()) < 400

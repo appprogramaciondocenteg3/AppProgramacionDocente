@@ -1,0 +1,35 @@
+"""Catálogo del horario: normalización, grilla, salas, construcción y ocupación.
+
+Subpaquete desde la Sesión 5 (antes ``motor/catalogo.py``). Reexporta todo para que
+``from motor.catalogo import normalizar_paralelo`` siga funcionando.
+HANDOFF §4.1; specs/catalogo-normalizacion/ y specs/catalogo-grilla/.
+"""
+
+from motor.catalogo.construccion import Catalogo, Entrada, Excluida, construir_catalogo
+from motor.catalogo.grilla import columnas_de_sala, ids_bloques, letra_columna, validar_columnas
+from motor.catalogo.normalizacion import (
+    curso_desde_paralelo,
+    es_externo,
+    leer_replicas,
+    normalizar_curso,
+    normalizar_dia,
+    normalizar_paralelo,
+    texto,
+)
+from motor.catalogo.ocupacion import (
+    cambiar_ocupacion,
+    ceros,
+    ocupacion_completa,
+    ocupacion_desde_fotografia,
+    sumar_bloques,
+)
+from motor.catalogo.salas import Sala, columnas_replica, es_marca_a3, salas
+
+__all__ = [
+    "Catalogo", "Entrada", "Excluida", "Sala",
+    "cambiar_ocupacion", "ceros", "columnas_de_sala", "columnas_replica", "construir_catalogo",
+    "curso_desde_paralelo", "es_externo", "es_marca_a3", "ids_bloques", "leer_replicas",
+    "letra_columna", "normalizar_curso", "normalizar_dia", "normalizar_paralelo",
+    "ocupacion_completa", "ocupacion_desde_fotografia", "salas", "sumar_bloques", "texto",
+    "validar_columnas",
+]

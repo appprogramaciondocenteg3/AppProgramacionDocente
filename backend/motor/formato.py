@@ -154,3 +154,41 @@ def miles(n: object) -> str:
     Origen: PF_Todo.gs › pfMiles_
     """
     return _MILES_JS.sub(".", texto_js(n))
+
+
+# Clase de expresión regular con el ``\s`` de JS: el mismo conjunto que recorta ``trim()``.
+ESPACIO_JS = "[" + re.escape(_ESPACIOS_JS) + "]"
+_ESPACIOS_SEGUIDOS_JS = re.compile(ESPACIO_JS + "+")
+
+
+def colapsar_espacios_js(s: str) -> str:
+    """``s.replace(/\\s+/g, " ")`` de JS."""
+    return _ESPACIOS_SEGUIDOS_JS.sub(" ", s)
+
+
+# --- length y slice de JS (unidades UTF-16) ---
+
+def _utf16(s: str) -> bytes:
+    return s.encode("utf-16-le", "surrogatepass")
+
+
+def largo_js(s: str) -> int:
+    """``s.length`` de JS: un carácter fuera del plano básico cuenta 2."""
+    return len(_utf16(s)) // 2
+
+
+def cortar_js(s: str, inicio: int, fin: int | None = None) -> str:
+    """``s.slice(inicio, fin)`` de JS, con índices en unidades UTF-16 (negativos desde el final).
+
+    Puede partir un par sustituto, como JS: queda un sustituto suelto.
+    """
+    unidades = _utf16(s)
+    n = len(unidades) // 2
+    a = max(n + inicio, 0) if inicio < 0 else min(inicio, n)
+    if fin is None:
+        b = n
+    else:
+        b = max(n + fin, 0) if fin < 0 else min(fin, n)
+    if a >= b:
+        return ""
+    return unidades[2 * a : 2 * b].decode("utf-16-le", "surrogatepass")

@@ -1,0 +1,170 @@
+# SPEC — catalogo-grilla: lectura de la grilla bloque × sala y construcción del catálogo
+
+## Encargo
+- Funcionalidad y responsable: lectura de la grilla HorariosYSalas y construcción del catálogo (`backend/motor/catalogo/`), más la ocupación por paralelo y `barajar`. Sesión 5, equipo con Claude Code.
+- Tarjeta del tablero: Sesión 5 — catálogo: lectura de la grilla y construcción del catálogo.
+- Usuario, situación concreta y decisión que necesita tomar: ninguna directa. El catálogo decide qué clases existen, en qué bloque y sala, qué paralelos tiene cada asignatura y qué queda fuera de la simulación (y se informa). Todo lo demás (fotografía, métricas, movimientos) parte de él, y su orden cambia el resultado de la fotografía (R-CAT-03, §5.6).
+- Estado: borrador del equipo. Reproduce el comportamiento observado; no cambia reglas. Las preguntas del final son para el equipo e Ignacio.
+- Fecha y resultado de la revisión: pendiente (sugerida: segunda mirada en una sesión nueva sobre el diff, el original y este SPEC).
+
+## Comportamiento actual y cambio solicitado
+Se conserva el comportamiento de `legacy/apps-script-2026-12-07/PF_Todo.gs` sin cambios, rarezas incluidas.
+
+Ejemplo observado (grilla de `pfFixture_`, datos inventados): la fila `Lu 1 - 2` con `ICI1111-1` en la sala S1 (columna D, índice 3) da la entrada `{paralelo: "ICI1111-01", bloque: 0, actividad: "CATEDRA", profesor: "ANA", sala: "S1", fila: 2, columna: 3, replica: false}`; `Vi 13 - 14` da el bloque 34. El catálogo tiene 4 asignaturas y `ICI2222` dos paralelos (`ICI2222-01`, `ICI2222-02`), en orden de lectura.
+
+Fuera de esta entrega:
+- `pfVentanaDeConteos_` y `pfBloquesDesdeConteos_`: dependen de `pfVentanaDia_`, `pfUmbralVentana_` y `pfPenalizarVentana_` (métricas). Van en la Sesión 6.
+- `pfCursosPorAlumno_`, la fotografía, `pfRecursos_`, `pfEtiquetaBloque_`, la importación de archivos (V-01…V-03), la API y el frontend.
+
+### Paso 0 — qué tipos de celda recibe el motor [PROP], pregunta abierta
+Hoy `texto` lanza `TypeError` con una fecha; en el original una celda de fecha pasa como `String(fecha)` (SPEC catalogo-normalizacion, pregunta 3; HANDOFF §10 B-22, §13 V-01).
+- [PROP] **El motor recibe solo `str`, números (`int`, `float`), `bool` y `None`.** La importación (backend/app/) convierte cualquier otro tipo antes de llamar al motor. HANDOFF B-22 ya propone «importar todo como texto», pero falta decidir **a qué texto** pasa una fecha (la fecha leída de XLSX no tiene la forma de `String(fecha)` de Apps Script, que además depende de la zona horaria) y si la celda se excluye con aviso.
+- No se resuelve en el código: `texto` sigue lanzando `TypeError` (decisión de la Sesión 4). Pregunta para el equipo/Ignacio al final.
+
+## Datos e interfaces
+Lógica pura, sin E/S. La grilla es la matriz de valores de HorariosYSalas (`list[list[celda]]`, una fila por lista; las filas pueden ser cortas o `None`). La configuración es el dict de `config_por_defecto()` más, opcionalmente, `asignaturasSemestre` y `paralelosCursos` (listas que hoy arma `pfListasSemestre_` desde las hojas, l. 2386-2392).
+
+### Módulos
+`catalogo.py` pasaba de 400 líneas, así que es un subpaquete. `from motor.catalogo import normalizar_paralelo` sigue funcionando (el `__init__` reexporta todo).
+
+| Módulo | Contenido |
+|---|---|
+| `motor/constantes.py` | `DIAS`, `DIAS_TEXTO`, `BLOQUES`, `BLOQUES_TEXTO`, `TOTAL_DIAS`, `BLOQUES_POR_DIA`, `TOTAL_BLOQUES` (PF_Todo.gs:28-37). `DIAS` acepta `Lu` y `lu`; `BLOQUES` acepta `1 - 2` y `1-2`. |
+| `motor/objeto_js.py` | Semántica de los objetos de JS que cambia resultados: claves del prototipo, orden de claves y `sort` de V8 con `NaN` (ver «Diferencias JS/Python»). |
+| `motor/formato.py` | + `largo_js`, `cortar_js` (antes privados de `catalogo.py`; ahora los usan dos módulos), `ESPACIO_JS` (el `\s` de JS) y `colapsar_espacios_js`. |
+| `motor/azar.py` | + `barajar`. |
+| `motor/catalogo/normalizacion.py` | Lo de la Sesión 4 + `normalizar_dia`, `leer_replicas`. |
+| `motor/catalogo/salas.py` | `salas`, `es_marca_a3`, `columnas_replica`. |
+| `motor/catalogo/grilla.py` | `columnas_de_sala`, `validar_columnas`, `letra_columna`, `ids_bloques` y los auxiliares de celda. |
+| `motor/catalogo/construccion.py` | `construir_catalogo` y los tipos `Catalogo`, `Entrada`, `Excluida`. Va aparte de `grilla.py` porque usa `salas.py`, que a su vez usa `grilla.py`. |
+| `motor/catalogo/ocupacion.py` | `ocupacion_desde_fotografia`, `ocupacion_completa`, `cambiar_ocupacion`, `ceros`, `sumar_bloques`. |
+
+### Forma del catálogo [PROP]
+`construir_catalogo` devuelve un `dict` tipado (`TypedDict` `Catalogo`) con las **mismas 8 claves que JS**, en camelCase y en el mismo orden: `asignaturas`, `paralelos`, `bloquesPorParalelo`, `cursoParalelos`, `setAsignaturas`, `entradas`, `excluidas`, `columnasDeSala`. Así se compara con Node sin traducir y el código que se porte después lee las mismas claves. Las entradas y excluidas también son `TypedDict` (`Entrada`, `Excluida`), igual que `Sala`. Se prefirió a `dataclass` porque la comparación con Node es directa y el resto del motor antiguo trata el catálogo como objeto.
+
+- Los ids de bloque son `int` 0–34. Excepción (rareza P-01, abajo): un texto.
+- `columnas_replica` devuelve `{"replica": {col_replica: col_real}, "real": {col_real: col_replica}}` con claves `int`, ordenadas de menor a mayor (en JS son claves numéricas).
+- `ids_bloques` devuelve `{id: True}` con claves `int` ascendentes.
+
+Ejemplo (datos inventados): `ids_bloques(["Ju 7 - 8", "Ju 7-8", "Xx 1 - 2", "Lu 99"])` da `{24: True}`; `letra_columna(122)` da `"DS"`; `leer_replicas("  ", 20)` da `20`.
+
+## Funciones antiguas que cubre
+
+| Función | Origen | Destino | HANDOFF | Fila de INVENTARIO |
+|---|---|---|---|---|
+| `pfNormalizarDia_` | PF_Todo.gs:163 | `catalogo/normalizacion.py › normalizar_dia` | §4.1 R-CAT-01 | línea 46 |
+| `pfLeerReplicas_` | PF_Todo.gs:131 | `catalogo/normalizacion.py › leer_replicas` | §4.2 R-FOT-04 | línea 42 |
+| `pfColumnasDeSala_` | PF_Todo.gs:213 | `catalogo/grilla.py › columnas_de_sala` | §4.1 R-CAT-01 | línea 51 |
+| `pfValidarColumnas_` | PF_Todo.gs:229 | `catalogo/grilla.py › validar_columnas` | §4.1 R-CAT-01 | línea 52 |
+| `pfLetraColumna_` | PF_Todo.gs:254 | `catalogo/grilla.py › letra_columna` | — | línea 53 |
+| `pfConstruirCatalogo_` | PF_Todo.gs:272 | `catalogo/construccion.py › construir_catalogo` | §4.1 R-CAT-01…04 | línea 54 |
+| `pfIdsBloques_` | PF_Todo.gs:597 | `catalogo/grilla.py › ids_bloques` | §4.6 R-MOV-04, §7.4 | línea 68 |
+| `pfColumnasReplica_` | PF_Todo.gs:580 | `catalogo/salas.py › columnas_replica` | §4.1 R-CAT-04 | línea 67 |
+| `pfSalas_` | PF_Todo.gs:4333 | `catalogo/salas.py › salas` (**antes** `cambios.py`) | §4.6, B-09 | línea 266 |
+| `pfEsMarcaA3_` | PF_Todo.gs:4358 | `catalogo/salas.py › es_marca_a3` (**antes** `cambios.py`) | §4.6, B-19 | línea 267 |
+| `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | `catalogo/ocupacion.py › ocupacion_desde_fotografia` | §4.2 | línea 58 |
+| `pfOcupacionCompleta_` | PF_Todo.gs:450 | `catalogo/ocupacion.py › ocupacion_completa` | §4.2 | línea 59 |
+| `pfCambiarOcupacion_` | PF_Todo.gs:458 | `catalogo/ocupacion.py › cambiar_ocupacion` | §4.2 | línea 60 |
+| `pfCeros_` | PF_Todo.gs:464 | `catalogo/ocupacion.py › ceros` | — | línea 61 |
+| `pfSumarBloques_` | PF_Todo.gs:470 | `catalogo/ocupacion.py › sumar_bloques` | §5.2 | línea 62 |
+| `pfBarajar_` | PF_Todo.gs:155 | `azar.py › barajar` (**antes** `catalogo.py`) | §5.2, §5.6.2 | línea 45 |
+
+Cambios de destino [PROP], como el de `azar.py` en la Sesión 3:
+- `pfSalas_` y `pfEsMarcaA3_` (INVENTARIO las ponía en `cambios.py`): las necesita `pfColumnasReplica_`, y por ella `pfConstruirCatalogo_`. Leen la grilla, igual que el catálogo; `cambios.py` las importará de aquí.
+- `pfBarajar_` va a `azar.py` (pendiente desde la Sesión 3): solo consume el generador y es el único consumidor en la fotografía (§5.6.2).
+
+## Reglas y decisiones abiertas
+
+Estados: [OBS] comportamiento observado en el código antiguo · [PROP] propuesta del equipo · [CONF] decisión confirmada por Ignacio.
+
+### R-CAT-01 Grilla [OBS]
+- Fila 2 de la hoja (índice 1) = encabezado. Las salas empiezan en la columna D (índice 3) y van de 5 en 5 mientras el encabezado diga `Curso` (sin distinguir mayúsculas, recortado). El primer bloque de 5 que no dice `Curso` corta la lectura: las salas siguientes desaparecen sin aviso; `validar_columnas` es quien avisa.
+- `validar_columnas` [OBS] da dos tipos de aviso, con estos textos exactos: «Hay columnas 'Curso' fuera del paso de cinco (…)…» (letras de columna separadas por coma) y «La sala en la columna X no tiene 'Actividad' en su segunda columna.» (solo si esa celda no está vacía y no dice `Actividad`).
+- Se recorren **todas** las filas desde el índice 1 (incluida la del encabezado, que nunca calza). Día: `normalizar_dia(columna A)` = los 2 primeros caracteres si el texto tiene 3 o más (`Lu 1 - 2` → `Lu`), o el texto entero si es más corto. Bloque: columna C recortada, exacta (`1 - 2` o `1-2`; `1 -2` no calza). Una fila que no calza se ignora sin aviso. Id = día·7 + bloque.
+- Por cada sala: celda de curso → `normalizar_paralelo`; sin paralelo o con asignatura vacía, se salta.
+- [OBS] Detalles que el HANDOFF no menciona: `actividad` va en mayúsculas; `profesor` y `sala` recortados; `fila` y `columna` son índices 0-based de la matriz (fila de la hoja = `fila + 1`); los días en minúscula (`lu`) se aceptan, pero `LU` no.
+
+### R-CAT-02 Filtros [OBS]
+- `asignaturasSemestre` (lista): si existe y no está vacía, una asignatura que no está queda en `excluidas` con motivo `asignatura`.
+- `paralelosCursos` (lista) **y** `exigirParaleloEnCursos` verdadero: si la lista existe y no está vacía, un paralelo que no está queda en `excluidas` con motivo `paralelo`. Se revisa después del filtro por asignatura.
+- Cada excluida guarda `paralelo`, `texto` (la celda recortada), `curso`, `bloque`, `fila`, `columna`, `motivo`, en ese orden, una por celda (no por paralelo).
+- Sin configuración (`None`) se usa `config_por_defecto()`, que no trae ninguna de las dos listas: no se filtra nada.
+
+### R-CAT-03 Orden canónico [OBS]
+- `asignaturas`, `paralelos`, `entradas`, `excluidas` y `cursoParalelos[asig]` siguen el orden de lectura: por filas y, dentro de cada fila, por salas.
+- `bloquesPorParalelo[p]`: sin repetidos y de menor a mayor.
+- [OBS] Las claves de `bloquesPorParalelo`, `cursoParalelos` y `setAsignaturas` siguen el orden de inserción, **salvo** las que JS trata como índice entero (`"1234567"`), que van primero y en orden numérico. Solo un paralelo o una asignatura sin guion ni letras puede serlo (celda `1234567-`). Se reproduce. Esto matiza HANDOFF §5.6.1 («nada más depende del orden de iteración de los objetos»): no cambia la fotografía, pero sí el JSON.
+
+### R-CAT-04 Réplicas [OBS]
+- `salasReplica` (`{"sala réplica": "sala real"}`, por defecto `{"IBC 2-B": "IBC 2-C"}`) se cruza con los nombres de `salas()` en mayúsculas y con los espacios colapsados (`\s` de JS). Si alguna de las dos no está, el par se ignora sin aviso. Si dos salas tienen el mismo nombre, gana la última; si dos pares chocan, gana el último (orden de JS: primero las claves numéricas).
+- Una entrada es `replica = true` si su columna es réplica **y** la celda de la sala real (misma fila) se normaliza al mismo paralelo. La entrada igual se agrega y su bloque igual se suma (no duplica: `bloquesPorParalelo` no repite).
+- [OBS] Una sala declarada réplica de sí misma marca todas sus clases como réplica.
+
+### Salas (`salas`) [OBS]
+- Por sala, las 5 celdas de la fila 1 (índice 0): la primera que calza con `/^cap[a-z]*\.?\s*:?\s*(\d+)/i` da la capacidad (`capac: 80`, `capc: 52`, `CAP.:5`); la primera que no, el nombre; las demás, marcas en mayúsculas (`GENESIS` → `genesis: true`).
+- Sin nombre en la fila 1: el primer texto no vacío de la columna Sala (índice +3) desde la fila de índice 2 que no sea marca A3. Si no hay: `Sala k` (k desde 1).
+- `es_marca_a3`: contiene `*`, o empieza con `A3` seguido de algo que no sea letra ASCII, dígito o `_` (`A3*`, `a3`, `A3 grande`, `A3é` sí; `A30`, `A3_` no).
+
+### Configuración usada (HANDOFF §7.4)
+| Clave | Valor por defecto | Estado | Efecto aquí |
+|---|---|---|---|
+| `salasReplica` | `{"IBC 2-B": "IBC 2-C"}` | [OBS] | R-CAT-04 |
+| `exigirParaleloEnCursos` | `true` | [OBS] | R-CAT-02, solo con `paralelosCursos` |
+| `asignaturasSemestre` | no existe (la agrega `pfListasSemestre_`) | [OBS] | R-CAT-02 |
+| `paralelosCursos` | no existe (la agrega `pfListasSemestre_`) | [OBS] | R-CAT-02 |
+| `bloquesProtegidos` | `["Ju 7 - 8"]` | [OBS] | entrada de `ids_bloques` (R-MOV-04) |
+
+[OBS] §7.4 no lista `asignaturasSemestre` ni `paralelosCursos`: no son configuración del usuario, sino listas que se leen de las hojas en cada ejecución y viajan con la configuración (no se guardan, l. 2408). En la versión web las entregará la importación.
+
+### Ocupación y réplicas [OBS]
+- `ocupacion_desde_fotografia`: alumnos por paralelo, en orden de primera aparición (salvo claves de índice entero, primero). `ocupacion_completa`: todos los paralelos del catálogo, los sin alumnos en 0, y luego los de la fotografía que no están en el catálogo.
+- `cambiar_ocupacion` suma `signo` en el sitio; `sumar_bloques` suma `signo` en los bloques 0–34 y salta los demás (`None` no hace nada).
+- `leer_replicas(texto, sugerido)`: vacío → `sugerido`; solo dígitos ASCII y entre 1 y 1000 → el número (`"0010"` → 10); lo demás → `None` (R-FOT-04).
+- `barajar(lista, rnd)`: Fisher-Yates desde el final con `floor(rnd()·(i+1))`, en el sitio, y devuelve la misma lista.
+
+### Diferencias JS/Python resueltas en la traducción [OBS] (comprobadas en Node)
+- **P-01, claves del prototipo en `x in obj`.** Las 12 claves de `Object.prototype` (`constructor`, `__proto__`, `toString`, `valueOf`, `hasOwnProperty`…) «están» en cualquier objeto de JS. Se reproduce lo que hace el original:
+  - Celda de bloque `constructor` (columna C): **no se ignora**. El id sale como texto (`día·7 + función` → `"0function Object() { [native code] }"`; `__proto__` → `"7[object Object]"`). Entra en `entradas`/`excluidas` con ese id, y en `bloquesPorParalelo` queda `NaN` (JSON `null`), ordenado como lo ordena V8. Igual en `ids_bloques` (`"Lu constructor"`).
+  - Paralelo con asignatura del prototipo (`constructor-01`): el original lanza `TypeError: cursoParalelos[curso].push is not a function`; aquí también (`TypeError`).
+  - Paralelo que es clave del prototipo (`constructor-`): entra en `entradas`, su asignatura (`construc`) en `asignaturas`, pero no entra en `paralelos`, `bloquesPorParalelo` ni `cursoParalelos`.
+  - **No se reproduce:** el paralelo `__proto__` (celda `__proto__-`). En JS, `bloquesSet["__proto__"][id] = true` escribe en `Object.prototype`, y desde ahí **todos** los paralelos heredan ese bloque y aparece un paralelo `"0"` (comprobado en Node). Aquí lanza `NotImplementedError`.
+  - Asignatura o paralelo del prototipo con filtros activos: pasan siempre el filtro.
+  - Ocupación de `constructor`: `(x || 0) + 1` sobre una función da el texto `"function Object() { [native code] }1"`. Se reproduce.
+  - Días (≤ 2 caracteres) y nombres de sala (en mayúsculas) no pueden ser claves del prototipo.
+- **Orden de claves**: las de índice entero van primero y en orden numérico (ver R-CAT-03). `objeto_js.ordenar_claves`.
+- **`sort` con `NaN`**: el comparador `x - y` da `NaN` y el resultado depende del algoritmo de V8. Se dedujo registrando en Node las comparaciones que hace: hasta 7 elementos, inserción binaria desde el segundo; de 8 a 63, una corrida inicial (si baja se invierte, y una corrida bajante se corta también en un `NaN`; una subiente no) y luego inserción binaria. `objeto_js.ordenar_numeros` lo reproduce y coincide con Node 26 en 405 listas al azar. Con `NaN` y 64 o más elementos lanza `NotImplementedError` (un paralelo tiene a lo sumo 35 bloques más 60 ids raros). Sin `NaN`, `sorted()`. [OBS] Es el V8 de Node 26; no se sabe si el de Apps Script ordena igual.
+- **Expresiones regulares**: `\s` de JS = el conjunto de `trim()` (`_ESPACIOS_JS`); `\d` y `[a-z]` con `/i` y `\b` son solo ASCII (en Python, `[a-z]` con `IGNORECASE` acepta `ſ` y `K`, y `\b` cuenta `é` como letra). `/\s*-\s*/` sin `g` reemplaza solo el primer guion.
+- **`toUpperCase`**: se usa `str.upper()`. Difiere de Node 26 (Unicode 17) en 55 caracteres agregados a Unicode después de la 15 (la de Python 3.12). No se sabe qué versión usa Apps Script; no afecta a texto latino.
+- **`length`/`slice`** en unidades UTF-16: `largo_js`/`cortar_js`.
+- **Números**: `Number("0080")` → 80; una capacidad de más de 15 dígitos da un flotante, como en JS.
+- **`ceros(n)`**: `new Array(n)` con `n` negativo o no entero lanza `RangeError`; aquí `ValueError`.
+- **`sumar_bloques`** con un bloque no entero (`2.5`) en JS crea una propiedad en el arreglo que `JSON.stringify` no muestra; aquí se salta (mismo JSON).
+
+### Preguntas para el equipo e Ignacio
+1. (Paso 0, equipo + Ignacio, con V-01/V-02 y B-22) ¿La importación convierte las fechas a texto, y a cuál? ¿O excluye la celda con aviso? Propuesta: el motor recibe solo `str`, números, `bool` y `None`.
+2. (Ignacio) Una celda de bloque mal escrita (`1 -2`, `1 a 2`) hace que **toda la fila** se ignore sin aviso (R-CAT-01). ¿Debe avisarse en la importación? (Lo mismo con un día `LU` en mayúsculas.)
+3. (Ignacio) Con `salasReplica`, si una de las salas no existe en la grilla, el par se ignora sin aviso. ¿Se avisa?
+4. (Equipo) La grilla de runTestsPF «salas como en la planilla» (l. 5963) usa nombres y capacidades que parecen de salas reales. No se copió: la prueba usa nombres inventados con la misma forma (`capc:`, marca, nombre ausente) y se compara en vivo con Node. ¿Está bien así?
+
+## Criterios de aceptación
+1. Dado `pfFixture_`, cuando se construye el catálogo con la configuración por defecto, entonces se cumplen los asertos de runTestsPF: `ICI4444-01` → `[34]`, 4 asignaturas, `ICI2222` con 2 paralelos, sin excluidas.
+2. Dados los asertos de runTestsPF de grilla, salas, réplicas, filtros, `ids_bloques`, `leer_replicas` y ocupación (l. 5720-5728, 5826-5829, 5840-5845, 5885-5889, 5961, 6088-6090, 6100-6131, 6262, 6386-6402, 6465-6467), entonces se cumplen tal cual.
+3. Dado el escenario B (`fixtures/escenario-b/horario.json` y `config.json` sobre la configuración por defecto), cuando se construye el catálogo, entonces su JSON es **idéntico, orden incluido**, al de `pfConstruirCatalogo_` en Node.
+4. Caso límite: dadas grillas vacías, de una fila, con filas cortas o `None`, sala sin «Actividad», columnas «Curso» sueltas, bloques no reconocidos o del prototipo, días en minúsculas, réplicas, filtros y paralelos numéricos, entonces el resultado (o el error) es igual al de Node.
+5. `barajar` con `mulberry32(s)` da la misma permutación que `pfBarajar_` con `pfRandom_(s)` para varias semillas y largos.
+6. `motor/` sigue sin E/S y cada módulo, también los del subpaquete, tiene menos de 400 líneas. Ningún G-xx cambia.
+
+## Verificación de punta a punta
+- `cd backend && .venv/Scripts/python -m pytest`: todo en verde, incluidas las Sesiones 3 y 4. Las comparaciones en vivo necesitan `node`.
+- `node tools/paridad/run-tests-pf.js` sigue en 292 afirmaciones, 0 fallas. `legacy/` y `tools/paridad/esperados/` sin cambios.
+
+## Entrega
+- 2026-12-10, Sesión 5: `cd backend && .venv/Scripts/python -m pytest` dio **247 pruebas en verde**, ninguna omitida: 162 anteriores, 71 nuevas y 14 más de `test_motor_puro.py`, que ahora también revisa los 7 módulos nuevos. Se cumplen los criterios 1 a 6:
+  - runTestsPF de grilla, catálogo, filtros, réplicas, salas, `ids_bloques`, `leer_replicas` y ocupación.
+  - Escenario B: JSON idéntico a Node, orden incluido, con su config y sin config.
+  - 31 grillas límite iguales a Node, incluidos el `TypeError` de `constructor-01` y los `NaN`.
+  - `barajar` igual a `pfBarajar_` en 5 semillas × 7 largos; `ordenar_numeros` igual a V8 en 405 listas.
+- `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `legacy/` y `tools/paridad/esperados/` sin cambios.
+- Cambios de apoyo: `legacy_js` (conftest) pasa el programa a Node por la entrada estándar, porque con `node -e` una grilla grande pasaba el límite de la línea de comandos de Windows. `fixtures/escenario-b/README.md` decía «12 clases» y su tabla suma 13: se corrigió el número.
+- Diferencias pendientes con el código antiguo: el paralelo `__proto__` (no se reproduce, lanza `NotImplementedError`) y `toUpperCase` en 55 caracteres de Unicode 16-17 (ver arriba).
+- Revisión: pendiente (segunda mirada en una sesión nueva).
