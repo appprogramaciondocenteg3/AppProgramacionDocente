@@ -6,7 +6,7 @@ HANDOFF §4.1; specs/catalogo-normalizacion/ y specs/catalogo-grilla/.
 """
 
 from motor.catalogo.construccion import Catalogo, Entrada, Excluida, construir_catalogo
-from motor.catalogo.grilla import columnas_de_sala, ids_bloques, letra_columna, validar_columnas
+from motor.catalogo.grilla import columnas_de_sala, ids_bloques, letra_columna, numero_columna, validar_columnas
 from motor.catalogo.normalizacion import (
     curso_desde_paralelo,
     es_externo,
@@ -31,7 +31,7 @@ __all__ = [
     "Catalogo", "Entrada", "Excluida", "Sala",
     "cambiar_ocupacion", "ceros", "claves_texto", "columnas_de_sala", "columnas_replica", "construir_catalogo",
     "curso_desde_paralelo", "es_externo", "es_marca_a3", "ids_bloques", "leer_replicas",
-    "letra_columna", "normalizar_curso", "normalizar_dia", "normalizar_paralelo",
+    "letra_columna", "normalizar_curso", "normalizar_dia", "normalizar_paralelo", "numero_columna",
     "ocupacion_completa", "ocupacion_desde_fotografia", "salas", "sumar_bloques", "sumar_ocupacion", "texto",
     "validar_columnas",
 ]

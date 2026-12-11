@@ -31,6 +31,27 @@ const FUNCIONES = [
   "aplicarMovimiento", "deshacerUltimo", "grillaConClase", "simularAgregar", "estimarAgregar", "agregarClase"
 ];
 
+/**
+ * Sesión 12: diagnósticos y exportar. Se cargan solo con cargarCliente({ diagnosticos: true }),
+ * para no cambiar el contexto de las pruebas de la Sesión 11 (su horasFaltantes es un doble vacío).
+ */
+const FUNCIONES_DIAGNOSTICOS = [
+  "fmt", "esc", "semestreDe", "nombreDe", "carrerasDe", "esPrestacion", "textoParalelo", "esA3Celda", "esA3",
+  "salaParaTexto", "prioridadAct", "grupoSala", "sobra", "paralelosSinHorario", "horasFaltantes",
+  "choquesDeMalla", "choquesDeMallaTodos", "textoChoqueMalla", "chocanEntre", "fueraDePlanilla", "tipoFuera",
+  "profesoresAsig", "conflictosProfesorAsig", "conflictosDeProfesores", "solicitudesA3", "marcasA3Cambiadas",
+  "sugerenciasSalasPropias", "clasesMoviblesDeSala", "sugerenciasDistribucion", "sobrecupoTotal", "celdasCambiadas",
+  // parte C (exportar)
+  "codigoTabla", "carrerasTabla", "audienciasTabla", "tablaHorarios", "gruposParaExportar", "clasesVisibles",
+  "semanaComoTabla", "profesoresElegidos", "esDelProfesor", "profesoresDeLaClase", "siglasDeLaClase", "siglaDe",
+  "esDeSalaMarcada", "directorio", "correoDe"
+];
+/** Constantes `var` de nivel superior que esas funciones leen. */
+const VARIABLES_DIAGNOSTICOS = [
+  "INICIOS", "HORAS", "DIAS", "SIN_CARRERA", "ORDEN_CARRERAS", "SALAS_PROPIAS", "PRIORIDAD_ACT", "piscisSinEspacio",
+  "NOMBRES_CARRERA", "DIAS_LARGOS", "CAMPOS_TABLA", "camposTabla", "fuentesTabla"
+];
+
 /** Globales de la app (PF_App.html l. 204-214 y 1886) y lo que la interfaz pone. */
 const GLOBALES =
   "var m = this;\n" +
@@ -66,6 +87,31 @@ function finDeBloque(fuente, inicio) {
   throw new Error("bloque sin cerrar desde " + inicio);
 }
 
+/** El texto de `var nombre = …;` de nivel superior (hasta el `;` fuera de llaves, corchetes y paréntesis). */
+function extraerVariable(fuente, nombre) {
+  const re = new RegExp("\\nvar " + nombre + "\\s*=", "g");
+  const hallados = [];
+  let x;
+  while ((x = re.exec(fuente))) hallados.push(x.index + 1);
+  if (hallados.length !== 1) throw new Error(nombre + ": " + hallados.length + " declaraciones en PF_App.html");
+  let nivel = 0;
+  for (let i = hallados[0]; i < fuente.length; i++) {
+    const ch = fuente[i];
+    if (ch === "'" || ch === '"' || ch === "`") {
+      for (i++; i < fuente.length && fuente[i] !== ch; i++) if (fuente[i] === "\\") i++;
+    } else if (ch === "/" && fuente[i + 1] === "/") {
+      while (i < fuente.length && fuente[i] !== "\n") i++;
+    } else if ("([{".indexOf(ch) !== -1) {
+      nivel++;
+    } else if (")]}".indexOf(ch) !== -1) {
+      nivel--;
+    } else if (ch === ";" && nivel === 0) {
+      return fuente.slice(hallados[0], i + 1);
+    }
+  }
+  throw new Error(nombre + ": declaración sin cerrar");
+}
+
 /** El texto de `function nombre(...) {...}` de nivel superior en el HTML. */
 function extraer(fuente, nombre) {
   const re = new RegExp("\\nfunction " + nombre + "\\s*\\(", "g");
@@ -78,10 +124,15 @@ function extraer(fuente, nombre) {
   return fuente.slice(inicio, finDeBloque(fuente, llave));
 }
 
-function cargarCliente() {
+function cargarCliente(opciones) {
   const c = cargarMotor();
   const fuente = fs.readFileSync(HTML, "utf8");
-  const codigo = GLOBALES + FUNCIONES.map(function (n) { return extraer(fuente, n); }).join("\n");
+  let codigo = GLOBALES + FUNCIONES.map(function (n) { return extraer(fuente, n); }).join("\n");
+  if (opciones && opciones.diagnosticos) {
+    // La declaración posterior de horasFaltantes reemplaza al doble vacío de GLOBALES.
+    codigo += "\n" + VARIABLES_DIAGNOSTICOS.map(function (n) { return extraerVariable(fuente, n); }).join("\n") +
+      "\n" + FUNCIONES_DIAGNOSTICOS.map(function (n) { return extraer(fuente, n); }).join("\n");
+  }
   vm.runInContext(codigo, c, { filename: HTML + " (funciones extraídas)" });
   return c;
 }
@@ -91,4 +142,4 @@ function evaluar(c, codigo) {
   return vm.runInContext(codigo, c);
 }
 
-module.exports = { cargarCliente, evaluar, extraer, FUNCIONES };
+module.exports = { cargarCliente, evaluar, extraer, extraerVariable, FUNCIONES, FUNCIONES_DIAGNOSTICOS };

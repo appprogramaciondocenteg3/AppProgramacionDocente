@@ -7,7 +7,8 @@ Las pruebas de paridad comparan el motor Python con el código antiguo de dos fo
 - ``legacy_cliente(codigo, **globales)`` ejecuta ``codigo`` con funciones del navegador
   (``PF_App.html``, extraídas por ``tools/paridad/cargar-cliente.js``) y el motor antiguo,
   con ``globales`` (datos JSON) puestas como variables globales; devuelve el valor de la
-  última expresión. Sesión 11.
+  última expresión. Sesión 11. ``legacy_diagnosticos`` es lo mismo con los diagnósticos y
+  las exportaciones del navegador (Sesión 12).
 - ``legacy_js(expresion)`` evalúa una expresión en ``PF_Todo.gs`` cargado con
   ``tools/paridad/cargar-legacy.js`` y devuelve su resultado en JSON. Si no hay
   ``node``, **falla**: los criterios del SPEC dependen de estas comparaciones.
@@ -60,15 +61,13 @@ def _node() -> str:
     return node
 
 
-@pytest.fixture(scope="session")
-def legacy_cliente() -> Callable[..., Any]:
-    """Ejecuta código con las funciones del navegador de ``PF_App.html`` (Sesión 11)."""
+def _ejecutor_cliente(opciones: dict[str, Any]) -> Callable[..., Any]:
     node = _node()
 
     def ejecutar(codigo: str, **globales: Any) -> Any:
         programa = (
             f"const cl = require({json.dumps(str(CARGAR_CLIENTE))});"
-            "const c = cl.cargarCliente();"
+            f"const c = cl.cargarCliente({json.dumps(opciones)});"
             f"Object.assign(c, JSON.parse({json.dumps(json.dumps(globales, ensure_ascii=False))}));"
             f"const r = cl.evaluar(c, {json.dumps(codigo)});"
             "process.stdout.write(JSON.stringify(r === undefined ? null : r));"
@@ -79,6 +78,18 @@ def legacy_cliente() -> Callable[..., Any]:
         return json.loads(salida.stdout)
 
     return ejecutar
+
+
+@pytest.fixture(scope="session")
+def legacy_cliente() -> Callable[..., Any]:
+    """Ejecuta código con las funciones del navegador de ``PF_App.html`` (Sesión 11)."""
+    return _ejecutor_cliente({})
+
+
+@pytest.fixture(scope="session")
+def legacy_diagnosticos() -> Callable[..., Any]:
+    """Como ``legacy_cliente``, con además los diagnósticos y las exportaciones del navegador (Sesión 12)."""
+    return _ejecutor_cliente({"diagnosticos": True})
 
 
 @pytest.fixture(scope="session")

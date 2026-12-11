@@ -25,13 +25,15 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 162 |
-| Con paridad | 115 |
-| Pendiente (interfaz) | 166 |
-| No migrar | 88 |
+| Pendiente (motor o API) | 128 |
+| Con paridad | 172 |
+| Pendiente (interfaz) | 144 |
+| No migrar | 89 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
-| Revisar (marcas en la hoja → capa visual) | 2 |
+| Revisar (marcas en la hoja → capa visual) | 0 |
+
+Sesión 12: 58 filas cambian. 57 pasan a «con paridad»: 34 del motor (diagnósticos, exportar, `pfNumeroColumna_`, guardado), 22 ayudantes del navegador que estaban como interfaz y que los diagnósticos o la tabla necesitan (pasan al motor; ver specs/diagnosticos-exportar › Funciones que cubre) y `pfColorPorSeveridad_`, que estaba en «revisar». `pfAjustarMatriz_` pasa a «no migrar».
 
 ## PF_Todo.gs › PF_Indice
 
@@ -124,23 +126,23 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfChoquesPorBloque_` | PF_Todo.gs:1486 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6066-6070; en vivo con Node) |
 | `pfConflictosDelBloque_` | PF_Todo.gs:1508 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6071-6079; en vivo con Node) |
 | `pfBloquesDelParalelo_` | PF_Todo.gs:1535 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6276-6286; en vivo con Node, réplicas incluidas) |
-| `pfPorQueReparto_` | PF_Todo.gs:1564 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
+| `pfPorQueReparto_` | PF_Todo.gs:1564 | PF_Delta | backend/motor/diagnosticos/reparto.py | §4.6, §4.9, §5.4 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `pfCambiosDesdeFoto_` | PF_Todo.gs:1640 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6312-6317; en vivo con Node) |
-| `pfDiagnosticoReparto_` | PF_Todo.gs:1661 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfCombinaciones_` | PF_Todo.gs:1722 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfHorasDelParalelo_` | PF_Todo.gs:1823 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfComparaHoras_` | PF_Todo.gs:1835 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfRevisarHoras_` | PF_Todo.gs:1851 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfTextoHoras_` | PF_Todo.gs:1871 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
+| `pfDiagnosticoReparto_` | PF_Todo.gs:1661 | PF_Delta | backend/motor/diagnosticos/reparto.py | §4.6, §4.9, §5.4 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `pfCombinaciones_` | PF_Todo.gs:1722 | PF_Delta | backend/motor/diagnosticos/combinaciones.py | §4.6, §4.9, §5.4 | con paridad (Sesión 12: G-12, runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `pfHorasDelParalelo_` | PF_Todo.gs:1823 | PF_Delta | backend/motor/diagnosticos/horas.py | §4.6, §4.9, §5.4 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `pfComparaHoras_` | PF_Todo.gs:1835 | PF_Delta | backend/motor/diagnosticos/horas.py | §4.6, §4.9, §5.4 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `pfRevisarHoras_` | PF_Todo.gs:1851 | PF_Delta | backend/motor/diagnosticos/horas.py | §4.6, §4.9, §5.4 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `pfTextoHoras_` | PF_Todo.gs:1871 | PF_Delta | backend/motor/diagnosticos/horas.py | §4.6, §4.9, §5.4 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `pfContexto_` | PF_Todo.gs:1877 | PF_Delta | backend/motor/movimientos/estado.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: en vivo con Node (índice y ocupación)) |
 
 ## PF_Todo.gs › PF_Marcas
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfColorPorSeveridad_` | PF_Todo.gs:1910 | PF_Marcas | backend/motor/diagnosticos.py | §2.2 (C) | revisar (marcas en la hoja → capa visual) |
+| `pfColorPorSeveridad_` | PF_Todo.gs:1910 | PF_Marcas | backend/motor/diagnosticos/comun.py | §2.2 (C) | con paridad (Sesión 12: runTestsPF; `severidad` devuelve alto/medio/bajo y `COLORES_SEVERIDAD` guarda los colores de referencia, specs/diagnosticos-exportar) |
 | `pfRangoGrilla_` | PF_Todo.gs:1918 | PF_Marcas | — | §2.2 (C) | no migrar (plataforma Sheets) |
-| `pfAjustarMatriz_` | PF_Todo.gs:1923 | PF_Marcas | backend/motor/diagnosticos.py | §2.2 (C) | revisar (marcas en la hoja → capa visual) |
+| `pfAjustarMatriz_` | PF_Todo.gs:1923 | PF_Marcas | — | §2.2 (C) | no migrar (plataforma Sheets: solo la usa `pfQuitarMarcas` para devolver colores y notas a la hoja; Sesión 12, specs/diagnosticos-exportar) |
 | `pfGuardarFormatoPrevio_` | PF_Todo.gs:1937 | PF_Marcas | — | §2.2 (C) | no migrar (plataforma Sheets) |
 | `pfLeerFormatoPrevio_` | PF_Todo.gs:1954 | PF_Marcas | — | §2.2 (C) | no migrar (plataforma Sheets) |
 | `pfMarcarChoques` | PF_Todo.gs:1970 | PF_Marcas | — | §2.2 (C) | no migrar (plataforma Sheets) |
@@ -161,7 +163,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfListasSemestre_` | PF_Todo.gs:2244 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfSumarCursosFueraDeLista_` | PF_Todo.gs:2275 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfLeerHorasMallas_` | PF_Todo.gs:2307 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfHorasDeMallas_` | PF_Todo.gs:2320 | PF_Io | backend/motor/diagnosticos.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfHorasDeMallas_` | PF_Todo.gs:2320 | PF_Io | backend/motor/diagnosticos/horas.py | §4.2, §4.4, §4.10 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `pfLeerAsignaturasSemestre_` | PF_Todo.gs:2338 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfLeerConfig_` | PF_Todo.gs:2367 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfGuardarConfig` | PF_Todo.gs:2404 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
@@ -200,7 +202,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfNotaExcluida_` | PF_Todo.gs:3076 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfNumeroColumna_` | PF_Todo.gs:3169 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfNumeroColumna_` | PF_Todo.gs:3169 | PF_Io | backend/motor/catalogo/grilla.py | §4.2, §4.4, §4.10 | con paridad (Sesión 12: en vivo con Node; la usa `columnas_resumen`, specs/diagnosticos-exportar) |
 | `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/fotografia/estimacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: runTestsPF l. 6083-6086 y 15 casos en vivo con Node: prototipo, orden UTF-16, R 0/"20"/null/NaN) · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfTramos_` | PF_Todo.gs:3204 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfLeerRespaldoEstimacion_` | PF_Todo.gs:3222 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
@@ -302,8 +304,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfColumnasResumen_` | PF_Todo.gs:4932 | PF_ResumenHorarios | backend/motor/exportar.py | §4.11 | pendiente |
-| `pfTextosResumen_` | PF_Todo.gs:4944 | PF_ResumenHorarios | backend/motor/exportar.py | §4.11 | pendiente · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
+| `pfColumnasResumen_` | PF_Todo.gs:4932 | PF_ResumenHorarios | backend/motor/exportar/resumen_horarios.py | §4.11 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas, specs/diagnosticos-exportar) |
+| `pfTextosResumen_` | PF_Todo.gs:4944 | PF_ResumenHorarios | backend/motor/exportar/resumen_horarios.py | §4.11 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas, specs/diagnosticos-exportar) · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `pfActualizarResumenHorarios` | PF_Todo.gs:4970 | PF_ResumenHorarios | — | §4.11 | no migrar (plataforma Sheets) |
 | `pfAvisarResumen_` | PF_Todo.gs:5012 | PF_ResumenHorarios | — | §4.11 | no migrar (plataforma Sheets) |
 
@@ -374,22 +376,22 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `avisoDetalle` | PF_App.html:498 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `reconstruir` | PF_App.html:505 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; la lógica que usan los cambios está en `cambios.contexto_de_trabajo`, Sesión 11) |
 | `calcularResumen` | PF_App.html:518 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; la lógica que usan los cambios está en `cambios.resumen_de_trabajo`, Sesión 11) |
-| `armarSalas` | PF_App.html:523 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; la lógica que usan los cambios está en los nombres, `cambios.nombres_salas`, Sesión 11) |
+| `armarSalas` | PF_App.html:523 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: `info_salas`, el `salasInfo` completo; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `asignaturasConHorario` | PF_App.html:541 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `asignaturasDelSemestre` | PF_App.html:545 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `semestreDe` | PF_App.html:551 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `nombreDe` | PF_App.html:552 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `semestreDe` | PF_App.html:551 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `nombreDe` | PF_App.html:552 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `semestresDisponibles` | PF_App.html:553 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `paralelosSinHorario` | PF_App.html:559 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `textoParalelo` | PF_App.html:570 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `horasFaltantes` | PF_App.html:572 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `paralelosSinHorario` | PF_App.html:559 | PF_App.html (cliente) | backend/motor/diagnosticos/horas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; no repite `pfParalelosSinHorario_`) |
+| `textoParalelo` | PF_App.html:570 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `horasFaltantes` | PF_App.html:572 | PF_App.html (cliente) | backend/motor/diagnosticos/horas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; no repite `pfParalelosSinHorario_`) |
 | `textoFaltantes` | PF_App.html:577 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `esPrestacion` | PF_App.html:581 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `esPrestacion` | PF_App.html:581 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `totalFaltante` | PF_App.html:582 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `textoSinHorario` | PF_App.html:584 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `plegar` | PF_App.html:593 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `tituloPlegable` | PF_App.html:595 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `carrerasDe` | PF_App.html:604 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `carrerasDe` | PF_App.html:604 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `carrerasDisponibles` | PF_App.html:608 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `deLasCarreras` | PF_App.html:618 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `esDeOtrasEscuelas` | PF_App.html:625 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -400,14 +402,14 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `alternarSemestre` | PF_App.html:644 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `alternarCarrera` | PF_App.html:649 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `alternarAsignatura` | PF_App.html:654 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `codigoTabla` | PF_App.html:664 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `carrerasTabla` | PF_App.html:668 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `codigoTabla` | PF_App.html:664 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) |
+| `carrerasTabla` | PF_App.html:668 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) |
 | `alternarCampoTabla` | PF_App.html:681 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `paralelosDeProfesoresMarcados` | PF_App.html:683 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `audienciasTabla` | PF_App.html:690 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `audienciasTabla` | PF_App.html:690 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) |
 | `alternarFuenteTabla` | PF_App.html:703 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `tablaHorarios` | PF_App.html:708 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
-| `gruposParaExportar` | PF_App.html:774 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `tablaHorarios` | PF_App.html:708 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
+| `gruposParaExportar` | PF_App.html:774 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `mostrarTablaProfesores` | PF_App.html:781 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `mostrarTablaAsignaturas` | PF_App.html:782 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `mostrarTabla` | PF_App.html:783 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -420,8 +422,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `quitarCombinacion` | PF_App.html:860 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `htmlCombinaciones` | PF_App.html:862 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `buscarAsignatura` | PF_App.html:898 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `directorio` | PF_App.html:900 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `correoDe` | PF_App.html:907 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `directorio` | PF_App.html:900 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: fusionada en `tabla_horarios`, que recibe `directorio`; la caché no se migra; pasa de interfaz al motor, specs/diagnosticos-exportar) |
+| `correoDe` | PF_App.html:907 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: fusionada en `tabla_horarios`, que recibe `directorio`; la caché no se migra; pasa de interfaz al motor, specs/diagnosticos-exportar) |
 | `siglasPorTipo` | PF_App.html:909 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `tipoProfesor` | PF_App.html:921 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `marcarTipoProfesores` | PF_App.html:931 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -429,41 +431,41 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `ningunProfesor` | PF_App.html:943 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `verProfesor` | PF_App.html:945 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `estaMarcado` | PF_App.html:946 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `profesoresElegidos` | PF_App.html:947 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `siglaDe` | PF_App.html:949 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `profesoresElegidos` | PF_App.html:947 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `siglaDe` | PF_App.html:949 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `pestana` | PF_App.html:950 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `esA3Celda` | PF_App.html:953 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `esA3` | PF_App.html:954 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `esA3Celda` | PF_App.html:953 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `esA3` | PF_App.html:954 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `salaVisible` | PF_App.html:956 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `salaParaTexto` | PF_App.html:958 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `solicitudesA3` | PF_App.html:960 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `salaParaTexto` | PF_App.html:958 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `solicitudesA3` | PF_App.html:960 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `alternarA3` | PF_App.html:965 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `marcasA3Cambiadas` | PF_App.html:977 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `marcasA3Cambiadas` | PF_App.html:977 | PF_App.html (cliente) | backend/motor/cambios/guardado.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; arma el paquete de «Guardar», que la Sesión 13 lleva a la API) |
 | `alternarSala` | PF_App.html:993 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `ningunaSala` | PF_App.html:994 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `esDeSalaMarcada` | PF_App.html:995 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `esDeSalaMarcada` | PF_App.html:995 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `profesores` | PF_App.html:1001 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `esDelProfesor` | PF_App.html:1017 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `profesoresDeLaClase` | PF_App.html:1019 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `siglasDeLaClase` | PF_App.html:1025 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `esDelProfesor` | PF_App.html:1017 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: fusionada en `clases_visibles`/`semana_como_tabla`; pasa de interfaz al motor, specs/diagnosticos-exportar) |
+| `profesoresDeLaClase` | PF_App.html:1019 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `siglasDeLaClase` | PF_App.html:1025 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: fusionada en `clases_visibles`/`semana_como_tabla`; pasa de interfaz al motor, specs/diagnosticos-exportar) |
 | `pintarTodo` | PF_App.html:1030 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `pintarCifras` | PF_App.html:1032 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `pintarLateral` | PF_App.html:1055 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `choquesDeMalla` | PF_App.html:1190 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `fueraDePlanilla` | PF_App.html:1213 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-21, «RESERVADO …» se muestra como bloqueo de sala, no como excluida |
-| `tipoFuera` | PF_App.html:1223 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-21, «RESERVADO …» se muestra como bloqueo de sala, no como excluida |
+| `choquesDeMalla` | PF_App.html:1190 | PF_App.html (cliente) | backend/motor/diagnosticos/malla.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; `textoChoqueMalla` sin HTML) |
+| `fueraDePlanilla` | PF_App.html:1213 | PF_App.html (cliente) | backend/motor/diagnosticos/fuera.py | §4.12, §6 | con paridad (Sesión 12: modo "antiguo" en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; modo "v21" aparte) · Decisión 2026-12-10: V-21, «RESERVADO …» se muestra como bloqueo de sala, no como excluida |
+| `tipoFuera` | PF_App.html:1223 | PF_App.html (cliente) | backend/motor/diagnosticos/fuera.py | §4.12, §6 | con paridad (Sesión 12: modo "antiguo" en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; modo "v21" aparte) · Decisión 2026-12-10: V-21, «RESERVADO …» se muestra como bloqueo de sala, no como excluida |
 | `htmlFueraDePlanilla` | PF_App.html:1228 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `alternarFuera` | PF_App.html:1252 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `marcarFuera` | PF_App.html:1253 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `eliminarFuera` | PF_App.html:1259 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `choquesDeMallaTodos` | PF_App.html:1280 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `choquesDeMallaTodos` | PF_App.html:1280 | PF_App.html (cliente) | backend/motor/diagnosticos/malla.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; `textoChoqueMalla` sin HTML) |
 | `htmlChoquesDeMalla` | PF_App.html:1293 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `textoChoqueMalla` | PF_App.html:1325 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `chocanEntre` | PF_App.html:1347 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `textoChoqueMalla` | PF_App.html:1325 | PF_App.html (cliente) | backend/motor/diagnosticos/malla.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; `textoChoqueMalla` sin HTML) |
+| `chocanEntre` | PF_App.html:1347 | PF_App.html (cliente) | backend/motor/diagnosticos/malla.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; `textoChoqueMalla` sin HTML) |
 | `descripcionVista` | PF_App.html:1355 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `alumnosConClase` | PF_App.html:1373 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `clasesVisibles` | PF_App.html:1392 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `semanaComoTabla` | PF_App.html:1404 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
+| `clasesVisibles` | PF_App.html:1392 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `semanaComoTabla` | PF_App.html:1404 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `copiarSemana` | PF_App.html:1419 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `semanaAPlanilla` | PF_App.html:1436 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `pintarGrilla` | PF_App.html:1446 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -473,8 +475,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `iniciarAsignacion` | PF_App.html:1687 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `estimarAgregar` | PF_App.html:1703 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node, varias semillas y el escenario B) |
 | `terminarAsignacion` | PF_App.html:1712 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `profesoresAsig` | PF_App.html:1717 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `conflictosProfesorAsig` | PF_App.html:1726 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
+| `profesoresAsig` | PF_App.html:1717 | PF_App.html (cliente) | backend/motor/diagnosticos/profesores.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `conflictosProfesorAsig` | PF_App.html:1726 | PF_App.html (cliente) | backend/motor/diagnosticos/profesores.py | §4.12, §6 | con paridad (Sesión 12: modo "antiguo" en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; modo "v07" aparte) · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
 | `elegirTipoAsig` | PF_App.html:1738 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `grillaConClase` | PF_App.html:1741 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node, varias semillas y el escenario B) |
 | `simularAgregar` | PF_App.html:1748 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node, varias semillas y el escenario B) |
@@ -498,17 +500,17 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `aplicarMovimiento` | PF_App.html:1992 | PF_App.html (cliente) | backend/motor/cambios/pendientes.py (`mover_clase`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11: la lógica, en vivo con Node en cadenas de movimientos y deshacer; el panel sigue pendiente (UI)) |
 | `aplicarCambioSala` | PF_App.html:2024 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `cambiarSala` | PF_App.html:2038 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `prioridadAct` | PF_App.html:2052 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `sugerenciasSalasPropias` | PF_App.html:2060 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `conflictosDeProfesores` | PF_App.html:2095 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
+| `prioridadAct` | PF_App.html:2052 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `sugerenciasSalasPropias` | PF_App.html:2060 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `conflictosDeProfesores` | PF_App.html:2095 | PF_App.html (cliente) | backend/motor/diagnosticos/profesores.py | §4.12, §6 | con paridad (Sesión 12: modo "antiguo" en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; modo "v07" aparte) · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
 | `corregirTipo` | PF_App.html:2119 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `htmlSalaA3` | PF_App.html:2124 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `htmlConflictosProfesores` | PF_App.html:2135 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `clasesMoviblesDeSala` | PF_App.html:2167 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `grupoSala` | PF_App.html:2177 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `sobra` | PF_App.html:2178 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `sugerenciasDistribucion` | PF_App.html:2184 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `sobrecupoTotal` | PF_App.html:2233 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `clasesMoviblesDeSala` | PF_App.html:2167 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `grupoSala` | PF_App.html:2177 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `sobra` | PF_App.html:2178 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `sugerenciasDistribucion` | PF_App.html:2184 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
+| `sobrecupoTotal` | PF_App.html:2233 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `htmlDistribucion` | PF_App.html:2242 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `intercambiarSalas` | PF_App.html:2262 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `aplicarOpDistribucion` | PF_App.html:2271 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -523,7 +525,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `abrirCambioSala` | PF_App.html:2415 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `deshacerUltimo` | PF_App.html:2422 | PF_App.html (cliente) | backend/motor/cambios/pendientes.py (`deshacer`; el botón, frontend/) | §4.12, §6 | con paridad (Sesión 11: en vivo con Node: cadenas, agregar y la entrada de una regeneración; no muta) |
 | `cambiarReubicar` | PF_App.html:2441 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `celdasCambiadas` | PF_App.html:2444 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `celdasCambiadas` | PF_App.html:2444 | PF_App.html (cliente) | backend/motor/cambios/guardado.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; arma el paquete de «Guardar», que la Sesión 13 lleva a la API) |
 | `guardarIgual` | PF_App.html:2456 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `guardar` | PF_App.html:2457 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `guardarDeAUno` | PF_App.html:2505 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
