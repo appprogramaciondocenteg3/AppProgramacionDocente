@@ -141,6 +141,9 @@ _ESTIMACIONES = [
     (["AAA1001-1", "AAA1001-2"], {"AAA1001-01": "45", "AAA1001-02": None, "Q-01": "7", "R-01": NAN,
                                   "S-01": True, "T-01": -1}, 20),
     (["constructor-1", "toString"], {"constructor-01": 3, "toString": 2}, 1),
+    # Revisión, H6: «constructor-» se normaliza a «constructor», una clave del prototipo.
+    (["constructor-", "toString-", "valueOf-", "__proto__-"], {"A-01": 1}, 1),
+    (["constructor-", "toString-"], {"constructor": 4, "A-01": 1}, 1),
     ([], {}, 1),
 ]
 
@@ -157,3 +160,16 @@ def test_estimacion_redondea_como_math_round():
     assert estimaciones_por_fila(["A1234-1"], {"A1234-01": 30}, 20)["valores"] == [[2]]
     assert estimaciones_por_fila(["A1234-1"], {"A1234-01": 50}, 20)["valores"] == [[3]]
     assert estimaciones_por_fila(["A1234-1"], {"A1234-01": -30}, 20)["valores"] == [[-1]]
+
+
+@pytest.mark.parametrize("hoja", [["ICD1341-1"], ["", None, "ICD1341-1"], ["", None, "abc"]])
+def test_revision_h5_ocupacion_con_clave_propia_hasownproperty(legacy_js, hoja):
+    """H5: ``ocupacion.hasOwnProperty`` es un número: JS lanza TypeError en la primera fila con id."""
+    ocupacion = {"hasOwnProperty": 3, "ICD1341-01": 5}
+    js = legacy_js(f"""(function () {{ try {{ return m.pfEstimacionesPorFila_({a_js(hoja)}, {a_js(ocupacion)}, 1); }}
+      catch (e) {{ return e.constructor.name; }} }})()""")
+    try:
+        py = json_js(estimaciones_por_fila(hoja, ocupacion, 1))
+    except TypeError:
+        py = json_js("TypeError")
+    assert py == json_js(js)

@@ -35,7 +35,8 @@ def estimaciones_por_fila(paralelos_en_hoja: Sequence[object], ocupacion: Mappin
     ``[Math.round(ocupación / R)]`` si el paralelo normalizado de la fila es clave propia
     de ``ocupacion``; ``[""]`` si no. ``conDato`` cuenta las filas con valor y ``fuera``
     lista, ordenados como ``sort()`` de JS, los paralelos con ocupación > 0 que no
-    aparecen en la hoja. ``replicas`` falso vale 1.
+    aparecen en la hoja. ``replicas`` falso vale 1. Si ``ocupacion`` tiene la clave propia
+    ``hasOwnProperty``, la primera fila con paralelo lanza ``TypeError``, como en JS.
 
     Ejemplo (runTestsPF): ``ICD1341-1`` con 580 alumnos simulados y R = 20 → ``[29]``.
 
@@ -50,6 +51,8 @@ def estimaciones_por_fila(paralelos_en_hoja: Sequence[object], ocupacion: Mappin
     con_dato = 0
     for celda in paralelos_en_hoja:
         p = normalizar_paralelo(celda)
+        if p and "hasOwnProperty" in ocupacion:  # una clave propia tapa el método (revisión, H5)
+            raise TypeError("ocupacion.hasOwnProperty is not a function")
         if p and p in ocupacion:  # hasOwnProperty: sin el prototipo
             valores.append([redondear_js(_dividir(_numero(ocupacion[p]), _numero(r)))])
             usados[p] = True

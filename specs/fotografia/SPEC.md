@@ -5,7 +5,7 @@
 - Tarjeta del tablero: Sesión 7 — fotografía: asignación de alumnos a paralelos.
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación quiere saber cuántos alumnos quedan con choques o ventanas con el horario propuesto y cuántos irían a cada paralelo. Para eso, el motor reparte a los alumnos de la predicción entre los paralelos del catálogo. Todo lo que se muestra después sale de esta fotografía: las métricas (Sesión 6), el resumen (Sesión 8), los movimientos (Sesiones 10 y 11) y la estimación por paralelo.
 - Estado: borrador del equipo. Reproduce el comportamiento observado y no cambia reglas. Propone el destino de 5 funciones que no son lógica pura. Las preguntas del final son para el equipo e Ignacio.
-- Fecha y resultado de la revisión: 2026-12-10, Sesión 7. El plan se aprobó en modo plan. Falta la revisión independiente.
+- Fecha y resultado de la revisión: 2026-12-10, Sesión 7. El plan se aprobó en modo plan. Revisión independiente el mismo día (rama `sesion-7-fotografia`, ver «Revisión» al final): 5 diferencias con Node corregidas (todas fuera de lo que da el catálogo), 3 huecos en las pruebas cubiertos y 2 notas de documentación.
 
 ## Comportamiento actual y cambio solicitado
 Se conserva el comportamiento de `legacy/apps-script-2026-12-07/PF_Todo.gs`, rarezas incluidas.
@@ -144,7 +144,7 @@ Sin configuración (`None`), se usa `config_por_defecto()`. Una clave ausente es
   - `null` y `-0` son el 0.
   - Comprobado en Node: `NaN` frente a 32, `1.5` frente a 1 y `33.7` frente a 33 chocan. El `NaN` puede venir del catálogo (P-01, H8 de la Sesión 5).
 - **Recursión.** `pfBacktrack_` es recursivo; aquí hay una pila explícita con el mismo orden de visita y la misma poda contra el mejor de ese momento. No depende del límite de recursión de Python: se prueba con un alumno de 1 500 cursos.
-- **`path`.** El original copia el camino con `for…in` en cada nivel. Aquí se arma en la hoja, recorriendo las posiciones en orden: es el mismo diccionario, y un curso repetido queda con el último paralelo, como `np[curso] = idp`.
+- **`path`.** El original copia el camino con `for…in` en cada nivel. Aquí se arma en la hoja, recorriendo las posiciones en orden: es el mismo diccionario, con las claves de índice entero primero como en JS (revisión, H1), y un curso repetido queda con el último paralelo, como `np[curso] = idp`.
 - **Órdenes estables.** El `sort` de V8 es estable y `sorted` de Python también. Las claves son enteros (largo de la lista, ocupación), así que los empates conservan el orden del catálogo. Una ocupación de texto se convierte con `Number()`, como la resta de JS. Si da `NaN` (el orden dependería de V8), se lanza `NotImplementedError`; es inalcanzable con la ocupación del motor.
 - **Claves del prototipo.** `cursoParalelos[c] && cursoParalelos[c].length`: para un curso que es clave de `Object.prototype` y no es propia, JS encuentra una función.
   - Las que tienen `length ≥ 1` (`constructor`, `hasOwnProperty`, `isPrototypeOf`, `propertyIsEnumerable`, `__defineGetter__`, `__defineSetter__`, `__lookupGetter__`, `__lookupSetter__`) pasan el filtro, y `pfBacktrack_` lanza `TypeError: cursoParalelos[curso].slice is not a function`. Aquí también se lanza `TypeError`.
@@ -174,7 +174,7 @@ Sin configuración (`None`), se usa `config_por_defecto()`. Una clave ausente es
 ### Preguntas para el equipo e Ignacio
 1. (Ignacio y equipo, V-11 y Sesiones 13–14) R se toma «automáticamente de la predicción». ¿De qué dato sale al importar una PREDICCION ya hecha? Por ejemplo, el parámetro de réplicas de ParametrosPrediccion (`N_SIMULACIONES`, hoy 20) o una columna o celda del archivo importado. Hoy el código no lo puede deducir de las filas, porque un alumno simulado es una fila.
 2. (Equipo) La nota del 2026-12-10 dice que `pfSugerenciaReplicas_` «se sigue portando por paridad», pero esa función lee la hoja y la fotografía guardada para proponer un R que la interfaz ya no pide. Se propone no portarla (destino `backend/app/`, donde la importación fija R). ¿De acuerdo?
-3. (Ignacio) Una celda de bloque rara (por ejemplo `Lu constructor`) deja un bloque `NaN` en el paralelo. El reparto lo cuenta como si fuera Vi 13-14 (bloque 32): puede evitar un paralelo de ese bloque por un choque que no existe. La mejora local y las ventanas lo ignoran. Hoy se reproduce. ¿La importación debería saltar esa fila con aviso, como las fechas (V-03)?
+3. (Ignacio) Una celda de bloque rara (por ejemplo `Lu constructor`) deja un bloque `NaN` en el paralelo. El reparto lo cuenta como si fuera Vi 9-10 (bloque 32): puede evitar un paralelo de ese bloque por un choque que no existe. La mejora local y las ventanas lo ignoran. Hoy se reproduce. ¿La importación debería saltar esa fila con aviso, como las fechas (V-03)?
 4. (Equipo) El formato PF1 falla sin avisar con más de 46 656 paralelos distintos: decodifica otra fotografía. Es inalcanzable con el horario real (cientos de paralelos), pero si la versión web lo usa para la caché o la persistencia (D3/V-14), ¿se valida el tamaño o se usa otro formato?
 
 ## Criterios de aceptación
@@ -223,4 +223,80 @@ Sin configuración (`None`), se usa `config_por_defecto()`. Una clave ausente es
 - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
 - `legacy/`, `tools/paridad/esperados/`, `backend/app/` y `frontend/` no cambian. De las pruebas anteriores solo cambia `test_metricas_fo.py`.
 - Diferencias pendientes con el código antiguo: los casos inalcanzables que lanzan `NotImplementedError` (paralelos del prototipo que no son claves propias y ocupación no numérica), descritos arriba.
-- Revisión: pendiente. Se sugiere una revisión independiente en una sesión nueva, que vea solo el diff, el original y el criterio de paridad.
+- Revisión independiente (2026-12-10, misma rama): ver la sección siguiente.
+
+## Revisión
+2026-12-10, revisión independiente de `1f2c052..86febee` contra `PF_Todo.gs` ejecutado en Node (`tools/paridad/cargar-legacy.js`), sin dar por buenos el SPEC ni PROGRESO. Python 3.12.2 y Node 22.17.0 (V8 12.4), en macOS.
+
+**Método.** Un comparador diferencial llama a las 8 funciones en Node y en Python con los mismos datos y compara el JSON con orden de claves. Los valores especiales van marcados (`NaN`, `-0`, `±Infinity`), así que no se confunden con `null` ni con `0` (`json_js` de las pruebas no los distingue). Lotes al azar, con datos inventados:
+- 20 000 fotografías: bloques `NaN`, `-0`, decimales (31,2; 33,7; 34,9), negativos, ≥ 35, `null`, `true`, texto (`"5"`, `"abc"`, `" 7 "`, `"0x3"`, `"1e1"`) y repetidos dentro de un paralelo; cursos con nombre de índice entero, de prototipo y desconocidos; alumnos `None` y sin cursos; semillas raras (`"99"`, 12,9, −7, 2³² + 1, `NaN`, `None`); `usarBusquedaLocal` y `ventanaIdeal` con la veracidad de JS.
+- 20 000 llamadas directas a `backtrack` (ocupación con empates, de texto, `null`, `""`, `true`, `-0`, ±∞; cursos repetidos) y 20 000 a `asignar_alumno` con ocupación de fuera.
+- 8 000 llamadas directas a `busqueda_local`, devolviendo también el número aleatorio siguiente, y 8 000 a `cursos_por_alumno` con filas raras.
+- 45 000 casos PF1 (textos casi válidos, entradas que no son texto, codificación con prototipo, `None`, números y astrales) y 20 000 textos con cabecera coherente: espacios Unicode, signos, mayúsculas, `\u2028`, astrales y anchos `2.7`, `0x2` o `2e0` (9 299 decodifican).
+- 20 000 casos de `estimaciones_por_fila`: R `0`, `"0"`, `NaN`, `"abc"`, `""`, −2, `" 2 "`, ∞, `-0`; ocupación de texto, `null`, `NaN`, `-0`; claves astrales para el `sort`.
+
+### Hallazgos
+- **H1 [corregido]** `backtrack`: `path` no seguía el orden de claves de JS. Con cursos de nombre de índice entero, JS los pone primero.
+  - Entrada: `backtrack(["10", "B", "5"], {"10": ["X-01"], "B": ["B-01"], "5": ["Y-01"]}, {}, {})`.
+  - Node: `path` = `{"5": "Y-01", "10": "X-01", "B": "B-01"}`. Python: `{"10": "X-01", "B": "B-01", "5": "Y-01"}`.
+  - Los valores eran iguales y la fotografía no cambiaba: solo el dict devuelto. Hubo 8 029 casos de 20 000. Un curso así es posible (`1234567` está en las pruebas).
+  - Corrección: `ordenar_claves(path)` en la hoja. Prueba nueva: `test_revision_h1_path_en_el_orden_de_js`.
+- **H2 [corregido]** `asignar_alumno` con una ocupación de claves `int` las pasaba a texto sin reordenarlas, si el alumno no agregaba paralelos nuevos.
+  - Entrada: ocupación `{"A-01": 2, 10: 0, 5: 1}`, curso `A` con `["5", "10"]`.
+  - Node: `{"5": 1, "10": 1, "A-01": 2}`. Python: `{"A-01": 2, "10": 1, "5": 1}`.
+  - La prueba de la sesión (`{5: 3, "A-01": 2}`) pasaba porque la clave `int` ya iba primero.
+  - Corrección: también se reordena si alguna clave no era texto, como `cambiar_ocupacion`. Prueba: `test_revision_h2_…`.
+- **H3 [corregido]** `backtrack` lanzaba `NotImplementedError` con un curso de un solo paralelo si su ocupación no era numérica (`"abc"`) o si el paralelo era del prototipo y no era clave propia (`constructor`). JS no llama al comparador del `sort` con un elemento.
+  - Entrada: `backtrack(["A"], {"A": ["A-01"]}, {"A-01": [1]}, {"A-01": "abc"})`.
+  - Node: `{"choques": 0, "path": {"A": "A-01"}}`. Python: `NotImplementedError`.
+  - Corrección: solo se ordena con 2 paralelos o más. Con 2 o más y un `NaN`, se sigue lanzando, porque el orden depende de V8. Prueba: `test_revision_h3_…` (2 casos).
+- **H4 [corregido]** `bloquesPorParalelo[p]` que no es lista. Con un número o un bool, Python lanzaba `TypeError` (`list(5)`). Con un dict, leía sus claves como bloques: `"x"` es `NaN`, o sea, el bloque 32. JS no recorre nada, porque esos valores no tienen `length`.
+  - Entrada: `A-01` con bloques `5` y `B-01` con `[1, 32]`.
+  - Node: `[["A-01", "B-01"], …]`. Python: `TypeError`. Con `{"x": 3}`, Python elegía `B-02`.
+  - Corrección: `_bloques` usa `_elementos`, que ya reproducía `length` (un texto da sus letras, como en JS). Prueba: `test_revision_h4_…` (4 casos).
+- **H5 [corregido]** `estimaciones_por_fila` con la clave propia `hasOwnProperty` en la ocupación: en JS tapa el método, y `ocupacion.hasOwnProperty(id)` lanza `TypeError` en la primera fila con paralelo. Python devolvía valores.
+  - Entrada: `(["ICD1341-1"], {"hasOwnProperty": 3, "ICD1341-01": 5}, 1)`. Node: `TypeError`. Python: `[[5]]`.
+  - Con todas las filas vacías no lanza, en ninguno de los dos. Es inalcanzable desde el catálogo: comprobado que la celda `hasOwnProperty-` no entra en `pfFixture_`.
+  - Corrección: se lanza `TypeError` igual que en JS. Prueba: `test_revision_h5_…` (3 casos).
+- **H6 [pruebas, corregido]** La mutación «`hasOwnProperty` con prototipo» (`p in ocupacion` → también `constructor`, `toString`…) no fallaba. Una fila de la hoja sí llega a una clave del prototipo: `normalizar_paralelo("constructor-")` da `"constructor"`. Se agregaron 2 casos en vivo a `_ESTIMACIONES`.
+- **H7 [pruebas, corregido]** La mutación «`"03"` cuenta como el índice 3 en la mejora local» no fallaba. Ningún catálogo de las pruebas tenía un bloque de texto con cero inicial. Prueba nueva, `test_revision_h7_…`: en JS, `B-02` (`["03", 4]`) no choca con `A-01` (`[3]`) y se acepta.
+- **H8 [pruebas, corregido]** La mutación «barajar también sin mejora local» no fallaba. Sin mejora local nadie más usa el generador dentro de la fotografía, así que no se veía. R-FOT-01 dice que entonces no se consume ninguno, y lo notaría la reubicación, que comparte `rnd`. Prueba nueva, `test_revision_h8_…`: el número siguiente a cada `asignar_alumno`, con y sin mejora (`True`, `False`, `0`, `""`), es el de Node.
+- **H9 [documentación, corregido]** La pregunta 3 y la HOJA-DE-RUTA decían que un bloque `NaN` cuenta como «Vi 13-14». El bloque 32 es **Vi 9-10**: Node da `pfEtiquetaBloque_(32)` = `"Vi 9 - 10"`, y HANDOFF dice Vi 13-14 = 34. Corregido en los dos.
+- **H10 [documentación]** `pfSugerenciaReplicas_`: su texto usa `pfMiles_(filas)` además de `fmt(filas / R)`. Las dos ya están portadas (`miles`, `fmt`). No cambia la propuesta.
+
+Anotado sin cambio (inalcanzable desde el catálogo y la matriz de matrícula, o decisión anterior):
+- Una celda de matrícula o un bloque que es una lista (`["ICI1111"]`, `[5]`): JS los convierte (`String`, `Number`), y Python lanza `TypeError` en `texto` y `numero_js`. Es la decisión [PROP] de la Sesión 3 (SPEC motor-base). Fueron 213 de 8 000 casos de `cursos_por_alumno`, todos por esa celda.
+- `cursoParalelos[c]` como objeto con `length` (`{"length": 1, "0": "A-01"}`): JS lanza en `.slice()`, y Python no lo toma por lista y lo ignora.
+
+### Bien, sin cambios
+- **Azar.** Un solo `mulberry32` para todos los alumnos. Solo `barajar` lo consume, y solo con `usarBusquedaLocal` verdadero; un alumno sin cursos o con un curso no consume ninguno. No hubo diferencias en los 8 000 casos que devuelven el número siguiente.
+- **Pila frente a recursión.** Coinciden el orden de visita, la poda `>=` contra el mejor de ese momento, el último paralelo para un curso repetido y los alumnos sin cursos.
+- **Máscaras.** El `int` coincide con `lo`/`hi` en todos los bloques raros, también 31,x, 34,x y los repetidos.
+- **Órdenes estables y mejora local.** Coinciden los empates, la ocupación de texto o `null` y los cursos con el mismo número de paralelos. En la mejora local coinciden el `<` estricto, los candidatos en el orden del catálogo, deshacer los conteos, el `while (mejora)` y los bloques raros en `counts`.
+- **Claves del prototipo** en los 8 puntos (`cursoParalelos`, `bloquesPorParalelo`, `ocupacion`, `path`, `asignacion`, `vistos`, `ids`, `usados`). En `path` y `asignacion` nunca se lee una heredada: la primera rama del backtracking siempre llega a la hoja y asigna todos los cursos.
+- **PF1.** `parseInt`, `substr`, `indexOf`, `split` y `Number()` dan lo mismo que JS, sin una sola diferencia en 65 000 casos. Lanza o da `None` en los mismos casos.
+- **Estimación.** `replicas || 1`, `> 0` de JS y `fuera.sort()` por unidades UTF-16 coinciden en 20 000 casos.
+- **`catalogo/ocupacion.py`.** `sumar_ocupacion` y `claves_texto` son una extracción literal (`git diff`). Las pruebas de la Sesión 5 siguen pasando.
+- **Pruebas.** G-04, G-05 y G-08 usan las llamadas de `escenario()` de `generar-esperados.js`: `config()`, catálogo, cursos, fotografía, `pfOcupacionCompleta_`, estado y `pfRazones_`. Todos los asertos de runTestsPF (desde la l. 5696) que llaman a estas 8 funciones están en pytest (grep): l. 5730, 5734-5735, 5740, 6049, 6050-6052, 6053, 6085-6086, 6112 y 6149-6150.
+- **V8.** Las pruebas en vivo pasan catálogos ya armados, sin `sort` con `NaN`, así que no dependen de la versión de V8. Pasan con Node 22 (V8 12.4), igual que en la sesión.
+- **Documentación.** El destino [PROP] de las 5 funciones no puras es el mismo en el SPEC, el INVENTARIO y ARQUITECTURA, y coincide con el código (`SpreadsheetApp`, `pfGuardarConfig`, la meta guardada). Las 27 notas «Decisión 2026-12-10» del INVENTARIO siguen, y el resumen coincide con las filas (230 + 168 + 85 + 48 + 4 + 2 = 537). Las 4 preguntas se entienden sin abrir el código. No hay datos reales: `rut` es la cabecera inventada de `pfMatriculaFixture_`.
+- **Mutaciones.** Se probaron 20, distintas de las 13 de la sesión. Antes de la revisión, 17 hacían fallar alguna prueba y 3 no: las de H6, H7 y H8. Ahora fallan las 20, y todas se revirtieron.
+  - Las 20: primer paralelo de un curso repetido; barajar sin ordenar; candidatos por ocupación; no restar al paralelo anterior; cursos con desempate por nombre; `NaN` saltado; bloque 35 contado; ancho 3 desde 1 296; `substr` sin truncar el ancho; `replicas or 1` de Python; `hasOwnProperty` con prototipo; un generador por alumno; ventana medida una vez por pasada; una sola pasada; `fuera` con `>= 0`; poda contra el primer mejor; `parseInt` sin espacios; `n` de la cabecera ignorado; `"03"` como índice; barajar sin mejora local.
+  - También falla cada prueba nueva si se deshace su corrección: H1 a H5 fallaban antes de corregirlos.
+
+### Rendimiento
+Misma medida que la Entrega: 60 asignaturas inventadas con 1 a 4 paralelos cada una, 2 000 alumnos de 3 a 7 cursos y semilla 12345. Es otra grilla generada al azar, y se toma el mejor de 5 corridas. La fotografía es la misma en los dos lenguajes.
+
+| | Python 3.12 | Node 22 |
+|---|---|---|
+| Con mejora local | 0,97 s | 0,15 s |
+| Sin mejora local | 0,14 s | 0,02 s |
+
+Coincide con la Entrega (0,96 s y 0,13 s; 0,18 s y 0,04 s): Python es unas 6-7 veces más lento que Node. Las correcciones no cambian la medida.
+
+### Verificación
+- `cd backend && .venv/bin/python -m pytest -rs`: **444 pruebas pasan**, ninguna omitida (426 + 18 nuevas). Python 3.12.2 y Node 22.17.0, macOS.
+- `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+- `git diff --stat 1f2c052..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+- `motor/fotografia/`: entre 25 y 351 líneas por módulo.
+

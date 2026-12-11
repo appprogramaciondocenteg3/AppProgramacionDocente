@@ -302,3 +302,83 @@ def test_azar_compartido_entre_alumnos():
     uno = asignar_alumno(["A", "B"], cat["cursoParalelos"], cat["bloquesPorParalelo"], ocupacion, cfg, rnd)
     dos = asignar_alumno(["A", "B"], cat["cursoParalelos"], cat["bloquesPorParalelo"], ocupacion, cfg, rnd)
     assert juntos == [uno, dos]
+
+
+# --- revisión independiente de la Sesión 7 (SPEC fotografia › Revisión) ---
+
+
+def test_revision_h1_path_en_el_orden_de_js(legacy_js):
+    """H1: un curso con nombre de índice entero («5», «10») va primero en ``path``, como en JS."""
+    cursos = ["10", "B", "5", "1234567"]
+    cp = {"10": ["X-01"], "B": ["B-01"], "5": ["Y-01"], "1234567": ["Z-01"]}
+    js = legacy_js(f"""(function () {{ var mejor = {{ choques: Infinity, path: null }};
+      m.pfBacktrack_(0, 0, 0, 0, {{}}, {a_js(cursos)}, {a_js(cp)}, {{}}, {{}}, mejor); return mejor; }})()""")
+    assert json_js(backtrack(cursos, cp, {}, {})) == json_js(js)
+
+
+def test_revision_h2_ocupacion_con_claves_int_queda_en_el_orden_de_js(legacy_js):
+    """H2: ``{"A-01": 2, 10: 0, 5: 1}`` vuelve como en JS (``"5"``, ``"10"``, ``"A-01"``)."""
+    ocupacion = {"A-01": 2, 10: 0, 5: 1}
+    elegidos = asignar_alumno(["A"], {"A": ["5", "10"]}, {"5": [1], "10": [2]}, ocupacion,
+                              {"usarBusquedaLocal": False}, mulberry32(1))
+    js = legacy_js("""(function () { var o = { "A-01": 2, 10: 0, 5: 1 };
+      var r = m.pfAsignarAlumno_(["A"], { A: ["5", "10"] }, { "5": [1], "10": [2] }, o,
+                                 { usarBusquedaLocal: false }, m.pfRandom_(1)); return [r, o]; })()""")
+    assert json_js([elegidos, ocupacion]) == json_js(js)
+    assert list(ocupacion) == ["5", "10", "A-01"]
+
+
+@pytest.mark.parametrize("cp,bpp,ocupacion", [
+    ({"A": ["A-01"]}, {"A-01": [1]}, {"A-01": "abc"}),
+    ({"A": ["constructor"], "B": ["B-01", "B-02"]}, {"constructor": [1], "B-01": [1], "B-02": [2]}, {}),
+])
+def test_revision_h3_un_solo_paralelo_no_se_compara(legacy_js, cp, bpp, ocupacion):
+    """H3: con un solo paralelo el ``sort`` de JS no llama al comparador: no hay ocupación que leer."""
+    cursos = list(cp)
+    js = legacy_js(f"""(function () {{ var mejor = {{ choques: Infinity, path: null }};
+      m.pfBacktrack_(0, 0, 0, 0, {{}}, {a_js(cursos)}, {a_js(cp)}, {a_js(bpp)}, {a_js(ocupacion)}, mejor);
+      return mejor; }})()""")
+    assert json_js(backtrack(cursos, cp, bpp, ocupacion)) == json_js(js)
+
+
+@pytest.mark.parametrize("bloques", [5, {"x": 3}, "12", True])
+def test_revision_h4_bloques_que_no_son_lista(legacy_js, bloques):
+    """H4: un valor sin ``length`` (número, objeto, bool) no tiene bloques; un texto, sus letras.
+
+    B-01 cae en los bloques 1 y 32: con ``list({"x": 3})`` Python leía el bloque ``"x"``
+    (``NaN``, el 32) y elegía B-02.
+    """
+    cat = {"paralelos": ["A-01", "B-01", "B-02"], "cursoParalelos": {"A": ["A-01"], "B": ["B-01", "B-02"]},
+           "bloquesPorParalelo": {"A-01": bloques, "B-01": [1, 32], "B-02": [3]}}
+    cursos = [["A", "B"], ["B", "A"]]
+    for cfg in ({"semilla": 1, "usarBusquedaLocal": True, "ventanaIdeal": 4}, {"usarBusquedaLocal": False}):
+        js = legacy_js(f"m.pfConstruirFotografia_({a_js(cursos)}, {a_js(cat)}, {a_js(cfg)})")
+        assert json_js(construir_fotografia(cursos, cat, cfg)) == json_js(js)
+
+
+def test_revision_h7_bloque_03_no_choca_en_la_mejora_local(legacy_js):
+    """H7: ``"03"`` no es el índice 3 de ``counts`` en JS: B-02 no choca con A-01 y se acepta."""
+    cat = {"paralelos": ["A-01", "B-01", "B-02"], "cursoParalelos": {"A": ["A-01"], "B": ["B-01", "B-02"]},
+           "bloquesPorParalelo": {"A-01": [3], "B-01": [6], "B-02": ["03", 4]}}
+    cursos = [["A", "B"]]
+    cfg = {"semilla": 1, "usarBusquedaLocal": True, "ventanaIdeal": 4}
+    js = legacy_js(f"m.pfConstruirFotografia_({a_js(cursos)}, {a_js(cat)}, {a_js(cfg)})")
+    py = construir_fotografia(cursos, cat, cfg)
+    assert json_js(py) == json_js(js)
+    assert py["fotografia"] == [["A-01", "B-02"]]
+
+
+@pytest.mark.parametrize("busqueda_local", [True, False, 0, ""])
+def test_revision_h8_numeros_aleatorios_consumidos(legacy_js, busqueda_local):
+    """H8: con mejora local se consumen ``len(cursos) − 1`` números; sin ella, ninguno."""
+    cp = {"A": ["A-01", "A-02"], "B": ["B-01"], "C": ["C-01", "C-02"], "D": []}
+    bpp = {"A-01": [0], "A-02": [5], "B-01": [6], "C-01": [1], "C-02": [9]}
+    cfg = {"usarBusquedaLocal": busqueda_local, "ventanaIdeal": 4}
+    crudos = [["A", "B", "C", "D"], ["D"], [], ["B"]]
+    js = legacy_js(f"""(function () {{ var rnd = m.pfRandom_(5), o = {{}};
+      var r = {a_js(crudos)}.map(function (c) {{
+        return [m.pfAsignarAlumno_(c, {a_js(cp)}, {a_js(bpp)}, o, {a_js(cfg)}, rnd), rnd()]; }});
+      return [r, o]; }})()""")
+    rnd, ocupacion = mulberry32(5), {}
+    py = [[asignar_alumno(c, cp, bpp, ocupacion, cfg, rnd), rnd()] for c in crudos]
+    assert json_js([py, ocupacion]) == json_js(js)

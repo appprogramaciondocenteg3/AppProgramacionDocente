@@ -52,7 +52,7 @@ Tareas transversales:
 | V-20 | ¿De qué dato sale el porcentaje de avance? ¿Dónde se configura la cantidad de optativos por carrera? ¿Qué significan `_0`, `_1` y `_2`? ¿Cómo los trata la simulación? | 14 |
 | SPEC metricas | (1) Una ventana ideal vacía o 0 multiplica la razón de ventanas de la FO por un millón: ¿se normaliza? (2) Tres clases en el mismo bloque suman 14 ventanas: ¿es lo esperado? | 8 |
 | SPEC fotografia 1 | (con el equipo, V-11) ¿De qué dato de la predicción importada sale R (parámetro de réplicas, columna o celda)? | 13, 14 |
-| SPEC fotografia 3 | Un bloque raro (`NaN`) cuenta como Vi 13-14 en el reparto: ¿la importación salta esa fila con aviso, como las fechas (V-03)? | 13 |
+| SPEC fotografia 3 | Un bloque raro (`NaN`) cuenta como Vi 9-10 (bloque 32) en el reparto: ¿la importación salta esa fila con aviso, como las fechas (V-03)? | 13 |
 
 ### Para el equipo
 

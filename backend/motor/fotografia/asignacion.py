@@ -92,11 +92,15 @@ def _carga(ocupacion: Mapping[str, Any], p: object) -> float:
 
 
 def _bloques(bloques_por_paralelo: Mapping[str, Any], p: object) -> list[Any]:
-    """``bloquesPorParalelo[p] || []``."""
+    """``bloquesPorParalelo[p] || []``, recorrido con ``length``.
+
+    Un valor sin ``length`` (número, bool, dict) no da bloques, y un texto da sus letras,
+    como en JS (revisión de la Sesión 7, H4: antes ``list(5)`` lanzaba).
+    """
     k = clave_js(p)
     _es_propia_o_falta(bloques_por_paralelo, k, "bloques del paralelo")
     v = bloques_por_paralelo.get(k)
-    return list(v) if verdadero(v) else []
+    return _elementos(v) if verdadero(v) else []
 
 
 def _ranura(b: object) -> int | None:
@@ -174,7 +178,7 @@ def backtrack(cursos: Sequence[object], curso_paralelos: Mapping[str, Any],
     """Paralelo por curso con el menor número de choques (branch and bound).
 
     Devuelve lo que el original deja en ``mejor``: ``{"choques", "path"}``, con
-    ``path`` = ``{curso: paralelo}``. Recorre igual que la recursión del original, pero
+    ``path`` = ``{curso: paralelo}`` en el orden de claves de JS. Recorre igual que la recursión del original, pero
     con una pila explícita (no depende del límite de recursión de Python):
     - los paralelos de cada curso, ordenados de forma estable por ``ocupacion[p] || 0``
       (la ocupación no cambia durante la búsqueda, así que se ordenan una vez);
@@ -188,7 +192,9 @@ def backtrack(cursos: Sequence[object], curso_paralelos: Mapping[str, Any],
     claves = [clave_js(c) for c in cursos]
     opciones: list[list[tuple[Any, list[int]]]] = []
     for k in claves:
-        orden = sorted(_paralelos(curso_paralelos, k), key=lambda p: _carga(ocupacion, p))
+        lista = _paralelos(curso_paralelos, k)
+        # Con un solo paralelo, el sort de JS no llama al comparador (revisión, H3).
+        orden = sorted(lista, key=lambda p: _carga(ocupacion, p)) if len(lista) > 1 else lista
         opciones.append([(p, [r for b in _bloques(bloques_por_paralelo, p) if (r := _ranura(b)) is not None])
                          for p in orden])
     n = len(claves)
@@ -202,7 +208,8 @@ def backtrack(cursos: Sequence[object], curso_paralelos: Mapping[str, Any],
             path: dict[str, Any] = {}
             for j in range(n):
                 path[claves[j]] = elegidos[j]
-            mejor["choques"], mejor["path"] = choques_actuales, path
+            # Claves de índice entero primero, como el objeto de JS (revisión, H1).
+            mejor["choques"], mejor["path"] = choques_actuales, ordenar_claves(path)
             pila.pop()
             continue
         if i >= len(opciones[pos]):
@@ -277,7 +284,7 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
     Ignora los cursos sin paralelos, ordena el resto (estable) por cantidad de
     paralelos, elige con ``backtrack`` y, si ``config["usarBusquedaLocal"]``, mejora
     las ventanas. Suma al alumno en ``ocupacion`` (en el sitio; sus claves pasan a
-    texto, convención de la Sesión 5) y devuelve los paralelos en el orden de los
+    texto, convención de la Sesión 5, y quedan en el orden de JS) y devuelve los paralelos en el orden de los
     cursos ordenados. Es la misma pieza que usa la reubicación tras mover una clase.
 
     Un curso que en JS es una función de ``Object.prototype`` con ``length`` ≥ 1
@@ -285,6 +292,7 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
 
     Origen: PF_Todo.gs › pfAsignarAlumno_
     """
+    convertidas = not all(isinstance(k, str) for k in ocupacion)
     claves_texto(ocupacion)
     antes = len(ocupacion)
     cursos = [c for c in _elementos(crudos) if _tiene_paralelos(curso_paralelos, clave_js(c))]
@@ -310,7 +318,8 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
         busqueda_local(cursos, asignacion, conteos, ocupacion, curso_paralelos,
                        bloques_por_paralelo, config.get("ventanaIdeal"), rnd)
 
-    if len(ocupacion) != antes:  # un paralelo nuevo: las claves vuelven al orden de JS
+    # Un paralelo nuevo, o claves que no eran texto (revisión, H2): vuelven al orden de JS.
+    if convertidas or len(ocupacion) != antes:
         ordenada = ordenar_claves(ocupacion)
         ocupacion.clear()
         ocupacion.update(ordenada)
