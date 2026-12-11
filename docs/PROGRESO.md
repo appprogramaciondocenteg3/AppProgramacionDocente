@@ -29,6 +29,7 @@ Formato:
   - 17 mutaciones a mano: 16 detectadas (6 tras agregar pruebas) y 1 equivalente.
   - `node tools/paridad/run-tests-pf.js`: 292/0. `generar-esperados.js` sin cambios; `comparar-handoff.js` 112/112; `legacy/` sin cambios.
   - **Rendimiento** (D2/V-13, sin optimizar), una verificación completa: escenario B 1 ms en Python y menos de 1 ms en Node; 2 000 alumnos 0,53 s / 0,12 s (con / sin mejora local) en Python y 0,069 s / 0,015 s en Node. «Verificar todos» son hasta 34: unos 18 s en Python y 2,3 s en Node.
+  - GitHub Actions: el primer push (`66b2537`) falló con Node 22 en `pfParalelosSinHorario_` con un número `NaN` (H8: el estándar no fija ese orden). Ese caso pasó a valor escrito (`f9ba705`); ejecución 48855248137: los 4 trabajos (Python 3.12/3.13 × Node 22/26) en verde.
 - Sigue: una revisión de la Sesión 11 en una sesión nueva (solo el cambio, el original y el criterio de paridad); luego la **Sesión 11b** (otras ediciones, R-EDI) o la 12. Preguntas nuevas en specs/cambios (dónde va la disponibilidad aceptada, dónde corre «Verificar todos», laboratorio dividido).
 - Bloqueado: lo nuevo de V-07 (clave protegida, destino deshabilitado), V-10 y V-19 sigue esperando a Ignacio. La paridad no depende de ellas.
 
