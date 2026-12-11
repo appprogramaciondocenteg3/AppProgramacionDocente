@@ -4,6 +4,10 @@ Las pruebas de paridad comparan el motor Python con el código antiguo de dos fo
 
 - ``esperado("G-01")`` lee ``tools/paridad/esperados/G-01.json`` (generado con
   ``node tools/paridad/generar-esperados.js``). Igualdad exacta, no aproximada.
+- ``legacy_cliente(codigo, **globales)`` ejecuta ``codigo`` con funciones del navegador
+  (``PF_App.html``, extraídas por ``tools/paridad/cargar-cliente.js``) y el motor antiguo,
+  con ``globales`` (datos JSON) puestas como variables globales; devuelve el valor de la
+  última expresión. Sesión 11.
 - ``legacy_js(expresion)`` evalúa una expresión en ``PF_Todo.gs`` cargado con
   ``tools/paridad/cargar-legacy.js`` y devuelve su resultado en JSON. Si no hay
   ``node``, **falla**: los criterios del SPEC dependen de estas comparaciones.
@@ -27,6 +31,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[2]
 ESPERADOS = RAIZ / "tools" / "paridad" / "esperados"
 CARGAR_LEGACY = RAIZ / "tools" / "paridad" / "cargar-legacy.js"
+CARGAR_CLIENTE = RAIZ / "tools" / "paridad" / "cargar-cliente.js"
 
 
 @pytest.fixture(scope="session")
@@ -41,6 +46,39 @@ def esperado() -> Callable[[str], dict[str, Any]]:
         return datos
 
     return cargar
+
+
+def _node() -> str:
+    node = shutil.which("node")
+    if node is None:
+        if os.environ.get("PARIDAD_SIN_NODE") == "1":
+            pytest.skip("PARIDAD_SIN_NODE=1: se omite la comparación en vivo con el código antiguo")
+        pytest.fail(
+            "node no está instalado: las comparaciones en vivo con PF_Todo.gs no pueden correr. "
+            "Instala Node 18+ o define PARIDAD_SIN_NODE=1 para omitirlas a propósito."
+        )
+    return node
+
+
+@pytest.fixture(scope="session")
+def legacy_cliente() -> Callable[..., Any]:
+    """Ejecuta código con las funciones del navegador de ``PF_App.html`` (Sesión 11)."""
+    node = _node()
+
+    def ejecutar(codigo: str, **globales: Any) -> Any:
+        programa = (
+            f"const cl = require({json.dumps(str(CARGAR_CLIENTE))});"
+            "const c = cl.cargarCliente();"
+            f"Object.assign(c, JSON.parse({json.dumps(json.dumps(globales, ensure_ascii=False))}));"
+            f"const r = cl.evaluar(c, {json.dumps(codigo)});"
+            "process.stdout.write(JSON.stringify(r === undefined ? null : r));"
+        )
+        salida = subprocess.run([node, "-"], input=programa, capture_output=True, cwd=RAIZ, encoding="utf-8")
+        if salida.returncode != 0:
+            raise RuntimeError("Node falló:\n" + salida.stderr[-3000:])
+        return json.loads(salida.stdout)
+
+    return ejecutar
 
 
 @pytest.fixture(scope="session")

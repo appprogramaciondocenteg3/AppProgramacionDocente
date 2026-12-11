@@ -14,6 +14,27 @@ Formato:
 
 ---
 
+## 2026-12-11 · Samuel Astudillo · sesion-11-cambios (Sesión 11 · cambios)
+- Hecho:
+  - Carpeta al día con `origin/main` (`0792744`) y rama `sesion-11-cambios`. `specs/cambios/SPEC.md` (plan aprobado en modo plan): reglas [OBS], rarezas, mapeo de las variables globales del navegador a parámetros, decisiones de traducción [PROP], tipos de cambio ahora/después y 3 preguntas.
+  - Subpaquete `backend/motor/cambios/` (`grilla`, `mover`, `simulacion`, `pendientes`, `nuevo`; de 125 a 311 líneas). **21 funciones con paridad:** PF_Mover (con `pfSalasLibres_`, que entra aquí con la parte `salasLibres` de G-12; `combinaciones` sigue en la 12), PF_Nuevo, `moverEnGrilla`, la verificación completa (`simularCompleto`, `simularDestino`, `simularAgregar`, `estimarAgregar`, `grillaConClase`), `repartirDeNuevo` y la lógica de `aplicarMovimiento`, `agregarClase` y `deshacerUltimo`. El «trabajo» (grilla, fotografía, estado, `bloquesFoto`, pendientes y pila de deshacer) es el estado de la app; `aplicar_cambio` y `deshacer` no mutan lo que reciben.
+  - Avisos de la revisión de la Sesión 10: (1) `contexto_de_trabajo` vuelve a armar los recursos sobre la grilla nueva; (2) H2 inalcanzable (el catálogo deduplica), con prueba; (3) `recursos.conflictos_con_codigo`, que ahora usa `movimientos/detalle.py` (G-09/G-10 sin cambios); (4) ids numéricos, la conversión va a la API; (5) G-11 desde la verificación completa.
+  - **Parte D (V-07 confirmado), modo `"v07"`; el antiguo sigue por defecto:** `validar_mover` con las validaciones duras de R-MOV-10 en el orden de `pfMoverParalelo` (su fila sigue «no migrar»); «ya hace clases ahí» bloquea y «no disponible» avisa; `agregar_disponibilidad` lo acepta como Cambio con deshacer. Sin la clave protegida ni el destino deshabilitado.
+  - `tools/paridad/cargar-cliente.js` y el fixture `legacy_cliente`: ejecutan funciones de `PF_App.html` en Node con las globales inyectadas, sin tocar `legacy/`.
+  - Rarezas nuevas [OBS]: −1 da la fila de encabezados; el orden de las claves de `bloquesPorParalelo` difiere entre las dos formas de A8; con un laboratorio dividido «solo a los afectados» quita el bloque y «repartir de nuevo» lo conserva (pregunta 3 para Ignacio).
+  - INVENTARIO: 21 filas a «con paridad (Sesión 11: …)» con destino `cambios/<módulo>.py`; resumen 162 pendientes del motor o la API, 115 con paridad, 166 de interfaz; siguen las notas «Decisión 2026-12-10». HOJA-DE-RUTA (11 hecha, 11b siguiente, 12 y 13 ajustadas), ARQUITECTURA (`cambios/`, A8), `backend/CLAUDE.md` y `tools/paridad/README.md` al día.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: **800 pruebas pasan**, ninguna omitida (Python 3.13.14, Node 26.13.0, Windows). Nuevas: 52 en `test_cambios*.py` y 12 de `test_motor_puro.py`; ninguna prueba ni esperado anterior cambió.
+  - G-11 con `==` y con el orden de las claves (con y sin mejora local) y G-12 `salasLibres`, desde el motor de Python. En vivo con Node: 35 destinos × salas en 3 grillas con réplica, A3 y destino ocupado; simulaciones en 4 configuraciones y el escenario B; 5 cadenas de movimientos y deshacer paso a paso; agregar clase existente y nueva; la entrada de una regeneración; PF_Mover y PF_Nuevo con filas raras, huecos y repetidos.
+  - 17 mutaciones a mano: 16 detectadas (6 tras agregar pruebas) y 1 equivalente.
+  - `node tools/paridad/run-tests-pf.js`: 292/0. `generar-esperados.js` sin cambios; `comparar-handoff.js` 112/112; `legacy/` sin cambios.
+  - **Rendimiento** (D2/V-13, sin optimizar), una verificación completa: escenario B 1 ms en Python y menos de 1 ms en Node; 2 000 alumnos 0,53 s / 0,12 s (con / sin mejora local) en Python y 0,069 s / 0,015 s en Node. «Verificar todos» son hasta 34: unos 18 s en Python y 2,3 s en Node.
+  - GitHub Actions: el primer push (`66b2537`) falló con Node 22 en `pfParalelosSinHorario_` con un número `NaN` (H8: el estándar no fija ese orden). Ese caso pasó a valor escrito (`f9ba705`); ejecución 48855248137: los 4 trabajos (Python 3.12/3.13 × Node 22/26) en verde.
+- Sigue: una revisión de la Sesión 11 en una sesión nueva (solo el cambio, el original y el criterio de paridad); luego la **Sesión 11b** (otras ediciones, R-EDI) o la 12. Preguntas nuevas en specs/cambios (dónde va la disponibilidad aceptada, dónde corre «Verificar todos», laboratorio dividido).
+- Bloqueado: lo nuevo de V-07 (clave protegida, destino deshabilitado), V-10 y V-19 sigue esperando a Ignacio. La paridad no depende de ellas.
+
+---
+
 ## 2026-12-11 · Felipe · (revisión de la Sesión 10)
 - Hecho: revisión independiente de la Sesión 10 contra `PF_Todo.gs` (desde `origin/sesion-10-movimientos`, `b59848a`; `main` ya la tenía fusionada en `373a2da`, mismo árbol). Sin errores de paridad. Detalle en `specs/movimientos/SPEC.md › Revisión`:
   - H1: la nota de HANDOFF §5.4 y la lista de diferencias del SPEC eran inexactas (la memoria por `firma` no es una diferencia; faltaban el orden UTF-16 de la firma y `limite || 10`). Corregidas.
