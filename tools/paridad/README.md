@@ -17,6 +17,7 @@ Requisitos: Node 18 o superior. No usa dependencias externas, solo `fs`, `path` 
 - `cargar-legacy.js`: `cargarMotor()` lee `PF_Todo.gs` y lo ejecuta en un contexto `vm`. Las APIs de Google (`SpreadsheetApp`, `CacheService`, `PropertiesService`, `Utilities`…) se reemplazan por objetos vacíos y `Logger.log` guarda lo que recibe. Devuelve el contexto, con todas las funciones `pf*` y las constantes `PF_*`. `plano(x)` copia una estructura del contexto vm a objetos normales.
 - `run-tests-pf.js`, `generar-esperados.js`, `comparar-handoff.js`: ver la tabla.
 - `handoff-11.js`: las cifras de §11 transcritas como datos, sin cálculo.
+- `diferencial-resumen/`: comparador diferencial del resumen con casos al azar y el plugin de pytest que simula el `sort` de V8 12.4 (segunda revisión de la Sesión 8; ver su README).
 - `esperados/G-XX.json`: `{ id, caso, entradas, resultado }`. `resultado` es la salida de la función original sin retocar (por ejemplo, las sugerencias completas, no solo los deltas que cita §11).
 
 ## Reglas

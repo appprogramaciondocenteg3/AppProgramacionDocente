@@ -25,10 +25,10 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 230 |
-| Con paridad | 48 |
-| Pendiente (interfaz) | 168 |
-| No migrar | 85 |
+| Pendiente (motor o API) | 220 |
+| Con paridad | 56 |
+| Pendiente (interfaz) | 169 |
+| No migrar | 86 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 2 |
@@ -67,7 +67,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/metricas/ (Sesión 6: va a métricas porque depende de pfVentanaDia_, pfUmbralVentana_ y pfPenalizarVentana_) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 6: runTestsPF l. 6026-6031 y 15 conteos en vivo con Node (null, negativos, decimales)) |
 | `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/catalogo/salas.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6388 y 20 configuraciones, comparado en vivo con Node; segunda revisión: `salasReplica` que no es objeto) |
 | `pfIdsBloques_` | PF_Todo.gs:597 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6262 y 11 listas, comparado en vivo con Node; revisión: objeto, número y bool sin largo) |
-| `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | — | §4.1–4.2, §5.1–5.2 | no migrar (plataforma Sheets) |
+| `pfEtiquetaBloque_` | PF_Todo.gs:608 | PF_Indice | backend/motor/constantes.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 8: reclasificada [PROP], era «no migrar (plataforma Sheets)»: es pura, sin APIs de Sheets, y da la etiqueta «Lu 3 - 4» de choquesTop en G-06/G-07; la usan 40+ sitios. Ids −2…36, decimales, NaN, ±∞, texto y null en vivo con Node: «undefined» como JS) |
 
 ## PF_Todo.gs › PF_Metricas
 
@@ -179,21 +179,21 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | PF_Io | backend/app/ (Sesión 13; propuesta de la Sesión 7, ver specs/fotografia) | §4.2, §4.4, §4.10 | pendiente (Sesión 7 [PROP]: lee PREDICCION y la meta de la fotografía; con V-11 la importación fija R y nadie lo propone, así que no se porta por paridad; su cálculo, filas / R con fmt, ya está portado. Pregunta 2 del SPEC fotografia) · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
 | `pfPreguntarRegeneracionUi_` | PF_Todo.gs:2588 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfFijarMejoraLocal_` | PF_Todo.gs:2603 | PF_Io | backend/app/ (Sesión 13; propuesta de la Sesión 7, ver specs/fotografia) | §4.2, §4.4, §4.10 | pendiente (Sesión 7 [PROP]: guarda usarBusquedaLocal en la configuración; en la web es la configuración del escenario en memoria, sin lógica que portar) |
-| `pfChoquesPrincipales_` | PF_Todo.gs:2617 | PF_Io | backend/motor/diagnosticos.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfArmarResumen_` | PF_Todo.gs:2669 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfFilasResumen_` | PF_Todo.gs:2706 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfDistribucionTexto_` | PF_Todo.gs:2717 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfBloquesTexto_` | PF_Todo.gs:2721 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfTextoResumen_` | PF_Todo.gs:2726 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfEscaparHtml_` | PF_Todo.gs:2744 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfHtmlResumen_` | PF_Todo.gs:2750 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfChoquesPrincipales_` | PF_Todo.gs:2617 | PF_Io | backend/motor/resumen/choques.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: se adelanta de diagnosticos.py porque solo la usa pfArmarResumen_ y forma choquesTop de G-06/G-07; runTestsPF l. 6168-6179; 4 fotografías × 8 límites en vivo con Node: «|» en el paralelo, emoji, bloques NaN/decimales/fuera de rango, dos de servicio, más de 10 pares) |
+| `pfArmarResumen_` | PF_Todo.gs:2669 | PF_Io | backend/motor/resumen/cifras.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8: G-06 y G-07 de punta a punta con ==, runTestsPF l. 6154-6160, 6180-6185 y 6258; 8 valores de R × 96 combinaciones de ocupación, estado, fotografía y límite en vivo con Node, JSON con orden; σ NaN mezclada fijada en V8 14.6, H8) |
+| `pfFilasResumen_` | PF_Todo.gs:2706 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: al motor para exportar el resumen, V-16; letra por letra con Node) |
+| `pfDistribucionTexto_` | PF_Todo.gs:2717 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: runTestsPF l. 6161-6162; letra por letra con Node) |
+| `pfBloquesTexto_` | PF_Todo.gs:2721 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: runTestsPF l. 6172-6175; letra por letra con Node) |
+| `pfTextoResumen_` | PF_Todo.gs:2726 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: texto para exportar el resumen, V-16; runTestsPF l. 6163-6164 y 6186; letra por letra con Node) |
+| `pfEscaparHtml_` | PF_Todo.gs:2744 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 8 [PROP]: Angular escapa por defecto) |
+| `pfHtmlResumen_` | PF_Todo.gs:2750 | PF_Io | frontend/ (pantalla del resumen) | §4.2, §4.4, §4.10 | pendiente (UI) (Sesión 8 [PROP]: diálogo de Sheets hecho con cadenas de HTML; Angular dibuja las tablas con las cifras de armar_resumen, sin innerHTML. Su aserto, runTestsPF l. 6165-6167, no se porta) |
 | `pfMostrarResumenUi_` | PF_Todo.gs:2799 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfVerResumen` | PF_Todo.gs:2810 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfResumenDeContexto_` | PF_Todo.gs:2821 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfResumenTrasMovimiento_` | PF_Todo.gs:2836 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfResumenDeContexto_` | PF_Todo.gs:2821 | PF_Io | backend/app/ (Sesión 13) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: la parte pura es armar_resumen(cat, ocupacion_completa(cat, foto), estado, R, busquedaLocal, 8, foto); la caché de Sheets no se porta, D3/V-14) |
+| `pfResumenTrasMovimiento_` | PF_Todo.gs:2836 | PF_Io | backend/motor/movimientos.py (Sesión 10 u 11) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: necesita pfAplicarMovimiento_; sus asertos, runTestsPF l. 6245-6256, van con los movimientos) |
 | `pfVistaPrevia` | PF_Todo.gs:2854 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfResumenFotografia` | PF_Todo.gs:2872 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfTextoModo_` | PF_Todo.gs:2884 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfResumenFotografia` | PF_Todo.gs:2872 | PF_Io | backend/app/ (Sesión 13) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: punto de entrada del panel y el menú; será el endpoint de la fotografía) |
+| `pfTextoModo_` | PF_Todo.gs:2884 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: línea de modo para la respuesta de regenerar, Sesión 13; runTestsPF l. 6151; letra por letra con Node) |
 | `pfPreguntarReplicasUi_` | PF_Todo.gs:2895 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfRegenerarFotografia_` | PF_Todo.gs:2917 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfPintarExcluidas_` | PF_Todo.gs:3025 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
@@ -207,7 +207,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfGuardarRespaldoEstimacion_` | PF_Todo.gs:3237 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfFormulaOriginal_` | PF_Todo.gs:3254 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfEscribirEstimacion_` | PF_Todo.gs:3266 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfResumenEstimacion_` | PF_Todo.gs:3316 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
+| `pfResumenEstimacion_` | PF_Todo.gs:3316 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 8 [PROP]: frase sobre la columna Est. de la hoja) · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfRestaurarEstimacion` | PF_Todo.gs:3323 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: menú de Sheets; lo reemplaza el endpoint de regenerar de la Sesión 13, que llama a construir_fotografia; su mensaje es del resumen, Sesión 8) |
 | `pfFijarReplicas_` | PF_Todo.gs:3371 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |

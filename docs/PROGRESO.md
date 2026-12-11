@@ -14,6 +14,78 @@ Formato:
 
 ---
 
+## 2026-12-10 · Samuel Astudillo · sesion-8-resumen (segunda revisión)
+- Hecho: segunda revisión independiente de la Sesión 8 (`4bdfab7..d334221`) contra `PF_Todo.gs` en Node, sin dar por buenos el SPEC, PROGRESO ni la primera revisión. Comparador diferencial nuevo en `tools/paridad/diferencial-resumen/` (marca `NaN`, `-0`, ±∞, `undefined` y los `int` de más de 2⁵³; compara con orden de claves y separa lo que es de la versión de V8): 12 000 casos por función en 10 funciones. Detalle con entradas y salidas en `specs/resumen/SPEC.md › Segunda revisión`.
+  - **R2-H1 [corregido]** La condición de `total=True` de H1 no era exacta: lanzaba con cursos todos numéricos (un orden; Node los ordena) y declaraba orden con dos textos de Python que en UTF-16 son el mismo. Ahora `cifras._orden_total`.
+  - **R2-H2 [corregido]** `histChoques` lista o texto: Python lanzaba `AttributeError`; JS lee el índice 0 (`[8, 1]` → `alumnosConChoque` 1).
+  - **R2-H3 [corregido]** Enteros de hasta 2⁵³ en dos operaciones seguidas: `conCarga` 2⁵³ con `histChoques["0"]` −1 daba `porcentajeConChoque` 100.00000000000001 (Node: 100); `replicas` 2⁵³ + 1 salía tal cual (Node: 9007199254740992).
+  - **R2-H4 [corregido]** La fotografía, sus filas y los bloques se recorren con `length`: una fotografía de texto con emoji, una fila dict con `length` y una fotografía `5` daban otro resultado o lanzaban. Ahora `choques._arreglo`; un hueco (undefined) lanza `NotImplementedError`.
+  - **R2-H5 [pruebas]** 4 de 16 mutaciones nuevas sobrevivían (`ceil` del `length`, `menor_js` por puntos de código, «ambos de servicio» con `True`, estabilidad de `ordenar_v8`): 4 pruebas nuevas.
+  - **R2-H6 [documentación]** De la primera revisión, corregido en su sitio: el ejemplo 44.5 / 23.5 no se puede reproducir y «hasta unas 140» se queda corto (sin diferencias hasta 2 000 asignaturas; en 30 de 30 desde 2 200); `sorted` coincide con V8 porque los dos son estables, no porque los dos usen TimSort; los ~48 000 casos no se pueden comprobar (aquel comparador no quedó en el repositorio).
+  - Todo es inalcanzable desde el catálogo y la fotografía de Python: G-06 y G-07 no cambian. `backend/CLAUDE.md`: la regla de `total=True` y cómo recorrer con `length` y operar con enteros grandes. INVENTARIO sin cambios (ningún estado cambia y sus filas no contradicen nada de esto). Sin datos reales.
+- Bien, sin cambios: H3 cubre todos los `undefined` concatenados; H5 no tiene otros sitios; revertir H1, H3 o H5 hace fallar sus pruebas; nada modifica lo que recibe (JS ni Python); `x − y < 0` ⇔ `x < y` con ±∞ es cierto; tamaño real (1 200 asignaturas, 12 000 alumnos) 0,53 s en Python y 0,054 s en Node, lineal.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **552 pruebas pasan**, ninguna omitida (516 + 36 en `tests/test_resumen_revision2.py`). Python 3.12.2 y Node 22.17.0 (V8 12.4), macOS.
+  - Comparador: 0 diferencias reales en 120 000 casos; 96 de la versión de V8 (H8) y 1 440 `NotImplementedError` a propósito. Con el código de `d334221`: 259 reales.
+  - Ninguna prueba en vivo depende de la versión de V8: con el `sort` de V8 12.4 simulado (`v8_12_plugin.py`) pasan todas las en vivo contra Node 22; fallan solo 5 de valor escrito y 4 de `NotImplementedError`.
+  - 16 mutaciones nuevas; fallan las 16 y se revirtieron.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `git diff --stat 4bdfab7..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+  - Con Node 26.15.0 (V8 14.6) y Python 3.13.18, descargados en una carpeta temporal y verificados con su SHA-256 (sin instalar nada en el sistema): los 2 valores escritos de V8 14.6 coinciden con Node 26; el comparador da 0 diferencias en los 120 000 casos contra Node 26 (también con Python 3.13); pytest 552 en verde con 3.12 + Node 26, 3.13 + Node 22 y 3.13 + Node 26; `run-tests-pf.js` con Node 26: 292/0.
+- Sigue: PR de `sesion-8-resumen` hacia `main` cuando el equipo lo pida; revisar si `fotografia._elementos` (Sesión 7) debe aceptar dicts con `length` como R2-H4; las 2 preguntas del SPEC resumen; la Sesión 9.
+- Bloqueado: nada nuevo.
+
+## 2026-12-10 · Samuel Astudillo · sesion-8-resumen (revisión)
+- Hecho: revisión independiente de la Sesión 8 (`4bdfab7..67d7172`) contra `PF_Todo.gs` ejecutado en Node. Lectura línea por línea y un comparador diferencial con `NaN`, `-0`, ±∞ y `undefined` marcados, con unos 48 000 casos al azar de las 8 funciones y de `ordenar_v8`, `cortar_lista_js` y `etiqueta_bloque`. Detalle con entradas y salidas en `specs/resumen/SPEC.md › Revisión`.
+  - **H1 [corregido]** `armar_resumen` declaraba orden total con cursos que no son texto (`1 < "a"` es falso en los dos sentidos). Con 64 asignaturas o más, Python y Node se separaban sin aviso (1 300 asignaturas mezcladas: `peores[1]` 44.5 en Node, 23.5 en Python). Ahora lanza `NotImplementedError`, como con σ `NaN` mezclada.
+  - **H2 [documentación y prueba]** Los bloques de un par con un `NaN` seguido de una clave numérica que no es índice (`"03"`) dependen de la versión de V8 (Node 22: `[5, 20, NaN, 3]`; V8 14.6: `[3, 5, 20, NaN]`). El SPEC decía que todas las versiones los dejaban igual. Prueba con el valor escrito; antes, quitar el `sort` de los bloques no hacía fallar ninguna prueba.
+  - **H3 [corregido]** `texto_resumen` con una clave ausente escribía `null` o lanzaba `KeyError`; JS escribe «undefined».
+  - **H4 [documentación]** Un paralelo del prototipo en la fotografía lanza `NotImplementedError` (decisión de la Sesión 7); en JS da `[]`. Faltaba en el SPEC.
+  - **H5 [corregido]** `estado.conCarga ? … : 0` mira el valor crudo: con el texto `"0"`, Node da `porcentajeConChoque` −∞ y Python daba 0.
+  - **H6 [documentación]** El encabezado del SPEC decía «12 funciones (3 cambian de fila)»: son 13 [PROP], 4 cambian de estado y 1 de módulo.
+  - **H7 [prueba]** El aserto de runTestsPF l. 6172 ahora usa `bloques_texto`, como el original.
+  - H1, H3 y H5 son inalcanzables desde el catálogo y no cambian G-06 ni G-07. `backend/CLAUDE.md`: cuándo declarar `total=True` en `ordenar_v8`.
+  - INVENTARIO sin cambios: ningún estado cambia. Los destinos [PROP] de las 14 funciones coinciden en el SPEC, el INVENTARIO y ARQUITECTURA; el resumen (220, 56, 169 y 86; 537 filas) cuadra con los cambios de fila respecto de `main`; siguen las 27 notas «Decisión 2026-12-10»; la HOJA-DE-RUTA tiene la Sesión 8 hecha, `pfResumenTrasMovimiento_` en la 10 y `pfChoquesPrincipales_` fuera de la 12. Sin datos reales.
+- Bien, sin cambios:
+  - Con `ordenar_v8` cambiado por el algoritmo de Node 22, 0 diferencias en 12 000 resúmenes y 16 000 choques: las diferencias de orden que quedan son solo las de la versión de V8 (H8).
+  - `ordenar_v8` con menos de 64 elementos es el algoritmo de `ordenar_numeros`; de 8 a 63 coincide con Node 22 también con `NaN`; con 64 o más y un orden, `sorted` da lo mismo que V8.
+  - La afirmación del SPEC de que una ocupación `NaN` vale 0 también en σ es correcta.
+  - `R || 1`, `histChoques`, `sort()` por UTF-16, `numero`, `slice`, el `for…in` de `enBloque`, la clave con «|», `===`, `etiqueta_bloque` y los textos letra por letra.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **516 pruebas pasan**, ninguna omitida (503 + 13 nuevas en `tests/test_resumen_revision.py`). Python 3.12.2 y Node 22.17.0 (V8 12.4), macOS.
+  - G-06 y G-07 usan las mismas llamadas que `generar-esperados.js` y comparan con `==`, sin tolerancia. Los asertos de runTestsPF sobre estas funciones están en pytest, salvo l. 6165-6167 (HTML) y 6245-6256 (movimientos); la l. 6079 va con `pfConflictosDelBloque_`.
+  - 24 mutaciones nuevas; fallan las 24 y se revirtieron.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+  - `git diff --stat 4bdfab7..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+- Sigue: PR de `sesion-8-resumen` hacia `main` cuando el equipo lo pida; las 2 preguntas del SPEC resumen; la Sesión 9 (vigencia y recursos).
+- Bloqueado: nada nuevo.
+
+## 2026-12-10 · Samuel Astudillo · sesion-8-resumen
+- Hecho:
+  - `specs/resumen/SPEC.md` con la plantilla; el plan se aprobó en modo plan. Incluye R-MET-05 [OBS] (el % de alumnos con choque no se divide por R: es una razón; diferencia de redacción con el HANDOFF), V-12/V-16/V-22/V-11 [CONF], las diferencias JS/Python comprobadas en Node y 2 preguntas para el equipo.
+  - `motor/resumen/` (subpaquete; todo desde `motor.resumen`): `cifras.py` (`armar_resumen`), `choques.py` (`choques_principales`) y `texto.py` (`filas_resumen`, `distribucion_texto`, `bloques_texto`, `texto_resumen`, `texto_modo`). Módulos de 18 a 123 líneas.
+  - Ayudantes nuevos: `constantes.etiqueta_bloque`, `objeto_js.ordenar_v8` (el `sort` de V8 de `ordenar_numeros` con cualquier comparador) y `objeto_js.cortar_lista_js` (`slice(0, n)`), `formato.orden_utf16_js`. Lo anterior no cambia.
+  - **Decisiones [PROP]** (SPEC, INVENTARIO, ARQUITECTURA):
+    - `pfChoquesPrincipales_` se adelanta de `diagnosticos.py` a `resumen/`: solo la usa el resumen y forma `choquesTop` de G-06/G-07.
+    - `pfEtiquetaBloque_` se reclasifica: era «no migrar (plataforma Sheets)», pero es pura; va a `constantes.py`.
+    - Los 5 textos van al motor (exportar el resumen, V-16; línea de modo de regenerar, Sesión 13).
+    - `pfHtmlResumen_` → interfaz; `pfEscaparHtml_` y `pfResumenEstimacion_` (V-22) → no migrar; `pfResumenDeContexto_` y `pfResumenFotografia` → `backend/app/` (Sesión 13, sin la caché de Sheets); `pfResumenTrasMovimiento_` → movimientos (Sesión 10 u 11).
+  - V-12 confirmado: el resumen no trae la FO.
+  - Hallazgos al comparar con Node, anotados en el SPEC: una ocupación `NaN` vale 0 también en σ (solo ±∞ da σ `NaN`); con una σ `NaN` mezclada el orden de `peores` depende de la versión de V8 (Node 22 da `C A B D E`, V8 14.6 `A B C D E`), como H8: valor escrito en la prueba. Un paralelo con «|» rompe la clave de `choques_principales`: se reproduce y se documenta.
+  - INVENTARIO: 8 filas «con paridad (Sesión 8: …)» y 6 con destino nuevo; resumen: 220 pendientes del motor o la API, 56 con paridad, 169 de interfaz, 86 «no migrar» (537 filas). Las 27 notas «Decisión 2026-12-10» siguen. También ARQUITECTURA, `backend/CLAUDE.md` y HOJA-DE-RUTA.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **503 pruebas pasan**, ninguna omitida (444 + 51 nuevas + 8 de `test_motor_puro.py`). Python 3.12.2 y Node 22.17.0 (V8 12.4), macOS.
+  - G-06 y G-07 de punta a punta desde la fotografía de Python: estado y resumen completos iguales (JSON con orden), con `porcentajeConChoque` 11.11111111111111 y `ventanasPorAlumno` 1.2222222222222223 / 1.3333333333333333 con `==`.
+  - runTestsPF en pytest: l. 6151, 6154-6164, 6168-6186 y 6258. `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+  - En vivo con Node: R 1, 3, 20, 0, `None`, `""`, `"2"` y `"x"`; asignaturas con 1, 2 y 5 paralelos; ocupaciones 0, ausentes y `NaN`; fotografías sin choques, con varios bloques, entre dos de servicio y con más de 10 pares; empates; paralelos con «|», emoji y de 1 carácter; bloques fuera de rango, decimales y `NaN`; los textos letra por letra.
+  - 11 mutaciones a mano, todas detectadas (una, el límite por defecto, después de agregar un caso) y revertidas.
+  - `legacy/`, `tools/paridad/esperados/`, `backend/app/`, `frontend/` y las pruebas de las Sesiones 3 a 7 sin cambios.
+- Sigue:
+  - Revisión independiente de la rama en una sesión nueva. PR hacia `main` cuando el equipo lo pida.
+  - Llevar las 2 preguntas del SPEC resumen al equipo (`numero` del paralelo y el campo `servicio`).
+  - Asertos de runTestsPF pendientes: l. 6165-6167 (HTML, interfaz) y l. 6245-6256 (`pfResumenTrasMovimiento_`, Sesión 10).
+  - **Sesión 9 sugerida:** vigencia y recursos (`vigencia.py`, `recursos.py`): huellas de la fotografía (R-VIG) y profesores y disponibilidad (R-PRO), con V-10 (profesor por actividad), V-07 (dos clases a la vez bloquea; no disponible avisa) y V-19 (carga del profesor). Paridad con runTestsPF y Node.
+- Bloqueado: nada nuevo. V-09 sigue con Ignacio; V-10 y V-19 pueden frenar parte de la Sesión 9.
+
 ## 2026-12-10 · Samuel Astudillo · sesion-7-fotografia (revisión)
 - Hecho: revisión independiente de la Sesión 7 (`1f2c052..86febee`) contra `PF_Todo.gs` ejecutado en Node. Se usó un comparador diferencial con `NaN`, `-0` y ±∞ marcados, con unos 160 000 casos al azar de las 8 funciones. Detalle con entradas y salidas en `specs/fotografia/SPEC.md › Revisión`.
   - **H1 [corregido]** `backtrack`: `path` no tenía el orden de claves de JS con cursos de nombre de índice entero (`"10"`, `"5"`). Los valores eran iguales y la fotografía no cambiaba.
