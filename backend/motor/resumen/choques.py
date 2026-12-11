@@ -13,9 +13,54 @@ from typing import Any
 
 from motor.catalogo import es_externo
 from motor.constantes import etiqueta_bloque
-from motor.fotografia.asignacion import _bloques, _elementos
+from motor.fotografia.asignacion import _elementos, _es_propia_o_falta
 from motor.formato import numero_js, orden_utf16_js, texto_js
 from motor.objeto_js import PROTOTIPO, clave_js, cortar_lista_js, ordenar_claves, ordenar_v8, verdadero
+
+_MAX_LARGO = 2**32
+
+
+def _largo(x: object) -> float:
+    """``x.length`` como número: una lista o un texto (UTF-16), su largo; un dict, su
+    clave ``"length"`` pasada por ``Number()``; otro valor, ``NaN`` (undefined).
+    ``null.length`` lanza, como JS (segunda revisión, R2-H4)."""
+    if x is None:
+        raise TypeError("Cannot read properties of null (reading 'length')")
+    if isinstance(x, (list, tuple, str)):
+        return len(_elementos(x))
+    if isinstance(x, Mapping):
+        claves = {clave_js(k): v for k, v in x.items()}
+        return numero_js(claves["length"]) if "length" in claves else math.nan
+    return math.nan
+
+
+def _arreglo(x: object) -> list[Any]:
+    """``for (k = 0; k < x.length; k++) x[k]``, también con un dict «array-like».
+
+    Un dict con ``length`` da sus claves ``"0"``, ``"1"``… mientras ``k < length`` (``"3"``
+    da 3 elementos; 2,5 da 3; ``NaN`` ninguno). Un índice que falta sería ``undefined``,
+    que el motor no representa: lanza ``NotImplementedError`` (inalcanzable). R2-H4.
+    """
+    if not isinstance(x, Mapping):
+        return _elementos(x) if x is not None else []
+    n = _largo(x)
+    if not n > 0:
+        return []
+    if n > _MAX_LARGO:
+        raise NotImplementedError(f"array-like con length {n!r}")
+    claves = {clave_js(k): v for k, v in x.items()}
+    cuenta = math.ceil(n)
+    if any(str(k) not in claves for k in range(cuenta)):
+        raise NotImplementedError("array-like con huecos (undefined)")
+    return [claves[str(k)] for k in range(cuenta)]
+
+
+def _bloques(bloques_por_paralelo: Mapping[str, Any], p: object) -> list[Any]:
+    """``bloquesPorParalelo[p] || []`` recorrido con ``length`` (``_arreglo``)."""
+    k = clave_js(p)
+    _es_propia_o_falta(bloques_por_paralelo, k, "bloques del paralelo")
+    v = bloques_por_paralelo.get(k)
+    return _arreglo(v) if verdadero(v) else []
 
 
 def identicos_js(x: object, y: object) -> bool:
@@ -51,6 +96,13 @@ def _comparar_pares(p: Mapping[str, Any], q: Mapping[str, Any]) -> float:
     return -1 if menor_js(p["b"], q["b"]) else 1
 
 
+def _sin_null(x: object) -> object:
+    """``fotografia.length`` con ``null`` lanza en JS."""
+    if x is None:
+        raise TypeError("Cannot read properties of null (reading 'length')")
+    return x
+
+
 def choques_principales(fotografia: Sequence[Any], bloques_por_paralelo: Mapping[str, Any],
                         limite: object) -> list[dict[str, Any]]:
     """Pares de paralelos que caen en el mismo bloque, por cuántos alumnos los tienen a la vez.
@@ -69,12 +121,14 @@ def choques_principales(fotografia: Sequence[Any], bloques_por_paralelo: Mapping
     Origen: PF_Todo.gs › pfChoquesPrincipales_
     """
     pares: dict[str, int] = {}
-    for fila in fotografia:
-        ps = _elementos(fila) if verdadero(fila) else []
-        if len(ps) < 2:
+    # La fotografía y sus filas se recorren con ``length``, como arreglos de JS: un
+    # texto da filas de una unidad UTF-16 y un dict con ``length`` cuenta (R2-H4).
+    for fila in _arreglo(_sin_null(fotografia)):
+        ps = fila if verdadero(fila) else []
+        if _largo(ps) < 2:
             continue
         en_bloque: dict[str, list[Any]] = {}
-        for p in ps:
+        for p in _arreglo(ps):
             for b in _bloques(bloques_por_paralelo, p):
                 k = clave_js(b)
                 if k not in en_bloque and k in PROTOTIPO:

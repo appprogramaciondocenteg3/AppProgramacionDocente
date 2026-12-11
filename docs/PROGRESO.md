@@ -14,6 +14,26 @@ Formato:
 
 ---
 
+## 2026-12-10 · Samuel Astudillo · sesion-8-resumen (segunda revisión)
+- Hecho: segunda revisión independiente de la Sesión 8 (`4bdfab7..d334221`) contra `PF_Todo.gs` en Node, sin dar por buenos el SPEC, PROGRESO ni la primera revisión. Comparador diferencial nuevo en `tools/paridad/diferencial-resumen/` (marca `NaN`, `-0`, ±∞, `undefined` y los `int` de más de 2⁵³; compara con orden de claves y separa lo que es de la versión de V8): 12 000 casos por función en 10 funciones. Detalle con entradas y salidas en `specs/resumen/SPEC.md › Segunda revisión`.
+  - **R2-H1 [corregido]** La condición de `total=True` de H1 no era exacta: lanzaba con cursos todos numéricos (un orden; Node los ordena) y declaraba orden con dos textos de Python que en UTF-16 son el mismo. Ahora `cifras._orden_total`.
+  - **R2-H2 [corregido]** `histChoques` lista o texto: Python lanzaba `AttributeError`; JS lee el índice 0 (`[8, 1]` → `alumnosConChoque` 1).
+  - **R2-H3 [corregido]** Enteros de hasta 2⁵³ en dos operaciones seguidas: `conCarga` 2⁵³ con `histChoques["0"]` −1 daba `porcentajeConChoque` 100.00000000000001 (Node: 100); `replicas` 2⁵³ + 1 salía tal cual (Node: 9007199254740992).
+  - **R2-H4 [corregido]** La fotografía, sus filas y los bloques se recorren con `length`: una fotografía de texto con emoji, una fila dict con `length` y una fotografía `5` daban otro resultado o lanzaban. Ahora `choques._arreglo`; un hueco (undefined) lanza `NotImplementedError`.
+  - **R2-H5 [pruebas]** 4 de 16 mutaciones nuevas sobrevivían (`ceil` del `length`, `menor_js` por puntos de código, «ambos de servicio» con `True`, estabilidad de `ordenar_v8`): 4 pruebas nuevas.
+  - **R2-H6 [documentación]** De la primera revisión, corregido en su sitio: el ejemplo 44.5 / 23.5 no se puede reproducir y «hasta unas 140» se queda corto (sin diferencias hasta 2 000 asignaturas; en 30 de 30 desde 2 200); `sorted` coincide con V8 porque los dos son estables, no porque los dos usen TimSort; los ~48 000 casos no se pueden comprobar (aquel comparador no quedó en el repositorio).
+  - Todo es inalcanzable desde el catálogo y la fotografía de Python: G-06 y G-07 no cambian. `backend/CLAUDE.md`: la regla de `total=True` y cómo recorrer con `length` y operar con enteros grandes. INVENTARIO sin cambios (ningún estado cambia y sus filas no contradicen nada de esto). Sin datos reales.
+- Bien, sin cambios: H3 cubre todos los `undefined` concatenados; H5 no tiene otros sitios; revertir H1, H3 o H5 hace fallar sus pruebas; nada modifica lo que recibe (JS ni Python); `x − y < 0` ⇔ `x < y` con ±∞ es cierto; tamaño real (1 200 asignaturas, 12 000 alumnos) 0,53 s en Python y 0,054 s en Node, lineal.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **552 pruebas pasan**, ninguna omitida (516 + 36 en `tests/test_resumen_revision2.py`). Python 3.12.2 y Node 22.17.0 (V8 12.4), macOS.
+  - Comparador: 0 diferencias reales en 120 000 casos; 96 de la versión de V8 (H8) y 1 440 `NotImplementedError` a propósito. Con el código de `d334221`: 259 reales.
+  - Ninguna prueba en vivo depende de la versión de V8: con el `sort` de V8 12.4 simulado (`v8_12_plugin.py`) pasan todas las en vivo contra Node 22; fallan solo 5 de valor escrito y 4 de `NotImplementedError`.
+  - 16 mutaciones nuevas; fallan las 16 y se revirtieron.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `git diff --stat 4bdfab7..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+  - No comprobado: los valores escritos de V8 14.6 (no hay Node 26 en la máquina) y Python 3.13 (no instalado; razonado desde CPython en el SPEC).
+- Sigue: PR de `sesion-8-resumen` hacia `main` cuando el equipo lo pida; comprobar los valores escritos en Node 26 y la suite en Python 3.13 en una máquina que los tenga; revisar si `fotografia._elementos` (Sesión 7) debe aceptar dicts con `length` como R2-H4; las 2 preguntas del SPEC resumen; la Sesión 9.
+- Bloqueado: nada nuevo.
+
 ## 2026-12-10 · Samuel Astudillo · sesion-8-resumen (revisión)
 - Hecho: revisión independiente de la Sesión 8 (`4bdfab7..67d7172`) contra `PF_Todo.gs` ejecutado en Node. Lectura línea por línea y un comparador diferencial con `NaN`, `-0`, ±∞ y `undefined` marcados, con unos 48 000 casos al azar de las 8 funciones y de `ordenar_v8`, `cortar_lista_js` y `etiqueta_bloque`. Detalle con entradas y salidas en `specs/resumen/SPEC.md › Revisión`.
   - **H1 [corregido]** `armar_resumen` declaraba orden total con cursos que no son texto (`1 < "a"` es falso en los dos sentidos). Con 64 asignaturas o más, Python y Node se separaban sin aviso (1 300 asignaturas mezcladas: `peores[1]` 44.5 en Node, 23.5 en Python). Ahora lanza `NotImplementedError`, como con σ `NaN` mezclada.

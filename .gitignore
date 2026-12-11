@@ -22,3 +22,6 @@ dist/
 
 # Configuración local de Claude Code
 .claude/settings.local.json
+
+# Salida del comparador diferencial del resumen
+tools/paridad/diferencial-resumen/difs-*.txt

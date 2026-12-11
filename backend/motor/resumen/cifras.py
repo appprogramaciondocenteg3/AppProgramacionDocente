@@ -7,13 +7,14 @@ forma parte del resumen (V-12, [CONF Ignacio 2026-12-10]).
 from __future__ import annotations
 
 import math
+import numbers
 from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.catalogo import claves_texto
-from motor.formato import cortar_js, orden_utf16_js
+from motor.formato import cortar_js, largo_js, numero_js, orden_utf16_js
 from motor.metricas import desbalance_asignatura, desbalance_promedio
-from motor.metricas.numeros import _dividir, _numero
+from motor.metricas.numeros import _dividir, _es_numero, _numero
 from motor.objeto_js import PROTOTIPO, clave_js, cortar_lista_js, leer, ordenar_v8, verdadero
 from motor.resumen.choques import choques_principales, menor_js
 
@@ -48,6 +49,41 @@ def _comparar_peores(x: Mapping[str, Any], y: Mapping[str, Any]) -> float:
     return -1 if menor_js(x["curso"], y["curso"]) else 1
 
 
+def _orden_total(peores: list[dict[str, Any]]) -> bool:
+    """¿``_comparar_peores`` es un orden sobre ``peores``? (revisión H1 y segunda revisión R2-H1).
+
+    Lo es si las σ no mezclan ``NaN`` con números y los cursos se comparan con ``<`` sin
+    empates ni incomparables: todos texto, distintos en unidades UTF-16 (dos textos de
+    Python distintos pueden ser el mismo en JS), o todos números distintos y sin ``NaN``.
+    Un texto junto a un número no: ``1 < "a"`` es falso en los dos sentidos.
+    """
+    nan = sum(1 for p in peores if math.isnan(p["desviacion"]))
+    if nan not in (0, len(peores)):
+        return False
+    cursos = [p["curso"] for p in peores]
+    if all(isinstance(c, str) for c in cursos):
+        claves = [orden_utf16_js(c) for c in cursos]
+        return len(set(claves)) == len(claves)
+    if all(isinstance(c, numbers.Real) for c in cursos):
+        valores = [numero_js(c) for c in cursos]
+        return not any(math.isnan(v) for v in valores) and len(set(valores)) == len(valores)
+    return False
+
+
+def _indice_cero(x: object) -> Any:
+    """``x[0]`` de JS: un dict, su clave ``"0"``; una lista, su primer elemento; un texto,
+    su primera unidad UTF-16; otro valor, ``None`` (undefined). ``null[0]`` lanza (R2-H2)."""
+    if x is None:
+        raise TypeError("Cannot read properties of null (reading '0')")
+    if isinstance(x, Mapping):
+        return leer({clave_js(k): v for k, v in x.items()}, "0")
+    if isinstance(x, (list, tuple)):
+        return x[0] if x else None
+    if isinstance(x, str):
+        return cortar_js(x, 0, 1) if largo_js(x) else None
+    return None
+
+
 def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], estado: Mapping[str, Any],
                   replicas: object, busqueda_local: object, limite: object,
                   fotografia: Sequence[Any] | None = None) -> dict[str, Any]:
@@ -71,10 +107,10 @@ def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], est
     rn = _numero(r)
     ocupacion = dict(ocupacion)
     claves_texto(ocupacion)
-    histograma = {clave_js(k): v for k, v in estado["histChoques"].items()}
-    sin_choque = leer(histograma, "0")
+    sin_choque = _indice_cero(estado["histChoques"])
     con_carga = _numero(estado["conCarga"])
-    con_choque = con_carga - _numero(sin_choque if verdadero(sin_choque) else 0)
+    # En double, como JS: con int de Python, 100 · conChoque sería exacto pasado 2⁵³ (R2-H3).
+    con_choque = float(con_carga - _numero(sin_choque if verdadero(sin_choque) else 0))
 
     peores: list[dict[str, Any]] = []
     varios = 0
@@ -92,13 +128,9 @@ def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], est
         peores.append({"curso": a, "desviacion": _dividir(d["sigma"], rn),
                        "promedio": _dividir(d["media"], rn), "paralelos": paralelos})
     # Orden total salvo con una σ NaN junto a otras numéricas, una asignatura repetida o
-    # un curso que no es texto (``1 < "a"`` es falso en los dos sentidos; revisión H1).
-    # Son inalcanzables desde el catálogo: ahí manda el algoritmo de V8 (SPEC, H8).
-    nan = sum(1 for p in peores if math.isnan(p["desviacion"]))
-    cursos = [p["curso"] for p in peores]
-    total = (nan in (0, len(peores)) and all(isinstance(c, str) for c in cursos)
-             and len(set(cursos)) == len(cursos))
-    peores = ordenar_v8(peores, _comparar_peores, total=total)
+    # cursos incomparables (``_orden_total``). Son inalcanzables desde el catálogo: ahí
+    # manda el algoritmo de V8 (SPEC, H8).
+    peores = ordenar_v8(peores, _comparar_peores, total=_orden_total(peores))
 
     choques_top = []
     if verdadero(fotografia):
@@ -112,7 +144,7 @@ def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], est
     hay_carga = verdadero(estado["conCarga"])  # el valor crudo: el texto "0" es verdadero (H5)
     return {
         "busquedaLocal": verdadero(busqueda_local),
-        "replicas": r,
+        "replicas": _numero(r) if _es_numero(r) else r,  # un int de más de 2⁵³ es el double de JS
         "alumnos": _dividir(con_carga, rn),
         "alumnosConChoque": _dividir(con_choque, rn),
         "porcentajeConChoque": _dividir(100 * con_choque, con_carga) if hay_carga else 0,
