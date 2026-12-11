@@ -4,7 +4,7 @@ Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho 
 
 **Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
 
-Actualizado: 2026-12-11, checkpoint después de la Sesión 8 (fusionada en `main`, PR #9; 552 pruebas en verde también en Linux). Motor y API: 56 de 276 funciones con paridad (en la Sesión 8, `pfEtiquetaBloque_` pasó de «no migrar» al motor, `pfEscaparHtml_` y `pfResumenEstimacion_` a «no migrar» y `pfHtmlResumen_` a la interfaz).
+Actualizado: 2026-12-11, después de cerrar los pendientes heredados de la Sesión 8 (596 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 56 de 276 funciones con paridad (en la Sesión 8, `pfEtiquetaBloque_` pasó de «no migrar» al motor, `pfEscaparHtml_` y `pfResumenEstimacion_` a «no migrar» y `pfHtmlResumen_` a la interfaz).
 
 ## Sesiones
 
@@ -29,7 +29,6 @@ El orden de la Sesión 7 en adelante es una propuesta [PROP]: sigue las dependen
 
 Tareas transversales:
 - 68 funciones siguen como «`backend/motor/` (revisar destino)» en el INVENTARIO: cada SPEC les asigna módulo.
-- Actualizar «Trampas conocidas» de `CLAUDE.md`: V-09 ya tiene respuesta parcial.
 
 ## Preguntas abiertas
 

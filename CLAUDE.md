@@ -28,5 +28,5 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 
 ## Trampas conocidas
 - La paridad exige reproducir mulberry32 con aritmética de 32 bits, órdenes estables, el orden de iteración de objetos de JS y el redondeo de JS (`Math.round` sube los .5; `round` de Python redondea al par). Ver HANDOFF §5.6.
-- Las rarezas de normalización del código antiguo (HANDOFF §10, B-01 a B-03; decisión pendiente V-09) se reproducen tal cual hasta que Ignacio decida corregirlas.
+- Las rarezas de normalización del código antiguo (HANDOFF §10, B-01 a B-03) se reproducen tal cual en el motor portado y en los esperados G-03. V-09 es parcial (2026-12-10): Ignacio pide corregir B-01 y B-03, pero la corrección va en la sesión «Normalización corregida», que espera B-02 y lo demás que falta de V-09. Hasta entonces, no corrijas la normalización en otras sesiones.
 - No uses `innerHTML` ni `bypassSecurityTrust*` con datos importados (XSS). El código antiguo lo hace; la versión nueva no.
