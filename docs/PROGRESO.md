@@ -14,6 +14,49 @@ Formato:
 
 ---
 
+## 2026-12-11 · Samuel Astudillo · revision-sesion-12 (revisión de la Sesión 12)
+- Hecho: revisión independiente de `git diff 85b1bad...origin/sesion-12-diagnosticos` contra legacy/ y el criterio de paridad; rama `revision-sesion-12` desde `origin/sesion-12-diagnosticos` (`49ac619`). Hallazgos H1-H10 en la sección «Revisión» de specs/diagnosticos-exportar/SPEC.md:
+  - **H1 (paridad, corregido):** `choques_de_malla_todos` lanzaba `NotImplementedError` con 64 choques de malla o más y un semestre que no es número (dos «Electivo» que chocan bastan). Módulo nuevo `motor/timsort_v8.py` (393 líneas), que porta el TimSort de V8: 456/456 listas iguales a Node 26. [OBS] Sin un orden, el resultado depende de la versión de V8: las pruebas usan valores escritos.
+  - **H2 (paridad, corregido):** el `total` de `combinaciones` pasado 2^53 difería de JS (R2-H3).
+  - **H3 (convención, corregido):** `seleccion["salas"]` con columnas `int` no marcaba ninguna sala.
+  - **H4 (pruebas):** 5 huecos que las mutaciones dejaban vivos (tope 20, asignatura sin semestre, «OII» en medio, «cap» en medio del nombre, «RESERV» en medio en el modo `"v21"`).
+  - H5: la afirmación del SPEC sobre `a < b ? -1 : 1` con repetidos es correcta; precisada en backend/CLAUDE.md. H6 y H9: [OBS] sin corregir. H7 y H8: documentación (los 22 ayudantes en el SPEC, las 3 preguntas, ARQUITECTURA, notas del INVENTARIO). H10: los modos `"v07"` y `"v21"` están bien y el antiguo sigue por defecto.
+  - Los estados del INVENTARIO no cambian: 128 / 172 / 144 / 89 / 0.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: **905 pruebas pasan**, ninguna omitida (Python 3.13.14, Node 26.13.0 con V8 14.6, Windows). Nuevas: 19 en `test_diagnosticos_revision.py` (las de H1, H2 y H3 fallan con el código anterior) y 2 de `test_motor_puro.py`. Ningún esperado ni prueba anterior cambió.
+  - Comparador al azar fuera del repositorio: 300 grillas chicas y 60 grandes (hasta 140 choques de malla), con semestres, textos y salas raros y R 0/1/3/20, sin diferencias con Node; antes de H1, 19 de las 60 grandes lanzaban.
+  - 32 mutaciones propias: las pruebas de la sesión detectaban 23; con las de la revisión se detectan 31 (la que queda viva es equivalente).
+  - `node tools/paridad/run-tests-pf.js`: 292/0. `generar-esperados.js` sin cambios de contenido (solo los fines de línea, restaurados); `comparar-handoff.js` 112/112; `legacy/` sin cambios.
+- Sigue: PR de `revision-sesion-12` hacia `sesion-12-diagnosticos` cuando Samuel lo pida; luego la Sesión 11b o la 13. Para la API (13): marcar PROF en `campos` como `mostrarTabla` (H6) y validar los tipos al importar (H9).
+- Bloqueado: lo mismo que en la Sesión 12 (V-07 nuevo, V-10, V-19 y HANDOFF §4.6 esperan a Ignacio).
+
+---
+
+## 2026-12-11 · Samuel Astudillo · sesion-12-diagnosticos (Sesión 12 · diagnósticos y exportar)
+- Hecho:
+  - Antes de empezar, `main` no tenía `backend/motor/cambios/`: con autorización de Samuel se fusionaron los PR #15 y #16 (CI en verde) y la rama salió de `main` (`85b1bad`). La 12 se adelanta a la 11b porque no depende de ella (anotado en la HOJA-DE-RUTA).
+  - `specs/diagnosticos-exportar/SPEC.md` (plan aprobado en modo plan): reglas R-DIA y R-EXP [OBS], mapeo de las globales del navegador a parámetros (amplía el de specs/cambios; `salas_info` es el de la grilla cargada, aviso H5), decisiones [PROP], V-21 y V-07 como modos aparte, 3 preguntas y «Entrega».
+  - Subpaquetes `backend/motor/diagnosticos/` (8 módulos) y `backend/motor/exportar/` (2), `cambios/guardado.py` y `catalogo.numero_columna`. **57 funciones con paridad**, partes A, B y C completas (no hace falta una 12b):
+    - A: `pfCombinaciones_` (G-12 completo), `pfPorQueReparto_`, `pfDiagnosticoReparto_`, las 5 de horas y MALLAS y `pfColorPorSeveridad_` (al motor como `severidad`); `pfAjustarMatriz_` a «no migrar» (solo devuelve colores y notas a la hoja).
+    - B: choques de malla (4), fuera de la planilla (2), `paralelosSinHorario` y `horasFaltantes` (no repiten `pfParalelosSinHorario_`), conflictos de profesores (3), A3, salas propias, distribución y sobrecupo; `celdasCambiadas` y `marcasA3Cambiadas` a `cambios/guardado.py` (paquete de «Guardar»).
+    - C (V-16): textos de ResumenHorarios, la tabla de horarios, «una sola tabla» y la semana como filas de texto; el archivo es de la Sesión 13.
+    - 22 ayudantes del navegador (semestre, carreras, `armarSalas` completo como `info_salas`, A3, siglas, selección…) pasan de interfaz al motor porque los diagnósticos y la tabla los necesitan.
+    - Sin HTML en el motor: `texto_choque_malla` devuelve `{texto, resaltados}`.
+    - Modos aparte, el antiguo por defecto: `"v21"` (las celdas «RESERV…» son bloqueos de sala: `bloqueos_de_sala`) y `"v07"` (conflictos con `codigo` y `tipo` duro/blando, sin cambiar el orden).
+  - `tools/paridad/cargar-cliente.js`: `cargarCliente({ diagnosticos: true })` carga además las funciones y constantes de los diagnósticos y exportar, sin tocar el contexto de la Sesión 11; fixture `legacy_diagnosticos`.
+  - INVENTARIO: 58 filas (57 con paridad, 1 «no migrar») con destino exacto; resumen 128 pendientes del motor o la API, 172 con paridad, 144 de interfaz, 89 «no migrar», 0 «revisar»; siguen las notas «Decisión 2026-12-10». De las 38 filas de PF_Io «(revisar destino)», solo `pfNumeroColumna_` era de exportar; las otras 37 quedan para la 13. HOJA-DE-RUTA (12 hecha, 11b siguiente, 13 ajustada, preguntas del SPEC), ARQUITECTURA, `backend/CLAUDE.md` y `tools/paridad/README.md` al día.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: **884 pruebas pasan**, ninguna omitida (Python 3.13.14, Node 26.13.0, Windows). Nuevas: 49 en `test_diagnosticos_pf.py`, `test_diagnosticos_vivo.py`, `test_diagnosticos_modos.py` y `test_exportar.py`, y 26 de `test_motor_puro.py`. Ninguna prueba ni esperado anterior cambió.
+  - G-12 `combinaciones` con `==` y con el orden de las claves desde el catálogo de Python; `salasLibres` sigue pasando. Los asertos de runTestsPF de estas funciones, portados a pytest. En vivo con Node: 6 grillas inventadas y el escenario B (todos los diagnósticos, réplicas 1/3/20, reservas, A3 dobles, laboratorios en dos salas, profesores «A, B», salas propias y sobrecupo), 3 filtros de carreras, una grilla grande con 176 choques de malla y la exportación con 8 selecciones.
+  - 16 mutaciones a mano: 15 detectadas; la viva llevó a una prueba nueva.
+  - `node tools/paridad/run-tests-pf.js`: 292/0. `generar-esperados.js` sin cambios (solo los fines de línea de Windows, restaurados); `comparar-handoff.js` 112/112; `legacy/` sin cambios.
+  - **Rendimiento** (D2/V-13, sin optimizar), Python / Node: escenario B en 1 ms o menos. Grilla grande (129 paralelos, 900 alumnos): `choques_de_malla_todos` 8 / 1 ms, `conflictos_de_profesores` 1 / 0 ms, reparto y frase de todas las asignaturas 54 / 14 ms.
+  - GitHub Actions, push de `706b8e6`: ejecución 48878650188, los 4 trabajos (Python 3.12/3.13 × Node 22/26) en verde.
+- Sigue: una revisión de la Sesión 12 en una sesión nueva (solo el cambio, el original y el criterio de paridad); luego la **Sesión 11b** (otras ediciones) o la 13. Preguntas nuevas en specs/diagnosticos-exportar (V-21: qué textos bloquean, y si el bloqueo se exporta o se borra en lote).
+- Bloqueado: lo nuevo de V-07 (clave protegida, destino deshabilitado), V-10 y V-19 sigue esperando a Ignacio; también la pregunta de HANDOFF §4.6 (choques de profesor importados). La paridad no depende de ellas.
+
+---
+
 ## 2026-12-11 · Samuel Astudillo · revision-sesion-11 (revisión de la Sesión 11)
 - Hecho: revisión independiente de la Sesión 11 (PR #15) contra `PF_Todo.gs` y `PF_App.html`, desde `origin/sesion-11-cambios` (`94b5139`), mirando solo `git diff 0792744...origin/sesion-11-cambios`. **Sin errores de paridad.** Detalle en `specs/cambios/SPEC.md › Revisión`:
   - H1 (corregido): `mover_en_grilla` y `deshacer` escribían en la grilla recibida si el índice de fila llegaba decimal (`3.0`); el resultado ya era el de JS. `grilla.escribir_en_copia` y 2 pruebas.

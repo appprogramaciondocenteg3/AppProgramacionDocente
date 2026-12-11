@@ -22,6 +22,7 @@ Grilla = Sequence[Sequence[Any] | None]
 _PRIMERA_SALA = 3
 _ANCHO_SALA = 5
 _GUION = re.compile(ESPACIO_JS + "*-" + ESPACIO_JS + "*")
+_LETRAS = re.compile(r"[A-Z]{1,3}")
 
 
 def fila_de(datos: Grilla, i: int) -> Sequence[Any]:
@@ -94,6 +95,22 @@ def validar_columnas(datos: Grilla) -> list[str]:
                 "La sala en la columna " + letra_columna(c) + " no tiene 'Actividad' en su segunda columna."
             )
     return avisos
+
+
+def numero_columna(letras: object) -> int:
+    """Letras de columna → número 1-based: ``A`` → 1, ``AA`` → 27; 0 si no son 1 a 3 letras.
+
+    ``pfTexto_`` y ``toUpperCase`` primero (como JS: «ß» → «SS»).
+
+    Origen: PF_Todo.gs › pfNumeroColumna_ (Sesión 12: la usa ``exportar.columnas_resumen``)
+    """
+    t = texto(letras).upper()
+    if not _LETRAS.fullmatch(t):
+        return 0
+    n = 0
+    for ch in t:
+        n = n * 26 + (ord(ch) - 64)
+    return n
 
 
 def letra_columna(indice: int) -> str:
