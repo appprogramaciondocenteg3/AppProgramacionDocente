@@ -334,7 +334,7 @@ def test_pf_mover_y_pf_nuevo_en_vivo(legacy_js, semilla):
     origenes += [{"paralelo": "ZZZ0000-01", "fila": 3, "columna": 4, "destino": 1}, {"fila": 3, "columna": 4},
                  {"paralelo": None, "fila": 3, "columna": 9, "destino": 2}, {"paralelo": "X", "fila": 3, "columna": 5}]
     claves = sorted({e["paralelo"][:-3] for e in cat["entradas"]}) + ["NOEXISTE"]
-    valores_d = [[f"{c}-{n}"] for c in claves for n in (1, 2, 4, 7, 10)] + [["ZAA1000-X"], [""], ["ZAA1000-00"]]
+    valores_d = [[f"{c}-{n}"] for c in claves for n in (1, 2, 4, 7, 10)] + [[""], ["ZAA1000-00"]]  # un número NaN («-X») es H8: test_cambios.py
     valores_d += [[f"{c}-{n}"] for c in claves for n in (10, 7)] + [[f"{claves[0]}-07"]]  # repetidos
     js = legacy_js(
         f"(function () {{ var H = {a_js(h)}, cfg = m.pfConfigPorDefecto(); Object.assign(cfg, {a_js(cfg)}); "

@@ -164,3 +164,16 @@ def test_fila_de_bloque_menos_uno_es_el_encabezado():
     """[OBS] La fila 1 (encabezados) no es un bloque: su id es −1, así que buscar −1 la encuentra."""
     assert fila_de_bloque(pf_fixture(), -1) == 1
     assert fila_de_bloque(pf_fixture(), 14.0) == 7
+
+
+def test_paralelos_sin_horario_con_numero_nan_h8():
+    """[OBS, H8] Con un número que no es número («-X» → ``NaN``) el comparador no es un orden y
+    el estándar no fija el resultado: Node 22 da otro. Se fija el de V8 14.6 (Node 26.13),
+    comprobado a mano; la comparación en vivo (test_cambios_vivo.py) no incluye este caso."""
+    from motor.cambios import paralelos_sin_horario
+    cat = construir_catalogo(pf_fixture(), config_por_defecto())
+    v = [["ICI1111-4"], ["ICI1111-7"], ["ICI1111-10"], ["ICI1111-X"], ["ICI1111-00"]]
+    assert paralelos_sin_horario(v, "ICI1111", cat) == [
+        {"texto": "ICI1111-00", "numero": "00"}, {"texto": "ICI1111-4", "numero": 4},
+        {"texto": "ICI1111-7", "numero": 7}, {"texto": "ICI1111-10", "numero": 10},
+        {"texto": "ICI1111-X", "numero": "0X"}]

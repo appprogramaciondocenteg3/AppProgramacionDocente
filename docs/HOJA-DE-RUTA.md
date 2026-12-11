@@ -4,7 +4,7 @@ Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho 
 
 **Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
 
-Actualizado: 2026-12-11, al cerrar la Sesión 11 (799 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 115 de 277 funciones con paridad (en la Sesión 11, 21 de cambios: PF_Mover, PF_Nuevo y la lógica de edición del navegador). Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta.
+Actualizado: 2026-12-11, al cerrar la Sesión 11 (800 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 115 de 277 funciones con paridad (en la Sesión 11, 21 de cambios: PF_Mover, PF_Nuevo y la lógica de edición del navegador). Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta.
 
 ## Sesiones
 
