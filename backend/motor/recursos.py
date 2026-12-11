@@ -280,19 +280,18 @@ def otros_en(mapa: Mapping[str, list[str]], clave: str, paralelo: str) -> list[s
     return otros
 
 
-def conflictos(recursos: Recursos, paralelo: str, bloque_desde: int, bloque_hasta: int,
-               profesor_supuesto: str | None = None) -> list[str]:
-    """Qué se rompe si el paralelo se mueve de ``bloque_desde`` a ``bloque_hasta`` (R-MOV-04, antes [OBS]).
+def conflictos_con_codigo(recursos: Recursos, paralelo: str, bloque_desde: object, bloque_hasta: object,
+                          profesor_supuesto: str | None = None) -> list[dict[str, Any]]:
+    """Los conflictos de ``conflictos``, en el mismo orden, con su código.
 
-    Por cada profesor de sus clases (no réplicas, con profesor) en el bloque de origen, en
-    este orden y sin repetir: «{P} no está disponible en ese bloque» (tiene sigla y no está
-    en la disponibilidad del destino) y «{P} ya hace clases ahí ({paralelos})». Sin profesor
-    en la hoja se usa ``profesor_supuesto``. Todos son avisos; la clave protegida la agrega
-    quien llama (``pfSugerencias_``, Sesión 10).
+    ``[{codigo, texto, profesor, paralelos?}]``: ``codigo`` es ``no_disponible`` («{P} no
+    está disponible en ese bloque») u ``ocupado`` («{P} ya hace clases ahí (…)», con
+    ``paralelos``). Así la validación de un cambio (Sesión 11) y las sugerencias detalladas
+    (Sesión 10) no repiten este recorrido (aviso 3 de la revisión de la Sesión 10).
 
     Origen: PF_Todo.gs › pfConflictos_
     """
-    salida: list[str] = []
+    salida: list[dict[str, Any]] = []
     vistos: set[str] = set()
     con_taller = recursos.get("conTaller")
     con_taller = con_taller if verdadero(con_taller) else {}
@@ -315,14 +314,31 @@ def conflictos(recursos: Recursos, paralelo: str, bloque_desde: int, bloque_hast
                 m1 = profesor + " no está disponible en ese bloque"
                 if m1 not in vistos:
                     vistos.add(m1)
-                    salida.append(m1)
+                    salida.append({"codigo": "no_disponible", "texto": m1, "profesor": profesor})
             ocupado = otros_en(recursos["profesorEnBloque"], texto_js(bloque_hasta) + "|" + nombre, paralelo)
             if ocupado:
                 m2 = profesor + " ya hace clases ahí (" + ", ".join(ocupado) + ")"
                 if m2 not in vistos:
                     vistos.add(m2)
-                    salida.append(m2)
+                    salida.append({"codigo": "ocupado", "texto": m2, "profesor": profesor, "paralelos": ocupado})
     return salida
+
+
+def conflictos(recursos: Recursos, paralelo: str, bloque_desde: int, bloque_hasta: int,
+               profesor_supuesto: str | None = None) -> list[str]:
+    """Qué se rompe si el paralelo se mueve de ``bloque_desde`` a ``bloque_hasta`` (R-MOV-04, antes [OBS]).
+
+    Por cada profesor de sus clases (no réplicas, con profesor) en el bloque de origen, en
+    este orden y sin repetir: «{P} no está disponible en ese bloque» (tiene sigla y no está
+    en la disponibilidad del destino) y «{P} ya hace clases ahí ({paralelos})». Sin profesor
+    en la hoja se usa ``profesor_supuesto``. Todos son avisos; la clave protegida la agrega
+    quien llama (``pfSugerencias_``, Sesión 10). Con el código de cada uno:
+    ``conflictos_con_codigo``.
+
+    Origen: PF_Todo.gs › pfConflictos_
+    """
+    return [c["texto"] for c in conflictos_con_codigo(recursos, paralelo, bloque_desde, bloque_hasta,
+                                                       profesor_supuesto)]
 
 
 def sigla_de_profesor(recursos: Recursos, nombre: object) -> str:

@@ -20,11 +20,10 @@ from typing import Any
 
 from motor.catalogo import ids_bloques
 from motor.constantes import etiqueta_bloque
-from motor.formato import texto_js
 from motor.movimientos.estado import id_numerico
 from motor.movimientos.sugerencias import TEXTO_PROTEGIDA, sugerencias
-from motor.objeto_js import clave_js, igual_estricto, leer, verdadero
-from motor.recursos import _con_profesor, _de_bloque, _propia, otros_en, profesores_de_clase, sigla_de_profesor
+from motor.objeto_js import verdadero
+from motor.recursos import conflictos_con_codigo
 
 DURO = "duro"
 BLANDO = "blando"
@@ -44,38 +43,13 @@ def conflictos_detallados(recursos: Mapping[str, Any] | None, paralelo: str, blo
     """
     id_numerico(bloque_hasta, "bloque_hasta")
     salida: list[dict[str, Any]] = []
-    vistos: set[str] = set()
     if verdadero(recursos):
-        con_taller = recursos.get("conTaller")
-        con_taller = con_taller if verdadero(con_taller) else {}
-        for it in _propia(recursos["entradasPorParalelo"], paralelo) or []:
-            if not igual_estricto(it.get("bloque"), bloque_desde):
-                continue
-            actividad = it.get("actividad")
-            if verdadero(it.get("replica")) or not _con_profesor(actividad):
-                continue
-            taller = leer(con_taller, clave_js(paralelo))
-            de_clase = it["profesores"] if verdadero(it.get("profesores")) else profesores_de_clase(
-                it.get("profesor"), actividad, taller)
-            if not de_clase and verdadero(profesor_supuesto):
-                de_clase = profesores_de_clase(profesor_supuesto, actividad, taller)
-            for profesor in de_clase:
-                nombre = profesor.upper()
-                sigla = sigla_de_profesor(recursos, nombre)
-                disp = _de_bloque(recursos["disponibilidad"], bloque_hasta) or {}
-                if verdadero(recursos.get("tieneDisponibilidad")) and sigla and not verdadero(leer(disp, sigla)):
-                    texto = profesor + " no está disponible en ese bloque"
-                    if texto not in vistos:
-                        vistos.add(texto)
-                        salida.append({"codigo": "no_disponible", "tipo": BLANDO, "texto": texto,
-                                       "profesor": profesor})
-                ocupado = otros_en(recursos["profesorEnBloque"], texto_js(bloque_hasta) + "|" + nombre, paralelo)
-                if ocupado:
-                    texto = profesor + " ya hace clases ahí (" + ", ".join(ocupado) + ")"
-                    if texto not in vistos:
-                        vistos.add(texto)
-                        salida.append({"codigo": "ocupado", "tipo": DURO, "texto": texto, "profesor": profesor,
-                                       "paralelos": ocupado})
+        for c in conflictos_con_codigo(recursos, paralelo, bloque_desde, bloque_hasta, profesor_supuesto):
+            d = {"codigo": c["codigo"], "tipo": DURO if c["codigo"] == "ocupado" else BLANDO,
+                 "texto": c["texto"], "profesor": c["profesor"]}
+            if "paralelos" in c:
+                d["paralelos"] = c["paralelos"]
+            salida.append(d)
     if verdadero((protegidos or {}).get(bloque_hasta)):
         salida.append({"codigo": "clave_protegida", "tipo": BLANDO,
                        "texto": etiqueta_bloque(bloque_hasta) + TEXTO_PROTEGIDA})

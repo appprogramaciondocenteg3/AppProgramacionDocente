@@ -25,9 +25,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 180 |
-| Con paridad | 94 |
-| Pendiente (interfaz) | 169 |
+| Pendiente (motor o API) | 162 |
+| Con paridad | 115 |
+| Pendiente (interfaz) | 166 |
 | No migrar | 88 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
@@ -262,16 +262,16 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfIdBloqueDeFila_` | PF_Todo.gs:4314 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
-| `pfFilaDeBloque_` | PF_Todo.gs:4322 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
+| `pfIdBloqueDeFila_` | PF_Todo.gs:4314 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
+| `pfFilaDeBloque_` | PF_Todo.gs:4322 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
 | `pfSalas_` | PF_Todo.gs:4333 | PF_Mover | backend/motor/catalogo/salas.py (antes cambios.py; cambio decidido en la Sesión 5, ver specs/catalogo-grilla) | §4.6–4.7 | con paridad (Sesión 5: runTestsPF l. 5961, 6399-6401, 6467 y 10 grillas, comparado en vivo con Node) |
 | `pfEsMarcaA3_` | PF_Todo.gs:4358 | PF_Mover | backend/motor/catalogo/salas.py (antes cambios.py; cambio decidido en la Sesión 5, ver specs/catalogo-grilla) | §4.6–4.7 | con paridad (Sesión 5: runTestsPF l. 6465 y 19 celdas, comparado en vivo con Node) |
-| `pfOffsetsAMover_` | PF_Todo.gs:4364 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
-| `pfOffsetsALimpiar_` | PF_Todo.gs:4377 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
-| `pfSalasLibres_` | PF_Todo.gs:4387 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
-| `pfValidarOrigen_` | PF_Todo.gs:4415 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
-| `pfEstudiantesDeCelda_` | PF_Todo.gs:4426 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
-| `pfOpcionesSala` | PF_Todo.gs:4432 | PF_Mover | backend/motor/cambios.py | §4.6–4.7 | pendiente |
+| `pfOffsetsAMover_` | PF_Todo.gs:4364 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
+| `pfOffsetsALimpiar_` | PF_Todo.gs:4377 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
+| `pfSalasLibres_` | PF_Todo.gs:4387 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: G-12 parcial `salasLibres`, runTestsPF y en vivo con Node; `combinaciones` de G-12 sigue en la Sesión 12) |
+| `pfValidarOrigen_` | PF_Todo.gs:4415 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
+| `pfEstudiantesDeCelda_` | PF_Todo.gs:4426 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
+| `pfOpcionesSala` | PF_Todo.gs:4432 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: la parte pura `opciones_sala`, en vivo con Node; leer la hoja queda en la API, Sesión 13) |
 | `pfIntercambiarCeldas_` | PF_Todo.gs:4454 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
 | `pfAplicarReubicaciones_` | PF_Todo.gs:4486 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
 | `pfEscribirColumnaFotografia_` | PF_Todo.gs:4506 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
@@ -281,9 +281,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfSiguienteNumero_` | PF_Todo.gs:4657 | PF_Nuevo | backend/motor/cambios.py | §4.8 | pendiente |
-| `pfPropuestaNuevo_` | PF_Todo.gs:4681 | PF_Nuevo | backend/motor/cambios.py | §4.8 | pendiente |
-| `pfParalelosSinHorario_` | PF_Todo.gs:4709 | PF_Nuevo | backend/motor/cambios.py | §4.8 | pendiente |
+| `pfSiguienteNumero_` | PF_Todo.gs:4657 | PF_Nuevo | backend/motor/cambios/nuevo.py | §4.8 | con paridad (Sesión 11: runTestsPF y en vivo con Node, con números con huecos y paralelos repetidos) |
+| `pfPropuestaNuevo_` | PF_Todo.gs:4681 | PF_Nuevo | backend/motor/cambios/nuevo.py | §4.8 | con paridad (Sesión 11: runTestsPF y en vivo con Node, con números con huecos y paralelos repetidos) |
+| `pfParalelosSinHorario_` | PF_Todo.gs:4709 | PF_Nuevo | backend/motor/cambios/nuevo.py | §4.8 | con paridad (Sesión 11: runTestsPF y en vivo con Node, con números con huecos y paralelos repetidos) |
 | `pfValoresParalelosCursos_` | PF_Todo.gs:4723 | PF_Nuevo | — | §4.8 | no migrar (plataforma Sheets) |
 | `pfPropuestaParaleloNuevo` | PF_Todo.gs:4731 | PF_Nuevo | — | §4.8 | no migrar (plataforma Sheets) |
 | `pfCrearParalelo` | PF_Todo.gs:4763 | PF_Nuevo | — | §4.8 | no migrar (plataforma Sheets) |
@@ -366,15 +366,15 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `errorGeneral` | PF_App.html:339 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `cargar` | PF_App.html:343 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `usarFotografia` | PF_App.html:391 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `filasPrediccion` | PF_App.html:403 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `filasPrediccion` | PF_App.html:403 | PF_App.html (cliente) | backend/app/ (decodificar `D.prediccion` es transporte, Sesión 13) | §4.12, §6 | pendiente (Sesión 11: el motor recibe las filas ya decodificadas, `prediccion`) |
 | `generarFotografia` | PF_App.html:418 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `guardarFotografia` | PF_App.html:453 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `pedirRegenerar` | PF_App.html:474 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `confirmarRegenerar` | PF_App.html:490 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `avisoDetalle` | PF_App.html:498 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `reconstruir` | PF_App.html:505 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `calcularResumen` | PF_App.html:518 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `armarSalas` | PF_App.html:523 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `reconstruir` | PF_App.html:505 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; la lógica que usan los cambios está en `cambios.contexto_de_trabajo`, Sesión 11) |
+| `calcularResumen` | PF_App.html:518 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; la lógica que usan los cambios está en `cambios.resumen_de_trabajo`, Sesión 11) |
+| `armarSalas` | PF_App.html:523 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; la lógica que usan los cambios está en los nombres, `cambios.nombres_salas`, Sesión 11) |
 | `asignaturasConHorario` | PF_App.html:541 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `asignaturasDelSemestre` | PF_App.html:545 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `semestreDe` | PF_App.html:551 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -471,31 +471,31 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `lineaReubicacion` | PF_App.html:1666 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `etiquetaConflicto` | PF_App.html:1675 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `iniciarAsignacion` | PF_App.html:1687 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `estimarAgregar` | PF_App.html:1703 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `estimarAgregar` | PF_App.html:1703 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node, varias semillas y el escenario B) |
 | `terminarAsignacion` | PF_App.html:1712 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `profesoresAsig` | PF_App.html:1717 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
 | `conflictosProfesorAsig` | PF_App.html:1726 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
 | `elegirTipoAsig` | PF_App.html:1738 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `grillaConClase` | PF_App.html:1741 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `simularAgregar` | PF_App.html:1748 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `grillaConClase` | PF_App.html:1741 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node, varias semillas y el escenario B) |
+| `simularAgregar` | PF_App.html:1748 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node, varias semillas y el escenario B) |
 | `bloquesPosiblesAsig` | PF_App.html:1757 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `claveAsig` | PF_App.html:1762 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `tocarBloqueAsig` | PF_App.html:1763 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `elegirSalaAsig` | PF_App.html:1781 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `verificarTodosAsig` | PF_App.html:1782 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `agregarClase` | PF_App.html:1798 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `agregarClase` | PF_App.html:1798 | PF_App.html (cliente) | backend/motor/cambios/pendientes.py (`agregar_clase`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11: la lógica, en vivo con Node: paralelo existente y nuevo con su cambio `foto`; el panel sigue pendiente (UI)) |
 | `soltarClase` | PF_App.html:1836 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `tocarBloque` | PF_App.html:1838 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `elegirSala` | PF_App.html:1860 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `moverEnGrilla` | PF_App.html:1867 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `simularCompleto` | PF_App.html:1890 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
-| `repartirDeNuevo` | PF_App.html:1907 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente · Decisión 2026-12-10: V-08, se implementan las dos formas (repartir de nuevo a todos y mover solo a los afectados) para compararlas (ARQUITECTURA A8) |
+| `moverEnGrilla` | PF_App.html:1867 | PF_App.html (cliente) | backend/motor/cambios/mover.py | §4.12, §6 | con paridad (Sesión 11: G-11 y en vivo con Node: 35 destinos × salas, con réplica, A3 y destino ocupado; no muta) |
+| `simularCompleto` | PF_App.html:1890 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: G-11 con `==` y en vivo con Node, con y sin mejora local) |
+| `repartirDeNuevo` | PF_App.html:1907 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node; igual a la simulación completa sobre la misma grilla) · Decisión 2026-12-10: V-08, se implementan las dos formas (repartir de nuevo a todos y mover solo a los afectados) para compararlas (ARQUITECTURA A8) |
 | `simulacionActual` | PF_App.html:1920 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `simularDestino` | PF_App.html:1929 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
+| `simularDestino` | PF_App.html:1929 | PF_App.html (cliente) | backend/motor/cambios/simulacion.py | §4.12, §6 | con paridad (Sesión 11: en vivo con Node, varias semillas y el escenario B) |
 | `lineaDesbalance` | PF_App.html:1948 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `verificarDestino` | PF_App.html:1955 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `verificarTodos` | PF_App.html:1973 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `aplicarMovimiento` | PF_App.html:1992 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `aplicarMovimiento` | PF_App.html:1992 | PF_App.html (cliente) | backend/motor/cambios/pendientes.py (`mover_clase`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11: la lógica, en vivo con Node en cadenas de movimientos y deshacer; el panel sigue pendiente (UI)) |
 | `aplicarCambioSala` | PF_App.html:2024 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `cambiarSala` | PF_App.html:2038 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `prioridadAct` | PF_App.html:2052 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -521,7 +521,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `eliminarClase` | PF_App.html:2358 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `invertirProfesores` | PF_App.html:2396 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `abrirCambioSala` | PF_App.html:2415 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `deshacerUltimo` | PF_App.html:2422 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `deshacerUltimo` | PF_App.html:2422 | PF_App.html (cliente) | backend/motor/cambios/pendientes.py (`deshacer`; el botón, frontend/) | §4.12, §6 | con paridad (Sesión 11: en vivo con Node: cadenas, agregar y la entrada de una regeneración; no muta) |
 | `cambiarReubicar` | PF_App.html:2441 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `celdasCambiadas` | PF_App.html:2444 | PF_App.html (cliente) | backend/motor/ (diagnosticos.py, cambios.py o exportar.py) | §4.12, §6 | pendiente |
 | `guardarIgual` | PF_App.html:2456 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
