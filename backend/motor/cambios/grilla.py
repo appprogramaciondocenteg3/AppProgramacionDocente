@@ -73,6 +73,20 @@ def escribir_celda(g: MutableSequence[Any], f: object, c: int, valor: Any) -> No
     fila[c] = valor
 
 
+def escribir_en_copia(g: MutableSequence[Any], copiadas: set[int], f: object, c: int, valor: Any) -> None:
+    """``g[f][c] = valor`` copiando antes la fila (una vez) para no mutar la grilla recibida.
+
+    ``g`` es una copia superficial de la grilla (``list(grilla)``) y ``copiadas`` guarda las
+    filas ya copiadas. La fila se busca como en ``escribir_celda`` (``3.0`` es la fila 3, como
+    en JS): si no, un índice decimal escribiría en la fila original (revisión de la Sesión 11, H1).
+    """
+    k = _indice_fila(g, f)
+    if k is not None and k not in copiadas and g[k] is not None:
+        g[k] = list(g[k])
+        copiadas.add(k)
+    escribir_celda(g, f, c, valor)
+
+
 def copiar_grilla(datos: Grilla) -> list[list[Any]]:
     """``grilla.map(f => f.slice())``: una fila ``None`` lanza ``TypeError``, como JS."""
     copia = []
@@ -269,6 +283,7 @@ def nombres_salas(datos: Grilla) -> dict[int, str]:
     return nombres
 
 
-__all__ = ["DESPLAZAMIENTOS_MOVIBLES", "copiar_grilla", "entero_js", "escribir_celda", "estudiantes_de_celda",
+__all__ = ["DESPLAZAMIENTOS_MOVIBLES", "copiar_grilla", "entero_js", "escribir_celda", "escribir_en_copia",
+           "estudiantes_de_celda",
            "fila_de_bloque", "fila_js", "id_bloque_de_fila", "leer_celda", "nombres_salas", "offsets_a_limpiar",
            "offsets_a_mover", "opciones_sala", "salas_libres", "texto_paralelo", "validar_origen"]

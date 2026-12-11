@@ -14,7 +14,7 @@ import numbers
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.cambios.grilla import escribir_celda, fila_de_bloque, fila_js
+from motor.cambios.grilla import escribir_celda, escribir_en_copia, fila_de_bloque, fila_js
 from motor.cambios.mover import columna_replica, mover_en_grilla
 from motor.cambios.simulacion import config_de_simulacion, replicas_o_uno, repartir_de_nuevo
 from motor.catalogo import columnas_replica, construir_catalogo, ocupacion_completa, texto
@@ -127,12 +127,8 @@ def deshacer(trabajo: Mapping[str, Any]) -> Trabajo:
     g: list[Any] = list(trabajo["grilla"])
     copiadas: set[int] = set()
     for c in reversed(u["celdas"]):
-        f = c["fila"]
-        if isinstance(f, int) and 0 <= f < len(g) and f not in copiadas and g[f] is not None:
-            g[f] = list(g[f])
-            copiadas.add(f)
         for o in range(5):
-            escribir_celda(g, f, c["columna"] + o, indice_js(c["valores"], o))
+            escribir_en_copia(g, copiadas, c["fila"], c["columna"] + o, indice_js(c["valores"], o))
     nuevo["grilla"] = g
     if verdadero(u.get("fotografia")):
         nuevo["fotografia"] = u["fotografia"]
