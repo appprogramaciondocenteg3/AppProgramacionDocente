@@ -14,22 +14,13 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.formato import ESPACIO_JS, cortar_js, largo_js, numero_js, texto_js
+from motor.formato import ESPACIO_JS, base36_js, cortar_js, largo_js, numero_js, texto_js
 from motor.objeto_js import PROTOTIPO, clave_js, en_objeto, leer, recorrer_js, verdadero
 
-_DIGITOS_36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 _PARSE_INT_36 = re.compile(r"(?:" + ESPACIO_JS + r")*([+-]?)([0-9A-Za-z]*)")
 
 
-def _base36(n: int) -> str:
-    """``n.toString(36)`` para un entero ≥ 0."""
-    if n == 0:
-        return "0"
-    cifras = []
-    while n:
-        n, r = divmod(n, 36)
-        cifras.append(_DIGITOS_36[r])
-    return "".join(reversed(cifras))
+_base36 = base36_js  # n.toString(36) para un entero ≥ 0
 
 
 def _filas(fotografia: object) -> list[list[Any]]:
