@@ -14,6 +14,14 @@ Formato:
 
 ---
 
+## 2026-12-11 · equipo · claude/tender-hypatia-y6b97r (revisión de la Sesión 9)
+- Hecho: revisión independiente de la Sesión 9 sobre `main` (`c68146c`) contra `PF_Todo.gs`. Sin hallazgos; no se cambió código. Detalle y avisos para la Sesión 10 en `specs/vigencia-recursos/SPEC.md › Revisión`. INVENTARIO sin cambios.
+- Verificado: `cd backend && .venv/bin/python -m pytest -rs`: 667 en verde (Python 3.13.18, Node 22.23.5). runTestsPF 292/0, `comparar-handoff.js` 112/112, `generar-esperados.js` sin cambios, CI en verde en las 4 combinaciones. Comparador al azar fuera del repositorio: 40 grillas inventadas idénticas a Node (recursos, conflictos a 35 destinos, profesores, disponibilidad, huellas y hashes).
+- Sigue: **Sesión 10 (movimientos, G-09 y G-10)** con visto bueno. Su SPEC debe considerar los 6 avisos de la revisión (clave protegida en modo antiguo, `ordenar_v8`, ids `int`, reconstruir recursos tras un cambio real, medir rendimiento, `pfResumenTrasMovimiento_`).
+- Bloqueado: nada nuevo.
+
+---
+
 ## 2026-12-11 · equipo · claude/peaceful-maxwell-vxoz57 (Sesión 9 · vigencia y recursos)
 - Hecho:
   - **Parte A (paridad)**, desde `main` con el PR #10 fusionado. `motor/recursos.py`: las 12 funciones de PF_Recursos (profesores con «A, B» por R-PRO-02, disponibilidad, `conflictos` como avisos en su orden, lista de profesores). `motor/vigencia.py`: `hash_filas`, `hash_texto`, `huella_paralelos`, `huella_config_foto`, `huella_estado`, `comparar_origen` y `revisar_fotografia` (la decisión pura). Ayudantes: `objeto_js.stringify_js` (`JSON.stringify` sin `json`, prohibido en el motor) e `igual_estricto`; `formato.base36_js` (sale de `fotografia/codificacion`) y `unidades_utf16`.
