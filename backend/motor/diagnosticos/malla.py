@@ -18,6 +18,7 @@ from motor.diagnosticos.comun import SIN_CARRERA, carreras_de, semestre_de
 from motor.formato import fmt, numero_js, orden_utf16_js
 from motor.movimientos.estado import sin_prototipo
 from motor.objeto_js import clave_js, igual_estricto, ordenar_claves, ordenar_v8, verdadero
+from motor.timsort_v8 import ordenar_v8_completo
 
 
 def _menor(x: str, y: str) -> bool:
@@ -90,8 +91,9 @@ def choques_de_malla_todos(catalogo: Mapping[str, Any], config: Mapping[str, Any
 
     El comparador da 1 en los dos sentidos cuando dos pares tienen la misma ``a``; el
     ``sort`` de V8 (y el de Python) solo pregunta «¿es menor?», así que eso actúa como un
-    empate estable. Con un semestre que no es número el comparador deja de ser un orden:
-    con 64 pares o más no se reproduce (``NotImplementedError``).
+    empate estable. Con un semestre que no es número («Electivo») el comparador deja de ser
+    un orden y el resultado es el del algoritmo de V8 14.6, también con 64 pares o más
+    (``timsort_v8``; antes lanzaba ``NotImplementedError``: revisión de la Sesión 12, H1).
 
     Origen: PF_App.html › choquesDeMallaTodos
     """
@@ -109,7 +111,7 @@ def choques_de_malla_todos(catalogo: Mapping[str, Any], config: Mapping[str, Any
     lista = [x for x in ordenar_claves(por_par).values()
              if not marcadas or any(verdadero(marcadas.get(clave_js(c))) for c in x["carreras"])]
     total = all(not math.isnan(numero_js(x["semestre"])) for x in lista)
-    return ordenar_v8(lista, _comparar, total=total)
+    return ordenar_v8(lista, _comparar, total=True) if total else ordenar_v8_completo(lista, _comparar)
 
 
 def texto_choque_malla(x: Mapping[str, Any], fotografia: Sequence[Any], catalogo: Mapping[str, Any],

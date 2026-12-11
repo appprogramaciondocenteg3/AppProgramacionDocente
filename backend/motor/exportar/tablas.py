@@ -132,9 +132,13 @@ def profesores_de_la_clase(e: Mapping[str, Any], seleccion: Mapping[str, Any]) -
 def es_de_sala_marcada(grilla: Sequence[Any], e: Mapping[str, Any], seleccion: Mapping[str, Any]) -> bool:
     """La clase está en una sala marcada (o pide A3 y «A3» está marcada).
 
+    Las claves de ``seleccion["salas"]`` son columnas, como texto (``"3"``, lo que llega en
+    un JSON) o como ``int`` (la convención de los dicts de columnas): en JS ``vista.salas[3]``
+    y ``vista.salas["3"]`` son la misma clave (revisión de la Sesión 12, H3).
+
     Origen: PF_App.html › esDeSalaMarcada
     """
-    salas = seleccion.get("salas") or {}
+    salas = {clave_js(k): v for k, v in (seleccion.get("salas") or {}).items()}
     return verdadero(salas.get(clave_js(e["columna"]))) or (verdadero(salas.get("A3")) and es_a3(grilla, e))
 
 

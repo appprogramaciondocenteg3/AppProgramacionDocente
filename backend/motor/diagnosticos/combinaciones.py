@@ -136,9 +136,11 @@ def combinaciones(catalogo: Mapping[str, Any], asignaturas: Sequence[Any],
     sin_paralelos = [a for a in asignaturas if not _paralelos_de(cp, a)]
     total: int | float = 1
     for x in lista:
+        # JS redondea en cada producto: pasado 2^53 se sigue en flotante (revisión de la
+        # Sesión 12, H2; antes se redondeaba una sola vez al final y podía diferir).
         total *= len(x["ps"])
-    if total > 2**53:
-        total = float(total)
+        if total > 2**53:
+            total = float(total)
 
     r: dict[str, Any] = {"asignaturas": [x["a"] for x in lista], "sinParalelos": sin_paralelos, "total": total}
     if len(lista) < 2:
