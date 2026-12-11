@@ -14,7 +14,7 @@ Formato:
 
 ---
 
-## 2026-12-11 · equipo · claude/intelligent-goldberg-5l2nl1 (revisión de la Sesión 10)
+## 2026-12-11 · Felipe · (revisión de la Sesión 10)
 - Hecho: revisión independiente de la Sesión 10 contra `PF_Todo.gs` (desde `origin/sesion-10-movimientos`, `b59848a`; `main` ya la tenía fusionada en `373a2da`, mismo árbol). Sin errores de paridad. Detalle en `specs/movimientos/SPEC.md › Revisión`:
   - H1: la nota de HANDOFF §5.4 y la lista de diferencias del SPEC eran inexactas (la memoria por `firma` no es una diferencia; faltaban el orden UTF-16 de la firma y `limite || 10`). Corregidas.
   - H2 [OBS]: con un bloque repetido en la lista de un paralelo, el original rompe el invariante incremental == recálculo (el motor lo reproduce). Inalcanzable desde el catálogo; prueba que lo fija.
@@ -29,7 +29,7 @@ Formato:
 
 ---
 
-## 2026-12-11 · equipo · sesion-10-movimientos (Sesión 10 · movimientos)
+## 2026-12-11 · Felipe · (Sesión 10 · movimientos)
 - Hecho:
   - `specs/movimientos/SPEC.md` (plan aprobado en modo plan). Reglas R-MOV-01…05 [OBS], rarezas, diferencias con el pseudocódigo de HANDOFF §5.4 (se agregó una nota en §5.4: manda el código), decisiones de traducción [PROP], los 6 avisos de la revisión de la Sesión 9 resueltos y 3 preguntas.
   - **Parte A (paridad):** subpaquete `backend/motor/movimientos/` (`estado`, `incremental`, `aplicar`, `sugerencias`, `analisis`; de 128 a 244 líneas). 19 funciones con paridad: las 12 del núcleo (las dos formas de `pfAplicarMovimiento_`), las 6 del análisis del paralelo y `pfResumenTrasMovimiento_`, que **entra aquí** [PROP] (aviso 6). Reutiliza sin cambiarlos `asignar_alumno`, `metricas`, `construir_recursos`/`conflictos` y `armar_resumen`.
@@ -50,7 +50,7 @@ Formato:
 
 ---
 
-## 2026-12-11 · equipo · claude/tender-hypatia-y6b97r (revisión de la Sesión 9)
+## 2026-12-11 · Felipe · (revisión de la Sesión 9)
 - Hecho: revisión independiente de la Sesión 9 sobre `main` (`c68146c`) contra `PF_Todo.gs`. Sin hallazgos; no se cambió código. Detalle y avisos para la Sesión 10 en `specs/vigencia-recursos/SPEC.md › Revisión`. INVENTARIO sin cambios.
 - Verificado: `cd backend && .venv/bin/python -m pytest -rs`: 667 en verde (Python 3.13.18, Node 22.23.5). runTestsPF 292/0, `comparar-handoff.js` 112/112, `generar-esperados.js` sin cambios, CI en verde en las 4 combinaciones. Comparador al azar fuera del repositorio: 40 grillas inventadas idénticas a Node (recursos, conflictos a 35 destinos, profesores, disponibilidad, huellas y hashes).
 - Sigue: **Sesión 10 (movimientos, G-09 y G-10)** con visto bueno. Su SPEC debe considerar los 6 avisos de la revisión (clave protegida en modo antiguo, `ordenar_v8`, ids `int`, reconstruir recursos tras un cambio real, medir rendimiento, `pfResumenTrasMovimiento_`).
@@ -58,7 +58,7 @@ Formato:
 
 ---
 
-## 2026-12-11 · equipo · claude/peaceful-maxwell-vxoz57 (Sesión 9 · vigencia y recursos)
+## 2026-12-11 · Felipe ·  (Sesión 9 · vigencia y recursos)
 - Hecho:
   - **Parte A (paridad)**, desde `main` con el PR #10 fusionado. `motor/recursos.py`: las 12 funciones de PF_Recursos (profesores con «A, B» por R-PRO-02, disponibilidad, `conflictos` como avisos en su orden, lista de profesores). `motor/vigencia.py`: `hash_filas`, `hash_texto`, `huella_paralelos`, `huella_config_foto`, `huella_estado`, `comparar_origen` y `revisar_fotografia` (la decisión pura). Ayudantes: `objeto_js.stringify_js` (`JSON.stringify` sin `json`, prohibido en el motor) e `igual_estricto`; `formato.base36_js` (sale de `fotografia/codificacion`) y `unidades_utf16`.
   - Destinos [PROP]: `pfRevisarFotografia_` se parte (decisión al motor, leer la meta a backend/app/); `pfHuellaPrediccion_` → backend/app/ (Sesión 13, sin la caché de 10 minutos); `pfClaveHuellaPrediccion_` y `pfOlvidarMeta_` → «no migrar». Decisiones de traducción: `construir_recursos` no muta el catálogo (el original escribe `it.profesores`) y `horasMallas` lo pasa quien llama (sin `PF_MEMO`). Todo en `specs/vigencia-recursos/SPEC.md`.
@@ -74,7 +74,7 @@ Formato:
 
 ---
 
-## 2026-12-11 · equipo · claude/jolly-mayer-xco094 (pendientes heredados)
+## 2026-12-11 · Felipe ·  (pendientes heredados)
 - Hecho: los 4 pendientes del checkpoint, uno por commit.
   - **R2-H4 en la fotografía** (`744c2e6`): 12 diferencias con Node en 6 funciones de `motor/fotografia/` con valores «array-like» (`fila[1]` de un dict, `crudos`, bloques, `cursosPorAlumno`, PF1 y `paralelosEnHoja` recorridos con `length`; `cursoParalelos[c]` dict con `length` lanza `TypeError`). Todas inalcanzables desde el catálogo: G-04, G-05 y G-08 no cambian. Ayudantes comunes en `objeto_js` (`recorrer_js`, `largo_valor_js`, `indice_js`), que también usa el resumen en lugar de sus copias. Decisión de traducción [PROP]: PF1 con una fotografía «array-like» de `length` no entero lanza `NotImplementedError`. Detalle en `specs/fotografia/SPEC.md › Pendiente R2-H4`.
   - **`httpx2`** (`ddc8d0a`): en el extra `dev` junto a `httpx`; desaparece el aviso de Starlette 1.10 y la prueba de `/salud` no se rompe cuando Starlette quite el respaldo.
@@ -90,7 +90,7 @@ Formato:
 
 ---
 
-## 2026-12-11 · equipo · claude/jolly-mayer-xco094 (checkpoint antes de la Sesión 9)
+## 2026-12-11 · Felipe ·  (checkpoint antes de la Sesión 9)
 - Hecho: revisión del estado del repositorio, sin cambios de código. La rama de trabajo es igual a `main` (`9c98071`, PR #9 de la Sesión 8 fusionado). Solo documentación: esta entrada y la línea «Actualizado» de la HOJA-DE-RUTA.
 - Verificado (Linux, Python 3.13.18, Node 22.23.5; antes solo se había probado en macOS):
   - `cd backend && .venv/bin/python -m pytest -rs`: **552 pruebas pasan**, ninguna omitida. Un aviso de Starlette (`httpx` → `httpx2`), ya anotado en las tareas transversales.
