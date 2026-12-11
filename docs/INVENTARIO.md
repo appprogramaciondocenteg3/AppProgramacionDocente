@@ -25,10 +25,10 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 220 |
-| Con paridad | 56 |
+| Pendiente (motor o API) | 199 |
+| Con paridad | 75 |
 | Pendiente (interfaz) | 169 |
-| No migrar | 86 |
+| No migrar | 88 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 2 |
@@ -91,18 +91,18 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfProfesoresDeClase_` | PF_Todo.gs:879 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-10, el profesor se registra por actividad (reemplaza «A, B»); se porta por paridad y falta saber cómo se lee del XLSX actual |
-| `pfParalelosConTaller_` | PF_Todo.gs:896 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-10, el profesor se registra por actividad (reemplaza «A, B»); se porta por paridad y falta saber cómo se lee del XLSX actual |
-| `pfNombreComparable_` | PF_Todo.gs:907 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfBuscarColumna_` | PF_Todo.gs:913 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfSepararIniciales_` | PF_Todo.gs:920 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfRecursos_` | PF_Todo.gs:934 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfProfesorDelParalelo_` | PF_Todo.gs:1005 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfOtrosEn_` | PF_Todo.gs:1024 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfConflictos_` | PF_Todo.gs:1038 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
-| `pfSiglaDeProfesor_` | PF_Todo.gs:1072 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
-| `pfPuedeEnBloque_` | PF_Todo.gs:1082 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
-| `pfListaProfesores_` | PF_Todo.gs:1090 | PF_Recursos | backend/motor/recursos.py | §4.5 | pendiente |
+| `pfProfesoresDeClase_` | PF_Todo.gs:879 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) · Decisión 2026-12-10: V-10, el profesor se registra por actividad (reemplaza «A, B»); se porta por paridad y falta saber cómo se lee del XLSX actual |
+| `pfParalelosConTaller_` | PF_Todo.gs:896 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) · Decisión 2026-12-10: V-10, el profesor se registra por actividad (reemplaza «A, B»); se porta por paridad y falta saber cómo se lee del XLSX actual |
+| `pfNombreComparable_` | PF_Todo.gs:907 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfBuscarColumna_` | PF_Todo.gs:913 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfSepararIniciales_` | PF_Todo.gs:920 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfRecursos_` | PF_Todo.gs:934 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos); no muta el catálogo y el respaldo PF_MEMO.config.horasMallas lo pasa quien llama [PROP]; recursos del escenario B iguales a Node (G-09/G-10) |
+| `pfProfesorDelParalelo_` | PF_Todo.gs:1005 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfOtrosEn_` | PF_Todo.gs:1024 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfConflictos_` | PF_Todo.gs:1038 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos); barrido completo y escenario B (CCC3003-01 desde el bloque 1 a los 35 destinos) iguales a Node · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
+| `pfSiglaDeProfesor_` | PF_Todo.gs:1072 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfPuedeEnBloque_` | PF_Todo.gs:1082 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) |
+| `pfListaProfesores_` | PF_Todo.gs:1090 | PF_Recursos | backend/motor/recursos.py | §4.5 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 
 ## PF_Todo.gs › PF_Delta
 
@@ -166,16 +166,16 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfLeerConfig_` | PF_Todo.gs:2367 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfGuardarConfig` | PF_Todo.gs:2404 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfHoja_` | PF_Todo.gs:2416 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfHashFilas_` | PF_Todo.gs:2444 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfHuellaParalelos_` | PF_Todo.gs:2462 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfHuellaConfigFoto_` | PF_Todo.gs:2472 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfClaveHuellaPrediccion_` | PF_Todo.gs:2484 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfHashFilas_` | PF_Todo.gs:2444 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfHuellaParalelos_` | PF_Todo.gs:2462 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfHuellaConfigFoto_` | PF_Todo.gs:2472 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfClaveHuellaPrediccion_` | PF_Todo.gs:2484 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 9 [PROP]: clave de CacheService) |
 | `pfLeerPrediccion_` | PF_Todo.gs:2488 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfHuellaPrediccion_` | PF_Todo.gs:2495 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfCompararOrigen_` | PF_Todo.gs:2508 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfHuellaPrediccion_` | PF_Todo.gs:2495 | PF_Io | backend/app/ (Sesión 13; propuesta de la Sesión 9, ver specs/vigencia-recursos) | §4.2, §4.4, §4.10 | pendiente (Sesión 9 [PROP]: la importación calcula vigencia.hash_filas de PREDICCION A:B una vez; sin la caché de 10 minutos) |
+| `pfCompararOrigen_` | PF_Todo.gs:2508 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfLeerMetaFotografia_` | PF_Todo.gs:2520 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfOlvidarMeta_` | PF_Todo.gs:2536 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfRevisarFotografia_` | PF_Todo.gs:2541 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfOlvidarMeta_` | PF_Todo.gs:2536 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 9 [PROP]: vacía PF_MEMO, caché de Sheets) |
+| `pfRevisarFotografia_` | PF_Todo.gs:2541 | PF_Io | backend/motor/vigencia.py (decisión) + backend/app/ (leer la meta, Sesión 13) | §4.2, §4.4, §4.10 | con paridad (Sesión 9 [PROP]: revisar_fotografia recibe la meta leída y la huella de PREDICCION; en Node se sustituyen pfLeerMetaFotografia_ y pfHuellaPrediccion_) |
 | `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | PF_Io | backend/app/ (Sesión 13; propuesta de la Sesión 7, ver specs/fotografia) | §4.2, §4.4, §4.10 | pendiente (Sesión 7 [PROP]: lee PREDICCION y la meta de la fotografía; con V-11 la importación fija R y nadie lo propone, así que no se porta por paridad; su cálculo, filas / R con fmt, ya está portado. Pregunta 2 del SPEC fotografia) · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
 | `pfPreguntarRegeneracionUi_` | PF_Todo.gs:2588 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfFijarMejoraLocal_` | PF_Todo.gs:2603 | PF_Io | backend/app/ (Sesión 13; propuesta de la Sesión 7, ver specs/fotografia) | §4.2, §4.4, §4.10 | pendiente (Sesión 7 [PROP]: guarda usarBusquedaLocal en la configuración; en la web es la configuración del escenario en memoria, sin lógica que portar) |
@@ -225,8 +225,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfGuardarFotoCache_` | PF_Todo.gs:3565 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfLeerFotoCache_` | PF_Todo.gs:3580 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfLeerFotografia_` | PF_Todo.gs:3595 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfHash_` | PF_Todo.gs:3617 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfHuellaEstado_` | PF_Todo.gs:3628 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfHash_` | PF_Todo.gs:3617 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
+| `pfHuellaEstado_` | PF_Todo.gs:3628 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfMarcaFotografia_` | PF_Todo.gs:3633 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfCache_` | PF_Todo.gs:3639 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfCacheGet_` | PF_Todo.gs:3643 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
