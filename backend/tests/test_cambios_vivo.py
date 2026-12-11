@@ -345,8 +345,7 @@ def test_pf_mover_y_pf_nuevo_en_vivo(legacy_js, semilla):
         f"offsets: {a_js(formulas)}.map(function (a) {{ return {a_js(formulas)}.map(function (b) {{ "
         "return [m.pfOffsetsAMover_(a, b), m.pfOffsetsALimpiar_(a, b)]; }); }), "
         f"origen: {a_js(origenes)}.map(function (p) {{ var x = {{}}; for (var k in p) if (p[k] !== undefined) "
-        "x[k] = p[k]; return [m.pfValidarOrigen_(H, x), (function () { try { return m.pfOpcionesSala ? "
-        "null : null; } catch (e) { return null; } })()]; }), "
+        "x[k] = p[k]; return [m.pfValidarOrigen_(H, x)]; }), "
         "est: H.map(function (f) { return [3, 8, 13, 18].map(function (c) { return m.pfEstudiantesDeCelda_(f, c); }); }), "
         f"siguiente: {a_js(claves)}.map(function (c) {{ return [m.pfSiguienteNumero_(c, [], cat), "
         "m.pfSiguienteNumero_(c, [3, '12', 'x', null, 1e3], cat)]; }), "
@@ -362,7 +361,7 @@ def test_pf_mover_y_pf_nuevo_en_vivo(legacy_js, semilla):
                     for c in claves]) == json_js(js["siguiente"])
     assert json_js([paralelos_sin_horario(valores_d, c, cat) for c in claves]) == json_js(js["sinHorario"])
     assert json_js([propuesta_nuevo(h, cat, x) for x in cat["paralelos"]]) == json_js(js["propuesta"])
-    # pfOpcionesSala lee la hoja; su parte pura (validar, bloque de destino, Est. y salas libres):
+    # pfOpcionesSala lee la hoja: contra Node con la hoja simulada en test_cambios_revision.py. Aquí, coherencia:
     for o in origenes:
         r = opciones_sala(h, cfg, o)
         v = validar_origen(h, o)

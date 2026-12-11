@@ -13,7 +13,7 @@ from typing import Any
 
 from motor.catalogo import columnas_de_sala, columnas_replica, construir_catalogo, es_marca_a3, ids_bloques
 from motor.catalogo import normalizar_paralelo, texto
-from motor.cambios.grilla import (DESPLAZAMIENTOS_MOVIBLES, _numero_de, entero_js, escribir_celda, fila_de_bloque,
+from motor.cambios.grilla import (DESPLAZAMIENTOS_MOVIBLES, _numero_de, entero_js, escribir_en_copia, fila_de_bloque,
                                   leer_celda, validar_origen)
 from motor.catalogo.grilla import Grilla
 from motor.config import config_por_defecto
@@ -56,10 +56,7 @@ def mover_en_grilla(grilla: Grilla, entrada: Mapping[str, Any], fila_destino: in
     copiadas: set[int] = set()
 
     def escribir(f: int, c: int, valor: Any) -> None:
-        if isinstance(f, int) and 0 <= f < len(g) and f not in copiadas and g[f] is not None:
-            g[f] = list(g[f])
-            copiadas.add(f)
-        escribir_celda(g, f, c, valor)
+        escribir_en_copia(g, copiadas, f, c, valor)
 
     formatos: list[list[int]] = []
 

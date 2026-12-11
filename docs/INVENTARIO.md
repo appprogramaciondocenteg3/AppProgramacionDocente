@@ -271,7 +271,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfSalasLibres_` | PF_Todo.gs:4387 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: G-12 parcial `salasLibres`, runTestsPF y en vivo con Node; `combinaciones` de G-12 sigue en la Sesión 12) |
 | `pfValidarOrigen_` | PF_Todo.gs:4415 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
 | `pfEstudiantesDeCelda_` | PF_Todo.gs:4426 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: runTestsPF y en vivo con Node sobre grillas inventadas, specs/cambios) |
-| `pfOpcionesSala` | PF_Todo.gs:4432 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: la parte pura `opciones_sala`, en vivo con Node; leer la hoja queda en la API, Sesión 13) |
+| `pfOpcionesSala` | PF_Todo.gs:4432 | PF_Mover | backend/motor/cambios/grilla.py | §4.6–4.7 | con paridad (Sesión 11: la parte pura `opciones_sala`, en vivo con Node; leer la hoja queda en la API, Sesión 13. Revisión: la prueba en vivo no llamaba a `pfOpcionesSala`; ahora se compara con la hoja simulada en `test_cambios_revision.py`) |
 | `pfIntercambiarCeldas_` | PF_Todo.gs:4454 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
 | `pfAplicarReubicaciones_` | PF_Todo.gs:4486 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
 | `pfEscribirColumnaFotografia_` | PF_Todo.gs:4506 | PF_Mover | — | §4.6–4.7 | no migrar (plataforma Sheets) |
