@@ -30,8 +30,8 @@ Formato:
   - Ninguna prueba en vivo depende de la versión de V8: con el `sort` de V8 12.4 simulado (`v8_12_plugin.py`) pasan todas las en vivo contra Node 22; fallan solo 5 de valor escrito y 4 de `NotImplementedError`.
   - 16 mutaciones nuevas; fallan las 16 y se revirtieron.
   - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `git diff --stat 4bdfab7..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
-  - No comprobado: los valores escritos de V8 14.6 (no hay Node 26 en la máquina) y Python 3.13 (no instalado; razonado desde CPython en el SPEC).
-- Sigue: PR de `sesion-8-resumen` hacia `main` cuando el equipo lo pida; comprobar los valores escritos en Node 26 y la suite en Python 3.13 en una máquina que los tenga; revisar si `fotografia._elementos` (Sesión 7) debe aceptar dicts con `length` como R2-H4; las 2 preguntas del SPEC resumen; la Sesión 9.
+  - Con Node 26.15.0 (V8 14.6) y Python 3.13.18, descargados en una carpeta temporal y verificados con su SHA-256 (sin instalar nada en el sistema): los 2 valores escritos de V8 14.6 coinciden con Node 26; el comparador da 0 diferencias en los 120 000 casos contra Node 26 (también con Python 3.13); pytest 552 en verde con 3.12 + Node 26, 3.13 + Node 22 y 3.13 + Node 26; `run-tests-pf.js` con Node 26: 292/0.
+- Sigue: PR de `sesion-8-resumen` hacia `main` cuando el equipo lo pida; revisar si `fotografia._elementos` (Sesión 7) debe aceptar dicts con `length` como R2-H4; las 2 preguntas del SPEC resumen; la Sesión 9.
 - Bloqueado: nada nuevo.
 
 ## 2026-12-10 · Samuel Astudillo · sesion-8-resumen (revisión)
