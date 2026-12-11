@@ -40,6 +40,7 @@ def conflictos_detallados(recursos: Mapping[str, Any] | None, paralelo: str, blo
     (blando: V-07 abierta). Los ``texto`` son, en el mismo orden, los de
     ``recursos.conflictos`` seguidos del de la clave protegida, como ``pfSugerencias_``.
     ``protegidos``: ``{id: True}`` (``ids_bloques``); sin recursos, solo la clave protegida.
+    ``bloque_hasta`` debe ser un número (``TypeError`` si no).
     """
     id_numerico(bloque_hasta, "bloque_hasta")
     salida: list[dict[str, Any]] = []

@@ -176,6 +176,7 @@ def resumen_tras_movimiento(ctx: Mapping[str, Any], paralelo: str, desde: object
 
     ``ctx`` es un contexto con además ``estado``, ``replicas`` y ``busquedaLocal``. No
     toca el contexto. ``reubicados`` está dividido por ``replicas || 1``, como el resumen.
+    Los ids de bloque deben ser números (``TypeError`` si no, como ``aplicar_movimiento``).
 
     Origen: PF_Todo.gs › pfResumenTrasMovimiento_
     """

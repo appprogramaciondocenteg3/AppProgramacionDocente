@@ -14,6 +14,21 @@ Formato:
 
 ---
 
+## 2026-12-11 · equipo · claude/intelligent-goldberg-5l2nl1 (revisión de la Sesión 10)
+- Hecho: revisión independiente de la Sesión 10 contra `PF_Todo.gs` (desde `origin/sesion-10-movimientos`, `b59848a`; `main` ya la tenía fusionada en `373a2da`, mismo árbol). Sin errores de paridad. Detalle en `specs/movimientos/SPEC.md › Revisión`:
+  - H1: la nota de HANDOFF §5.4 y la lista de diferencias del SPEC eran inexactas (la memoria por `firma` no es una diferencia; faltaban el orden UTF-16 de la firma y `limite || 10`). Corregidas.
+  - H2 [OBS]: con un bloque repetido en la lista de un paralelo, el original rompe el invariante incremental == recálculo (el motor lo reproduce). Inalcanzable desde el catálogo; prueba que lo fija.
+  - H3: 4 mutaciones nuevas vivas (mejor destino con todos los destinos en conflicto, cortes por defecto de 8 filas, orden UTF-16 de `cambios_desde_foto`): 3 pruebas nuevas contra Node en `tests/test_movimientos_revision.py`.
+  - H4: 3 docstrings públicos no decían que un id en texto lanza `TypeError`. Agregado.
+  - Comparador diferencial propio en `tools/paridad/diferencial-movimientos/` (con README): 160 escenarios inventados, 54 005 llamadas (383 192 sugerencias), 0 diferencias reales y 2 H8 (destino `NaN` reubicando); invariante en 3 273 pasos de cadenas, en Python y en Node.
+  - Decisiones [PROP]: ids numéricos coherentes con las Sesiones 7-9 (solo la API podría entregar texto: convierte con `int`, como `Number(p.destino)`); `pfResumenTrasMovimiento_` bien en esta sesión; la parte B solo implementa lo confirmado.
+  - 24 mutaciones de la revisión: 21 detectadas y 3 equivalentes. Rendimiento comprobado (2 000 alumnos: 0,148 s / 1,255 s en Python). INVENTARIO y HOJA-DE-RUTA sin cambios (ningún estado cambia).
+- Verificado: `cd backend && .venv/bin/python -m pytest -rs`: 736 en verde, ninguna omitida (Python 3.13.18, Node 22.23.5, Linux). runTestsPF 292/0, `comparar-handoff.js` 112/112, `generar-esperados.js` sin cambios, `legacy/` y `tools/paridad/esperados/` sin cambios.
+- Sigue: **Sesión 11 (cambios, G-11) con visto bueno.** Avisos: (1) tras aplicar de verdad, volver a armar los recursos (`construir_recursos`); (2) si el paralelo nuevo o un cambio pueden dejar bloques repetidos en un paralelo, deduplicarlos al aplicar (H2); (3) para bloquear «ya hace clases ahí» en la validación (V-07 confirmado), mejor que `recursos` devuelva los conflictos con su código que mantener la copia de `detalle.py`; (4) la API convierte los ids de bloque con `int` y valida 0…34 antes de llamar al motor; (5) G-11 se arma con la verificación completa (R-MOV-06), no con la estimación incremental.
+- Bloqueado: lo nuevo de V-07, V-10 y V-19 sigue esperando a Ignacio.
+
+---
+
 ## 2026-12-11 · equipo · sesion-10-movimientos (Sesión 10 · movimientos)
 - Hecho:
   - `specs/movimientos/SPEC.md` (plan aprobado en modo plan). Reglas R-MOV-01…05 [OBS], rarezas, diferencias con el pseudocódigo de HANDOFF §5.4 (se agregó una nota en §5.4: manda el código), decisiones de traducción [PROP], los 6 avisos de la revisión de la Sesión 9 resueltos y 3 preguntas.

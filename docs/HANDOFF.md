@@ -612,7 +612,7 @@ def sugerencias(estado, ctx, P, desde, limite, reubicar):
 
 `metricas_tras_mover` resta 1 en el bloque de origen y suma 1 en el destino sobre los conteos del alumno. Solo recalcula `ventana_dia` de los días tocados. Choques: −1 si el origen tenía > 1 clase; +1 si el destino tenía ≥ 1.
 
-El pseudocódigo de arriba no se ejecutó y difiere del código en detalles (`antes` sale de la preparación; los bloques nuevos no pasan por `set`; la memoria por `firma` reutiliza la elección aunque la ocupación cambie). Manda el código: ver `specs/movimientos/SPEC.md` (Sesión 10), que lo porta con paridad.
+El pseudocódigo de arriba no se ejecutó y difiere del código en detalles: `antes` sale de la preparación; los bloques nuevos no pasan por `set` (se quitan todas las copias del origen y se conservan otros repetidos); la `firma` se ordena con `sort()` de JS (unidades UTF-16, no puntos de código), y el corte es `slice(0, limite || 10)` (0 o vacío → 10; negativo cuenta desde el final). Como dice el pseudocódigo, la memoria por `firma` reutiliza la elección aunque la ocupación haya cambiado. Manda el código: ver `specs/movimientos/SPEC.md` (Sesión 10 y su revisión), que lo porta con paridad.
 
 ### 5.5 Mapa de funciones
 

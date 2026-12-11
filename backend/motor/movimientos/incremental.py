@@ -91,7 +91,8 @@ def metricas_tras_mover(al: Mapping[str, Any], prep: Mapping[str, Any], hasta: o
     está entre los actuales) y está en 0…34; un destino fuera de rango no agrega nada.
     Choques: −1 si el origen tenía más de una clase, +1 si el destino ya tenía alguna.
     Ventanas: se recalculan solo los días tocados (una vez si es el mismo día).
-    Modifica ``al["conteos"]`` y lo deja como estaba.
+    Modifica ``al["conteos"]`` y lo deja como estaba. ``hasta`` debe ser un número: un texto,
+    un bool o ``None`` lanzan ``TypeError`` (``id_numerico``).
 
     Origen: PF_Todo.gs › pfMetricasTrasMover_
     """
