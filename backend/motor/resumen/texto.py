@@ -20,6 +20,11 @@ def _unir(valores: list[Any], separador: str) -> str:
     return separador.join("" if v is None else texto_js(v) for v in valores)
 
 
+def _campo(d: Mapping[str, Any], clave: str) -> str:
+    """``String(d.clave)`` concatenado: una clave ausente (undefined) se escribe «undefined» (H3)."""
+    return texto_js(d[clave]) if clave in d else "undefined"
+
+
 def filas_resumen(res: Mapping[str, Any]) -> list[list[str]]:
     """Filas ``[rótulo, valor]`` de la tabla del resumen.
 
@@ -58,16 +63,16 @@ def texto_resumen(res: Mapping[str, Any]) -> str:
     """
     t = "\n".join(f[0] + ": " + f[1] for f in filas_resumen(res))
     t += ("\n(cifras por semestre; desbalance = desviación promedio entre los paralelos de una asignatura, "
-          + texto_js(res.get("asignaturasConVarios")) + " asignaturas con 2 o más)")
+          + _campo(res, "asignaturasConVarios") + " asignaturas con 2 o más)")
     choques = res.get("choquesTop")
     if verdadero(choques) and len(choques):
         t += "\n\nChoques más conflictivos:\n" + "\n".join(
-            "  " + texto_js(p["a"]) + " con " + texto_js(p["b"]) + " (" + bloques_texto(p) + "): "
+            "  " + _campo(p, "a") + " con " + _campo(p, "b") + " (" + bloques_texto(p) + "): "
             + fmt(p.get("alumnos")) + " alumnos" + (" · ambos de servicio" if verdadero(p.get("servicio")) else "")
             for p in choques)
     if len(res["peores"]):
         t += "\n\nMás desbalanceadas:\n" + "\n".join(
-            "  " + texto_js(p["curso"]) + ": " + distribucion_texto(p) + " (desv. " + fmt(p.get("desviacion")) + ")"
+            "  " + _campo(p, "curso") + ": " + distribucion_texto(p) + " (desv. " + fmt(p.get("desviacion")) + ")"
             for p in res["peores"])
     return t
 

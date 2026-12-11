@@ -20,7 +20,7 @@ from motor.constantes import etiqueta_bloque
 from motor.fotografia import construir_fotografia, cursos_por_alumno
 from motor.metricas import estado_desde_fotografia
 from motor.objeto_js import cortar_lista_js, ordenar_numeros, ordenar_v8
-from motor.resumen import armar_resumen, choques_principales
+from motor.resumen import armar_resumen, bloques_texto, choques_principales
 
 NAN = math.nan
 ESCENARIO_B = FIXTURES / "escenario-b"
@@ -75,7 +75,7 @@ def test_runtests_resumen_cifras():
 def test_runtests_choques_principales():
     bp = {"A-01": [3], "B-01": [3], "C-01": [3, 9], "D-01": [9], "E-01": [20]}
     foto = [["A-01", "B-01"], ["A-01", "B-01", "C-01"], ["C-01", "D-01"], ["C-01", "D-01"], ["C-01", "D-01"], ["E-01"]]
-    assert [[p["a"], p["b"], p["bloques"][0]["bloque"], p["alumnos"]] for p in choques_principales(foto, bp, 10)] == [
+    assert [[p["a"], p["b"], bloques_texto(p), p["alumnos"]] for p in choques_principales(foto, bp, 10)] == [
         ["C-01", "D-01", etiqueta_bloque(9), 3], ["A-01", "B-01", etiqueta_bloque(3), 2],
         ["A-01", "C-01", etiqueta_bloque(3), 1], ["B-01", "C-01", etiqueta_bloque(3), 1]]
     grupo = choques_principales([["P-01", "Q-XX"], ["P-01", "Q-XX"], ["Q-XX", "R-XX"]],

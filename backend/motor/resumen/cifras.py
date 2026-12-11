@@ -91,11 +91,13 @@ def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], est
                               "alumnos": _dividir(_numero(v if verdadero(v) else 0), rn)})
         peores.append({"curso": a, "desviacion": _dividir(d["sigma"], rn),
                        "promedio": _dividir(d["media"], rn), "paralelos": paralelos})
-    # Orden total salvo con una σ NaN junto a otras numéricas o una asignatura repetida
-    # (inalcanzables desde el catálogo): ahí manda el algoritmo de V8 (SPEC, H8).
+    # Orden total salvo con una σ NaN junto a otras numéricas, una asignatura repetida o
+    # un curso que no es texto (``1 < "a"`` es falso en los dos sentidos; revisión H1).
+    # Son inalcanzables desde el catálogo: ahí manda el algoritmo de V8 (SPEC, H8).
     nan = sum(1 for p in peores if math.isnan(p["desviacion"]))
-    cursos = [clave_js(p["curso"]) for p in peores]
-    total = nan in (0, len(peores)) and len(set(cursos)) == len(cursos)
+    cursos = [p["curso"] for p in peores]
+    total = (nan in (0, len(peores)) and all(isinstance(c, str) for c in cursos)
+             and len(set(cursos)) == len(cursos))
     peores = ordenar_v8(peores, _comparar_peores, total=total)
 
     choques_top = []
@@ -107,7 +109,7 @@ def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], est
                             for x in p["bloques"]],
             })
 
-    hay_carga = verdadero(con_carga)
+    hay_carga = verdadero(estado["conCarga"])  # el valor crudo: el texto "0" es verdadero (H5)
     return {
         "busquedaLocal": verdadero(busqueda_local),
         "replicas": r,
