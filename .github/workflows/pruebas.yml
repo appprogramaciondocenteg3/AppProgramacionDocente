@@ -1,0 +1,58 @@
+# Pruebas del motor y paridad con el código antiguo, en Linux.
+# Matriz: Python 3.12/3.13 × Node 22/26. Node 26 (V8 14.6) es el que fija los órdenes que
+# dependen de la versión de V8 (H8 de catalogo-grilla); Node 22 es el que se usó en las
+# Sesiones 3 a 8. Solo datos inventados (fixtures/): no necesita secretos.
+name: Pruebas
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  motor:
+    name: Python ${{ matrix.python }} · Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+        node: ["22", "26"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Instalar el backend
+        working-directory: backend
+        run: python -m pip install -e ".[dev]"
+
+      - name: pytest (motor, paridad y comparaciones en vivo con Node)
+        working-directory: backend
+        run: python -m pytest -rs
+
+      - name: runTestsPF del código antiguo
+        run: node tools/paridad/run-tests-pf.js
+
+      - name: Cifras de HANDOFF §11
+        run: node tools/paridad/comparar-handoff.js
+
+      - name: Los resultados esperados se regeneran sin cambios
+        run: |
+          node tools/paridad/generar-esperados.js
+          git diff --exit-code -- tools/paridad/esperados

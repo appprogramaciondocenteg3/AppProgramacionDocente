@@ -230,3 +230,65 @@ def cortar_lista_js(lista: Sequence[Any], fin: object) -> list[Any]:
     k = int(f)  # trunca hacia 0, como ToIntegerOrInfinity
     k = max(n + k, 0) if k < 0 else min(k, n)
     return list(lista[:k])
+
+
+# ``for (k = 0; k < x.length; k++) x[k]`` y ``x[i]`` con lo que llegue de fuera
+# (segunda revisión de la Sesión 8, R2-H4; pendiente cerrado el 2026-12-11).
+
+_MAX_LARGO = 2**32
+
+
+def largo_valor_js(x: object) -> float:
+    """``x.length`` como número: una lista o un texto (UTF-16), su largo; un dict, su
+    clave ``"length"`` pasada por ``Number()``; otro valor, ``NaN`` (undefined).
+    ``null.length`` lanza ``TypeError``, como JS."""
+    if x is None:
+        raise TypeError("Cannot read properties of null (reading 'length')")
+    if isinstance(x, (list, tuple)):
+        return len(x)
+    if isinstance(x, str):
+        return largo_js(x)
+    if isinstance(x, Mapping):
+        claves = {clave_js(k): v for k, v in x.items()}
+        return numero_js(claves["length"]) if "length" in claves else math.nan
+    return math.nan
+
+
+def recorrer_js(x: object) -> list[Any]:
+    """Los elementos que da ``for (k = 0; k < x.length; k++) x[k]``.
+
+    Una lista, sus elementos; un texto, sus unidades UTF-16; un dict «array-like», sus
+    claves ``"0"``, ``"1"``… mientras ``k < length`` (``"3"`` da 3; 2,5 da 3; ``NaN``
+    ninguno); un número, un bool o un dict sin ``length``, nada. ``null`` lanza
+    ``TypeError``. Un índice que falta sería ``undefined``, que el motor no representa:
+    lanza ``NotImplementedError`` (inalcanzable desde el catálogo).
+    """
+    if isinstance(x, (list, tuple)):
+        return list(x)
+    if isinstance(x, str):
+        return [cortar_js(x, i, i + 1) for i in range(largo_js(x))]
+    n = largo_valor_js(x)
+    if not isinstance(x, Mapping) or not n > 0:
+        return []
+    if n > _MAX_LARGO:
+        raise NotImplementedError(f"array-like con length {n!r}")
+    claves = {clave_js(k): v for k, v in x.items()}
+    cuenta = math.ceil(n)
+    if any(str(k) not in claves for k in range(cuenta)):
+        raise NotImplementedError("array-like con huecos (undefined)")
+    return [claves[str(k)] for k in range(cuenta)]
+
+
+def indice_js(x: object, i: int) -> Any:
+    """``x[i]`` de JS con un índice entero ``i`` ≥ 0: un dict, su clave ``"i"`` (tenga o
+    no ``length``); una lista, su elemento; un texto, su unidad UTF-16; fuera de rango u
+    otro valor, ``None`` (undefined). ``null[i]`` lanza ``TypeError``."""
+    if x is None:
+        raise TypeError(f"Cannot read properties of null (reading '{i}')")
+    if isinstance(x, Mapping):
+        return leer({clave_js(k): v for k, v in x.items()}, str(i))
+    if isinstance(x, (list, tuple)):
+        return x[i] if i < len(x) else None
+    if isinstance(x, str):
+        return cortar_js(x, i, i + 1) if i < largo_js(x) else None
+    return None

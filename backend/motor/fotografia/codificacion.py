@@ -11,11 +11,11 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.formato import ESPACIO_JS, cortar_js, largo_js, numero_js, texto_js
-from motor.objeto_js import PROTOTIPO, clave_js, en_objeto, verdadero
+from motor.objeto_js import PROTOTIPO, clave_js, en_objeto, leer, recorrer_js, verdadero
 
 _DIGITOS_36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 _PARSE_INT_36 = re.compile(r"(?:" + ESPACIO_JS + r")*([+-]?)([0-9A-Za-z]*)")
@@ -32,15 +32,19 @@ def _base36(n: int) -> str:
     return "".join(reversed(cifras))
 
 
-def _fila(f: object) -> list[Any]:
-    """``fotografia[i]`` recorrido con ``length``: ``None`` lanza ``TypeError``, como en JS."""
-    if f is None:
-        raise TypeError("Cannot read properties of null (reading 'length')")
-    if isinstance(f, (list, tuple)):
-        return list(f)
-    if isinstance(f, str):
-        return [cortar_js(f, i, i + 1) for i in range(largo_js(f))]
-    return []  # número, bool, dict: sin length
+def _filas(fotografia: object) -> list[list[Any]]:
+    """La fotografía y cada fila recorridas con ``length`` (``recorrer_js``).
+
+    Un dict «array-like» cuenta (pendiente R2-H4, cerrado el 2026-12-11). Con uno cuyo
+    ``length`` no es un entero, ``new Array(fotografia.length)`` da otra cosa en JS (un
+    texto) o lanza ``RangeError`` (un decimal): el motor lanza ``NotImplementedError``.
+    Una fila ``None`` lanza ``TypeError``, como en JS.
+    """
+    if isinstance(fotografia, Mapping):
+        n = leer({clave_js(k): v for k, v in fotografia.items()}, "length")
+        if n is not None and (isinstance(n, bool) or not isinstance(n, int)):
+            raise NotImplementedError(f"fotografía array-like con length {n!r}")
+    return [recorrer_js(f) for f in recorrer_js(fotografia)]
 
 
 def _unir(lista: Sequence[Any]) -> str:
@@ -59,7 +63,7 @@ def codificar_fotografia(fotografia: Sequence[object]) -> str:
 
     Origen: PF_Todo.gs › pfCodificarFotografia_
     """
-    filas_alumnos = [_fila(f) for f in fotografia]
+    filas_alumnos = _filas(fotografia)
     ids: dict[str, int] = {}
     lista: list[Any] = []
     for f in filas_alumnos:

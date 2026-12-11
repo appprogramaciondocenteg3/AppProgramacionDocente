@@ -24,9 +24,10 @@ from motor.azar import barajar, mulberry32
 from motor.catalogo import ceros, claves_texto, normalizar_curso, sumar_bloques, sumar_ocupacion, texto
 from motor.config import config_por_defecto
 from motor.constantes import TOTAL_BLOQUES
-from motor.formato import cortar_js, largo_js, numero_js
+from motor.formato import largo_js, numero_js
 from motor.metricas import ventana_de_conteos
-from motor.objeto_js import PROTOTIPO, clave_js, en_objeto, leer, ordenar_claves, verdadero
+from motor.objeto_js import (PROTOTIPO, clave_js, en_objeto, indice_js, leer, ordenar_claves, recorrer_js,
+                              verdadero)
 
 Fotografia = list[list[Any]]
 
@@ -38,18 +39,6 @@ _LARGO_PROTOTIPO: Mapping[str, int | None] = {
     "__lookupGetter__": 1, "__lookupSetter__": 1, "isPrototypeOf": 1, "propertyIsEnumerable": 1,
     "toString": 0, "valueOf": 0, "__proto__": None, "toLocaleString": 0,
 }
-
-
-def _elementos(x: object) -> list[Any]:
-    """``for (k = 0; k < x.length; k++) x[k]``: una lista, o las letras (UTF-16) de un texto.
-
-    Otro valor (número, dict, bool) no tiene ``length`` en JS: no da nada.
-    """
-    if isinstance(x, (list, tuple)):
-        return list(x)
-    if isinstance(x, str):
-        return [cortar_js(x, i, i + 1) for i in range(largo_js(x))]
-    return []
 
 
 def _es_propia_o_falta(d: Mapping[str, Any], k: str, que: str) -> None:
@@ -75,7 +64,9 @@ def _tiene_paralelos(curso_paralelos: Mapping[str, Any], k: str) -> bool:
         return False
     if isinstance(v, (list, tuple, str)):
         return largo_js(v) > 0 if isinstance(v, str) else len(v) > 0
-    return False  # un número o un objeto sin length
+    if isinstance(v, Mapping):  # su "length" crudo; si es verdadero, .slice() lanza después
+        return verdadero(leer({clave_js(c): x for c, x in v.items()}, "length"))
+    return False  # un número o un bool: sin length
 
 
 def _carga(ocupacion: Mapping[str, Any], p: object) -> float:
@@ -92,15 +83,16 @@ def _carga(ocupacion: Mapping[str, Any], p: object) -> float:
 
 
 def _bloques(bloques_por_paralelo: Mapping[str, Any], p: object) -> list[Any]:
-    """``bloquesPorParalelo[p] || []``, recorrido con ``length``.
+    """``bloquesPorParalelo[p] || []``, recorrido con ``length`` (``recorrer_js``).
 
-    Un valor sin ``length`` (número, bool, dict) no da bloques, y un texto da sus letras,
-    como en JS (revisión de la Sesión 7, H4: antes ``list(5)`` lanzaba).
+    Un valor sin ``length`` (número, bool, dict sin ``length``) no da bloques, un texto da
+    sus letras y un dict «array-like» sus índices, como en JS (revisión de la Sesión 7,
+    H4; dicts con ``length``: pendiente R2-H4, cerrado el 2026-12-11).
     """
     k = clave_js(p)
     _es_propia_o_falta(bloques_por_paralelo, k, "bloques del paralelo")
     v = bloques_por_paralelo.get(k)
-    return _elementos(v) if verdadero(v) else []
+    return recorrer_js(v) if verdadero(v) else []
 
 
 def _ranura(b: object) -> int | None:
@@ -158,9 +150,10 @@ def cursos_por_alumno(datos_matricula: Sequence[Any], catalogo: Mapping[str, Any
     asignaturas = catalogo["setAsignaturas"]
     corregir = verdadero(cfg.get("corregirSiglasConGuion"))
     salida: list[list[str]] = []
-    for fila in list(datos_matricula)[1:]:
-        celdas = _elementos(fila if verdadero(fila) else [])
-        materias = texto(celdas[1] if len(celdas) > 1 else None).split(",")
+    # datosMatricula se recorre con length y fila[1] es un acceso directo: un dict sin
+    # length también tiene clave "1" (pendiente R2-H4, cerrado el 2026-12-11).
+    for fila in recorrer_js(datos_matricula)[1:]:
+        materias = texto(indice_js(fila if verdadero(fila) else [], 1)).split(",")
         vistos: dict[str, bool] = {}
         cursos: list[str] = []
         for materia in materias:
@@ -295,7 +288,7 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
     convertidas = not all(isinstance(k, str) for k in ocupacion)
     claves_texto(ocupacion)
     antes = len(ocupacion)
-    cursos = [c for c in _elementos(crudos) if _tiene_paralelos(curso_paralelos, clave_js(c))]
+    cursos = [c for c in recorrer_js(crudos) if _tiene_paralelos(curso_paralelos, clave_js(c))]
     if not cursos:
         return []
     for c in cursos:  # en JS lanza al llegar a ese curso; la rama inicial los recorre todos
@@ -345,7 +338,7 @@ def construir_fotografia(cursos_alumnos: Sequence[object], catalogo: Mapping[str
             ocupacion[k] = 0
     rnd = mulberry32(cfg.get("semilla"))
     fotografia: Fotografia = []
-    for crudos in cursos_alumnos:
+    for crudos in recorrer_js(cursos_alumnos):
         fotografia.append(asignar_alumno(crudos if verdadero(crudos) else [], catalogo["cursoParalelos"],
                                          catalogo["bloquesPorParalelo"], ocupacion, cfg, rnd))
     return {"fotografia": fotografia, "ocupacion": ordenar_claves(ocupacion)}
