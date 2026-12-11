@@ -4,7 +4,7 @@ Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho 
 
 **Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
 
-Actualizado: 2026-12-11, al cerrar la Sesión 12 (884 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 172 de 300 funciones con paridad (en la Sesión 12, 57: diagnósticos, exportar y 22 ayudantes del navegador que pasan de interfaz al motor). La 12 se adelantó a la 11b porque no depende de ella. Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta.
+Actualizado: 2026-12-11, al cerrar la revisión de la Sesión 12 (905 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 172 de 300 funciones con paridad (en la Sesión 12, 57: diagnósticos, exportar y 22 ayudantes del navegador que pasan de interfaz al motor). La 12 se adelantó a la 11b porque no depende de ella. Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta.
 
 ## Sesiones
 
@@ -52,16 +52,15 @@ Tareas transversales:
 | SPEC fotografia 1 | (con el equipo, V-11) ¿De qué dato de la predicción importada sale R (parámetro de réplicas, columna o celda)? | 13, 14 |
 | SPEC fotografia 3 | Un bloque raro (`NaN`) cuenta como Vi 9-10 (bloque 32) en el reparto: ¿la importación salta esa fila con aviso, como las fechas (V-03)? | 13 |
 | SPEC cambios 3 | (A8) Con un laboratorio en dos salas del mismo bloque, mover una de las dos clases: «solo a los afectados» quita el bloque entero del paralelo y «repartir de nuevo» lo conserva (la otra sala sigue). ¿Cuál es el correcto? Se reproducen las dos | 11b, 13 |
-| SPEC diagnosticos 1 | (V-21) ¿Solo «RESERVADO …» bloquea la sala, o también «RESERVA …» y «PEDIDA»? El modo `"v21"` toma lo que empieza por «RESERV» (como el grupo antiguo) y deja «PEDIDA» como excluida | 13 |
-| SPEC diagnosticos 2 | (V-21) ¿El bloqueo aparece en la ocupación de salas exportada y se puede borrar en lote como las excluidas? Hoy, en el modo `"v21"`, ni una cosa ni la otra | 13 |
-| SPEC diagnosticos 3 | (HANDOFF §4.6) Un choque de profesor que ya viene en los datos importados, ¿se informa en R-DIA-03? El modo `"v07"` no lo decide | 13 |
+| SPEC diagnosticos 1 | (V-21) «PEDIDA» ya sigue como excluida (HANDOFF §4.9). ¿«RESERVA …» (sin «-DO») y «reservado …» en minúsculas también bloquean la sala? El modo `"v21"` [PROP] toma todo lo que empieza por «RESERV», sin distinguir mayúsculas | 13 |
+| SPEC diagnosticos 2 | (V-21) ¿El bloqueo aparece en la ocupación de salas exportada y se puede borrar en lote como las excluidas? Hoy, en el modo `"v21"`, ni una cosa ni la otra | 13, 16+ |
 
 ### Para el equipo
 
 | Id | Pregunta | Antes de |
 |---|---|---|
 | V-02 | ¿Dónde se guarda la copia anonimizada 2027-1 con su resultado esperado (no puede ir al repositorio)? ¿Basta la anonimización? | 13 |
-| V-07 | Un destino que bloquea, ¿se quita o se muestra deshabilitado? ¿Cómo se guarda la disponibilidad modificada? ¿Se avisan los choques de profesor importados? Propuesta del equipo enviada a Ignacio para validar el 2026-12-11: deshabilitado al final con motivo; Cambio con `origen`; aviso al importar sin bloquear. Sesión 11: la disponibilidad aceptada ya es un Cambio (`agregar_disponibilidad`); falta el destino deshabilitado y `origen` | 11b, 13 |
+| V-07 | Un destino que bloquea, ¿se quita o se muestra deshabilitado? ¿Cómo se guarda la disponibilidad modificada? ¿Se avisan los choques de profesor importados (también en R-DIA-03: SPEC diagnosticos 3)? Propuesta del equipo enviada a Ignacio para validar el 2026-12-11: deshabilitado al final con motivo; Cambio con `origen`; aviso al importar sin bloquear. Sesión 11: la disponibilidad aceptada ya es un Cambio (`agregar_disponibilidad`); falta el destino deshabilitado y `origen` | 11b, 13 |
 | V-09 | ¿Se conserva el modo antiguo de normalización para las pruebas de paridad? | Normalización corregida |
 | V-12 | ¿El componente E (`fo.py`, 46 funciones) sigue en el alcance? | 15 |
 | D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Datos: Sesión 7, una fotografía de 2 000 alumnos tarda 0,96 s en Python y 0,13 s en Node (con mejora local); la verificación completa arma una por destino. Sesión 10, sugerencias de 35 destinos (2 000 alumnos, 208 inscritos): sin reubicar 0,14 s en Python y 0,011 s en Node; reubicando 1,24 s y 0,16 s (6 000 alumnos: 3,3 s y 0,43 s). El 84 % reubicando está en `asignar_alumno` (specs/movimientos, «Entrega»). Sesión 11, una verificación completa (`simular_completo`) con 2 000 alumnos: 0,53 s en Python y 0,069 s en Node con mejora local; «Verificar todos» hace hasta 34 (specs/cambios, «Entrega», pregunta 2) | 13, 16+ |

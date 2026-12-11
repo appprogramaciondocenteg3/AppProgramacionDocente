@@ -14,6 +14,24 @@ Formato:
 
 ---
 
+## 2026-12-11 · Samuel Astudillo · revision-sesion-12 (revisión de la Sesión 12)
+- Hecho: revisión independiente de `git diff 85b1bad...origin/sesion-12-diagnosticos` contra legacy/ y el criterio de paridad; rama `revision-sesion-12` desde `origin/sesion-12-diagnosticos` (`49ac619`). Hallazgos H1-H10 en la sección «Revisión» de specs/diagnosticos-exportar/SPEC.md:
+  - **H1 (paridad, corregido):** `choques_de_malla_todos` lanzaba `NotImplementedError` con 64 choques de malla o más y un semestre que no es número (dos «Electivo» que chocan bastan). Módulo nuevo `motor/timsort_v8.py` (393 líneas), que porta el TimSort de V8: 456/456 listas iguales a Node 26. [OBS] Sin un orden, el resultado depende de la versión de V8: las pruebas usan valores escritos.
+  - **H2 (paridad, corregido):** el `total` de `combinaciones` pasado 2^53 difería de JS (R2-H3).
+  - **H3 (convención, corregido):** `seleccion["salas"]` con columnas `int` no marcaba ninguna sala.
+  - **H4 (pruebas):** 5 huecos que las mutaciones dejaban vivos (tope 20, asignatura sin semestre, «OII» en medio, «cap» en medio del nombre, «RESERV» en medio en el modo `"v21"`).
+  - H5: la afirmación del SPEC sobre `a < b ? -1 : 1` con repetidos es correcta; precisada en backend/CLAUDE.md. H6 y H9: [OBS] sin corregir. H7 y H8: documentación (los 22 ayudantes en el SPEC, las 3 preguntas, ARQUITECTURA, notas del INVENTARIO). H10: los modos `"v07"` y `"v21"` están bien y el antiguo sigue por defecto.
+  - Los estados del INVENTARIO no cambian: 128 / 172 / 144 / 89 / 0.
+- Verificado:
+  - `cd backend && .venv/Scripts/python -m pytest -rs`: **905 pruebas pasan**, ninguna omitida (Python 3.13.14, Node 26.13.0 con V8 14.6, Windows). Nuevas: 19 en `test_diagnosticos_revision.py` (las de H1, H2 y H3 fallan con el código anterior) y 2 de `test_motor_puro.py`. Ningún esperado ni prueba anterior cambió.
+  - Comparador al azar fuera del repositorio: 300 grillas chicas y 60 grandes (hasta 140 choques de malla), con semestres, textos y salas raros y R 0/1/3/20, sin diferencias con Node; antes de H1, 19 de las 60 grandes lanzaban.
+  - 32 mutaciones propias: las pruebas de la sesión detectaban 23; con las de la revisión se detectan 31 (la que queda viva es equivalente).
+  - `node tools/paridad/run-tests-pf.js`: 292/0. `generar-esperados.js` sin cambios de contenido (solo los fines de línea, restaurados); `comparar-handoff.js` 112/112; `legacy/` sin cambios.
+- Sigue: PR de `revision-sesion-12` hacia `sesion-12-diagnosticos` cuando Samuel lo pida; luego la Sesión 11b o la 13. Para la API (13): marcar PROF en `campos` como `mostrarTabla` (H6) y validar los tipos al importar (H9).
+- Bloqueado: lo mismo que en la Sesión 12 (V-07 nuevo, V-10, V-19 y HANDOFF §4.6 esperan a Ignacio).
+
+---
+
 ## 2026-12-11 · Samuel Astudillo · sesion-12-diagnosticos (Sesión 12 · diagnósticos y exportar)
 - Hecho:
   - Antes de empezar, `main` no tenía `backend/motor/cambios/`: con autorización de Samuel se fusionaron los PR #15 y #16 (CI en verde) y la rama salió de `main` (`85b1bad`). La 12 se adelanta a la 11b porque no depende de ella (anotado en la HOJA-DE-RUTA).
