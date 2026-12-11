@@ -21,7 +21,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from functools import cmp_to_key
 from typing import Any
 
-from motor.formato import cortar_js, largo_js, numero_js, texto_js
+from motor.formato import cortar_js, largo_js, numero_js, texto_js, unidades_utf16
 
 _NATIVA = "function {}() {{ [native code] }}"
 
@@ -292,3 +292,65 @@ def indice_js(x: object, i: int) -> Any:
     if isinstance(x, str):
         return cortar_js(x, i, i + 1) if i < largo_js(x) else None
     return None
+
+
+# --- === y JSON.stringify (Sesión 9) ---
+
+
+def igual_estricto(a: object, b: object) -> bool:
+    """``a === b`` para texto, número, bool y ``None``: un bool nunca es igual a un número
+    (en Python ``True == 1``) y ``NaN`` no es igual a nada."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, numbers.Real) and isinstance(b, numbers.Real):
+        return a == b
+    return type(a) is type(b) and a == b
+
+
+_ESCAPES_JSON = {0x22: '\\"', 0x5C: "\\\\", 0x08: "\\b", 0x0C: "\\f", 0x0A: "\\n", 0x0D: "\\r", 0x09: "\\t"}
+
+
+def _texto_json(s: str) -> str:
+    """Un texto como lo escribe ``JSON.stringify`` (ES2019): comillas, barras, controles y
+    sustitutos sueltos escapados (``\\ud800``, hex en minúscula); lo demás, tal cual."""
+    u = unidades_utf16(s)
+    salida = ['"']
+    i = 0
+    while i < len(u):
+        c = u[i]
+        if 0xD800 <= c <= 0xDBFF and i + 1 < len(u) and 0xDC00 <= u[i + 1] <= 0xDFFF:
+            salida.append(chr(0x10000 + ((c - 0xD800) << 10) + (u[i + 1] - 0xDC00)))
+            i += 2
+            continue
+        if c in _ESCAPES_JSON:
+            salida.append(_ESCAPES_JSON[c])
+        elif c < 0x20 or 0xD800 <= c <= 0xDFFF:
+            salida.append(f"\\u{c:04x}")
+        else:
+            salida.append(chr(c))
+        i += 1
+    salida.append('"')
+    return "".join(salida)
+
+
+def stringify_js(x: object) -> str:
+    """``JSON.stringify(x)`` de JS para dicts, listas, texto, números, bool y ``None``.
+
+    Claves en el orden de JS (``ordenar_claves``), números como ``String()`` de JS y
+    ``NaN``/±∞ como ``null``. Otro tipo lanza ``TypeError``. El motor no puede importar
+    ``json`` (test_motor_puro); además, ``json.dumps`` no escapa los sustitutos sueltos.
+    """
+    if x is None:
+        return "null"
+    if isinstance(x, bool):
+        return "true" if x else "false"
+    if isinstance(x, numbers.Real):
+        return texto_js(x) if math.isfinite(numero_js(x)) else "null"
+    if isinstance(x, str):
+        return _texto_json(x)
+    if isinstance(x, (list, tuple)):
+        return "[" + ",".join(stringify_js(v) for v in x) + "]"
+    if isinstance(x, Mapping):
+        return "{" + ",".join(_texto_json(clave_js(k)) + ":" + stringify_js(v)
+                              for k, v in ordenar_claves(x).items()) + "}"
+    raise TypeError(f"stringify_js no admite {type(x).__name__}")

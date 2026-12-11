@@ -14,6 +14,22 @@ Formato:
 
 ---
 
+## 2026-12-11 · equipo · claude/peaceful-maxwell-vxoz57 (Sesión 9 · vigencia y recursos)
+- Hecho:
+  - **Parte A (paridad)**, desde `main` con el PR #10 fusionado. `motor/recursos.py`: las 12 funciones de PF_Recursos (profesores con «A, B» por R-PRO-02, disponibilidad, `conflictos` como avisos en su orden, lista de profesores). `motor/vigencia.py`: `hash_filas`, `hash_texto`, `huella_paralelos`, `huella_config_foto`, `huella_estado`, `comparar_origen` y `revisar_fotografia` (la decisión pura). Ayudantes: `objeto_js.stringify_js` (`JSON.stringify` sin `json`, prohibido en el motor) e `igual_estricto`; `formato.base36_js` (sale de `fotografia/codificacion`) y `unidades_utf16`.
+  - Destinos [PROP]: `pfRevisarFotografia_` se parte (decisión al motor, leer la meta a backend/app/); `pfHuellaPrediccion_` → backend/app/ (Sesión 13, sin la caché de 10 minutos); `pfClaveHuellaPrediccion_` y `pfOlvidarMeta_` → «no migrar». Decisiones de traducción: `construir_recursos` no muta el catálogo (el original escribe `it.profesores`) y `horasMallas` lo pasa quien llama (sin `PF_MEMO`). Todo en `specs/vigencia-recursos/SPEC.md`.
+  - **Parte B (solo documentación)**: propuestas del equipo para V-07 (clave protegida configurable; destino deshabilitado; disponibilidad modificada como Cambio con `origen`; choque importado avisa), V-10 (R-PRO-02 «deducida» + hoja opcional ProfesoresPorActividad; B descartada) y V-19 (carga en bloques por actividad, con preguntas), enviadas a Ignacio el 2026-12-11. En el SPEC, «Pendiente de respuesta de Ignacio» con la opción por defecto y lo que habrá que implementar (función, módulo y sesión); en HANDOFF §13, al final de V-07, V-10 y V-19. Nada de eso está implementado.
+  - INVENTARIO: 19 funciones pasan a «con paridad» (75 en total), 2 a «no migrar», `pfHuellaPrediccion_` cambia de destino. HOJA-DE-RUTA, ARQUITECTURA y `backend/CLAUDE.md` al día.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **667 pruebas pasan** (596 + 32 de `test_recursos.py` + 35 de `test_vigencia.py` + 4 de `test_motor_puro.py` sobre los módulos nuevos), sin omitidas. Python 3.13.18, Node 22.23.5. Las nuevas comparan en vivo con Node: asertos de runTestsPF, un barrido de conflictos en 9 grillas, los recursos completos con su orden y el escenario B (recursos y conflictos de CCC3003-01 desde el bloque 1 a los 35 destinos, que coinciden con G-09 y G-10 sin la clave protegida).
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `generar-esperados.js` sin diferencias; `comparar-handoff.js` 112/112; `legacy/` sin cambios. Módulos bajo 400 líneas (`recursos.py` 364).
+  - Mutaciones a mano en los hashes, `stringify_js` y `conflictos`: 21, cada una revertida; 19 detectadas y 2 equivalentes (quitar un `| 0` intermedio de djb2 o sdbm no cambia el resultado módulo 2³²). Lista en el SPEC, «Entrega».
+  - En GitHub Actions (ejecución 48715125033): los 4 trabajos (Python 3.12/3.13 × Node 22/26) en verde.
+- Sigue: **Sesión 10 (movimientos, G-09 y G-10)**: ya tiene los recursos que necesita (`construir_recursos(HORARIO, cat)` y `conflictos` iguales a Node en el escenario B); no hace falta nada más de recursos. `pfResumenTrasMovimiento_` depende de `pfAplicarMovimiento_`: el SPEC de la Sesión 10 decide si entra ahí o en la 11. Se sugiere una revisión de la Sesión 9 en una sesión nueva que vea solo el cambio, el original y el criterio de paridad.
+- Bloqueado: lo nuevo de V-07 (clave protegida y propuestas del equipo), V-10 y V-19 espera la respuesta de Ignacio. La paridad no depende de ellas.
+
+---
+
 ## 2026-12-11 · equipo · claude/jolly-mayer-xco094 (pendientes heredados)
 - Hecho: los 4 pendientes del checkpoint, uno por commit.
   - **R2-H4 en la fotografía** (`744c2e6`): 12 diferencias con Node en 6 funciones de `motor/fotografia/` con valores «array-like» (`fila[1]` de un dict, `crudos`, bloques, `cursosPorAlumno`, PF1 y `paralelosEnHoja` recorridos con `length`; `cursoParalelos[c]` dict con `length` lanza `TypeError`). Todas inalcanzables desde el catálogo: G-04, G-05 y G-08 no cambian. Ayudantes comunes en `objeto_js` (`recorrer_js`, `largo_valor_js`, `indice_js`), que también usa el resumen en lugar de sus copias. Decisión de traducción [PROP]: PF1 con una fotografía «array-like» de `length` no entero lanza `NotImplementedError`. Detalle en `specs/fotografia/SPEC.md › Pendiente R2-H4`.

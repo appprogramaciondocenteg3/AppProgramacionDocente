@@ -201,3 +201,26 @@ def orden_utf16_js(x: object) -> bytes:
     ``\\uff21`` en JS y después en Python.
     """
     return texto_js(x).encode("utf-16-be", "surrogatepass")
+
+
+DIGITOS_36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def base36_js(n: int) -> str:
+    """``n.toString(36)`` de JS para un entero ``n`` ≥ 0 (cifras en minúscula).
+
+    Sale de ``fotografia/codificacion`` en la Sesión 9: también la usan las huellas de ``vigencia``.
+    """
+    if n == 0:
+        return "0"
+    cifras = []
+    while n:
+        n, r = divmod(n, 36)
+        cifras.append(DIGITOS_36[r])
+    return "".join(reversed(cifras))
+
+
+def unidades_utf16(s: str) -> list[int]:
+    """Las unidades UTF-16 de ``s`` (``charCodeAt`` de cada posición)."""
+    b = s.encode("utf-16-le", "surrogatepass")
+    return [b[i] | (b[i + 1] << 8) for i in range(0, len(b), 2)]
