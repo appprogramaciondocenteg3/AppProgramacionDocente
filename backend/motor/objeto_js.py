@@ -17,10 +17,11 @@ from __future__ import annotations
 import math
 import numbers
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from functools import cmp_to_key
 from typing import Any
 
-from motor.formato import cortar_js, largo_js, texto_js
+from motor.formato import cortar_js, largo_js, numero_js, texto_js
 
 _NATIVA = "function {}() {{ [native code] }}"
 
@@ -165,3 +166,67 @@ def ordenar_numeros(valores: Iterable[float]) -> list[float]:
         a[izq + 1 : inicio + 1] = a[izq:inicio]
         a[izq] = pivote
     return a
+
+
+def ordenar_v8(valores: Iterable[Any], comparador: Callable[[Any, Any], float],
+               total: bool = True) -> list[Any]:
+    """``lista.sort(comparador)`` de V8: lo mismo que ``ordenar_numeros``, con cualquier comparador.
+
+    Hasta 63 elementos reproduce el algoritmo de V8 (corrida inicial e inserción binaria;
+    ver ``ordenar_numeros``), también con un comparador que da ``NaN`` o que no es
+    consistente. Con 64 o más usa ``sorted``, que da lo mismo que V8 solo si el
+    comparador es un orden consistente: quien llama lo declara con ``total``; si es
+    ``False``, lanza ``NotImplementedError``.
+    """
+    a = list(valores)
+    n = len(a)
+    if n >= 64:
+        if not total:
+            raise NotImplementedError("sort de V8 con un comparador no consistente y 64 o más elementos")
+
+        def _signo(x: Any, y: Any) -> int:
+            r = comparador(x, y)
+            return -1 if r < 0 else (1 if r > 0 else 0)
+
+        return sorted(a, key=cmp_to_key(_signo))
+    corrida = 1
+    if n >= 8:
+        corrida = 2
+        descendente = comparador(a[1], a[0]) < 0
+        anterior = a[1]
+        for actual in a[2:]:
+            order = comparador(actual, anterior)
+            if (not order < 0) if descendente else (order < 0):
+                break
+            anterior = actual
+            corrida += 1
+        if descendente:
+            a[:corrida] = a[:corrida][::-1]
+    for inicio in range(corrida, n):
+        pivote = a[inicio]
+        izq, der = 0, inicio
+        while izq < der:
+            medio = izq + ((der - izq) >> 1)
+            if comparador(pivote, a[medio]) < 0:
+                der = medio
+            else:
+                izq = medio + 1
+        a[izq + 1 : inicio + 1] = a[izq:inicio]
+        a[izq] = pivote
+    return a
+
+
+def cortar_lista_js(lista: Sequence[Any], fin: object) -> list[Any]:
+    """``lista.slice(0, fin)`` de JS: ``fin`` pasa por ``Number()`` y se trunca.
+
+    Negativo cuenta desde el final; ``NaN`` es 0; ``Infinity``, todo.
+    """
+    n = len(lista)
+    f = numero_js(fin)
+    if math.isnan(f):
+        return []
+    if math.isinf(f):
+        return list(lista) if f > 0 else []
+    k = int(f)  # trunca hacia 0, como ToIntegerOrInfinity
+    k = max(n + k, 0) if k < 0 else min(k, n)
+    return list(lista[:k])

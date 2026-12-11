@@ -192,3 +192,12 @@ def cortar_js(s: str, inicio: int, fin: int | None = None) -> str:
     if a >= b:
         return ""
     return unidades[2 * a : 2 * b].decode("utf-16-le", "surrogatepass")
+
+
+def orden_utf16_js(x: object) -> bytes:
+    """Clave de ``lista.sort()`` sin comparador: ``String(x)`` por unidades UTF-16.
+
+    Python ordena por puntos de código: un emoji (sustitutos ``\\ud83d…``) va antes que
+    ``\\uff21`` en JS y después en Python.
+    """
+    return texto_js(x).encode("utf-16-be", "surrogatepass")
