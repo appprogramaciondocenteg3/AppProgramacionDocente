@@ -33,6 +33,7 @@ Formato:
   - 16 mutaciones a mano: 15 detectadas; la viva llevó a una prueba nueva.
   - `node tools/paridad/run-tests-pf.js`: 292/0. `generar-esperados.js` sin cambios (solo los fines de línea de Windows, restaurados); `comparar-handoff.js` 112/112; `legacy/` sin cambios.
   - **Rendimiento** (D2/V-13, sin optimizar), Python / Node: escenario B en 1 ms o menos. Grilla grande (129 paralelos, 900 alumnos): `choques_de_malla_todos` 8 / 1 ms, `conflictos_de_profesores` 1 / 0 ms, reparto y frase de todas las asignaturas 54 / 14 ms.
+  - GitHub Actions, push de `706b8e6`: ejecución 48878650188, los 4 trabajos (Python 3.12/3.13 × Node 22/26) en verde.
 - Sigue: una revisión de la Sesión 12 en una sesión nueva (solo el cambio, el original y el criterio de paridad); luego la **Sesión 11b** (otras ediciones) o la 13. Preguntas nuevas en specs/diagnosticos-exportar (V-21: qué textos bloquean, y si el bloqueo se exporta o se borra en lote).
 - Bloqueado: lo nuevo de V-07 (clave protegida, destino deshabilitado), V-10 y V-19 sigue esperando a Ignacio; también la pregunta de HANDOFF §4.6 (choques de profesor importados). La paridad no depende de ellas.
 
