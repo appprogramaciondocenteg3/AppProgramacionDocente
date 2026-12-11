@@ -24,7 +24,7 @@ Formato:
   - `cd backend && .venv/bin/python -m pytest -rs`: **667 pruebas pasan** (596 + 32 de `test_recursos.py` + 35 de `test_vigencia.py` + 4 de `test_motor_puro.py` sobre los módulos nuevos), sin omitidas. Python 3.13.18, Node 22.23.5. Las nuevas comparan en vivo con Node: asertos de runTestsPF, un barrido de conflictos en 9 grillas, los recursos completos con su orden y el escenario B (recursos y conflictos de CCC3003-01 desde el bloque 1 a los 35 destinos, que coinciden con G-09 y G-10 sin la clave protegida).
   - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `generar-esperados.js` sin diferencias; `comparar-handoff.js` 112/112; `legacy/` sin cambios. Módulos bajo 400 líneas (`recursos.py` 364).
   - Mutaciones a mano en los hashes, `stringify_js` y `conflictos`: 21, cada una revertida; 19 detectadas y 2 equivalentes (quitar un `| 0` intermedio de djb2 o sdbm no cambia el resultado módulo 2³²). Lista en el SPEC, «Entrega».
-  - No se probó con Python 3.12 ni con Node 26 en esta sesión: lo hace la CI al hacer push.
+  - En GitHub Actions (ejecución 48715125033): los 4 trabajos (Python 3.12/3.13 × Node 22/26) en verde.
 - Sigue: **Sesión 10 (movimientos, G-09 y G-10)**: ya tiene los recursos que necesita (`construir_recursos(HORARIO, cat)` y `conflictos` iguales a Node en el escenario B); no hace falta nada más de recursos. `pfResumenTrasMovimiento_` depende de `pfAplicarMovimiento_`: el SPEC de la Sesión 10 decide si entra ahí o en la 11. Se sugiere una revisión de la Sesión 9 en una sesión nueva que vea solo el cambio, el original y el criterio de paridad.
 - Bloqueado: lo nuevo de V-07 (clave protegida y propuestas del equipo), V-10 y V-19 espera la respuesta de Ignacio. La paridad no depende de ellas.
 
