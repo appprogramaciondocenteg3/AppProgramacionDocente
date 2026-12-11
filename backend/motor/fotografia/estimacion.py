@@ -15,7 +15,7 @@ from typing import Any
 from motor.catalogo import claves_texto, normalizar_paralelo
 from motor.formato import numero_js, redondear_js
 from motor.metricas.numeros import _dividir
-from motor.objeto_js import leer, ordenar_claves, verdadero
+from motor.objeto_js import leer, ordenar_claves, recorrer_js, verdadero
 
 
 def _numero(x: object) -> float:
@@ -49,7 +49,7 @@ def estimaciones_por_fila(paralelos_en_hoja: Sequence[object], ocupacion: Mappin
     usados: dict[str, bool] = {}
     valores: list[list[Any]] = []
     con_dato = 0
-    for celda in paralelos_en_hoja:
+    for celda in recorrer_js(paralelos_en_hoja):  # con length: también un dict «array-like»
         p = normalizar_paralelo(celda)
         if p and "hasOwnProperty" in ocupacion:  # una clave propia tapa el método (revisión, H5)
             raise TypeError("ocupacion.hasOwnProperty is not a function")

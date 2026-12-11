@@ -300,3 +300,24 @@ Coincide con la Entrega (0,96 s y 0,13 s; 0,18 s y 0,04 s): Python es unas 6-7 v
 - `git diff --stat 1f2c052..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
 - `motor/fotografia/`: entre 25 y 351 líneas por módulo.
 
+
+## Pendiente R2-H4: valores «array-like» (2026-12-11)
+
+La segunda revisión de la Sesión 8 (specs/resumen, R2-H4) dejó anotado que `fotografia._elementos` no aceptaba dicts con `length`. Se revisaron las 6 funciones de `motor/fotografia/` que recorren lo que reciben, comparando con `PF_Todo.gs` en Node (Python 3.13.18, Node 22.23.5, Linux). Comportamiento observado [OBS]; todo es inalcanzable desde el catálogo y no cambia G-04, G-05 ni G-08.
+
+### Diferencias encontradas (12, corregidas)
+- **`pfCursosPorAlumno_`**: `fila[1]` es un acceso directo, no un recorrido. Una fila `{"1": "MAT1001"}` (con o sin `length`) da la asignatura en Node; Python daba `[]`. `datosMatricula` se recorre con `length`: un dict «array-like» de 2 filas daba 2 alumnos en Python (sus claves) y 1 en Node.
+- **`pfAsignarAlumno_`**: los cursos del alumno y los bloques de un paralelo se recorren con `length`. `crudos` `{"0": "A", "1": "B", "length": 2}`: Node asigna `B-01, A-02`; Python, `[]`. Bloques `{"0": 1, "length": 1}`: Node los cuenta (elige `A-02` para no chocar); Python los ignoraba (elegía `A-01`).
+- **`cursoParalelos[c]`** dict con `length` verdadero (también el texto `"0"`): pasa el filtro y `.slice()` lanza `TypeError` en JS; Python lo saltaba. Con `length` 0 se salta en los dos.
+- **`pfConstruirFotografia_`**: `cursosPorAlumno` «array-like» de 2 alumnos daba 3 en Python (sus claves, `length` incluida).
+- **`pfCodificarFotografia_` (PF1)**: la fotografía y cada fila se recorren con `length`. Una fotografía `{"0": …, "1": …, "length": 2}` daba en Python la cabecera `PF1;2;3` con las letras de las claves; una fila «array-like» se perdía.
+- **`pfEstimacionesPorFila_`**: `paralelosEnHoja` «array-like» de 1 fila daba 2 filas en Python.
+
+### Corrección
+- Ayudantes comunes en `motor/objeto_js.py`: `largo_valor_js` (`x.length`), `recorrer_js` (`for (k = 0; k < x.length; k++) x[k]`) e `indice_js` (`x[i]`). Reemplazan a `fotografia._elementos`, `codificacion._fila`, `resumen.choques._largo`/`_arreglo` y `resumen.cifras._indice_cero`, que hacían lo mismo por separado. El resumen no cambia de comportamiento.
+- Igual que en R2-H4: un índice que falta en un «array-like» lanza `NotImplementedError` (sería `undefined`) y `null` lanza `TypeError`.
+- **Decisión de traducción [PROP]**: en PF1, una fotografía «array-like» con `length` que no es un entero lanza `NotImplementedError`. En JS, `new Array("2")` es `["2"]` (la salida mezcla esa fila) y `new Array(1.5)` lanza `RangeError`.
+
+### Verificación
+- `tests/test_fotografia_array_like.py`: 44 casos (Node en vivo y valores escritos). Con el código anterior de `motor/fotografia/` fallan 16 (los 12 hallazgos y 4 variantes); las 28 restantes son anclas o de los ayudantes.
+- `cd backend && .venv/bin/python -m pytest -rs`: **596 pruebas pasan** (552 + 44). `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `esperados/` y `legacy/` sin cambios.

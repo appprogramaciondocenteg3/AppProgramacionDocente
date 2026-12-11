@@ -12,10 +12,10 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.catalogo import claves_texto
-from motor.formato import cortar_js, largo_js, numero_js, orden_utf16_js
+from motor.formato import cortar_js, numero_js, orden_utf16_js
 from motor.metricas import desbalance_asignatura, desbalance_promedio
 from motor.metricas.numeros import _dividir, _es_numero, _numero
-from motor.objeto_js import PROTOTIPO, clave_js, cortar_lista_js, leer, ordenar_v8, verdadero
+from motor.objeto_js import PROTOTIPO, clave_js, cortar_lista_js, indice_js, leer, ordenar_v8, verdadero
 from motor.resumen.choques import choques_principales, menor_js
 
 
@@ -70,20 +70,6 @@ def _orden_total(peores: list[dict[str, Any]]) -> bool:
     return False
 
 
-def _indice_cero(x: object) -> Any:
-    """``x[0]`` de JS: un dict, su clave ``"0"``; una lista, su primer elemento; un texto,
-    su primera unidad UTF-16; otro valor, ``None`` (undefined). ``null[0]`` lanza (R2-H2)."""
-    if x is None:
-        raise TypeError("Cannot read properties of null (reading '0')")
-    if isinstance(x, Mapping):
-        return leer({clave_js(k): v for k, v in x.items()}, "0")
-    if isinstance(x, (list, tuple)):
-        return x[0] if x else None
-    if isinstance(x, str):
-        return cortar_js(x, 0, 1) if largo_js(x) else None
-    return None
-
-
 def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], estado: Mapping[str, Any],
                   replicas: object, busqueda_local: object, limite: object,
                   fotografia: Sequence[Any] | None = None) -> dict[str, Any]:
@@ -107,7 +93,7 @@ def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], est
     rn = _numero(r)
     ocupacion = dict(ocupacion)
     claves_texto(ocupacion)
-    sin_choque = _indice_cero(estado["histChoques"])
+    sin_choque = indice_js(estado["histChoques"], 0)  # x[0] de JS (R2-H2)
     con_carga = _numero(estado["conCarga"])
     # En double, como JS: con int de Python, 100 · conChoque sería exacto pasado 2⁵³ (R2-H3).
     con_choque = float(con_carga - _numero(sin_choque if verdadero(sin_choque) else 0))
