@@ -19,6 +19,9 @@ from apoyo import FIXTURES, json_js, pf_fixture
 
 from motor.catalogo import construir_catalogo, ocupacion_completa
 from motor.config import config_por_defecto
+from motor.movimientos import (aplicar_movimiento, bloques_con_movimiento, contexto, metricas_tras_mover,
+                               preparar_movimiento)
+from motor.recursos import construir_recursos
 from motor.fotografia import construir_fotografia, cursos_por_alumno
 from motor.metricas import (
     desbalance_asignatura,
@@ -93,7 +96,8 @@ def test_g08_fo_y_estado(esperado, fotos_b, variante, i, g_foto, g_estado):
 
 @pytest.fixture(scope="module")
 def runtests_js(legacy_js):
-    """Lo que runTestsPF arma con funciones aún no portadas: movimientos (y su fotografía).
+    """Lo que runTestsPF arma en Node: movimientos (y su fotografía). Desde la Sesión 10 los
+    movimientos también están en Python: las pruebas comparan Python con Python y con esto.
 
     Para cada caso devuelve la fotografía y los bloques que runTestsPF pasa a
     pfEstadoDesdeFotografia_, su resultado en Node y, si existe, el estado incremental.
@@ -137,7 +141,7 @@ def runtests_js(legacy_js):
         var nuevos = m.pfBloquesConMovimiento_(ctx.bloquesPorParalelo, "ICI2222-01", 1, hz);
         (ctx.indice["ICI2222-01"] || []).forEach(function (al, k) {
           var r = m.pfMetricasTrasMover_(prep.alumnos[k], prep, hz);
-          destinos.push({ paralelos: ctx.fotografia[al], bpp: nuevos,
+          destinos.push({ paralelos: ctx.fotografia[al], bpp: nuevos, hz: hz, k: k,
                           rapido: { ventana: r.ventana, ventanaCruda: r.ventanaCruda, choques: r.choques } });
         });
       }
@@ -169,26 +173,61 @@ def test_runtests_estado_de_la_fotografia(runtests_js):
     assert est["totVentana"] <= est_sin["totVentana"]  # l. 6150
 
 
+# Movimiento de cada caso incremental de runtests_js (Sesión 10: ya hay aplicar_movimiento en Python).
+_MOVIMIENTOS = {5763: None, 5942: {"reubicar": True}, 5997: {"reubicar": False}}
+
+
+def _ctx_runtests():
+    cfg = config_por_defecto()
+    cat = construir_catalogo(pf_fixture(), cfg)
+    matricula = [["rut", "asignaturas"], [1, "ICI1111, ICI2222"], [2, "ICI1111, ICI3333"],
+                 [3, "ICI2222, ICI4444"], [4, "ICI1111, ICI2222, ICI3333, ICI4444"]]
+    foto = construir_fotografia(cursos_por_alumno(matricula, cat, cfg), cat, cfg)["fotografia"]
+    est = estado_desde_fotografia(foto, cat["bloquesPorParalelo"], 4)
+    return est, contexto(cat, foto, cfg, construir_recursos(pf_fixture(), cat))
+
+
 def test_runtests_incremental_igual_a_recalculo(runtests_js):
-    """l. 5764-5767, 5943-5946 y 5998-6002: el estado incremental de Node == el recálculo de Python."""
+    """l. 5764-5767, 5943-5946 y 5998-6002: el estado incremental == el recálculo completo.
+
+    Desde la Sesión 10, el incremental es el de Python (``aplicar_movimiento``) y se compara
+    con el recálculo de Python y, además, con el incremental de Node (como en la Sesión 6).
+    """
+    est, ctx = _ctx_runtests()
+    vistos = 0
     for c in runtests_js["casos"]:
         if c["incremental"] is None:
             continue
-        completo = estado_desde_fotografia(c["foto"], c["bpp"], 4)
-        inc = c["incremental"]
-        assert inc["totChoques"] == completo["totChoques"], c["linea"]
-        assert inc["totVentana"] == completo["totVentana"], c["linea"]
-        assert json_js(inc["histVentanaCruda"]) == json_js(completo["histVentanaCruda"]), c["linea"]
-        assert json_js(inc["histChoques"]) == json_js(completo["histChoques"]), c["linea"]
+        mov = aplicar_movimiento(est, ctx, "ICI2222-01", 1, 0, _MOVIMIENTOS[c["linea"]])
+        assert mov["bloquesPorParalelo"] == c["bpp"], c["linea"]
+        foto = list(ctx["fotografia"])
+        for r in mov["reubicaciones"]:
+            foto[r["alumno"]] = r["paralelos"]
+        assert foto == c["foto"], c["linea"]
+        completo = estado_desde_fotografia(foto, mov["bloquesPorParalelo"], 4)
+        for inc in (mov["estado"], c["incremental"]):  # Python y Node
+            assert inc["totChoques"] == completo["totChoques"], c["linea"]
+            assert inc["totVentana"] == completo["totVentana"], c["linea"]
+            assert json_js(inc["histVentanaCruda"]) == json_js(completo["histVentanaCruda"]), c["linea"]
+            assert json_js(inc["histChoques"]) == json_js(completo["histChoques"]), c["linea"]
+        assert json_js(mov["estado"]) == json_js(c["incremental"]), c["linea"]
+        vistos += 1
+    assert vistos == 3
     linea_5832 = next(c for c in runtests_js["casos"] if c["linea"] == 5832)
     assert estado_desde_fotografia(linea_5832["foto"], linea_5832["bpp"], 4)["totChoques"] == 1  # l. 5833
 
 
 def test_runtests_metricas_tras_mover(runtests_js):
-    """l. 6033-6041: métricas del alumno (Python) == pfMetricasTrasMover_ (Node) en los 35 destinos."""
+    """l. 6033-6041: en los 35 destinos, métricas del alumno (Python) == ``metricas_tras_mover``
+    (Python, desde la Sesión 10) == ``pfMetricasTrasMover_`` (Node)."""
+    _, ctx = _ctx_runtests()
+    prep = preparar_movimiento(ctx, "ICI2222-01", 1)
     assert len(runtests_js["destinos"]) > 0
     for d in runtests_js["destinos"]:
-        assert json_js(metricas_alumno(d["paralelos"], d["bpp"], 4)) == json_js(d["rapido"])
+        r = metricas_tras_mover(prep["alumnos"][d["k"]], prep, d["hz"])
+        rapido = {"ventana": r["ventana"], "ventanaCruda": r["ventanaCruda"], "choques": r["choques"]}
+        assert bloques_con_movimiento(ctx["bloquesPorParalelo"], "ICI2222-01", 1, d["hz"]) == d["bpp"]
+        assert json_js(metricas_alumno(d["paralelos"], d["bpp"], 4)) == json_js(d["rapido"]) == json_js(rapido)
 
 
 def test_runtests_desbalance_promedio():  # l. 6143-6144

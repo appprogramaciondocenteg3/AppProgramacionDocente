@@ -4,7 +4,7 @@ Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho 
 
 **Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
 
-Actualizado: 2026-12-11, al cerrar la Sesión 9 (667 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 75 de 274 funciones con paridad (en la Sesión 9, `pfClaveHuellaPrediccion_` y `pfOlvidarMeta_` pasaron a «no migrar», `pfHuellaPrediccion_` a backend/app/ y `pfRevisarFotografia_` se partió entre el motor y backend/app/). Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11.
+Actualizado: 2026-12-11, al cerrar la Sesión 10 (732 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 94 de 274 funciones con paridad (en la Sesión 10, las 18 de PF_Delta previstas y `pfResumenTrasMovimiento_`). Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta.
 
 ## Sesiones
 
@@ -16,9 +16,9 @@ El orden de la Sesión 7 en adelante es una propuesta [PROP]: sigue las dependen
 | 7 · Fotografía | `fotografia/` | 8 funciones con paridad (asignación, backtracking, mejora local, PF1, estimación por fila). Las 5 de réplicas y regeneración: 2 a `backend/app/` (Sesión 13) y 3 «no migrar» [PROP] | G-04, G-05, G-08 de punta a punta | Hecha |
 | 8 · Estado y resumen | `resumen/` | 8 funciones con paridad: `armar_resumen`, `choques_principales` (adelantada de la 12), `etiqueta_bloque` (reclasificada) y 5 textos. El resumen no trae la FO (V-12). HTML → interfaz; `pfResumenDeContexto_` y `pfResumenFotografia` → Sesión 13 | G-06, G-07 de punta a punta | Hecha |
 | 9 · Vigencia y recursos | `vigencia.py`, `recursos.py` | 19 funciones con paridad (12 de recursos, 6 huellas y la decisión de `pfRevisarFotografia_`); `pfHuellaPrediccion_` → Sesión 13; 2 «no migrar». Comportamiento antiguo («A, B», conflictos como avisos). V-07, V-10 y V-19: propuestas enviadas, documentadas en specs/vigencia-recursos sin implementar | runTestsPF y Node; escenario B de G-09/G-10 | Hecha |
-| 10 · Movimientos | `movimientos.py` | Estimación incremental y sugerencias de destino; los recursos y conflictos ya están (Sesión 9). El resumen tras un movimiento (`pfResumenTrasMovimiento_`, runTestsPF l. 6245-6256) depende de `pfAplicarMovimiento_`: el SPEC decide si entra aquí o en la 11. Lo confirmado de V-07 (dos clases a la vez es duro) y las propuestas (destino deshabilitado) van con un modo antiguo para G-09/G-10 | G-09, G-10 | **Siguiente** |
-| 11 · Cambios | `cambios.py` | Aplicar, validar y deshacer; paralelo nuevo; verificación completa; las dos formas de mover (A8) | G-11 | Pendiente |
-| 12 · Diagnósticos y exportar | `diagnosticos.py`, `exportar.py` | Combinaciones, salas libres, choques de malla, conflictos (los choques más conflictivos ya están en `resumen/`). Reservas como bloqueo de sala (V-21). Exportar lo útil (V-16), incluido el resumen (`texto_resumen` ya está en el motor) | G-12 | Pendiente |
+| 10 · Movimientos | `movimientos/` | 19 funciones con paridad: estimación incremental (sin y con reubicar), sugerencias, mejor destino, el análisis del paralelo completo y `pfResumenTrasMovimiento_` (entró aquí). Modo antiguo por defecto; parte B: `sugerencias_detalladas` con conflictos duros/blandos (lo confirmado de V-07), sin cambiar el orden | G-09, G-10 y en vivo con Node | Hecha |
+| 11 · Cambios | `cambios.py` | Aplicar, validar y deshacer; paralelo nuevo; verificación completa; las dos formas de mover (A8: «solo a los afectados» ya está en `movimientos.aplicar_movimiento`). Tras aplicar de verdad, **volver a armar los recursos** (`construir_recursos` sobre la grilla nueva; aviso 4 de la revisión de la Sesión 9). De V-07: lo confirmado (dos clases a la vez bloquea en la validación; agregar disponibilidad como Cambio, R-PRO-04) y lo que responda Ignacio (clave protegida, destino deshabilitado) | G-11 | **Siguiente** |
+| 12 · Diagnósticos y exportar | `diagnosticos.py`, `exportar.py` | Combinaciones, salas libres, choques de malla, conflictos (los choques más conflictivos ya están en `resumen/`; el análisis del paralelo y `cambios_desde_foto`, en `movimientos/`). `pfPorQueReparto_` y `pfDiagnosticoReparto_`. Reservas como bloqueo de sala (V-21). Exportar lo útil (V-16), incluido el resumen (`texto_resumen` ya está en el motor) | G-12 | Pendiente |
 | Normalización corregida | `catalogo/` | B-01 y B-03 corregidos (V-09) | G-03 en modo antiguo | Espera V-09 (B-02) |
 | 13 · API e importación | `backend/app/` | Endpoint de la fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). XLSX por encabezado, informe de validación, filas malas se saltan con aviso (A3, V-03); hojas que no se leen (V-18); escenario en memoria; G y F. R desde la predicción (V-11) y configuración del escenario (`usarBusquedaLocal`): reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`. Endpoint de regenerar (reemplaza a `pfRegenerarFotografia`) | API y caso fijo (V-02) | Pendiente |
 | 14 · Predicción | `prediccion.py` | Componente D. Optativos faltantes `OPT_…` (V-20). Probablemente 2 sesiones | Por definir | Pendiente |
@@ -39,7 +39,7 @@ Tareas transversales:
 | V-03 | ¿A qué tabla se refería? ¿«Saltar la fila» en HorariosYSalas es todo el bloque o solo la clase? | 13 |
 | V-04 | ¿Se puede importar una PREDICCION ya hecha? | 13, 14 |
 | V-06 | Envío del script de K1 | Scraping |
-| V-07 | ¿La clave protegida sigue siendo un aviso o bloquea? Propuesta enviada el 2026-12-11: configurable, «aviso» o «bloqueo con excepción» (specs/vigencia-recursos) | 10, 11 |
+| V-07 | ¿La clave protegida sigue siendo un aviso o bloquea? Propuesta enviada el 2026-12-11: configurable, «aviso» o «bloqueo con excepción» (specs/vigencia-recursos). Y un destino bloqueado (dos clases a la vez), ¿va después de los que solo avisan? (specs/movimientos, pregunta 1) | 11 |
 | V-09 | ¿Qué se hace con B-02 (`IER010-100`)? ¿`MAT1002-X` = `MAT1002-01`? ¿Qué pasa con «`-XX` = de servicio»? | Normalización corregida |
 | V-10 | ¿Cómo se lee del XLSX actual el profesor de cada actividad? (con el equipo) Propuesta enviada el 2026-12-11: R-PRO-02 «deducida» y corregible + hoja opcional ProfesoresPorActividad | 13 |
 | V-12 | ¿La falta de semilla en evaluar_fo es intencional? | 15 |
@@ -56,10 +56,11 @@ Tareas transversales:
 | Id | Pregunta | Antes de |
 |---|---|---|
 | V-02 | ¿Dónde se guarda la copia anonimizada 2027-1 con su resultado esperado (no puede ir al repositorio)? ¿Basta la anonimización? | 13 |
-| V-07 | Un destino que bloquea, ¿se quita o se muestra deshabilitado? ¿Cómo se guarda la disponibilidad modificada? ¿Se avisan los choques de profesor importados? Propuesta del equipo enviada a Ignacio para validar el 2026-12-11: deshabilitado al final con motivo; Cambio con `origen`; aviso al importar sin bloquear | 10, 11 |
+| V-07 | Un destino que bloquea, ¿se quita o se muestra deshabilitado? ¿Cómo se guarda la disponibilidad modificada? ¿Se avisan los choques de profesor importados? Propuesta del equipo enviada a Ignacio para validar el 2026-12-11: deshabilitado al final con motivo; Cambio con `origen`; aviso al importar sin bloquear | 11 |
 | V-09 | ¿Se conserva el modo antiguo de normalización para las pruebas de paridad? | Normalización corregida |
 | V-12 | ¿El componente E (`fo.py`, 46 funciones) sigue en el alcance? | 15 |
-| D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Medir antes en Python. Dato de la Sesión 7: una fotografía de 2 000 alumnos tarda 0,96 s en Python y 0,13 s en Node (con mejora local); la verificación completa arma una por destino | Después de 10 |
+| D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Datos: Sesión 7, una fotografía de 2 000 alumnos tarda 0,96 s en Python y 0,13 s en Node (con mejora local); la verificación completa arma una por destino. Sesión 10, sugerencias de 35 destinos (2 000 alumnos, 208 inscritos): sin reubicar 0,14 s en Python y 0,011 s en Node; reubicando 1,24 s y 0,16 s (6 000 alumnos: 3,3 s y 0,43 s). El 84 % reubicando está en `asignar_alumno` (specs/movimientos, «Entrega») | 11 |
+| SPEC movimientos 2 | Reubicando, la elección guardada por combinación de asignaturas se reutiliza aunque la ocupación haya cambiado (aproximación del original). Fuera del modo antiguo, ¿se conserva o se vuelve a elegir por alumno? | 11 |
 | D3 / V-14 | Persistencia del escenario sin base de datos | 13 |
 | D5 | ¿El frontend va en GitHub Pages o en el mismo servidor de FastAPI? | Despliegue |
 | SPEC fotografia 2 | ¿Se confirma no portar `pfSugerenciaReplicas_` (la nota del 2026-12-10 decía «se sigue portando por paridad»)? | 13 |

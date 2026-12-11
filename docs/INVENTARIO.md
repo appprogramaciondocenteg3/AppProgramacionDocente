@@ -25,8 +25,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 199 |
-| Con paridad | 75 |
+| Pendiente (motor o API) | 180 |
+| Con paridad | 94 |
 | Pendiente (interfaz) | 169 |
 | No migrar | 88 |
 | Decisión pendiente | 0 |
@@ -108,31 +108,31 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
-| `pfIndiceInverso_` | PF_Todo.gs:1110 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfClonarEstado_` | PF_Todo.gs:1122 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfMoverEnHistograma_` | PF_Todo.gs:1136 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfBloquesConMovimiento_` | PF_Todo.gs:1143 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfPrepararMovimiento_` | PF_Todo.gs:1165 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfMetricasTrasMover_` | PF_Todo.gs:1201 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfAplicarMovimiento_` | PF_Todo.gs:1228 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente · Decisión 2026-12-10: V-08, se implementan las dos formas (repartir de nuevo a todos y mover solo a los afectados) para compararlas (ARQUITECTURA A8) |
-| `pfSugerencias_` | PF_Todo.gs:1348 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfCompararSugerencias_` | PF_Todo.gs:1379 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfSugerenciaMejora_` | PF_Todo.gs:1388 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfMejorDestino_` | PF_Todo.gs:1398 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfChoquesDelParalelo_` | PF_Todo.gs:1415 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfConflictosDelParalelo_` | PF_Todo.gs:1442 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfChoquesPorBloque_` | PF_Todo.gs:1486 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfConflictosDelBloque_` | PF_Todo.gs:1508 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfBloquesDelParalelo_` | PF_Todo.gs:1535 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
+| `pfIndiceInverso_` | PF_Todo.gs:1110 | PF_Delta | backend/motor/movimientos/estado.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: en vivo con Node (escenario B y grillas inventadas)) |
+| `pfClonarEstado_` | PF_Todo.gs:1122 | PF_Delta | backend/motor/movimientos/estado.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: dentro de pfAplicarMovimiento_, en vivo con Node) |
+| `pfMoverEnHistograma_` | PF_Todo.gs:1136 | PF_Delta | backend/motor/movimientos/estado.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: en vivo con Node, también casillas que se borran) |
+| `pfBloquesConMovimiento_` | PF_Todo.gs:1143 | PF_Delta | backend/motor/movimientos/estado.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: en vivo con Node; runTestsPF l. 5804 y 6036) |
+| `pfPrepararMovimiento_` | PF_Todo.gs:1165 | PF_Delta | backend/motor/movimientos/incremental.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6034-6046 y en vivo con Node) |
+| `pfMetricasTrasMover_` | PF_Todo.gs:1201 | PF_Delta | backend/motor/movimientos/incremental.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6034-6041: Python contra Python y Node en los 35 destinos) |
+| `pfAplicarMovimiento_` | PF_Todo.gs:1228 | PF_Delta | backend/motor/movimientos/aplicar.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: sin reubicar y reubicando; runTestsPF l. 5761-5767, 5933-5953 y 5996-6007; en vivo con Node; incremental == recálculo) · Decisión 2026-12-10: V-08, se implementan las dos formas (repartir de nuevo a todos y mover solo a los afectados) para compararlas (ARQUITECTURA A8) |
+| `pfSugerencias_` | PF_Todo.gs:1348 | PF_Delta | backend/motor/movimientos/sugerencias.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: G-09 y G-10 con ==; los 35 destinos en vivo con Node; runTestsPF l. 5790-5793, 5955 y 6263-6273) |
+| `pfCompararSugerencias_` | PF_Todo.gs:1379 | PF_Delta | backend/motor/movimientos/sugerencias.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: ordenar_v8; runTestsPF l. 6009-6012 y 6057-6063; con NaN, H8) |
+| `pfSugerenciaMejora_` | PF_Todo.gs:1388 | PF_Delta | backend/motor/movimientos/sugerencias.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6013-6015) |
+| `pfMejorDestino_` | PF_Todo.gs:1398 | PF_Delta | backend/motor/movimientos/sugerencias.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 5807 y 5834-5837; en vivo con Node) |
+| `pfChoquesDelParalelo_` | PF_Todo.gs:1415 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 5771-5776, 5806 y 5909; en vivo con Node) |
+| `pfConflictosDelParalelo_` | PF_Todo.gs:1442 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 5899-5908; en vivo con Node) |
+| `pfChoquesPorBloque_` | PF_Todo.gs:1486 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6066-6070; en vivo con Node) |
+| `pfConflictosDelBloque_` | PF_Todo.gs:1508 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6071-6079; en vivo con Node) |
+| `pfBloquesDelParalelo_` | PF_Todo.gs:1535 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6276-6286; en vivo con Node, réplicas incluidas) |
 | `pfPorQueReparto_` | PF_Todo.gs:1564 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfCambiosDesdeFoto_` | PF_Todo.gs:1640 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
+| `pfCambiosDesdeFoto_` | PF_Todo.gs:1640 | PF_Delta | backend/motor/movimientos/analisis.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: runTestsPF l. 6312-6317; en vivo con Node) |
 | `pfDiagnosticoReparto_` | PF_Todo.gs:1661 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfCombinaciones_` | PF_Todo.gs:1722 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfHorasDelParalelo_` | PF_Todo.gs:1823 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfComparaHoras_` | PF_Todo.gs:1835 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfRevisarHoras_` | PF_Todo.gs:1851 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
 | `pfTextoHoras_` | PF_Todo.gs:1871 | PF_Delta | backend/motor/diagnosticos.py | §4.6, §4.9, §5.4 | pendiente |
-| `pfContexto_` | PF_Todo.gs:1877 | PF_Delta | backend/motor/movimientos.py | §4.6, §4.9, §5.4 | pendiente |
+| `pfContexto_` | PF_Todo.gs:1877 | PF_Delta | backend/motor/movimientos/estado.py | §4.6, §4.9, §5.4 | con paridad (Sesión 10: en vivo con Node (índice y ocupación)) |
 
 ## PF_Todo.gs › PF_Marcas
 
@@ -190,7 +190,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfMostrarResumenUi_` | PF_Todo.gs:2799 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfVerResumen` | PF_Todo.gs:2810 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfResumenDeContexto_` | PF_Todo.gs:2821 | PF_Io | backend/app/ (Sesión 13) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: la parte pura es armar_resumen(cat, ocupacion_completa(cat, foto), estado, R, busquedaLocal, 8, foto); la caché de Sheets no se porta, D3/V-14) |
-| `pfResumenTrasMovimiento_` | PF_Todo.gs:2836 | PF_Io | backend/motor/movimientos.py (Sesión 10 u 11) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: necesita pfAplicarMovimiento_; sus asertos, runTestsPF l. 6245-6256, van con los movimientos) |
+| `pfResumenTrasMovimiento_` | PF_Todo.gs:2836 | PF_Io | backend/motor/movimientos/aplicar.py | §4.2, §4.4, §4.10 | con paridad (Sesión 10 [PROP]: entra con pfAplicarMovimiento_; runTestsPF l. 6245-6256 y en vivo con Node) |
 | `pfVistaPrevia` | PF_Todo.gs:2854 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfResumenFotografia` | PF_Todo.gs:2872 | PF_Io | backend/app/ (Sesión 13) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: punto de entrada del panel y el menú; será el endpoint de la fotografía) |
 | `pfTextoModo_` | PF_Todo.gs:2884 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: línea de modo para la respuesta de regenerar, Sesión 13; runTestsPF l. 6151; letra por letra con Node) |
