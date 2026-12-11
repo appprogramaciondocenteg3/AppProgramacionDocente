@@ -4,7 +4,7 @@ Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho 
 
 **Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
 
-Actualizado: 2026-12-10, después de la Sesión 8 (rama `sesion-8-resumen`). Motor y API: 56 de 276 funciones con paridad (en la Sesión 8, `pfEtiquetaBloque_` pasó de «no migrar» al motor, `pfEscaparHtml_` y `pfResumenEstimacion_` a «no migrar» y `pfHtmlResumen_` a la interfaz).
+Actualizado: 2026-12-11, checkpoint después de la Sesión 8 (fusionada en `main`, PR #9; 552 pruebas en verde también en Linux). Motor y API: 56 de 276 funciones con paridad (en la Sesión 8, `pfEtiquetaBloque_` pasó de «no migrar» al motor, `pfEscaparHtml_` y `pfResumenEstimacion_` a «no migrar» y `pfHtmlResumen_` a la interfaz).
 
 ## Sesiones
 
