@@ -30,7 +30,6 @@ El orden de la Sesión 7 en adelante es una propuesta [PROP]: sigue las dependen
 Tareas transversales:
 - 68 funciones siguen como «`backend/motor/` (revisar destino)» en el INVENTARIO: cada SPEC les asigna módulo.
 - CI en Linux con Python 3.12/3.13 y Node 22/26 (hoy se prueba a mano).
-- Decidir `httpx2` o fijar `starlette<2` en `pyproject.toml`.
 - Actualizar «Trampas conocidas» de `CLAUDE.md`: V-09 ya tiene respuesta parcial.
 
 ## Preguntas abiertas
