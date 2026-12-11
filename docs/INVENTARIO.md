@@ -25,10 +25,10 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 241 |
-| Con paridad | 40 |
+| Pendiente (motor o API) | 230 |
+| Con paridad | 48 |
 | Pendiente (interfaz) | 168 |
-| No migrar | 82 |
+| No migrar | 85 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 2 |
@@ -53,16 +53,16 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfValidarColumnas_` | PF_Todo.gs:229 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5840-5844 y 11 grillas, comparado en vivo con Node) |
 | `pfLetraColumna_` | PF_Todo.gs:254 | PF_Indice | backend/motor/catalogo/grilla.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 5845 y los índices 0-999, comparado en vivo con Node) |
 | `pfConstruirCatalogo_` | PF_Todo.gs:272 | PF_Indice | backend/motor/catalogo/construccion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF, escenario B y 33 grillas límite (revisión: números en asignaturasSemestre), JSON con orden, comparado en vivo con Node) |
-| `pfCursosPorAlumno_` | PF_Todo.gs:357 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfConstruirFotografia_` | PF_Todo.gs:381 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfAsignarAlumno_` | PF_Todo.gs:402 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
+| `pfCursosPorAlumno_` | PF_Todo.gs:357 | PF_Indice | backend/motor/fotografia/asignacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 7: G-04/G-05 de punta a punta, runTestsPF l. 5729 y 6111, 3 matrices de matrícula (14 filas raras) × 5 valores de corregir en vivo con Node) |
+| `pfConstruirFotografia_` | PF_Todo.gs:381 | PF_Indice | backend/motor/fotografia/asignacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 7: G-04 y G-05 con ==, runTestsPF l. 5732-5740 y 6147-6150, 14 catálogos inventados × 4 semillas × con/sin mejora × 2 ventanas en vivo con Node, JSON con orden) |
+| `pfAsignarAlumno_` | PF_Todo.gs:402 | PF_Indice | backend/motor/fotografia/asignacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 7: por pfConstruirFotografia_; claves del prototipo y ocupación externa en vivo con Node. Su uso para reubicar se prueba en las Sesiones 10 y 11) |
 | `pfOcupacionDesdeFotografia_` | PF_Todo.gs:436 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 9 fotografías, revisión: 5 y "5" misma clave; JSON con orden, comparado en vivo con Node) |
 | `pfOcupacionCompleta_` | PF_Todo.gs:450 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6087-6089 y 8 fotografías, comparado en vivo con Node) |
 | `pfCambiarOcupacion_` | PF_Todo.gs:458 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 3 signos, comparado en vivo con Node; tercera revisión: dict con claves int) |
 | `pfCeros_` | PF_Todo.gs:464 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: a través de pfSumarBloques_, comparado en vivo con Node) |
 | `pfSumarBloques_` | PF_Todo.gs:470 | PF_Indice | backend/motor/catalogo/ocupacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: 7 casos, comparado en vivo con Node) |
-| `pfBacktrack_` | PF_Todo.gs:485 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
-| `pfBusquedaLocal_` | PF_Todo.gs:519 | PF_Indice | backend/motor/fotografia.py | §4.1–4.2, §5.1–5.2 | pendiente |
+| `pfBacktrack_` | PF_Todo.gs:485 | PF_Indice | backend/motor/fotografia/asignacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 7: máscaras como un int; NaN = bloque 32 y decimales truncados, 11 casos en vivo con Node; pila explícita, 1 500 cursos) |
+| `pfBusquedaLocal_` | PF_Todo.gs:519 | PF_Indice | backend/motor/fotografia/asignacion.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 7: por pfConstruirFotografia_ con mejora local, G-04 y runTestsPF l. 6149-6150) |
 | `pfVentanaDeConteos_` | PF_Todo.gs:562 | PF_Indice | backend/motor/metricas/ (Sesión 6: va a métricas porque depende de pfVentanaDia_, pfUmbralVentana_ y pfPenalizarVentana_) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 6: runTestsPF l. 6026-6031 (2 000 casos con mulberry32(99), cifras iguales a Node) y 15 conteos × 9 inicios en vivo) |
 | `pfBloquesDesdeConteos_` | PF_Todo.gs:568 | PF_Indice | backend/motor/metricas/ (Sesión 6: va a métricas porque depende de pfVentanaDia_, pfUmbralVentana_ y pfPenalizarVentana_) | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 6: runTestsPF l. 6026-6031 y 15 conteos en vivo con Node (null, negativos, decimales)) |
 | `pfColumnasReplica_` | PF_Todo.gs:580 | PF_Indice | backend/motor/catalogo/salas.py | §4.1–4.2, §5.1–5.2 | con paridad (Sesión 5: runTestsPF l. 6388 y 20 configuraciones, comparado en vivo con Node; segunda revisión: `salasReplica` que no es objeto) |
@@ -176,9 +176,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfLeerMetaFotografia_` | PF_Todo.gs:2520 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfOlvidarMeta_` | PF_Todo.gs:2536 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
 | `pfRevisarFotografia_` | PF_Todo.gs:2541 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
+| `pfSugerenciaReplicas_` | PF_Todo.gs:2561 | PF_Io | backend/app/ (Sesión 13; propuesta de la Sesión 7, ver specs/fotografia) | §4.2, §4.4, §4.10 | pendiente (Sesión 7 [PROP]: lee PREDICCION y la meta de la fotografía; con V-11 la importación fija R y nadie lo propone, así que no se porta por paridad; su cálculo, filas / R con fmt, ya está portado. Pregunta 2 del SPEC fotografia) · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
 | `pfPreguntarRegeneracionUi_` | PF_Todo.gs:2588 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfFijarMejoraLocal_` | PF_Todo.gs:2603 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfFijarMejoraLocal_` | PF_Todo.gs:2603 | PF_Io | backend/app/ (Sesión 13; propuesta de la Sesión 7, ver specs/fotografia) | §4.2, §4.4, §4.10 | pendiente (Sesión 7 [PROP]: guarda usarBusquedaLocal en la configuración; en la web es la configuración del escenario en memoria, sin lógica que portar) |
 | `pfChoquesPrincipales_` | PF_Todo.gs:2617 | PF_Io | backend/motor/diagnosticos.py | §4.2, §4.4, §4.10 | pendiente |
 | `pfArmarResumen_` | PF_Todo.gs:2669 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
 | `pfFilasResumen_` | PF_Todo.gs:2706 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente |
@@ -201,7 +201,7 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfNumeroColumna_` | PF_Todo.gs:3169 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
+| `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/fotografia/estimacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: runTestsPF l. 6083-6086 y 15 casos en vivo con Node: prototipo, orden UTF-16, R 0/"20"/null/NaN) · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfTramos_` | PF_Todo.gs:3204 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfLeerRespaldoEstimacion_` | PF_Todo.gs:3222 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfGuardarRespaldoEstimacion_` | PF_Todo.gs:3237 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
@@ -209,19 +209,19 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | `pfEscribirEstimacion_` | PF_Todo.gs:3266 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfResumenEstimacion_` | PF_Todo.gs:3316 | PF_Io | backend/motor/resumen.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfRestaurarEstimacion` | PF_Todo.gs:3323 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: menú de Sheets; lo reemplaza el endpoint de regenerar de la Sesión 13, que llama a construir_fotografia; su mensaje es del resumen, Sesión 8) |
 | `pfFijarReplicas_` | PF_Todo.gs:3371 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfDatosRegenerar` | PF_Todo.gs:3383 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfListaProfesores` | PF_Todo.gs:3390 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfFilaDeCurso_` | PF_Todo.gs:3401 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfAsignarProfesor` | PF_Todo.gs:3413 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfTextoReplicas` | PF_Todo.gs:3450 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfCambiarReplicas` | PF_Todo.gs:3456 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
+| `pfTextoReplicas` | PF_Todo.gs:3450 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: panel de Sheets; con V-11 la interfaz no pide R) |
+| `pfCambiarReplicas` | PF_Todo.gs:3456 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: panel de Sheets; con V-11 la interfaz no cambia R) · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R |
 | `pfRegenerarDesdePanel` | PF_Todo.gs:3468 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfEscribirFotografia_` | PF_Todo.gs:3480 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfClavesFoto_` | PF_Todo.gs:3515 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfCodificarFotografia_` | PF_Todo.gs:3522 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
-| `pfDecodificarFotografia_` | PF_Todo.gs:3544 | PF_Io | backend/motor/fotografia.py | §4.2, §4.4, §4.10 | pendiente |
+| `pfCodificarFotografia_` | PF_Todo.gs:3522 | PF_Io | backend/motor/fotografia/codificacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: G-04/G-05, runTestsPF l. 6049-6052, 13 fotografías y > 46 656 paralelos en vivo con Node) |
+| `pfDecodificarFotografia_` | PF_Todo.gs:3544 | PF_Io | backend/motor/fotografia/codificacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: runTestsPF l. 6049-6053, 48 textos malformados y 8 entradas que no son texto en vivo con Node) |
 | `pfGuardarFotoCache_` | PF_Todo.gs:3565 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfLeerFotoCache_` | PF_Todo.gs:3580 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
 | `pfLeerFotografia_` | PF_Todo.gs:3595 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |

@@ -34,7 +34,7 @@ Lógica pura, sin E/S. Las estructuras devueltas conservan las claves camelCase 
 
 ### Entradas y salidas
 - `bloques`: ids 0–34 con repeticiones (un traslape aparece dos veces). Vienen de `catalogo["bloquesPorParalelo"]` (enteros ascendentes y, en la rareza P-01 del catálogo, `NaN`).
-- `fotografia`: una lista de paralelos por alumno simulado (`[["AAA1001-01", "BBB2002-02"], …]`). Un alumno `None` o con la lista vacía no tiene carga y no cuenta. Hoy la entrega el código antiguo; desde la Sesión 7, `motor/fotografia.py`.
+- `fotografia`: una lista de paralelos por alumno simulado (`[["AAA1001-01", "BBB2002-02"], …]`). Un alumno `None` o con la lista vacía no tiene carga y no cuenta. La entrega `motor.fotografia.construir_fotografia` (Sesión 7).
 - `ocupacion`: `{paralelo: alumnos}` de `motor.catalogo.ocupacion_completa`.
 - `estado_desde_fotografia` → `{totVentana, totVentanaCruda, totChoques, conCarga, histVentanaCruda, histChoques}`. Los histogramas son objetos de JS: claves de texto (`clave_js`) en el orden de JS. Ejemplo (G-06): `histVentanaCruda = {"0": 7, "4": 1, "7": 1}`.
 - `desbalance_asignatura` → con 2 o más paralelos `{sigma, media, total, paralelos, cv, ideal}`; con 0 o 1, `{sigma, media, cv, total, ideal, paralelos}` en 0 (el orden de las claves cambia, como en JS).
@@ -108,7 +108,7 @@ Choques de un alumno = Σ por bloque de (clases en el bloque − 1). Alumno con 
 
 ## Criterios de aceptación
 1. Dado `ventanaIdeal` 4 y las listas de G-02, entonces la cruda, la penalizada y los choques son exactamente los de `tools/paridad/esperados/G-02.json`.
-2. Dado el escenario B con y sin mejora local, la fotografía del código antiguo y el catálogo y la ocupación de Python, cuando se calculan el estado y las razones, entonces las 5 cifras de G-08 son iguales con `==` y el estado es el de G-06/G-07.
+2. Dado el escenario B con y sin mejora local, y el catálogo, la fotografía (desde la Sesión 7) y la ocupación de Python, cuando se calculan el estado y las razones, entonces las 5 cifras de G-08 son iguales con `==` y el estado es el de G-06/G-07.
 3. Dados los asertos de runTestsPF de estas funciones (l. 5711-5717, 5722-5723, 5733-5735, 5763-5767, 5805, 5832-5833, 5942-5946, 5997-6002, 6020-6041, 6143-6150), entonces se cumplen; donde necesitan una fotografía o un movimiento, con las entradas que da Node.
 4. Caso límite: dadas listas vacías, un bloque, traslapes, bloques fuera de 0–34, negativos, decimales, `-0`, ±∞, `ventanaIdeal` `""`, `null`, `"4"`, 0, −1, `Infinity`, `true`; asignaturas con 0, 1, 2 y 3 paralelos; ocupación ausente, 0, `NaN`, `null`, `true`; configuraciones con claves ausentes, `null` o texto; e histogramas con claves mezcladas, entonces el JSON (con orden) es el de Node.
 5. `motor/` sigue sin E/S y cada módulo tiene menos de 400 líneas. Ningún G-xx ni ninguna prueba de las Sesiones 3 a 5 cambia.
@@ -116,7 +116,7 @@ Choques de un alumno = Σ por bloque de (clases en el bloque − 1). Alumno con 
 ## Verificación de punta a punta
 - `cd backend && .venv/Scripts/python -m pytest -rs`: todo en verde y nada omitido. Las comparaciones en vivo necesitan `node`.
 - `node tools/paridad/run-tests-pf.js` sigue en 292 afirmaciones, 0 fallas.
-- **G-08 todavía no es de punta a punta:** la fotografía sale de Node (`legacy_js`, las mismas llamadas que `generar-esperados.js`) y se comprueba que es la de G-04/G-05. Se completará en la Sesión 7, cuando `motor/fotografia.py` genere la fotografía en Python.
+- G-08 es de punta a punta desde la Sesión 7: la fotografía también sale de Python (`motor.fotografia`, las mismas llamadas que `generar-esperados.js`) y se comprueba que es la de G-04/G-05.
 
 ## Entrega
 - 2026-12-10, Sesión 6: `cd backend && .venv/Scripts/python -m pytest -rs` dio **318 pruebas en verde**, ninguna omitida: 280 anteriores, 28 nuevas (`tests/test_metricas.py`, `tests/test_metricas_fo.py`) y 10 más de `test_motor_puro.py`, que revisa los 5 módulos nuevos. Node 26.15.0 (V8 14.6.202.34), Python 3.12.10, Windows. Se cumplen los criterios 1 a 5.

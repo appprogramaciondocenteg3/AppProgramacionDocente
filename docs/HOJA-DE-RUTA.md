@@ -4,7 +4,7 @@ Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho 
 
 **Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
 
-Actualizado: 2026-12-10, después de la Sesión 6 (PR #7). Motor y API: 40 de 281 funciones con paridad.
+Actualizado: 2026-12-10, después de la Sesión 7 (rama `sesion-7-fotografia`). Motor y API: 48 de 278 funciones con paridad (3 filas de la fotografía pasaron a «no migrar»).
 
 ## Sesiones
 
@@ -13,14 +13,14 @@ El orden de la Sesión 7 en adelante es una propuesta [PROP]: sigue las dependen
 | Sesión | Módulo | Qué incluye y qué decisiones aplican | Paridad | Estado |
 |---|---|---|---|---|
 | 0–6 | — | Ver `PROGRESO.md` | G-01, G-02, G-03 | Hechas |
-| 7 · Fotografía | `fotografia.py` | `pfCursosPorAlumno_`, `pfConstruirFotografia_`, `pfAsignarAlumno_`, `pfBacktrack_`, `pfBusquedaLocal_`, réplicas, estimaciones por fila y codificación PF1 (13 funciones). R se toma de la predicción y la interfaz no lo pide (V-11) | G-04, G-05, G-08 de punta a punta | **Siguiente** |
-| 8 · Estado y resumen | `resumen.py` | Cifras y tablas del resumen, sin HTML. Se muestran choques y ventanas; la FO queda interna (V-12). La app calcula la estimación (V-22) | G-06, G-07 | Pendiente |
+| 7 · Fotografía | `fotografia/` | 8 funciones con paridad (asignación, backtracking, mejora local, PF1, estimación por fila). Las 5 de réplicas y regeneración: 2 a `backend/app/` (Sesión 13) y 3 «no migrar» [PROP] | G-04, G-05, G-08 de punta a punta | Hecha |
+| 8 · Estado y resumen | `resumen.py` | Cifras y tablas del resumen, sin HTML. Se muestran choques y ventanas; la FO queda interna (V-12). La app calcula la estimación por paralelo con `redondear_js(ocupación / R)`, el redondeo de `estimaciones_por_fila` (V-22) | G-06, G-07 | **Siguiente** |
 | 9 · Vigencia y recursos | `vigencia.py`, `recursos.py` | Huellas de la fotografía. Profesor por actividad (V-10); dos clases a la vez bloquea y no disponible avisa y permite cambiar la disponibilidad (V-07); carga del profesor (V-19) | runTestsPF y Node | Pendiente |
 | 10 · Movimientos | `movimientos.py` | Estimación incremental y sugerencias de destino | G-09, G-10 | Pendiente |
 | 11 · Cambios | `cambios.py` | Aplicar, validar y deshacer; paralelo nuevo; verificación completa; las dos formas de mover (A8) | G-11 | Pendiente |
 | 12 · Diagnósticos y exportar | `diagnosticos.py`, `exportar.py` | Combinaciones, salas libres, choques de malla, conflictos. Reservas como bloqueo de sala (V-21). Exportar lo útil (V-16) | G-12 | Pendiente |
 | Normalización corregida | `catalogo/` | B-01 y B-03 corregidos (V-09) | G-03 en modo antiguo | Espera V-09 (B-02) |
-| 13 · API e importación | `backend/app/` | XLSX por encabezado, informe de validación, filas malas se saltan con aviso (A3, V-03); hojas que no se leen (V-18); escenario en memoria; G y F | API y caso fijo (V-02) | Pendiente |
+| 13 · API e importación | `backend/app/` | XLSX por encabezado, informe de validación, filas malas se saltan con aviso (A3, V-03); hojas que no se leen (V-18); escenario en memoria; G y F. R desde la predicción (V-11) y configuración del escenario (`usarBusquedaLocal`): reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`. Endpoint de regenerar (reemplaza a `pfRegenerarFotografia`) | API y caso fijo (V-02) | Pendiente |
 | 14 · Predicción | `prediccion.py` | Componente D. Optativos faltantes `OPT_…` (V-20). Probablemente 2 sesiones | Por definir | Pendiente |
 | 15 · Evaluación de la FO | `fo.py` | Componente E. Si entra con alfa editable, portar el `pow` de fdlibm (SPEC metricas) | Por definir | En duda (V-12) |
 | 16+ · Interfaz | `frontend/` | Angular, una sesión por pantalla. Ingreso con correo institucional y rol de coordinación (A7) | `ng test` | Pendiente |
@@ -51,6 +51,8 @@ Tareas transversales:
 | V-19 | Responderle que la hoja de la estimación es CursosYProfes. ¿Cómo se calcula la carga del profesor? | 9 |
 | V-20 | ¿De qué dato sale el porcentaje de avance? ¿Dónde se configura la cantidad de optativos por carrera? ¿Qué significan `_0`, `_1` y `_2`? ¿Cómo los trata la simulación? | 14 |
 | SPEC metricas | (1) Una ventana ideal vacía o 0 multiplica la razón de ventanas de la FO por un millón: ¿se normaliza? (2) Tres clases en el mismo bloque suman 14 ventanas: ¿es lo esperado? | 8 |
+| SPEC fotografia 1 | (con el equipo, V-11) ¿De qué dato de la predicción importada sale R (parámetro de réplicas, columna o celda)? | 13, 14 |
+| SPEC fotografia 3 | Un bloque raro (`NaN`) cuenta como Vi 9-10 (bloque 32) en el reparto: ¿la importación salta esa fila con aviso, como las fechas (V-03)? | 13 |
 
 ### Para el equipo
 
@@ -60,6 +62,8 @@ Tareas transversales:
 | V-07 | Un destino que bloquea, ¿se quita o se muestra deshabilitado? ¿Cómo se guarda la disponibilidad modificada? ¿Se avisan los choques de profesor importados? | 9 y 11 |
 | V-09 | ¿Se conserva el modo antiguo de normalización para las pruebas de paridad? | Normalización corregida |
 | V-12 | ¿El componente E (`fo.py`, 46 funciones) sigue en el alcance? | 15 |
-| D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Medir antes en Python | Después de 10 |
+| D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Medir antes en Python. Dato de la Sesión 7: una fotografía de 2 000 alumnos tarda 0,96 s en Python y 0,13 s en Node (con mejora local); la verificación completa arma una por destino | Después de 10 |
 | D3 / V-14 | Persistencia del escenario sin base de datos | 13 |
 | D5 | ¿El frontend va en GitHub Pages o en el mismo servidor de FastAPI? | Despliegue |
+| SPEC fotografia 2 | ¿Se confirma no portar `pfSugerenciaReplicas_` (la nota del 2026-12-10 decía «se sigue portando por paridad»)? | 13 |
+| SPEC fotografia 4 | PF1 falla sin avisar con más de 46 656 paralelos: si se usa para caché o persistencia (D3/V-14), ¿se valida el tamaño o se cambia el formato? | 13 |

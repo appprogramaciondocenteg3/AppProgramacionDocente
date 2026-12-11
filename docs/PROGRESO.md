@@ -14,6 +14,76 @@ Formato:
 
 ---
 
+## 2026-12-10 · Samuel Astudillo · sesion-7-fotografia (revisión)
+- Hecho: revisión independiente de la Sesión 7 (`1f2c052..86febee`) contra `PF_Todo.gs` ejecutado en Node. Se usó un comparador diferencial con `NaN`, `-0` y ±∞ marcados, con unos 160 000 casos al azar de las 8 funciones. Detalle con entradas y salidas en `specs/fotografia/SPEC.md › Revisión`.
+  - **H1 [corregido]** `backtrack`: `path` no tenía el orden de claves de JS con cursos de nombre de índice entero (`"10"`, `"5"`). Los valores eran iguales y la fotografía no cambiaba.
+  - **H2 [corregido]** `asignar_alumno` con una ocupación de claves `int` las pasaba a texto sin el orden de JS. `{"A-01": 2, 10: 0, 5: 1}`: Node da `5, 10, A-01`, y Python daba `A-01, 10, 5`.
+  - **H3 [corregido]** `backtrack` lanzaba `NotImplementedError` con un solo paralelo de ocupación no numérica o del prototipo. JS no compara si hay un solo elemento.
+  - **H4 [corregido]** `bloquesPorParalelo[p]` que no es lista: con un número, Python lanzaba `TypeError`; con un dict, leía sus claves como el bloque 32. En JS no hay bloques.
+  - **H5 [corregido]** `estimaciones_por_fila` con la clave propia `hasOwnProperty`: JS lanza `TypeError` y Python devolvía valores. Es inalcanzable desde el catálogo.
+  - **H6, H7 y H8 [pruebas, corregido]** 3 de 20 mutaciones nuevas no fallaban: `hasOwnProperty` con el prototipo (sí se alcanza con la fila `constructor-`), `"03"` como índice en la mejora local y barajar sin mejora local. Ahora tienen pruebas en vivo.
+  - **H9 [documentación, corregido]** El bloque `NaN` cuenta como **Vi 9-10** (bloque 32), no como Vi 13-14. Corregido en la pregunta 3 del SPEC y en la HOJA-DE-RUTA.
+  - **H10 [documentación]** El texto de `pfSugerenciaReplicas_` también usa `pfMiles_`, que ya está portado. No cambia la propuesta.
+  - Todas las diferencias de H1 a H5 quedan fuera de lo que da el catálogo, salvo H1, que solo afecta al dict que devuelve `backtrack`. Ninguna cambia G-04, G-05 ni G-08.
+  - INVENTARIO sin cambios: ningún estado cambia.
+- Bien, sin cambios:
+  - Un solo generador de azar, que solo se consume con la mejora local.
+  - La pila frente a la recursión: orden de visita, poda `>=`, cursos repetidos y alumnos sin cursos.
+  - Las máscaras con todos los bloques raros, los órdenes estables, la mejora local y las claves del prototipo en los 8 puntos.
+  - PF1: 65 000 casos, sin diferencias. Estimación: 20 000 casos, sin diferencias.
+  - `catalogo/ocupacion.py` es una extracción literal.
+  - G-04, G-05 y G-08 usan las llamadas de `generar-esperados.js`, y todos los asertos de runTestsPF sobre estas funciones están en pytest.
+  - Las pruebas en vivo no dependen de V8.
+  - El destino [PROP] de las 5 funciones es igual en SPEC, INVENTARIO y ARQUITECTURA, y siguen las 27 notas «Decisión 2026-12-10».
+  - El resumen del INVENTARIO coincide con las filas (537). No hay datos reales.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **444 pruebas pasan**, ninguna omitida (426 + 18 nuevas). Python 3.12.2 y Node 22.17.0 (V8 12.4), en macOS.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+  - `git diff --stat 1f2c052..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+  - Mutaciones: 20 nuevas, distintas de las 13 de la sesión. Ahora fallan las 20 y todas se revirtieron. Las pruebas de H1 a H5 fallaban antes de la corrección.
+  - Rendimiento (60 asignaturas y 2 000 alumnos inventados): Python 0,97 s y Node 0,15 s con mejora local; 0,14 s y 0,02 s sin ella. Coincide con la sesión.
+- Sigue: PR hacia `main` cuando el equipo lo pida. Llevar las 4 preguntas del SPEC fotografia; la 3 ya dice Vi 9-10.
+- Bloqueado: nada nuevo.
+
+## 2026-12-10 · equipo · sesion-7-fotografia
+- Hecho:
+  - `specs/fotografia/SPEC.md` con la plantilla. El plan se aprobó en modo plan. El SPEC incluye:
+    - las 8 funciones puras;
+    - R-FOT-01…03 [OBS] y R-FOT-04 [CONF Ignacio 2026-12-10];
+    - el algoritmo de §5.2 y la configuración de §7.4 (`semilla`, `usarBusquedaLocal`, `ventanaIdeal`, `corregirSiglasConGuion`);
+    - V-02: el motor recibe la matriz de matrícula ya armada;
+    - V-22: cómo se usa la estimación;
+    - las diferencias JS/Python comprobadas en Node y 4 preguntas.
+  - `motor/fotografia/`, un subpaquete con todo importable desde `motor.fotografia`:
+    - `asignacion.py`: `cursos_por_alumno`, `construir_fotografia`, `asignar_alumno`, `backtrack` (pila explícita; las máscaras lo/hi como un `int`, con `NaN` como bloque 32 y los decimales truncados) y `busqueda_local`;
+    - `codificacion.py`: PF1, con `parseInt(…, 36)` y `substr` de JS;
+    - `estimacion.py`: `estimaciones_por_fila`.
+    - Los módulos tienen entre 62 y 342 líneas.
+  - `catalogo/ocupacion.py` gana `sumar_ocupacion` (antes `_sumar`) y `claves_texto` (sacado de `cambiar_ocupacion`). El comportamiento no cambia.
+  - **Decisión [PROP] de las 5 funciones no puras** (SPEC, INVENTARIO y ARQUITECTURA):
+    - `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_` → `backend/app/` (Sesión 13). Con V-11, R sale de la predicción importada, y la mejora local es parte de la configuración del escenario.
+    - `pfRegenerarFotografia`, `pfTextoReplicas` y `pfCambiarReplicas` → no migrar (son el menú y el panel de Sheets).
+    - Se conservan las notas «Decisión 2026-12-10». La de `pfSugerenciaReplicas_` decía «se sigue portando por paridad»: queda como pregunta 2 para el equipo.
+  - `test_metricas_fo.py`: la fotografía de G-08 sale de Python. Se quitó la marca «Sesión 7» de la prueba y del SPEC de métricas.
+  - INVENTARIO: las 8 puras quedan «con paridad (Sesión 7: …)» y las 5 no puras, con su destino. Resumen: 230 pendientes del motor o la API, 48 con paridad y 85 «no migrar» (537 filas). También se actualizaron HOJA-DE-RUTA y `backend/CLAUDE.md`.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **426 pruebas pasan**, ninguna omitida (322 + 104 nuevas). Python 3.13.18 y Node 22.23.5 (V8 12.4), en Linux. Es la primera corrida completa en Linux y con Python 3.13; las 322 anteriores también pasan aquí.
+  - G-04 y G-05: el texto PF1 y la fotografía son iguales con `==`. G-08 es de punta a punta: las 5 cifras con `==`, y el estado de G-06/G-07 no cambia.
+  - Los asertos de runTestsPF l. 5729-5740, 6049-6053, 6083-6086, 6099-6111 y 6147-6150 pasan en pytest.
+  - En vivo con Node: 224 fotografías de catálogos inventados (bloques `NaN`, decimales, fuera de rango, de texto; alumnos `None`; cursos sin paralelos; choques), empates de ocupación, máscaras, claves del prototipo, 1 500 cursos, PF1 de ida y vuelta (hasta 46 660 paralelos), 48 textos malformados y la estimación. Detalle en el SPEC.
+  - 13 mutaciones a mano, todas detectadas y revertidas. Una (el signo de `parseInt`) solo después de agregar un caso.
+  - Rendimiento, con 2 000 alumnos y 60 asignaturas inventadas: Python 0,96 s y Node 0,13 s con mejora local; 0,18 s y 0,04 s sin ella. No se optimizó; queda anotado en D2/V-13 por la verificación completa.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `legacy/`, `tools/paridad/esperados/`, `backend/app/` y `frontend/` sin cambios. De las pruebas anteriores solo cambia `test_metricas_fo.py`.
+- Sigue:
+  - Revisión independiente de la rama en una sesión nueva.
+  - Llevar las 4 preguntas del SPEC fotografia: R desde la predicción y el bloque `NaN` para Ignacio; `pfSugerenciaReplicas_` y el límite de PF1 para el equipo.
+  - PR hacia main cuando el equipo lo pida.
+  - **Sesión 8 sugerida:** estado y resumen en `motor/resumen.py` (`pfArmarResumen_`, `pfFilasResumen_`, `pfTextoResumen_` sin HTML, `pfResumenDeContexto_`…), con G-06 y G-07 de punta a punta sobre la fotografía de Python.
+    - Se muestran choques y ventanas; la FO queda interna (V-12).
+    - La estimación por paralelo es `redondear_js(ocupación / R)` (V-22).
+    - El texto de cabecera de `pfRegenerarFotografia` (`pfTextoModo_`) va allí.
+- Bloqueado: nada nuevo. V-09 sigue con Ignacio; el alcance de E (V-12), con el equipo; y falta el dato de la predicción del que sale R (pregunta 1).
+
 ## 2026-12-10 · Sofía · sesion-6-metricas (revisión)
 - Hecho: revisión independiente de la Sesión 6 (`fde91a8..c02c5cd`) contra `PF_Todo.gs` ejecutado en Node. Detalle con entradas y salidas en `specs/metricas/SPEC.md › Revisión`.
   - **H1 [corregido]** `choques` con un bloque que es clave de `Object.prototype` (`"constructor"`, `"toString"`…): en JS `vistos[k]` ya es verdadero y cuenta un choque cada vez. `["constructor"]`: Node 1, Python 0. Inalcanzable desde el catálogo. Corregido con `en_objeto`; prueba en vivo nueva.
