@@ -18,8 +18,8 @@ Formato:
 Resumen ejecutivo de la semana para el documento del grupo. Solo documentación: no se cambió código ni se corrieron pruebas.
 - **En qué estamos:**
   - Global: el motor en Python ya replica 172 de las 300 funciones del código antiguo, con 905 pruebas en verde. Faltan la interfaz y la importación.
-  - Felipe: comparación con el código antiguo, vigencia y recursos, y movimientos (sesiones 1, 2, 9 y 10). Sigue: [tarjeta].
-  - Sofía: catálogo, grilla y métricas de choques (sesiones 5 y 6). Sigue: [tarjeta].
+  - Felipe: comparación con el código antiguo, vigencia y recursos, y movimientos (sesiones 1, 2, 9 y 10). Sigue: Proxima sesión.
+  - Sofía: catálogo, grilla y métricas de choques (sesiones 5 y 6). Sigue: Proxima sesión.
   - Samuel: base del motor, resumen, cambios y diagnósticos (sesiones 3, 4, 8, 11 y 12). Sigue: otras ediciones (11b) o API e importación (13).
   - Bloqueado: respuestas de Ignacio (V-07, V-10, V-19) y datos del servidor.
 - **Qué problema resuelve:** la coordinación de Ingeniería Informática (PUCV) arma los horarios: bloque, sala y profesor de cada paralelo. La app reemplaza la versión en Google Sheets. Estima cuántos alumnos tendrían choques y muestra el efecto de mover una clase antes de aplicarlo.
