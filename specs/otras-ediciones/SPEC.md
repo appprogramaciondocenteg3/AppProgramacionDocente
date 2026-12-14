@@ -6,7 +6,7 @@
 - Tarjeta del tablero: «Motor · otras ediciones (R-EDI)».
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación abre una clase de la grilla y la corrige sin moverla de bloque: le cambia el tipo (cátedra → taller), pide o quita la sala A3, la cambia de sala en el mismo bloque, la elimina, intercambia las salas de dos clases del mismo bloque para bajar el sobrecupo, invierte el orden de los profesores (cátedra ↔ taller) o borra de una vez los cursos que no están en la planilla. Cada edición queda como cambio pendiente y se puede deshacer de a una.
 - Estado: acordada en lo que reproduce el código antiguo (paridad). Las diferencias con el HANDOFF están en «Preguntas».
-- Fecha y resultado de la revisión: pendiente (revisión en otro chat).
+- Fecha y resultado de la revisión: 2026-12-14, rama `revision-sesion-11b`. **Sin errores de paridad en lo alcanzable**; un caso límite corregido (H1: `"__proto__"` entre los marcados) y dos huecos de prueba cerrados (H2). Visto bueno para fusionar. Detalle en «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 En la app de Sheets (`PF_App.html`), el panel de la clase elegida (`pintarDetalleClase`) ofrece «cambiar sala», «pedir/quitar A3», «cambiar a …» (tipo), «eliminar esta clase» e «invertir cátedra ↔ taller»; el panel de diagnósticos ofrece «Aplicar» en las sugerencias de distribución (mover a una sala libre o intercambiar) y de salas propias, y «Eliminar los marcados» en los cursos fuera de la planilla. Cada acción escribe en la grilla de la app, agrega un Cambio a `pendientes` y su entrada a `pilaDeshacer` (R-GUA-01), y rearma el catálogo (`reconstruir`). Solo `eliminarClase` cambia la fotografía.
@@ -65,7 +65,7 @@ Filas de `docs/INVENTARIO.md` (todas de `PF_App.html`, hoy «pendiente (UI)»; e
 - `alternarA3` no toca la réplica: la réplica conserva su marca. `cambiarTipo` y `eliminarClase` sí la tocan.
 - `eliminarClase`: las dos ramas dejan la misma fotografía, el mismo estado y los mismos `bloquesFoto` (las dos reparten con el catálogo rearmado, la misma semilla y la misma configuración); solo cambia el Cambio `foto` y `nPendientes`. `verificado` es `null` (no se calcula). La entrada guarda una **copia** de la fotografía.
 - `eliminarClase` de una clase réplica (si `mov.entrada` es la réplica) borra solo esa sala: `columna_replica` mira `rep.real` desde la columna elegida.
-- `eliminarVarios`: el `paralelo` de cada celda es el texto de Curso de la **primera** celda de deshacer con su fila y columna (si una celda se repite, la primera). Una clave de `marcados` que es clave del prototipo y no está en `grupos` haría fallar a JS (`grupos[k].celdas`): inalcanzable, `NotImplementedError`.
+- `eliminarVarios`: el `paralelo` de cada celda es el texto de Curso de la **primera** celda de deshacer con su fila y columna (si una celda se repite, la primera). Una clave de `marcados` que es clave del prototipo y no está en `grupos` haría fallar a JS (`grupos[k].celdas`): inalcanzable, `NotImplementedError`. Salvo `"__proto__"`: `marcadosFuera["__proto__"] = true` no crea una clave propia, así que JS la ignora y el motor también (revisión, H1).
 - `aplicarCambioSala` toca la réplica una sola vez (misma fila) y no rearma el catálogo: el rearme es de `cambiarSala` y de la interfaz (`contexto_de_trabajo` en el motor).
 - `invertirProfesores` no mira el tipo de profesor ni la condición del botón: con «A, B, C» da «B, A, C».
 - `intercambiarSalas` intercambia también Est.; con una celda corta (fila más corta que la sala) escribe `undefined` (`None`) y alarga la fila.
@@ -98,4 +98,53 @@ Sesión 11b, 2026-12-14, rama `sesion-11b-otras-ediciones`.
 - **Sin Node (`test_ediciones.py`):** nada muta lo recibido y deshacer devuelve el trabajo anterior; tipo inválido; `eliminar_varios` sin marcados, con claves que no están, con clave del prototipo y con los grupos de otro modo; invertir con un nombre, con un paralelo inexistente y con 3 nombres (y espacios y vacíos); el cambio de sala no toca la fotografía.
 - **Mutaciones a mano:** 17; 16 detectadas (2 tras agregar el caso del tipo desconocido y R 0) y 1 equivalente (el paralelo de `eliminarVarios` desde la última celda de deshacer en vez de la primera: las celdas de los grupos no se repiten).
 - **Verificado:** `pytest` 930 en verde (905 + 23 nuevas + 2 de `test_motor_puro` por el módulo nuevo; Linux, Python 3.13.18, Node 22.23.5); runTestsPF 292/0; `comparar-handoff.js` 112/112; `generar-esperados.js` sin cambios; `legacy/` y `tools/paridad/esperados/` sin cambios (G-11 igual).
-- **Revisión:** pendiente, en otro chat (solo el cambio, el original y el criterio de paridad).
+- **Revisión:** 2026-12-14, en `revision-sesion-11b` (ver «Revisión»).
+
+## Revisión
+2026-12-14, revisión independiente en la rama `revision-sesion-11b` (desde `origin/sesion-11b-otras-ediciones`, `3b20c49`; cambio revisado: `git diff 589bd9d...origin/sesion-11b-otras-ediciones`). Se leyó cada función de `ediciones.py` contra `PF_App.html`: `alternarA3` (l. 965), `eliminarFuera` (1259), `aplicarCambioSala` y `cambiarSala` (2024, 2038), `intercambiarSalas` (2262), `cambiarTipo` (2334), `eliminarClase` (2358, con `repartirDeNuevo` l. 1907 y `R` l. 225), `invertirProfesores` (2396), `abrirCambioSala` (2415), la condición del botón en `pintarDetalleClase` (l. 2762-2770) y `deshacerUltimo` (2422); también sus filas de INVENTARIO. Este SPEC se usó solo para saber qué es [OBS], [PROP] o [CONF].
+
+### Hallazgos
+- **H1 (caso límite de paridad, corregido).** `eliminar_varios` lanzaba `NotImplementedError` con `"__proto__"` entre los marcados, porque es clave del prototipo y no está en `grupos`. En JS, `marcadosFuera["__proto__"] = true` no crea una clave propia (cambia el prototipo, y con un valor que no es objeto no hace nada), así que `Object.keys(marcadosFuera)` no la da y `eliminarFuera` la ignora: borra los demás o, si es la única, no hace nada. Comprobado en Node. Ahora el motor también la ignora; las demás claves del prototipo siguen con `NotImplementedError` (en JS fallan). Solo es alcanzable si la API pasa ese texto. Prueba `test_proto_entre_los_marcados_se_ignora` en `tests/test_ediciones_revision.py` (falla con el código anterior). [OBS]
+- **H2 (pruebas, corregido).** Dos mutaciones de la revisión quedaban vivas por huecos de prueba: R15 (el «antes» del cambio de sala sin el respaldo `entrada.sala`: en todas las pruebas `nombres_sala` tenía cada columna) y R17 (`str.strip` de Python en vez de `recortar_js` al invertir profesores: ninguna lista tenía `\ufeff`, `\x1c`…`\x1f` ni `\x85`, donde `trim` de JS y `strip` difieren). Pruebas nuevas contra Node en `test_ediciones_revision.py`: `salasInfo = {}` con cambio de sala, intercambio y A3 pedida y quitada, e invertir con esos espacios. Las dos se detectan.
+- **H3 ([OBS], aviso para 13c y RC4).** `eliminar_varios` confía en los `grupos` que recibe. En JS, `eliminarFuera` los calcula siempre con la grilla de ese momento; si la API guarda unos grupos y los usa después de otra edición, limpiaría celdas que ya no son las de esos cursos. Quien llama los calcula con la grilla del mismo `trabajo` (como `eliminar_fuera`). Sin cambio de código.
+
+No se encontró ninguna otra entrada en que Python y Node den resultados distintos. El único cambio de código del motor es H1.
+
+### Comparador al azar (fuera del repositorio)
+Script propio en el scratchpad (no reutiliza `test_ediciones*.py`), sobre `tools/paridad/cargar-cliente.js` con `{ediciones: true}`: elige cada paso en Python, lo repite en Node con las funciones del navegador y compara con `json_js` (orden de claves), en cada paso, la grilla, la fotografía, el estado, `bloquesFoto`, los pendientes y **la pila entera**; además, que el trabajo anterior y la grilla de entrada no cambien. **250 cadenas, 9 912 pasos, 0 diferencias.** Cubre (las cifras entre paréntesis son de las primeras 150 cadenas):
+- las 9 ediciones (cambio de sala por `abrirCambioSala` + `cambiarSala` y directo por `aplicarCambioSala` a una sala libre al azar; intercambio de dos clases cualesquiera de una fila, no solo las sugeridas; `aplicarDistribucion(k)` y `aplicarSugerenciaSala(k)`), mezcladas con `aplicarMovimiento`, `agregarClase` (paralelo existente y nuevo) y `deshacerUltimo` al azar, más deshacer con la pila vacía al empezar y al final (dos veces de más);
+- grillas de 4 y 5 salas con réplica S4 → S3 y A3 (el 40 % de las clases elegidas tiene réplica o es réplica: 46 eliminaciones «y su réplica», 41 cambios de sala con réplica), dos salas con el mismo nombre (S1) y las grillas de diagnósticos (PISCIS dos veces, Génesis, excluidas, sobrecupo, réplica SIB 4 → IBC 2-1);
+- filas cortas (en la mitad de las grillas, cortadas a veces dentro de una sala: 493 pasos con `None` en la grilla), réplicas 0, `None`, 1, 2 y 3, con y sin mejora local, `ventanaIdeal` 2, 4 y 6;
+- tipos anteriores vacíos, «Otro», en minúsculas; profesores con 1, 2 y 3 nombres, comas vacías y espacios; paralelos sin clases para invertir;
+- eliminar la clase réplica, una sala de un laboratorio dividido y la última clase de un paralelo, muchas veces dos seguidas (398 cambios `eliminar`+`foto`, 156 justo después de otro `foto`; deshacer quitó 2 pendientes 506 veces);
+- fuera de la planilla con claves repetidas, ausentes y una numérica («12», que `Object.keys` pone primero), en orden directo o inverso (47 con cambio, de 1 a más de 4 cursos, 13 con «…»; 142 sin claves válidas);
+- `salas_mismo_bloque` contra `mov.salasMismoBloque` y `se_puede_invertir` contra la condición del panel (1 789 casos, 222 verdaderos).
+
+Con índices de fila decimales (`3.0`), las 5 ediciones que escriben dan el mismo trabajo que con `int` y no mutan lo recibido (H1 de la revisión 11 sigue cerrado).
+
+### Decisiones [PROP] juzgadas
+- **Tipo inválido → `ValueError` antes de escribir: de acuerdo.** En JS cualquier tipo que no sea uno de los 4 (también `constructor`, `toString` o `__proto__`) lanza `TypeError` después de escribir la grilla y antes de `pendientes.push`: la app queda con la grilla cambiada sin cambio pendiente ni deshacer. Reproducir eso no tiene sentido sin mutación; la interfaz nunca lo ofrece y la API valida.
+- **`eliminar_varios` recibe los grupos: de acuerdo**, con el aviso H3.
+- **`se_puede_invertir` extraída de la interfaz: de acuerdo.** `"CATEDRA" in pa` equivale a `pa.CATEDRA` porque los valores de `porActividad` son listas (una vacía es verdadera en JS); el orden de `Object.keys` no importa (`distintos` es «no todos iguales»). Comparada en 1 789 casos.
+- **Imports dentro de las funciones: de acuerdo.** Comprobado: con `from motor.diagnosticos.comun import es_a3_celda` arriba, `import motor.diagnosticos` falla por import circular (`diagnosticos` → `cambios.grilla` → `cambios/__init__` → `ediciones`).
+
+### Mutaciones de la revisión (22, distintas de las 17 de la sesión; todas revertidas)
+Cada una contra las pruebas de la sesión (`test_ediciones.py`, `test_ediciones_vivo.py`) y el comparador (60 cadenas).
+- **Detectadas por las pruebas de la sesión (18):** R1 quitar A3 escribe `''` en vez del nombre; R2 `antes` leído después de escribir el tipo; R3 «sin tipo» → otro texto; R5 `foto.replicas` sin `|| 1`; R6 eliminar limpia también la Sala; R8 `nPendientes` siempre 1; R9 marcados en orden de Python (`sorted`); R10 texto con 3 claves; R11 «…» con `n >= 4`; R12 `formatos` del intercambio en base 0; R13 intercambio sin Est.; R14 deshacer del cambio de sala sin la réplica; R16 `e0` puede ser ayudantía; R18 `paralelo` sin `textoParalelo`; R19 botón sin «distintos»; R20 botón con cátedra **o** taller; R21 `salas_mismo_bloque` sin Est.; R22 deshacer de A3 con una celda de más. El comparador también detecta las 18.
+- **Vivas por hueco de prueba (2, ahora detectadas):** R15 y R17 (H2).
+- **Equivalentes (2):** R4 (la entrada de deshacer de `eliminar_clase` guarda la fotografía sin copiar: el motor nunca muta una fotografía, así que la copia de JS no se nota) y R7 (rama «última clase» con `paralelo not in bloquesPorParalelo` en vez de «no verdadero»: las listas de `bloquesPorParalelo` nunca están vacías y las claves del prototipo ya se rechazan antes).
+
+### Revisado y correcto
+- Claves y orden de los 9 Cambios y de las entradas de deshacer, iguales a JS; textos exactos (`pfEtiquetaBloque_`, `PF_NOMBRE_ACTIVIDAD`, minúsculas y mayúsculas, «→», «↔», «…», ««»»).
+- Réplica: `cambiar_tipo`, `eliminar_clase` y `aplicar_cambio_sala` la buscan con `columna_replica` (`rep.real` desde la columna elegida, así que eliminar la réplica borra solo esa sala); `alternar_a3`, `intercambiar_salas` e `invertir_profesores` no (invertir escribe en todas las clases del paralelo, réplicas incluidas, porque salen del catálogo).
+- `eliminar_clase`: las dos ramas de JS (`repartirDeNuevo` y la fotografía regenerada) hacen el mismo cálculo; el motor usa `repartir_de_nuevo` en las dos y solo cambia el Cambio `foto` (`R()` = `replicas || 1`) y `nPendientes`. `bloquesFoto` de JS se reemplaza, no se muta, así que la referencia en la entrada de deshacer es segura.
+- `eliminarFuera`: orden de `Object.keys` (`ordenar_claves`), claves repetidas una vez, claves ausentes ignoradas, paralelo desde la primera celda de deshacer; filas cortas como JS.
+- `intercambiarSalas`: leer las dos salas antes de escribir equivale al intercambio de JS celda a celda (las salas están a 5 columnas); con filas cortas escribe `None` y alarga la fila como JS.
+- Deshacer: las entradas nuevas se restauran bien con `deshacer` de la Sesión 11 (sin cambios), también con la pila vacía.
+- `tools/paridad/cargar-cliente.js`: sin `ediciones` el código cargado es el mismo que antes (la condición `diagnosticos || ediciones` solo agrega casos con `ediciones`); las pruebas de las Sesiones 11 y 12 pasan igual.
+- Las pruebas de la sesión comparan de verdad con Node: cada paso de Python se repite con las funciones de `PF_App.html` y se compara con `json_js`.
+
+### Verificación
+- `cd backend && .venv/bin/python -m pytest`: **933 pruebas pasan** (930 + 3 de `test_ediciones_revision.py`; Linux, Python 3.13, Node 22.23.5). La de H1 falla con el código anterior; las de H2 fallan con R15 y R17.
+- `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: sin cambios.
+- `legacy/` y `tools/paridad/esperados/` sin cambios.

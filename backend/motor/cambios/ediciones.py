@@ -140,12 +140,13 @@ def eliminar_varios(trabajo: Mapping[str, Any], grupos: Mapping[str, Any], marca
     fotografía no cambia: no estaban en la simulación (R-DIA-07). ``grupos`` es la salida de
     ``diagnosticos.fuera_de_planilla`` (en el modo de quien llama); las claves marcadas que
     ya no están se ignoran y las demás van en el orden de ``Object.keys``. Sin ninguna, no
-    hace nada.
+    hace nada. ``"__proto__"`` se ignora: en JS, ``marcadosFuera["__proto__"] = true`` no
+    crea una clave propia (revisión 11b, H1).
 
     Origen: PF_App.html › eliminarFuera
     """
     ks = []
-    for k in ordenar_claves({k: True for k in marcados}):
+    for k in ordenar_claves({k: True for k in marcados if k != "__proto__"}):
         if k not in grupos and k in PROTOTIPO:
             raise NotImplementedError(f"clave {k!r}: clave de Object.prototype")  # JS: grupos[k].celdas falla
         if verdadero(grupos.get(k)):
