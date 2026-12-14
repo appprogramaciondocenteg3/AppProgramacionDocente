@@ -6,7 +6,7 @@
 - Tarjeta del tablero: Sesión 14a — predicción: paridad y núcleo.
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación necesita una predicción de qué cursos tomará cada alumno para armar la fotografía (cuántos alumnos chocan, cuántos van a cada paralelo). [CONF Ignacio 2026-12-14] (V-04, A9) La app la genera siempre: la hoja PREDICCION no se importa, y R se guarda junto con ella (V-11).
 - Estado: borrador del equipo. Reproduce el comportamiento observado y no cambia reglas. Las preguntas del final son para Ignacio y el equipo.
-- Fecha y resultado de la revisión: 2026-12-14, Sesión 14a. Plan aprobado en modo plan. Falta la revisión independiente en otro chat.
+- Fecha y resultado de la revisión: 2026-12-14, Sesión 14a. Plan aprobado en modo plan. Revisión independiente el 2026-12-14 (sección «Revisión» al final): un hallazgo de paridad corregido y uno documentado.
 
 ## Comportamiento actual y cambio solicitado
 Se conserva el comportamiento de `legacy/apps-script-2026-12-07/Prediccion.gs` y `ParametrosPrediccion.gs`, rarezas incluidas [OBS].
@@ -107,4 +107,83 @@ No hay pantalla todavía (16h). La comprobación es de paridad: `node tools/pari
   - Diferencial en vivo con Node: 60 escenarios al azar en la suite (semilla 20261214) y, una vez fuera de la suite, 1 000 escenarios (semilla 777): 0 diferencias. En esos 1 000 hubo 184 escenarios con `OPT_4CR_3` tomado, 141 con reemplazos HOM y 57 ordenamientos con `NaN` en la prioridad (semestre «Infinity», TimSort de V8).
   - `generar-esperados.js` no cambia G-01…G-12; `run-tests-pf.js` 292/0; `comparar-handoff.js` 112/112.
 - Diferencias pendientes: ninguna con el código antiguo. Límite conocido sin prueba: una carrera llamada `__proto__` en ALUMNOS (el original pierde su conteo; aquí también se omite) y claves de `INGRESOS` como `constructor` (el original falla; aquí lanza `TypeError`).
-- Revisión independiente: pendiente (otro chat, solo el cambio, el original y este criterio).
+- Revisión independiente: hecha el 2026-12-14 (ver «Revisión»).
+
+## Revisión
+2026-12-14, revisión independiente (Claude Code, otro chat) en la rama `revision-sesion-14a`, desde `origin/sesion-14a-prediccion-nucleo` (`6341ee7`). Cambio revisado: `git diff origin/main...HEAD` (main en `589bd9d`). Cada función de `motor/prediccion/` se leyó contra su original en `Prediccion.gs`, y también `esperados-prediccion.js` y `cargar-prediccion.js`. Las sospechas se comprobaron en vivo con Node 22.23.5 mediante un comparador propio fuera del repositorio: arma escenarios a mano y los pasa por `simular` de `esperados-prediccion.js` y por `_simular_py` de `test_prediccion_vivo.py`. Este SPEC solo se usó para saber qué regla es [OBS], [PROP] o [CONF].
+
+### Hallazgos
+- **H1 (paridad, corregido).** `simulacion.py`, paso 2 de `simular_alumno`: `ruido.get(clave) or 0` no es `ruido.get(clave) || 0` de JS cuando el ruido es `NaN`, porque en Python `nan or 0` da `nan`.
+  - Cuándo pasa: con un `RUIDO_PROB` guardado que no es número (por ejemplo `"abc"`), `(rng()*2-1) * "abc"` da `NaN`. El original lo convierte en 0 y aprueba con la probabilidad del ramo. El motor llegaba a `p = NaN`, `rnd() <= NaN` daba falso y el alumno reprobaba **siempre** lo que cursa. Pasa igual con el ruido del curso real (`PROB_DEL_CURSO_REAL`).
+  - Caso: malla ICI con A100 (sem. 1) y B100 (sem. 2, requiere A100), y un alumno que cursa A100. Node toma `B100` en las dos réplicas. Python tomaba `A100` y dejaba A100 en `reprobados`.
+  - Alcance: la ventana de parámetros (`guardarParametrosPrediccion`) no deja guardar eso, pero el SPEC acepta los guardados sin validar y el diferencial prueba textos numéricos como `"0.2"`.
+  - Corrección: `_o_cero` (veracidad de JS). Prueba nueva `test_ruido_nan_vale_cero_como_en_js` (en vivo con Node; fallaba antes del arreglo). G-13…G-17 no cambian.
+- **H2 (paridad en parámetros no validados, documentado, sin corregir).** Si un parámetro guardado numérico es una lista o un objeto de JSON (por ejemplo `RUIDO_PROB: [0.2]`, `{}` o `INGRESOS: {"ICI": [2]}`), el original lo convierte con `Number` (`[0.2]` → 0,2, `{}` → `NaN`) y sigue. El motor lanza `TypeError: numero_js no admite list`.
+  - Se reprodujo con `RUIDO_PROB` igual a `{}`, `[1,2]` y `[0.2]`.
+  - No se corrige: `numero_js` lanza a propósito ante listas y dicts [PROP, SPEC motor-base], y la ventana del original guarda siempre números.
+  - [PROP] Quien entregue los parámetros (API 13b o pantalla 16h) los valida como `guardarParametrosPrediccion`, así que nunca llega una lista. Lo mismo vale para `SEMILLA` en `mulberry32`. Queda como límite conocido, junto a `__proto__` y `constructor`.
+- **H3 (V-20, la explicación es correcta pero hay que precisarla).** Se comprobó en el código y en vivo:
+  - El sufijo es un índice desde 0. `faltan` se recorta a `N_OPTATIVOS` y las claves `OPT_4CR_i` de la malla llegan a `N_OPTATIVOS − 1`, así que nunca se pide una clave que no exista.
+  - Si se toma `_3`, también se tomaron `_0…_2`: los cuatro tienen la misma prioridad (0) y los mismos créditos, y el orden es estable.
+  - «`_3` solo entra si el resto suma 7 o menos» es una condición **necesaria**: con los 4 optativos se usan 16 de 23 créditos.
+  - Tres precisiones:
+    1. «Nunca existe `_4`» vale solo con `N_OPTATIVOS = 4`. Es editable (0 a 10 en la ventana), y con 5 aparece `_4` (comprobado en vivo).
+    2. «Los optativos van al final» no es exacto. Su prioridad es 0, la misma que un ramo de semestre `SEMESTRE_TOPE` sin dependientes, y eso incluye un ramo con la celda Semestre vacía, que vale 13. Ese ramo empata y, si estaba antes en los pendientes, se toma antes. Un ramo de semestre mayor que 13 tiene prioridad negativa y va **después** de los optativos. Caso: un alumno con Y (sem. 1, 7 cr.), Z (Semestre vacío, 3 cr.) y X (sem. 14, 1 cr.) toma `Y, Z, OPT_4CR_0…2, X`, y no entra `_3`.
+    3. El prerrequisito del optativo no necesita estar aprobado de antes: basta que no quede pendiente después del paso 2. Si el alumno lo cursa y lo aprueba en la simulación, el optativo ya está disponible en esa réplica.
+  - Nada de esto cambia la pregunta 1 para Ignacio.
+- **H4 (documentación, corregido).** La ficha de la 14b decía que los módulos tenían «hasta 303 líneas». Con el arreglo, `simulacion.py` tiene 308.
+
+### Sospechas no confirmadas (se probaron y dan lo mismo, o no se pudieron reproducir)
+Todas se compararon en vivo con Node y dan igual:
+- **Pendientes:** el orden al borrar y volver a agregar (un `OPT_4CR_0` en las no aprobadas que además cursa).
+- **Nivel:** queda guardado entre réplicas.
+- **`opt_faltantes`:** 2,5, −1, `"2,7"` y `"abc"`.
+- **Parámetros guardados:** `null` dentro del objeto, `"0.5"`, `"0x10"`, `1e20`, `true`, `"x"`, `[1]`, `"abc"`, `5`, `INGRESOS` como texto o lista, con `__proto__`, `toString` o claves numéricas.
+- **Semestres:** −1, −0, 2,5, «Infinity» y `PESO_PRERREQ` 1e400, con 80 disponibles.
+- **`simular_ingreso`:** choca antes que `includes`, y los saltados resultan `Y|X` 29 y `X|Y` 1.
+- **HOM:** alternativas no dictadas o inexistentes, dos HOM que caen en el mismo curso y una HOM sin alternativas.
+- **Claves repetidas en una malla:** solo suman prerrequisitos.
+- **`sinCarrera` con nombres del prototipo:** `constructor`, `toString`, `hasOwnProperty` y `__proto__`.
+- **`carreraDe_`:** ` `, ` `, `\u0085` y `ꟍ`.
+- **`paresIncompatibles_`:** ` `, `﻿`, ` ` y `\n` en los códigos, un guion al inicio, un 0 numérico, astrales y anchos completos en el `sort()`, y bloques repetidos o con espacios.
+
+Diferencias reproducidas sin efecto observable:
+- **Nivel −0.** Con semestre `"-0"`, el nivel es `-0.0` en Python y `0` en JS, porque `Map` normaliza −0. Solo se usa en `semestre > nivel`, que da lo mismo, y `JSON.stringify` escribe `0`.
+- **Mensajes de error.** El texto de algunas excepciones difiere del de V8: `mallas['constructor'] is not iterable` frente a `malla is not iterable`, y `null` sin «(reading …)». Solo cambia el mensaje; el diferencial solo compara el de MALLAS.
+
+Sin confirmar:
+- **Mayúsculas y NFD.** `toUpperCase` y NFD de V8 frente a `str.upper` y `unicodedata` de Python pueden diferir en letras de una versión de Unicode que la otra no tiene. Con Python 3.13 y Node 22 dan lo mismo; con Node 26 no se probó.
+- **Orden con `NaN`.** El comparador de prioridad solo deja de ser un orden si se mezclan `NaN` y números, con `semestre ±Infinity` y un multiplicador de ruido exactamente 0, o con `PESO_PRERREQ` infinito. Con solo `±Infinity`, o todos `NaN`, el empate es un orden y `sorted` y V8 coinciden. Los 57 casos «con TimSort» de la sesión eran de ese tipo. El caso mezclado no se ejercitó, y ahí Node 22 y Node 26 pueden dar otro orden (como H8 de catalogo-grilla).
+
+### Huecos de pruebas
+- Al diferencial al azar le faltan:
+  - escenarios con error, salvo «MALLAS no tiene asignaturas marcadas SI»: no hay columna faltante, grilla ausente (`activo` sin HorariosYSalas), `datos` vacío ni guardados `null`;
+  - guardados que no sean objeto (siempre arma un `dict`);
+  - `activo=False`, `solo_servicio=False` y `EXTRA` en la réplica (G-15 solo los usa para los pares);
+  - `RUIDO_PROB` y `RUIDO_PRIORIDAD` no numéricos (H1);
+  - `N_OPTATIVOS` decimal.
+- `ser` de `apoyo_prediccion.py` escribe `NaN` e `Infinity` como `None`, e `igual` iguala −0 y 0, así que un nivel `NaN` o `Infinity` no se distingue.
+- Los nombres de carrera del prototipo (`constructor`…) en `sinCarrera` solo se probaron en esta revisión, no quedan en la suite.
+
+### Reglas del repositorio
+- Motor puro: sin E/S y sin estado global. `POR_DEFECTO` se copia en profundidad y la tabla de incompatibles vive en `Incompatibles`. Módulos de 51 a 308 líneas.
+- Solo datos inventados en `fixtures/prediccion-a/`.
+- Docstrings con «Origen:» en todas las funciones portadas. Los ayudantes (`_celda`, `_menor_js`, `parse_float_js`, `editables`) no lo llevan.
+- Reglas marcadas [OBS], [PROP] o [CONF].
+- Nada «mejora» el original.
+- G-01…G-12 y `legacy/` sin cambios. `esperados-prediccion.js` es fiel:
+  - `REPLICA` es el cuerpo del bucle de las l. 136-154 sin cambios, salvo los nombres preparados. `filas` y `carrerasFila` se crean por réplica, lo que no cambia el resultado de cada una.
+  - Cada caso usa un contexto nuevo.
+  - En G-15 la mutación de `EXTRA` va después de los pares y no afecta a `max_real`.
+
+### Para la 14b
+- `simular_alumno` guarda `nivel` en el dict del alumno. Si la API reutiliza la lista de `leer_alumnos` en otra corrida, con otros parámetros u otra semilla, el nivel queda viejo: el original relee ALUMNOS en cada corrida. Hay que leer de nuevo o copiar los alumnos en cada predicción.
+- Validar los parámetros como `guardarParametrosPrediccion` antes de llamar al motor (H2).
+
+### Comprobaciones
+- `cd backend && python -m venv .venv && .venv/bin/python -m pip install -e ".[dev]" && .venv/bin/python -m pytest`: 939 pasan en la rama de la sesión y 940 con la prueba de H1.
+- `node tools/paridad/generar-esperados.js`: 17 archivos, y `git status` sin cambios.
+- `run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112.
+- `git diff --stat origin/main -- legacy`: vacío.
+- INVENTARIO: 106 + 188 + 144 + 95 + 4 = 537. Las 22 filas de `Prediccion.gs` (16 con paridad y 6 no migrar) cuadran con el código.
+- La fila `prediccion/` de ARQUITECTURA y la ficha de la 14b son coherentes. En la ficha se corrigió el número de líneas (H4) y se agregaron los dos puntos de arriba.

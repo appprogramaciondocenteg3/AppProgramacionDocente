@@ -53,6 +53,11 @@ def _max_js(a: float, b: float) -> float:
     return a if a >= b else b
 
 
+def _o_cero(x: float | None) -> float:
+    """``x || 0`` de JS: ``undefined``, 0 y ``NaN`` dan 0 (en Python, ``nan or 0`` da ``nan``)."""
+    return x if verdadero(x) else 0
+
+
 def _es_impar(semestre: float) -> bool:
     """``semestre % 2 === 1`` de JS (el resto lleva el signo del dividendo)."""
     return math.isfinite(semestre) and math.fmod(semestre, 2) == 1
@@ -122,10 +127,10 @@ def simular_alumno(al: MutableMapping[str, Any], malla: Mapping[str, Any], curso
         if ramo is None:
             continue
         prob = ramo["prob"]
-        r = ruido.get(clave) or 0
+        r = _o_cero(ruido.get(clave))
         if verdadero(C["PROB_DEL_CURSO_REAL"]) and real != clave and real in cursos:
             prob = cursos[real]["prob"]
-            r = ruido.get(real) or 0
+            r = _o_cero(ruido.get(real))
         p = _min_js(1, _max_js(0, prob + r))
         if rnd() <= p:
             pendientes.pop(clave, None)

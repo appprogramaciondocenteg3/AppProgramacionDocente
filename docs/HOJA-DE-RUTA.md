@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13). Estado del código (tras la Sesión 14a, 2026-12-14): 939 pruebas en verde; 188 de las 294 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
+Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13). Estado del código (tras la Sesión 14a, 2026-12-14): 940 pruebas en verde; 188 de las 294 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -138,10 +138,11 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 ### 14a · Predicción: paridad y núcleo — Hecha (2026-12-14)
 - Portado a `backend/motor/prediccion/` con G-13…G-17 sobre `fixtures/prediccion-a/` y un diferencial en vivo con Node. Detalle en `PROGRESO.md` y en specs/prediccion/SPEC.md.
 - V-20: el código confirma que el sufijo de `OPT_4CR_n` es un índice desde 0 y que nada limita a `_2` (con 4 optativos existe `_3`, que entra si le caben los créditos). Va como pregunta para Ignacio (V-20 abajo; SPEC, pregunta 1).
+- Revisión independiente (2026-12-14, rama `revision-sesion-14a`): un hallazgo de paridad corregido (`NaN || 0` del ruido con un `RUIDO_PROB` no numérico) y uno documentado (parámetros guardados como lista u objeto). La explicación de V-20 es correcta, con tres precisiones. Detalle en SPEC prediccion, «Revisión».
 
 ### 14b · Predicción: optativos, réplicas y salida
-- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion/` (módulo nuevo, por ejemplo `salida.py`; los demás ya tienen hasta 303 líneas).
-- **Alcance:** el bucle de `N_SIMULACIONES` réplicas de `ejecutarPrediccion_` sobre `simular_replica` (el generador se crea una vez con `mulberry32(SEMILLA)` y sigue entre réplicas) y la suma de los ingresos a `max_real`; `escribirAsignaciones_` (A:B como filas `[correlativo, "sigla, sigla…"]`) y `escribirResumen_` (totales G:K y matriz de co-ocurrencia como datos, sin limpiar ni dar formato a la hoja), `textoIncompatibles_` y el texto del resumen. Cómo aparecen los optativos `OPT_4CR_…` en la salida y en la fotografía (V-20: «en la simulación sí deben aparecer»; `cursos_por_alumno` descarta las siglas que no están en el catálogo). La predicción se entrega con su R (V-11). `contar_max_real` y la lectura ya están hechos.
+- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion/` (módulo nuevo, por ejemplo `salida.py`; los demás ya tienen hasta 308 líneas).
+- **Alcance:** el bucle de `N_SIMULACIONES` réplicas de `ejecutarPrediccion_` sobre `simular_replica` (el generador se crea una vez con `mulberry32(SEMILLA)` y sigue entre réplicas) y la suma de los ingresos a `max_real`; `escribirAsignaciones_` (A:B como filas `[correlativo, "sigla, sigla…"]`) y `escribirResumen_` (totales G:K y matriz de co-ocurrencia como datos, sin limpiar ni dar formato a la hoja), `textoIncompatibles_` y el texto del resumen. Cómo aparecen los optativos `OPT_4CR_…` en la salida y en la fotografía (V-20: «en la simulación sí deben aparecer»; `cursos_por_alumno` descarta las siglas que no están en el catálogo). La predicción se entrega con su R (V-11). `contar_max_real` y la lectura ya están hechos. De la revisión de la 14a: leer (o copiar) los alumnos en cada corrida, porque `simular_alumno` guarda `nivel` en el alumno y una lista reutilizada lo deja viejo; y validar los parámetros como `guardarParametrosPrediccion` antes del motor, porque `numero_js` lanza con listas y dicts (SPEC prediccion, Revisión H2).
 - **Decide el SPEC:** si el resumen de texto se porta letra por letra (sus `Math.round` y `toast` no) y qué entrega el motor a la API (13b): filas A:B, R y `etiquetas`.
 - **Lee antes:** specs/prediccion/SPEC.md (Datos e interfaces y V-20); specs/fotografia (qué recibe `cursos_por_alumno`); `Prediccion.gs` l. 105-195 y 534-638.
 - **Herramientas:** `tools/paridad/esperados-prediccion.js` ya prepara la lectura (`preparado`) y una réplica (`REPLICA`); los esperados nuevos (G-18 en adelante) corren `ejecutarPrediccion_` con `escribirAsignaciones_` y `escribirResumen_` sobre una hoja falsa que registre los `setValues`.
