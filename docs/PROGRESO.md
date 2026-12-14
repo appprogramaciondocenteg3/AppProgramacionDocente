@@ -14,6 +14,22 @@ Formato:
 
 ---
 
+## 2026-12-14 · equipo · sesion-rc1-normalizacion-corregida (Sesión RC1)
+Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
+- Hecho:
+  - SPEC `specs/normalizacion-corregida/SPEC.md`: resuelve los tres [PROP] de specs/catalogo-normalizacion: (1) lista `siglas_con_guion`, hoy `("FIN100-14",)`; (2) fuera de la lista, el último guion separa el paralelo (B-02: `IER010-100` → `IER010`); (3) `MAT1002-X` → `MAT1002-01` con la marca de servicio aparte (`servicio=True` y conjunto para `es_externo`). Casos calculados a mano para B-01, B-02 y B-03, con `FIN100-1401` como error de datos.
+  - `motor/catalogo/normalizacion.py` (283 líneas): modo `"v09"` con `leer_paralelo`, `LecturaParalelo`, `ParaleloInvalido(ValueError)`, `MODOS_NORMALIZACION`, `SIGLAS_CON_GUION` y un parámetro `modo` (por defecto `"antiguo"`) en `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso`. Modo desconocido → `ValueError`. Reexportado en `motor.catalogo`. Ningún otro módulo cambia.
+  - Pruebas nuevas `tests/test_catalogo_v09.py` (43): tablas del SPEC, errores de datos, servicio, modo desconocido, lista mal escrita y G-03 con `modo="antiguo"` explícito.
+  - **Decisión del equipo (2026-12-14), no de Ignacio:** la app usa el modo corregido; el antiguo queda solo para las pruebas de paridad y para comparar con la app antigua. En el motor el antiguo sigue por defecto y la 13a pide `"v09"` explícito. Anotada en HANDOFF §13 (V-09 pasa a «Resuelto») y quitada de «Para el equipo» de la HOJA-DE-RUTA.
+  - HANDOFF R-NOR-01…03 y §10 B-01…B-03, specs/catalogo-normalizacion, INVENTARIO (nota en las 4 filas; estados sin cambio: 128 / 172 / 144 / 89), ARQUITECTURA (fila `catalogo/` y A10), CLAUDE.md («Trampas conocidas») y HOJA-DE-RUTA (RC1 «Hecha», 13a «Lista» con el modo que debe pedir, preguntas nuevas).
+- Verificado (Linux, Python 3.13.18, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: 948 pruebas pasan.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: sin cambios.
+- Sigue: **13a** (importación), que pide `leer_paralelo` / `modo="v09"`. Antes, el equipo decide **E1**: `construir_catalogo` y unos 30 llamados del motor todavía usan el modo antiguo, y la huella de vigencia no registra el modo; ¿se propaga en la 13a o en una sesión aparte? También E2 (dónde se edita la lista de siglas con guion) y V-02. Para Ignacio, menores con propuesta: I1 a I4 del SPEC. Falta la revisión independiente de esta sesión.
+- Bloqueado: nada nuevo.
+
+---
+
 ## 2026-12-14 · equipo · claude/dreamy-babbage-yohuox (respuestas de Ignacio y nueva planificación)
 Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
 - Hecho:
