@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13). Estado del código: 905 pruebas en verde; 172 de las 300 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
+Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13). Estado del código (tras la Sesión 14a, 2026-12-14): 939 pruebas en verde; 188 de las 294 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -37,6 +37,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 10 · Movimientos | `movimientos/` | G-09, G-10 |
 | 11 · Cambios | `cambios/` | G-11, G-12 `salasLibres` |
 | 12 · Diagnósticos y exportar | `diagnosticos/`, `exportar/` | G-12 |
+| 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
 
@@ -54,8 +55,8 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | 13b | Escenario y consultas | API | Datos | 13a, 14b | Espera 13a y 14b |
 | 13c | Edición, guardar y exportar | API | Datos | 13b, 11b | Espera 13b |
 | 13d | Ingreso y roles | API | Datos | 13b | Espera 13b |
-| 14a | Predicción: paridad y núcleo | Paridad | Predicción | — | **Lista** |
-| 14b | Predicción: optativos, réplicas y salida | Paridad | Predicción | 14a | Lista tras 14a |
+| 14a | Predicción: paridad y núcleo | Paridad | Predicción | — | Hecha (2026-12-14) |
+| 14b | Predicción: optativos, réplicas y salida | Paridad | Predicción | 14a | **Lista** |
 | RC3 | Ventanas corregidas | Regla confirmada | Libre | — | **Lista** |
 | RC5 | Profesor por actividad | Regla confirmada | Libre | — | **Lista** |
 | RC6 | Carga del profesor | Regla confirmada | Libre | RC5 | Lista tras RC5 |
@@ -134,18 +135,17 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Lee antes:** HANDOFF §2.4 y V-15; ARQUITECTURA A7.
 - **Cierre:** pruebas de la API con usuarios inventados: sin rol no se edita.
 
-### 14a · Predicción: paridad y núcleo
-- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion.py` (subpaquete si pasa de 400 líneas).
-- **Alcance:** leer `Prediccion.gs` (884 líneas, 26 funciones) y `ParametrosPrediccion.gs`. Ampliar `tools/paridad/` para ejecutar la predicción antigua sobre datos inventados y guardar esperados nuevos (G-13 en adelante). Portar el núcleo: lectura de parámetros, nivel del alumno por avance en créditos y la simulación de una réplica. Responder el encargo de Ignacio (V-20): por qué el máximo es `_2` y no `_4`, y qué significa `_0`.
-- **Ojo:** la lectura rápida del 2026-12-14 sugiere que el sufijo es un índice y no una cantidad (HANDOFF V-20). Confirmarlo y, si se mantiene, anotarlo como pregunta para Ignacio.
-- **Lee antes:** HANDOFF §2.2 (D), §12 y V-20; filas de `Prediccion.gs` en el INVENTARIO.
-- **Cierre:** esperados nuevos generados con el código antiguo e igualdad exacta. Solo datos inventados de alumnos.
+### 14a · Predicción: paridad y núcleo — Hecha (2026-12-14)
+- Portado a `backend/motor/prediccion/` con G-13…G-17 sobre `fixtures/prediccion-a/` y un diferencial en vivo con Node. Detalle en `PROGRESO.md` y en specs/prediccion/SPEC.md.
+- V-20: el código confirma que el sufijo de `OPT_4CR_n` es un índice desde 0 y que nada limita a `_2` (con 4 optativos existe `_3`, que entra si le caben los créditos). Va como pregunta para Ignacio (V-20 abajo; SPEC, pregunta 1).
 
 ### 14b · Predicción: optativos, réplicas y salida
-- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion.py`.
-- **Alcance:** el resto de las 26 funciones: optativos faltantes `OPT_…` y cómo aparecen en la simulación (V-20), las réplicas (`N_SIMULACIONES`) y la salida con la forma que espera la fotografía (`cursos_por_alumno`). La predicción se entrega con su R (V-11).
-- **Lee antes:** SPEC de la 14a; specs/fotografia (qué recibe la fotografía).
-- **Cierre:** predicción → fotografía de punta a punta sobre datos inventados, igual al código antiguo.
+- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion/` (módulo nuevo, por ejemplo `salida.py`; los demás ya tienen hasta 303 líneas).
+- **Alcance:** el bucle de `N_SIMULACIONES` réplicas de `ejecutarPrediccion_` sobre `simular_replica` (el generador se crea una vez con `mulberry32(SEMILLA)` y sigue entre réplicas) y la suma de los ingresos a `max_real`; `escribirAsignaciones_` (A:B como filas `[correlativo, "sigla, sigla…"]`) y `escribirResumen_` (totales G:K y matriz de co-ocurrencia como datos, sin limpiar ni dar formato a la hoja), `textoIncompatibles_` y el texto del resumen. Cómo aparecen los optativos `OPT_4CR_…` en la salida y en la fotografía (V-20: «en la simulación sí deben aparecer»; `cursos_por_alumno` descarta las siglas que no están en el catálogo). La predicción se entrega con su R (V-11). `contar_max_real` y la lectura ya están hechos.
+- **Decide el SPEC:** si el resumen de texto se porta letra por letra (sus `Math.round` y `toast` no) y qué entrega el motor a la API (13b): filas A:B, R y `etiquetas`.
+- **Lee antes:** specs/prediccion/SPEC.md (Datos e interfaces y V-20); specs/fotografia (qué recibe `cursos_por_alumno`); `Prediccion.gs` l. 105-195 y 534-638.
+- **Herramientas:** `tools/paridad/esperados-prediccion.js` ya prepara la lectura (`preparado`) y una réplica (`REPLICA`); los esperados nuevos (G-18 en adelante) corren `ejecutarPrediccion_` con `escribirAsignaciones_` y `escribirResumen_` sobre una hoja falsa que registre los `setValues`.
+- **Cierre:** predicción → fotografía de punta a punta sobre `fixtures/prediccion-a/`, igual al código antiguo.
 
 ### RC3 · Ventanas corregidas
 - **Tipo:** Regla confirmada (V-23). **Módulo:** `metricas/`.
@@ -206,7 +206,7 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | Id | Pregunta | Afecta a |
 |---|---|---|
 | V-06 | Envío del script de K1 (dijo que lo manda en unos días) | Scraping |
-| V-20 | ¿Dónde se configura la cantidad de optativos por carrera: parámetro editable (4 por defecto) o tabla de mallas? ¿De qué hoja es la columna P? Y, si la 14a lo confirma, la diferencia entre «cantidad que falta» y el índice que usa el código | 14a, 14b |
+| V-20 | (1) La 14a confirmó en el código que el sufijo de `OPT_4CR_n` es un **índice** (`_0` = primer optativo que falta; a quien le faltan 3 se le agregan `_0`, `_1` y `_2`) y que el máximo `_2` observado se debe a los datos y al tope de 23 créditos, no a un límite (con 4 optativos existe `_3`). ¿Es lo que esperaba? Si no, es un cambio de regla (modo aparte, A10). (2) ¿Dónde se configura la cantidad de optativos por carrera: el parámetro `N_OPTATIVOS` (uno para todas, 4) o una tabla por carrera? ¿De qué hoja sale `opt_faltantes`? (3) ¿Es intencional que los optativos de ICI_ e INF_ no pidan prerrequisito? (specs/prediccion, preguntas 1 a 3) | 14b |
 | V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. Se sigue con esa | 13a |
 | V-19 | (Menor) ¿De acuerdo con que la carga no cuente ayudantías ni réplicas y que un laboratorio dividido cuente una vez? | RC6 |
 

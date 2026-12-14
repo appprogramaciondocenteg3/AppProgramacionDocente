@@ -42,12 +42,12 @@ Subpaquete `motor/prediccion/`, todo se importa desde `motor.prediccion`:
 `mulberry32_` (l. 839) es idéntica a `pfRandom_`: se usa `motor.azar.mulberry32` (G-13 lo comprueba).
 
 ### Entradas y salidas
-- `cargar_parametros(guardados: dict | None) -> dict`: copia nueva de los valores por defecto con cada clave de `EDITABLES` presente en `guardados` (también un `None`, como el `null` de JS, que no es `undefined`). `INGRESOS` se mezcla con los de por defecto (`Object.assign`; un `None` no cambia nada).
+- `cargar_parametros(guardados) -> dict`: `guardados` es lo que da `JSON.parse` del texto guardado (la API pasa `{}` si no hay nada o no es JSON, como el `try` del original; `None` lanza `TypeError`, como `null[k]`). Devuelve una copia nueva de los valores por defecto con cada clave de `EDITABLES` presente en `guardados` (también un `None`, como el `null` de JS, que no es `undefined`). `INGRESOS` se mezcla con los de por defecto (`Object.assign`; un `None` no cambia nada).
 - `leer_mallas(datos, parametros) -> dict` con `mallas` (`{carrera: {clave: ramo}}`), `homolMap`, `todasClaves` (dict usado como conjunto ordenado), `cursos`, `etiquetas`, `altsFuera`. Cada ramo es un dict con `creditos, semestre, prereqs, estado, seDicta, alternativas, prob, veces`, en ese orden. Lanza `ValueError` con el texto del original si falta una columna o no hay filas SI.
 - `leer_alumnos(datos, mallas) -> dict` con `alumnos` (dicts `carrera, cursando, noAprobadas, optativos`), `porCarrera`, `sinCarrera`.
 - `preparar_incompatibles(grilla, activo=True, solo_servicio=True, extra=()) -> Incompatibles`; `pares_incompatibles(datos, solo_servicio)` → lista de `{a, b, bloques}`.
 - `contar_max_real(mallas, homolMap, alumnos) -> dict` sigla → alumnos.
-- `simular_replica(alumnos, mallas, cursos, homolMap, todasClaves, parametros, incompatibles, rnd, ausentes) -> (filas, carrerasFila)`: una vuelta del bucle `for s` de `ejecutarPrediccion_`. Cada fila es un `Tomados` (`siglas`, `via_hom`, `reprobados`); la de un alumno sin carrera es un `Tomados` vacío con `via_hom` y `reprobados` en `None` (en JS, `[]` sin esas propiedades). Muta `ausentes`, `incompatibles.saltados` y guarda `nivel` en cada alumno, como el original.
+- `simular_replica(alumnos, lectura, parametros, incompatibles, rnd, ausentes) -> (filas, carrerasFila)`: una vuelta del bucle `for s` de `ejecutarPrediccion_`; `lectura` es lo que devuelve `leer_mallas`. Cada fila es un `Tomados` (`siglas`, `via_hom`, `reprobados`); la de un alumno sin carrera es un `Tomados` vacío con `via_hom` y `reprobados` en `None` (en JS, `[]` sin esas propiedades). Muta `ausentes`, `incompatibles.saltados` y guarda `nivel` en cada alumno, como el original. Quien llama crea `rnd = mulberry32(parametros["SEMILLA"])` una vez y lo pasa a todas las réplicas.
 
 Ejemplo de fila de ALUMNOS (inventada): `["INGENIERÍA CIVIL INFORMÁTICA", "101-2", "ICI2140-1, OII1000-1", "ICI2140, ICI3150", 2]` → carrera `ICI`, cursando `["ICI2140", "OII1000"]`, optativos 2.
 
@@ -100,4 +100,11 @@ Encargo de Ignacio (2026-12-14): revisar por qué el máximo es `_2` y no `_4`, 
 No hay pantalla todavía (16h). La comprobación es de paridad: `node tools/paridad/generar-esperados.js` ejecuta `Prediccion.gs` sin modificarlo sobre `fixtures/prediccion-a/` y escribe G-13…G-17; `cd backend && pytest tests/test_prediccion.py` exige igualdad exacta.
 
 ## Entrega
-(Se completa al cerrar la sesión.)
+- 2026-12-14, Sesión 14a (rama `sesion-14a-prediccion-nucleo`).
+- Archivos: `backend/motor/prediccion/` (4 módulos, el mayor de 303 líneas), `backend/tests/test_prediccion.py`, `test_prediccion_vivo.py` y `apoyo_prediccion.py`, fixtures `legacy_prediccion` y `legacy_prediccion_expr` en `conftest.py`, `fixtures/prediccion-a/`, `tools/paridad/cargar-prediccion.js` y `esperados-prediccion.js` (lo llama `generar-esperados.js`), `tools/paridad/esperados/G-13…G-17.json`.
+- Comprobado:
+  - `pytest`: 939 pruebas pasan (905 + 34 nuevas). G-13…G-17 con igualdad estricta (orden incluido; un bool nunca es igual a un número).
+  - Diferencial en vivo con Node: 60 escenarios al azar en la suite (semilla 20261214) y, una vez fuera de la suite, 1 000 escenarios (semilla 777): 0 diferencias. En esos 1 000 hubo 184 escenarios con `OPT_4CR_3` tomado, 141 con reemplazos HOM y 57 ordenamientos con `NaN` en la prioridad (semestre «Infinity», TimSort de V8).
+  - `generar-esperados.js` no cambia G-01…G-12; `run-tests-pf.js` 292/0; `comparar-handoff.js` 112/112.
+- Diferencias pendientes: ninguna con el código antiguo. Límite conocido sin prueba: una carrera llamada `__proto__` en ALUMNOS (el original pierde su conteo; aquí también se omite) y claves de `INGRESOS` como `constructor` (el original falla; aquí lanza `TypeError`).
+- Revisión independiente: pendiente (otro chat, solo el cambio, el original y este criterio).
