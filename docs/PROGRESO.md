@@ -32,10 +32,11 @@ Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad
     - La interfaz queda en 16a a 16i, una pantalla por sesión.
   - ARQUITECTURA: A9 (la predicción la genera siempre la app y guarda R) y A10 (las reglas confirmadas entran como modo aparte); A3, A5, A7, A8, D2 y D5 al día; fila nueva `carga.py`.
   - `CLAUDE.md`: cómo empieza una sesión en un chat nuevo, qué se actualiza al cerrar, V-09 ya respondida y la regla del modo aparte. También `frontend/CLAUDE.md`, la skill `portar-funcion`, la plantilla de SPEC, el README (estado y comandos reales), `fixtures/README.md` y `tools/paridad/README.md`, que citaban secciones o pendientes que ya no existen.
+  - `backend/CLAUDE.md`: el párrafo «Ya portado» (3,4 KB) repetía la tabla «Módulos del motor» de ARQUITECTURA. Ahora enlaza esa tabla y conserva solo lo que no estaba en ella: de dónde se importa cada subpaquete y sus dos excepciones, los escenarios de `tests/apoyo_*.py`, los equivalentes de JS y los ayudantes de ocupación. El archivo baja de 9,2 a 7,4 KB. Desde ahora, al cerrar una sesión se actualiza la tabla de ARQUITECTURA y no ese párrafo.
 - Verificado (Linux, Python 3.13.18, Node 22.23.5):
   - `cd backend && .venv/bin/python -m pytest`: 905 pruebas pasan.
   - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: sin cambios.
-  - `git diff --stat -- legacy backend tools/paridad/esperados`: vacío.
+  - `git diff --stat main -- legacy backend tools/paridad/esperados`: solo `backend/CLAUDE.md`.
 - Sigue: tres sesiones pueden empezar ya, una por carril: **11b** (otras ediciones), **RC1** (normalización corregida) y **14a** (predicción). RC3 y RC5 tampoco dependen de nada. Para el equipo, antes de la 13a: V-02; antes de la 13b: D3/V-14; para el despliegue: D5.
 - Bloqueado: V-06 (falta el script de scraping) y lo que queda de V-20 (dónde se configura la cantidad de optativos por carrera). Ninguna frena las sesiones que siguen.
 
