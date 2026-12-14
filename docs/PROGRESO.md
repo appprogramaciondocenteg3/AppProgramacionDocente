@@ -1,6 +1,6 @@
 # PROGRESO
 
-Registro de cada sesión de trabajo con Claude Code: qué se hizo, qué sigue y qué está bloqueado. La entrada más reciente va arriba. Al empezar una sesión, Claude lee este archivo y `git log` para saber dónde quedó el trabajo.
+Registro de cada sesión de trabajo con Claude Code: qué se hizo, qué sigue y qué está bloqueado. La entrada más reciente va arriba. Al empezar una sesión, Claude lee las dos entradas más recientes (no hace falta leer el archivo entero) y `git log` para saber dónde quedó el trabajo. Qué sesión sigue y qué necesita está en `HOJA-DE-RUTA.md`.
 
 Formato:
 
@@ -11,6 +11,33 @@ Formato:
 - Sigue: …
 - Bloqueado: … (o «nada»)
 ```
+
+---
+
+## 2026-12-14 · equipo · claude/dreamy-babbage-yohuox (respuestas de Ignacio y nueva planificación)
+Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
+- Hecho:
+  - **Respuestas de Ignacio del 2026-12-14** al documento «Consultas Sobre el proyecto» (Drive del equipo), anotadas con [CONF Ignacio 2026-12-14]:
+    - HANDOFF §13: V-03, V-10, V-18 y V-19 resueltas; V-07, V-09 y V-12 resueltas en lo de Ignacio (queda una parte del equipo); V-04, V-11 y V-21 ampliadas; V-20 sigue parcial; V-06 sigue esperando el archivo. Ids nuevos: V-23 (ventanas) y V-24 (laboratorio en dos salas).
+    - Reglas editadas en su lugar, con «Antes [OBS]» como referencia de paridad: R-NOR-01 a 03, R-CAT-01, R-FOT-04, R-MET-01 y 02, R-PRO-02, R-PRO-07 (nueva: carga del profesor), R-MOV-04, 05, 09 y 11, R-DIA-07, §2.2, §7.1, §9.1 y §10 (B-01, B-02, B-03, B-05, B-06, B-15, B-22, B-23).
+    - 8 SPEC con sus preguntas marcadas «Respondida (2026-12-14)»: cambios, catalogo-grilla, catalogo-normalizacion, diagnosticos-exportar, fotografia, metricas, movimientos y vigencia-recursos.
+    - INVENTARIO: 23 filas con la nota «Decisión 2026-12-14». Ningún estado cambia (128 / 172 / 144 / 89).
+    - Las dos sugerencias de Ignacio para decisiones del equipo (V-02 y D2/V-13) quedaron como [PROP], no como decisión.
+  - **Lecturas del equipo, no palabra de Ignacio** (marcadas [PROP]): «el administrador» de V-07 es el rol de coordinación; en V-03 se sigue con la tabla de §9.1; en V-19 siguen como propuesta «sin ayudantías ni réplicas» y «el laboratorio dividido cuenta una vez».
+  - **[OBS] Diferencia por confirmar en V-20:** Ignacio dice que el sufijo de `OPT_4CR_n` es la cantidad de optativos que faltan; una lectura rápida de `Prediccion.gs` (l. 289 y 400-403) sugiere que es un índice (a quien le faltan n se le agregan `_0` … `_(n−1)`) y que la cantidad es el parámetro `N_OPTATIVOS` (4). Lo confirma la Sesión 14a.
+  - **HOJA-DE-RUTA reescrita** para trabajar con una sesión por chat: cómo se empieza y se cierra una sesión, tabla de sesiones con carril, dependencias y estado, y una ficha por sesión (alcance, qué decide el SPEC, qué leer antes y criterio de cierre). Cambios de plan:
+    - La predicción (14a, 14b) pasa a ser requisito del flujo completo, porque la hoja PREDICCION no se importa (V-04).
+    - La Sesión 13 se divide en 13a (importación), 13b (escenario y consultas), 13c (edición, guardar y exportar) y 13d (ingreso y roles).
+    - Sesiones nuevas de «regla confirmada», como modo aparte: RC1 (normalización corregida), RC2 (movimientos: clave protegida y laboratorio en dos salas), RC3 (ventanas), RC4 (reservas), RC5 (profesor por actividad) y RC6 (carga del profesor). Además, «Rendimiento».
+    - La interfaz queda en 16a a 16i, una pantalla por sesión.
+  - ARQUITECTURA: A9 (la predicción la genera siempre la app y guarda R) y A10 (las reglas confirmadas entran como modo aparte); A3, A5, A7, A8, D2 y D5 al día; fila nueva `carga.py`.
+  - `CLAUDE.md`: cómo empieza una sesión en un chat nuevo, qué se actualiza al cerrar, V-09 ya respondida y la regla del modo aparte. También `frontend/CLAUDE.md`, la skill `portar-funcion`, la plantilla de SPEC, el README (estado y comandos reales), `fixtures/README.md` y `tools/paridad/README.md`, que citaban secciones o pendientes que ya no existen.
+- Verificado (Linux, Python 3.13.18, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: 905 pruebas pasan.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: sin cambios.
+  - `git diff --stat -- legacy backend tools/paridad/esperados`: vacío.
+- Sigue: tres sesiones pueden empezar ya, una por carril: **11b** (otras ediciones), **RC1** (normalización corregida) y **14a** (predicción). RC3 y RC5 tampoco dependen de nada. Para el equipo, antes de la 13a: V-02; antes de la 13b: D3/V-14; para el despliegue: D5.
+- Bloqueado: V-06 (falta el script de scraping) y lo que queda de V-20 (dónde se configura la cantidad de optativos por carrera). Ninguna frena las sesiones que siguen.
 
 ---
 

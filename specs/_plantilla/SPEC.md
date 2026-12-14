@@ -4,6 +4,7 @@ Copia este archivo a specs/<funcionalidad>/SPEC.md. Completa cada sección con e
 
 ## Encargo
 - Funcionalidad y responsable:
+- Sesión de `docs/HOJA-DE-RUTA.md` (id) y tipo (paridad, regla confirmada, API, interfaz u operación):
 - Tarjeta del tablero:
 - Usuario, situación concreta y decisión que necesita tomar:
 - Estado: borrador / en revisión con Ignacio / acordada.

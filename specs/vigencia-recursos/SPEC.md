@@ -84,7 +84,15 @@ R-VIG-01 y 02 (huellas sin bloques), R-PRO-01…04, R-MOV-04 en su forma antigua
 5. `revisar_fotografia` recibe lo que el original leía de Sheets: la meta de la fotografía (`leida`) y la huella de PREDICCION. La prueba de paridad sustituye en Node `pfLeerMetaFotografia_` y `pfHuellaPrediccion_` por esos valores.
 6. `hash_filas` recorre las filas como JS (`length` y `x[i]`, también dicts «array-like»; un índice que falta se escribe «undefined»). `huella_config_foto` escribe «undefined» para una clave ausente (no «null»). Los nombres se pasan a mayúsculas con `str.upper()` y se descomponen con `unicodedata` (NFD): pueden diferir de V8 solo en caracteres nuevos de una versión de Unicode que una de las dos no conozca.
 
-### Pendiente de respuesta de Ignacio
+### Pendiente de respuesta de Ignacio → respondido el 2026-12-14
+**Respuestas** [CONF Ignacio 2026-12-14] (detalle en HANDOFF §13). Nada de esto está implementado todavía; las sesiones son las de la HOJA-DE-RUTA y reemplazan a las que cita cada punto de abajo («Sesión 10», «Sesión 11»…), que ya pasaron.
+- **V-07, clave protegida (punto 1):** se elige el bloqueo con excepción, no el modo configurable: bloquea, salvo que el administrador lo confirme, y el cambio queda registrado. No queda un modo «aviso» fuera del modo antiguo de paridad. → Sesión RC2.
+- **V-10 (punto 2):** se combinan (A) y (C): la regla antigua como valor deducido y corregible, y la hoja «ProfesoresPorActividad» manda si viene. → Sesión RC5 (motor) y 13a (lectura de la hoja).
+- **V-19 (punto 3):** en horas; una actividad compartida suma sus horas a cada profesor que participa, a todos por igual (`compartida="completa"`; la variante «dividida» se descarta); jerarquizados y asociados se calculan igual; no entran actividades fuera de la grilla (el parámetro `fuera_de_grilla` sobra); las horas por bloque son un parámetro configurable. Siguen [PROP]: sin ayudantías ni réplicas, y el laboratorio dividido cuenta una vez. → Sesión RC6.
+- **V-07, propuesta del equipo (punto 4):** confirmado que un destino que bloquea se muestra deshabilitado, al final y con su motivo. Sigue con el equipo: dónde se guarda la disponibilidad modificada (specs/cambios, pregunta 1) y el aviso de los choques de profesor importados.
+
+Lo que sigue es el texto original de la Sesión 9, como referencia de lo que hay que implementar.
+
 Propuestas del equipo (2026-12-11) [PROP], enviadas a Ignacio el 2026-12-11 en un documento aparte. **No son reglas confirmadas y no se implementan en esta sesión.** La parte A deja los datos listos para agregarlas sin romper la paridad: lo nuevo va en funciones o parámetros nuevos con un «modo antiguo» por defecto, como en la normalización (V-09).
 
 #### 1. V-07 · Clave protegida
