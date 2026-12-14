@@ -4,7 +4,7 @@ Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho 
 
 **Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
 
-Actualizado: 2026-12-11, al cerrar la revisión de la Sesión 12 (905 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 172 de 300 funciones con paridad (en la Sesión 12, 57: diagnósticos, exportar y 22 ayudantes del navegador que pasan de interfaz al motor). La 12 se adelantó a la 11b porque no depende de ella. Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta.
+Actualizado: 2026-12-11, al cerrar la revisión de la Sesión 12 (905 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 172 de 300 funciones con paridad (en la Sesión 12, 57: diagnósticos, exportar y 22 ayudantes del navegador que pasan de interfaz al motor). La 12 se adelantó a la 11b porque no depende de ella. Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta. 2026-12-14: V-16 resuelta (el equipo ya tiene App_de_horarios.pdf, el manual de la app actual); se quitó de las preguntas abiertas.
 
 ## Sesiones
 
@@ -44,7 +44,6 @@ Tareas transversales:
 | V-09 | ¿Qué se hace con B-02 (`IER010-100`)? ¿`MAT1002-X` = `MAT1002-01`? ¿Qué pasa con «`-XX` = de servicio»? | Normalización corregida |
 | V-10 | ¿Cómo se lee del XLSX actual el profesor de cada actividad? (con el equipo) Propuesta enviada el 2026-12-11: R-PRO-02 «deducida» y corregible + hoja opcional ProfesoresPorActividad | 13 |
 | V-12 | ¿La falta de semilla en evaluar_fo es intencional? | 15 |
-| V-16 | ¿Se consigue App_de_horarios.pdf? | 16+ |
 | V-18 | ¿Se usa la hoja «Tabla horarios»? | 13 |
 | V-19 | Responderle que la hoja de la estimación es CursosYProfes. ¿Cómo se calcula la carga del profesor? Propuesta y preguntas enviadas el 2026-12-11 (bloques por actividad, horas por bloque, compartida o dividida); el equipo compara con la fórmula de la planilla fuera del repositorio | 13 |
 | V-20 | ¿De qué dato sale el porcentaje de avance? ¿Dónde se configura la cantidad de optativos por carrera? ¿Qué significan `_0`, `_1` y `_2`? ¿Cómo los trata la simulación? | 14 |
