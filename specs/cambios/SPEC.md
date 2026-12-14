@@ -119,8 +119,8 @@ Filas de `docs/INVENTARIO.md`:
 
 ### Preguntas para Ignacio o el equipo
 1. (Equipo) La disponibilidad agregada se escribe en la grilla para que el deshacer y la exportación la traten como cualquier celda: en la columna donde la sigla ya aparece y, si no aparece, en «Disponibilidad» (el profesor quedaría como PLANTA, R-PRO-06). ¿Se confirma ese lugar, conviene «Disponibilidad Agregados» por defecto, o va en una tabla aparte con `origen` (propuesta de la Sesión 9)?
-2. (Equipo, D2/V-13) Con las mediciones de «Entrega», ¿la verificación completa de los 34 destinos («Verificar todos») se hace en el servidor o en el navegador?
-3. (Ignacio, A8) Con un laboratorio dividido, «solo a los afectados» quita el bloque entero del paralelo y «repartir de nuevo» lo conserva. ¿Cuál es el comportamiento correcto? Hoy se reproducen las dos tal cual.
+2. (Equipo, D2/V-13) Con las mediciones de «Entrega», ¿la verificación completa de los 34 destinos («Verificar todos») se hace en el servidor o en el navegador? **Sugerencia de Ignacio (2026-12-14), no es una decisión** [PROP]: mantener todo en Python y optimizar antes de duplicar código en TypeScript. Decide el equipo; la optimización es la sesión «Rendimiento» de la HOJA-DE-RUTA.
+3. (Ignacio, A8) Con un laboratorio dividido, «solo a los afectados» quita el bloque entero del paralelo y «repartir de nuevo» lo conserva. ¿Cuál es el comportamiento correcto? Hoy se reproducen las dos tal cual. **Respondida (2026-12-14, HANDOFF V-24):** las dos salas se mueven juntas [CONF Ignacio 2026-12-14]. Con eso las dos formas vuelven a coincidir. Se implementa como modo aparte en la Sesión RC2; el modo antiguo sigue reproduciendo las dos tal cual (paridad).
 
 ## Criterios de aceptación
 - Dado el escenario B, cuando se mueve CCC3003-01 de Lu 3-4 a Mi 1-2 en S3 con `mover_en_grilla` y se recalcula todo con el motor de Python, entonces `conMejoraLocal` y `sinMejoraLocal` son iguales a G-11 (`==` y orden de claves), incluida la fotografía codificada.

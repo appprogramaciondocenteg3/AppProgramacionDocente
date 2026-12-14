@@ -6,4 +6,4 @@
 - Seguridad: nada de `innerHTML` ni `bypassSecurityTrust*` con datos importados. Usa la interpolación de Angular.
 - Probar también en ancho de celular.
 
-[Actualizar con los comandos exactos al crear el proyecto.]
+El proyecto de Angular todavía no existe: lo crea la Sesión 16a (`docs/HOJA-DE-RUTA.md`), que al cerrar anota aquí los comandos exactos.

@@ -2,72 +2,229 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-**Al cerrar una sesión:** marca su fila como hecha, ajusta las siguientes si cambió algo y quita las preguntas respondidas.
+Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13). Estado del código: 905 pruebas en verde; 172 de las 300 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
 
-Actualizado: 2026-12-11, al cerrar la revisión de la Sesión 12 (905 pruebas; CI en GitHub Actions con Python 3.12/3.13 y Node 22/26). Motor y API: 172 de 300 funciones con paridad (en la Sesión 12, 57: diagnósticos, exportar y 22 ayudantes del navegador que pasan de interfaz al motor). La 12 se adelantó a la 11b porque no depende de ella. Las propuestas del equipo para V-07, V-10 y V-19 se enviaron a Ignacio el 2026-12-11; siguen sin respuesta. 2026-12-14: V-16 resuelta (el equipo ya tiene App_de_horarios.pdf, el manual de la app actual); se quitó de las preguntas abiertas.
+## Cómo se usa: una sesión es un chat nuevo
 
-## Sesiones
+Cada sesión se hace en un chat distinto de Claude, que no recuerda nada de los anteriores. Todo lo que la sesión necesita saber tiene que estar en su ficha y en los archivos que la ficha cita.
 
-El orden de la Sesión 7 en adelante es una propuesta [PROP]: sigue las dependencias del motor (cada módulo usa el anterior) y se ajusta al escribir el SPEC de cada sesión.
+1. **Elegir.** Toma la primera sesión en estado «Lista» de un carril (tabla de abajo). Dos personas no toman a la vez dos sesiones del mismo carril: tocan los mismos archivos.
+2. **Empezar.** Rama `sesion-<id>-<nombre>` desde `main` al día. Mensaje de inicio sugerido: «Sesión `<id>` de `docs/HOJA-DE-RUTA.md`. Lee su ficha, lo que indica en "Lee antes" y las dos últimas entradas de `docs/PROGRESO.md`. Usa el modo plan y escribe primero el SPEC.»
+3. **Cerrar.** Pruebas en verde, entrada en `PROGRESO.md`, estados del `INVENTARIO.md`, y en este archivo: la sesión pasa a «Hecha», se ajustan las fichas siguientes y se quitan las preguntas respondidas.
+4. **Revisar.** Cada sesión de código tiene una revisión en otro chat, que mira solo el cambio, el original y el criterio de cierre. Sin esa revisión no se fusiona el PR.
 
-| Sesión | Módulo | Qué incluye y qué decisiones aplican | Paridad | Estado |
-|---|---|---|---|---|
-| 0–6 | — | Ver `PROGRESO.md` | G-01, G-02, G-03 | Hechas |
-| 7 · Fotografía | `fotografia/` | 8 funciones con paridad (asignación, backtracking, mejora local, PF1, estimación por fila). Las 5 de réplicas y regeneración: 2 a `backend/app/` (Sesión 13) y 3 «no migrar» [PROP] | G-04, G-05, G-08 de punta a punta | Hecha |
-| 8 · Estado y resumen | `resumen/` | 8 funciones con paridad: `armar_resumen`, `choques_principales` (adelantada de la 12), `etiqueta_bloque` (reclasificada) y 5 textos. El resumen no trae la FO (V-12). HTML → interfaz; `pfResumenDeContexto_` y `pfResumenFotografia` → Sesión 13 | G-06, G-07 de punta a punta | Hecha |
-| 9 · Vigencia y recursos | `vigencia.py`, `recursos.py` | 19 funciones con paridad (12 de recursos, 6 huellas y la decisión de `pfRevisarFotografia_`); `pfHuellaPrediccion_` → Sesión 13; 2 «no migrar». Comportamiento antiguo («A, B», conflictos como avisos). V-07, V-10 y V-19: propuestas enviadas, documentadas en specs/vigencia-recursos sin implementar | runTestsPF y Node; escenario B de G-09/G-10 | Hecha |
-| 10 · Movimientos | `movimientos/` | 19 funciones con paridad: estimación incremental (sin y con reubicar), sugerencias, mejor destino, el análisis del paralelo completo y `pfResumenTrasMovimiento_` (entró aquí). Modo antiguo por defecto; parte B: `sugerencias_detalladas` con conflictos duros/blandos (lo confirmado de V-07), sin cambiar el orden | G-09, G-10 y en vivo con Node | Hecha |
-| 11 · Cambios | `cambios/` | 21 funciones con paridad: PF_Mover (con `pfSalasLibres_`, G-12 parcial), PF_Nuevo, `moverEnGrilla`, la verificación completa (`simularCompleto`, `simularDestino`, `simularAgregar`, `estimarAgregar`, `grillaConClase`), `repartirDeNuevo` (A8) y la lógica de `aplicarMovimiento`, `agregarClase` y `deshacerUltimo` (cambios pendientes con su entrada de deshacer). El trabajo vuelve a armar los recursos sobre la grilla nueva. Parte D (V-07 confirmado, modo `"v07"`): dos clases a la vez bloquea; «no disponible» avisa y se acepta con `agregar_disponibilidad` (Cambio). Sin la clave protegida ni el destino deshabilitado (esperan a Ignacio) | G-11, G-12 `salasLibres` y en vivo con Node | Hecha |
-| 11b · Otras ediciones | `cambios/` | R-EDI con `aplicar_cambio` y `deshacer`: cambiar la actividad (`actividad`), marca A3 (`a3`), eliminar una clase o varias (`eliminar`, `eliminarVarios`, con `repartir_de_nuevo`), intercambiar celdas (`intercambio`; `pfIntercambiarCeldas_` sigue «no migrar») y profesores (`profesores`). `aplicarCambioSala`/`cambiarSala` | En vivo con Node (`cargar-cliente.js`) | **Siguiente** |
-| 12 · Diagnósticos y exportar | `diagnosticos/`, `exportar/` | 57 funciones con paridad: combinaciones (G-12 completo), reparto y su frase, horas de MALLAS, choques de malla, fuera de la planilla, conflictos de profesores, A3, salas propias, distribución y sobrecupo; exportar lo útil (V-16): textos de ResumenHorarios, la tabla de horarios y la semana como filas (sin archivos); `celdasCambiadas`/`marcasA3Cambiadas` a `cambios/guardado.py`. Modos aparte, el antiguo por defecto: `"v21"` (reservas como bloqueo de sala) y `"v07"` (conflictos con su tipo). Adelantada a la 11b | G-12, runTestsPF y en vivo con Node | Hecha |
-| Normalización corregida | `catalogo/` | B-01 y B-03 corregidos (V-09) | G-03 en modo antiguo | Espera V-09 (B-02) |
-| 13 · API e importación | `backend/app/` | Endpoint de la fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). XLSX por encabezado, informe de validación, filas malas se saltan con aviso (A3, V-03); hojas que no se leen (V-18); escenario en memoria; G y F. R desde la predicción (V-11) y configuración del escenario (`usarBusquedaLocal`): reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`. Endpoint de regenerar (reemplaza a `pfRegenerarFotografia`; crea la entrada de deshacer `regeneracion`, que `cambios.deshacer` ya restaura). Guardar los cambios (R-GUA-02…05: `pfGuardarCambiosApp`, `pfGuardarTodoApp`, lock y huella; la `foto` final y `marcasA3`; las celdas y marcas A3 cambiadas ya salen de `cambios.celdas_cambiadas` y `cambios.marcas_a3_cambiadas`). Archivos de exportar (XLSX o CSV) con las filas de `motor.exportar` (`tabla_horarios`, `semana_como_tabla`, `textos_resumen`); el `directorio` y la selección de la interfaz llegan como parámetros. Las 37 funciones de PF_Io que siguen «(revisar destino)»: lectura de hojas, caché y vista de la planilla. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (aviso 4 de la Sesión 10). Decodificar `D.prediccion` (`filasPrediccion`) y leer la hoja de `pfOpcionesSala` | API y caso fijo (V-02) | Pendiente |
-| 14 · Predicción | `prediccion.py` | Componente D. Optativos faltantes `OPT_…` (V-20). Probablemente 2 sesiones | Por definir | Pendiente |
-| 15 · Evaluación de la FO | `fo.py` | Componente E. Si entra con alfa editable, portar el `pow` de fdlibm (SPEC metricas) | Por definir | En duda (V-12) |
-| 16+ · Interfaz | `frontend/` | Angular, una sesión por pantalla. Ingreso con correo institucional y rol de coordinación (A7) | `ng test` | Pendiente |
-| Scraping de profesores | por definir | Programa de K1 (V-06); sus datos no van al repositorio | — | Espera el archivo |
-| Despliegue | servidor | FastAPI en el servidor propio (A5) y D5 | — | Faltan los datos del servidor |
+Tipos de sesión y cómo se cierra cada uno:
 
-Tareas transversales:
-- 37 funciones siguen como «`backend/motor/` (revisar destino)» en el INVENTARIO, todas de PF_Io (lectura de hojas, caché, vista de la planilla): las asigna la Sesión 13. Ya no queda ninguna «(diagnosticos.py, cambios.py o exportar.py)».
+| Tipo | Qué es | Criterio de cierre |
+|---|---|---|
+| Paridad | Portar funciones de `legacy/` tal cual (skill `portar-funcion`) | Igualdad exacta con el código antiguo (G-xx o en vivo con Node) |
+| Regla confirmada | Comportamiento nuevo pedido por Ignacio, que el código antiguo no tiene | Casos calculados a mano en el SPEC; va como **modo aparte**: el modo antiguo sigue por defecto en el motor y ninguna prueba de paridad ni esperado cambia |
+| API | `backend/app/`: traduce HTTP ⇄ motor e importa archivos | Pruebas de la API con datos inventados |
+| Interfaz | `frontend/`, una pantalla por sesión | `ng test` y la verificación de punta a punta del SPEC |
+| Operación | Servidor, rendimiento, herramientas | Lo que diga su ficha |
+
+## Sesiones hechas
+
+| Sesión | Módulo | Paridad |
+|---|---|---|
+| 0–2 | Estructura, higiene y herramienta de paridad (`tools/paridad/`) | runTestsPF 292/0, G-01…G-12 |
+| 3 · Base del motor | `azar.py`, `formato.py`, `config.py` | G-01, G-03 |
+| 4–5 · Catálogo | `catalogo/` | G-03 y en vivo con Node |
+| 6 · Métricas | `metricas/` | G-02, G-08 |
+| 7 · Fotografía | `fotografia/` | G-04, G-05, G-08 |
+| 8 · Estado y resumen | `resumen/` | G-06, G-07 |
+| 9 · Vigencia y recursos | `vigencia.py`, `recursos.py` | runTestsPF y Node |
+| 10 · Movimientos | `movimientos/` | G-09, G-10 |
+| 11 · Cambios | `cambios/` | G-11, G-12 `salasLibres` |
+| 12 · Diagnósticos y exportar | `diagnosticos/`, `exportar/` | G-12 |
+
+El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
+
+## Sesiones que faltan
+
+El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escribir el SPEC de cada sesión.
+
+| Id | Sesión | Tipo | Carril | Depende de | Estado |
+|---|---|---|---|---|---|
+| 11b | Otras ediciones | Paridad | Edición | — | **Lista** |
+| RC2 | Movimientos con las reglas confirmadas | Regla confirmada | Edición | 11b | Lista tras 11b |
+| RC4 | Reservas como bloqueo de sala | Regla confirmada | Edición | 11b | Lista tras 11b |
+| RC1 | Normalización corregida | Regla confirmada | Datos | — | **Lista** |
+| 13a | Importación del XLSX | API | Datos | RC1 | Lista tras RC1 |
+| 13b | Escenario y consultas | API | Datos | 13a, 14b | Espera 13a y 14b |
+| 13c | Edición, guardar y exportar | API | Datos | 13b, 11b | Espera 13b |
+| 13d | Ingreso y roles | API | Datos | 13b | Espera 13b |
+| 14a | Predicción: paridad y núcleo | Paridad | Predicción | — | **Lista** |
+| 14b | Predicción: optativos, réplicas y salida | Paridad | Predicción | 14a | Lista tras 14a |
+| RC3 | Ventanas corregidas | Regla confirmada | Libre | — | **Lista** |
+| RC5 | Profesor por actividad | Regla confirmada | Libre | — | **Lista** |
+| RC6 | Carga del profesor | Regla confirmada | Libre | RC5 | Lista tras RC5 |
+| Rendimiento | Verificación de destinos más rápida | Operación | Libre | — | Espera al equipo (D2) |
+| 16a | Angular: esqueleto e importar | Interfaz | Interfaz | 13a | Espera 13a |
+| 16b | Semana y barra de cifras | Interfaz | Interfaz | 16a, 13b | Espera 13b |
+| 16c | Lista lateral y detalle | Interfaz | Interfaz | 16b | Espera 16b |
+| 16d | Mover una clase | Interfaz | Interfaz | 16c, 13c, RC2 | Espera 13c |
+| 16e | Otras ediciones y agregar clase | Interfaz | Interfaz | 16d | Espera 16d |
+| 16f | Diagnósticos | Interfaz | Interfaz | 16c, RC4 | Espera 16c |
+| 16g | Guardar y exportar | Interfaz | Interfaz | 16d | Espera 16d |
+| 16h | Predicción y sus parámetros | Interfaz | Interfaz | 16a, 14b | Espera 14b |
+| 16i | Profesores: actividad y carga | Interfaz | Interfaz | 16c, RC6 | Espera RC6 |
+| Despliegue | FastAPI en el servidor | Operación | Operación | 13b | Espera 13b y D5 |
+| 15 | Evaluación de la FO | Paridad | — | — | En duda (V-12, equipo) |
+| Scraping | Horarios reales de profesores | — | — | — | Espera el archivo (V-06) |
+
+**Hitos.** (1) *Ver la semana con datos importados*: RC1 → 13a, 14a → 14b, 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: 11b → RC2, 13c, Rendimiento y 16d. (3) El resto.
+
+**Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
+
+## Fichas
+
+### 11b · Otras ediciones
+- **Tipo:** Paridad. **Módulo:** `backend/motor/cambios/`.
+- **Alcance:** R-EDI con `aplicar_cambio` y `deshacer`: cambiar la actividad (`actividad`), marca A3 (`a3`), eliminar una clase o varias (`eliminar`, `eliminarVarios`, con `repartir_de_nuevo`), intercambiar celdas (`intercambio`; `pfIntercambiarCeldas_` sigue «no migrar»), profesores (`profesores`) y `aplicarCambioSala`/`cambiarSala`.
+- **No incluye:** reglas nuevas (van en RC2 y RC4).
+- **Lee antes:** HANDOFF §4.7 y §4.10; specs/cambios (los 5 avisos de la revisión de la Sesión 11, en PROGRESO); filas de `PF_App.html` en el INVENTARIO.
+- **Cierre:** en vivo con Node (`tools/paridad/cargar-cliente.js`), cadenas de cambios y deshacer paso a paso.
+
+### RC2 · Movimientos con las reglas confirmadas
+- **Tipo:** Regla confirmada (V-07, V-24). **Módulos:** `movimientos/detalle.py`, `cambios/mover.py`, `cambios/pendientes.py`.
+- **Alcance:** completar el modo `"v07"`: la clave protegida bloquea, salvo confirmación del rol de coordinación, y la excepción queda registrada en el Cambio; `sugerencias_detalladas` deja los destinos bloqueados al final, con `bloqueado` y `motivo`; un laboratorio en dos salas del mismo bloque se mueve con las dos salas juntas, en las dos formas de A8.
+- **Decide el SPEC:** qué guarda el registro de la excepción (quién, cuándo, motivo); si al reubicar se conserva la elección guardada por combinación (specs/movimientos, pregunta 2).
+- **Lee antes:** HANDOFF R-MOV-04, 05, 09 y 11; specs/vigencia-recursos («respondido el 2026-12-14»); specs/movimientos (Parte B) y specs/cambios (Parte D y pregunta 3).
+- **Cierre:** casos a mano; G-09, G-10 y G-11 sin cambios.
+
+### RC4 · Reservas como bloqueo de sala
+- **Tipo:** Regla confirmada (V-21). **Módulos:** `diagnosticos/fuera.py`, `exportar/`, `cambios/`.
+- **Alcance:** el modo `"v21"` ya bloquea con todo texto que empieza por «RESERV». Falta: que el bloqueo salga como «Reservada» en la ocupación de salas exportada y que se pueda borrar en lote (como las excluidas, con `eliminarVarios` de la 11b).
+- **Lee antes:** HANDOFF R-DIA-07 y B-05; specs/diagnosticos-exportar (preguntas 1 y 2).
+- **Cierre:** casos a mano; el modo antiguo sin cambios.
+
+### RC1 · Normalización corregida
+- **Tipo:** Regla confirmada (V-09). **Módulo:** `catalogo/normalizacion.py`.
+- **Alcance:** modo corregido de la normalización. B-01: `FIN100-14` es una asignatura y su paralelo se escribe `FIN100-14-01`; `FIN100-1401` es un error de datos (el motor lo marca; la importación salta esa clase y avisa). B-02: `IER010-100` es la asignatura `IER010`, paralelo 100. B-03: `MAT1002-X` es el paralelo 01 y conserva la marca de servicio.
+- **Decide el SPEC:** los tres puntos [PROP] anotados en specs/catalogo-normalizacion («Decisión de Ignacio del 2026-12-14»); la pregunta del equipo sobre el modo antiguo (abajo).
+- **Lee antes:** HANDOFF R-NOR-01 a 03, B-01 a B-03 y V-09; specs/catalogo-normalizacion.
+- **Cierre:** casos a mano; G-03 y runTestsPF sin cambios en el modo antiguo. Al cerrar, actualizar «Trampas conocidas» de `CLAUDE.md`.
+
+### 13a · Importación del XLSX
+- **Tipo:** API. **Módulo:** `backend/app/`.
+- **Alcance:** leer la planilla descargada como XLSX, por encabezado (A3). Informe de validación con hoja y celda. Regla mixta de V-03: error en el bloque horario, se salta la fila completa; error en una celda, solo esa clase. No se leen PREDICCION (V-04), «Tabla horarios» ni las otras hojas de V-18. Hoja opcional «ProfesoresPorActividad» (V-10). Fechas y tipos de celda (paso 0 de specs/catalogo-grilla; validar tipos, H9 de la revisión 12). Datos de entrada de la predicción y componente G (`test.gs`: aprobación por sigla y paralelos del semestre anterior). Asignar destino a las 37 funciones de PF_Io «(revisar destino)».
+- **Necesita antes (equipo):** V-02, el caso de prueba.
+- **Lee antes:** HANDOFF §7.1, §9.1 y §10 (B-22); ARQUITECTURA A3; specs/catalogo-grilla y catalogo-normalizacion (decisiones sobre fechas).
+- **Cierre:** pruebas con un XLSX inventado con la forma de la planilla, que incluya cada error de la tabla de §9.1.
+
+### 13b · Escenario y consultas
+- **Tipo:** API. **Módulo:** `backend/app/`.
+- **Alcance:** escenario en memoria por id. Flujo importar → generar la predicción → fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). R sale de la predicción generada (V-11) y `usarBusquedaLocal` es configuración del escenario (reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`). Vigencia con la huella de la predicción (`pfHuellaPrediccion_`). Diagnósticos y sugerencias. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (también −1). `nombres_sala` de la grilla cargada (H5 de la revisión 11).
+- **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4.
+- **Lee antes:** HANDOFF §9.2 y §9.4; specs/fotografia, resumen y vigencia-recursos.
+- **Cierre:** pruebas de la API sobre el escenario B: las cifras son las de G-06/G-07.
+
+### 13c · Edición, guardar y exportar
+- **Tipo:** API. **Módulo:** `backend/app/`.
+- **Alcance:** endpoints de cambios y deshacer (`cambios.aplicar_cambio`, `deshacer`). Regenerar (reemplaza a `pfRegenerarFotografia`; crea la entrada de deshacer `regeneracion`). Guardar (R-GUA-02…05: `pfGuardarCambiosApp`, `pfGuardarTodoApp`, control de versión en lugar del lock y la huella; `cambios.celdas_cambiadas` y `marcas_a3_cambiadas`). Archivos de exportar (XLSX o CSV) con las filas de `motor.exportar`; el `directorio` y la selección llegan como parámetros; marcar PROF como `mostrarTabla` (H6 de la revisión 12). Componente F (`copiarCursosAProfes.gs`, revisar destino). Avisos de la revisión 11: tras deshacer una regeneración, la configuración sigue a `trabajo["busquedaLocal"]`; la caché de «antes» se invalida con cada cambio de la grilla.
+- **Necesita antes (equipo):** SPEC cambios 1 (dónde va la disponibilidad aceptada).
+- **Lee antes:** HANDOFF §4.10, §4.11 y §9.2; specs/cambios y diagnosticos-exportar.
+- **Cierre:** pruebas de la API: una cadena de cambios, deshacer, guardar y exportar sobre el escenario B.
+
+### 13d · Ingreso y roles
+- **Tipo:** API. **Módulo:** `backend/app/`.
+- **Alcance:** ingreso con el correo institucional y rol de coordinación con acceso completo (A7). La excepción de la clave protegida (RC2) solo la confirma ese rol.
+- **Necesita antes:** saber si el servidor permite el inicio de sesión institucional (los datos del servidor los tiene el equipo, fuera del repositorio).
+- **Lee antes:** HANDOFF §2.4 y V-15; ARQUITECTURA A7.
+- **Cierre:** pruebas de la API con usuarios inventados: sin rol no se edita.
+
+### 14a · Predicción: paridad y núcleo
+- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion.py` (subpaquete si pasa de 400 líneas).
+- **Alcance:** leer `Prediccion.gs` (884 líneas, 26 funciones) y `ParametrosPrediccion.gs`. Ampliar `tools/paridad/` para ejecutar la predicción antigua sobre datos inventados y guardar esperados nuevos (G-13 en adelante). Portar el núcleo: lectura de parámetros, nivel del alumno por avance en créditos y la simulación de una réplica. Responder el encargo de Ignacio (V-20): por qué el máximo es `_2` y no `_4`, y qué significa `_0`.
+- **Ojo:** la lectura rápida del 2026-12-14 sugiere que el sufijo es un índice y no una cantidad (HANDOFF V-20). Confirmarlo y, si se mantiene, anotarlo como pregunta para Ignacio.
+- **Lee antes:** HANDOFF §2.2 (D), §12 y V-20; filas de `Prediccion.gs` en el INVENTARIO.
+- **Cierre:** esperados nuevos generados con el código antiguo e igualdad exacta. Solo datos inventados de alumnos.
+
+### 14b · Predicción: optativos, réplicas y salida
+- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion.py`.
+- **Alcance:** el resto de las 26 funciones: optativos faltantes `OPT_…` y cómo aparecen en la simulación (V-20), las réplicas (`N_SIMULACIONES`) y la salida con la forma que espera la fotografía (`cursos_por_alumno`). La predicción se entrega con su R (V-11).
+- **Lee antes:** SPEC de la 14a; specs/fotografia (qué recibe la fotografía).
+- **Cierre:** predicción → fotografía de punta a punta sobre datos inventados, igual al código antiguo.
+
+### RC3 · Ventanas corregidas
+- **Tipo:** Regla confirmada (V-23). **Módulo:** `metricas/`.
+- **Alcance:** validar que la ventana ideal sea al menos 1. Las clases en el mismo bloque cuentan como choque y no como ventana (el traslape deja de sumar 7).
+- **Decide el SPEC:** cómo llega el modo corregido a la mejora local de la fotografía, al resumen y a la FO, que usan las ventanas.
+- **Lee antes:** HANDOFF R-MET-01, 02 y 06, B-06 y V-23; specs/metricas (preguntas 1 y 2).
+- **Cierre:** casos a mano; G-02 y G-08 sin cambios.
+
+### RC5 · Profesor por actividad
+- **Tipo:** Regla confirmada (V-10). **Módulo:** `recursos.py` (o un módulo nuevo: `recursos.py` ya tiene 364 líneas).
+- **Alcance:** `profesores_por_actividad`: la regla antigua «A, B» da un valor deducido y corregible; una tabla (la de la hoja «ProfesoresPorActividad») manda si viene. Corregir el profesor de una actividad como Cambio con deshacer. Lista de casos dudosos para el informe de importación.
+- **Lee antes:** HANDOFF R-PRO-02 y V-10; specs/vigencia-recursos, punto 2.
+- **Cierre:** casos a mano; `construir_recursos` sin la tabla sigue igual a Node.
+
+### RC6 · Carga del profesor
+- **Tipo:** Regla confirmada (V-19). **Módulo:** `backend/motor/carga.py` (nuevo).
+- **Alcance:** horas por profesor: bloques de sus actividades por las horas de un bloque (parámetro configurable). Una actividad compartida suma completa a cada profesor. Jerarquizados y asociados igual. Sin actividades fuera de la grilla.
+- **Decide el SPEC:** los dos detalles [PROP] de R-PRO-07 (ayudantías y réplicas; laboratorio dividido).
+- **Lee antes:** HANDOFF R-PRO-07 y V-19; specs/vigencia-recursos, punto 3.
+- **Cierre:** casos a mano. Un integrante compara con la fórmula de la planilla real fuera del repositorio y anota solo «coincide» o «difiere en…».
+
+### Rendimiento · Verificación de destinos más rápida
+- **Tipo:** Operación. **Módulo:** `fotografia/asignacion.py` o `backend/app/`.
+- **Alcance:** «Verificar todos» tarda unos 18 s en Python con 2 000 alumnos. Optimizar `asignar_alumno` (el 84 % del tiempo al reubicar) o repartir la verificación de destinos en paralelo, sin cambiar ningún resultado.
+- **Necesita antes (equipo):** D2/V-13. Ignacio sugiere mantener todo en Python y optimizar.
+- **Cierre:** todas las pruebas de paridad sin cambios y la medición antes y después en PROGRESO.
+
+### 16a a 16i · Interfaz
+- **Tipo:** Interfaz. **Módulo:** `frontend/`. Una pantalla por sesión; toda la lógica de cálculo queda en el backend.
+- **16a:** proyecto de Angular, `ng test` en el CI, pantalla de importar con el informe de validación. Al cerrar, completar los comandos de `frontend/CLAUDE.md` y del README.
+- **16b:** semana de 7 bloques por 5 días y barra de cifras (R-UI-01).
+- **16c:** lista lateral (Asignaturas, Profesores, Salas) y detalle.
+- **16d:** mover una clase: sugerencias con los bloqueados al final, verificación, aplicar y deshacer.
+- **16e:** otras ediciones y agregar clase.
+- **16f:** diagnósticos, con las reservas.
+- **16g:** guardar y exportar.
+- **16h:** predicción y sus parámetros.
+- **16i:** profesor por actividad y tabla de carga.
+- **Lee antes:** `frontend/CLAUDE.md`; HANDOFF §4.12, §6 y §9.3; el manual App_de_horarios.pdf (fuera del repositorio).
+
+### Despliegue
+- **Tipo:** Operación. FastAPI en el servidor propio (A5). Los datos de acceso los tiene el equipo y no van al repositorio.
+- **Necesita antes (equipo):** D5, dónde se publica la interfaz.
+
+### 15 · Evaluación de la FO
+- **Tipo:** Paridad. **Módulo:** `backend/motor/fo.py` (46 funciones de `evaluar_fo.gs`).
+- **Estado:** en duda; el equipo decide si el componente E sigue en el alcance (V-12). Si entra: semilla fija 12345 [CONF Ignacio 2026-12-14] y, con alfa editable, portar el `pow` de fdlibm (SPEC metricas).
+
+### Scraping de profesores
+- Programa de la celda K1 (V-06). Espera el archivo de Ignacio. Entra en `legacy/` como referencia; sus datos son reales y no van al repositorio.
 
 ## Preguntas abiertas
+
+Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V-21 y las de ventanas, laboratorio en dos salas y réplicas) están en HANDOFF §13 y en el SPEC que las hizo.
 
 ### Para Ignacio
 
 | Id | Pregunta | Afecta a |
 |---|---|---|
-| V-03 | ¿A qué tabla se refería? ¿«Saltar la fila» en HorariosYSalas es todo el bloque o solo la clase? | 13 |
-| V-04 | ¿Se puede importar una PREDICCION ya hecha? | 13, 14 |
-| V-06 | Envío del script de K1 | Scraping |
-| V-07 | ¿La clave protegida sigue siendo un aviso o bloquea? Propuesta enviada el 2026-12-11: configurable, «aviso» o «bloqueo con excepción» (specs/vigencia-recursos). Y un destino bloqueado (dos clases a la vez), ¿va después de los que solo avisan? (specs/movimientos, pregunta 1). En la Sesión 11 la clave protegida sigue como aviso también en el modo `"v07"` | 11b, 13 |
-| V-09 | ¿Qué se hace con B-02 (`IER010-100`)? ¿`MAT1002-X` = `MAT1002-01`? ¿Qué pasa con «`-XX` = de servicio»? | Normalización corregida |
-| V-10 | ¿Cómo se lee del XLSX actual el profesor de cada actividad? (con el equipo) Propuesta enviada el 2026-12-11: R-PRO-02 «deducida» y corregible + hoja opcional ProfesoresPorActividad | 13 |
-| V-12 | ¿La falta de semilla en evaluar_fo es intencional? | 15 |
-| V-18 | ¿Se usa la hoja «Tabla horarios»? | 13 |
-| V-19 | Responderle que la hoja de la estimación es CursosYProfes. ¿Cómo se calcula la carga del profesor? Propuesta y preguntas enviadas el 2026-12-11 (bloques por actividad, horas por bloque, compartida o dividida); el equipo compara con la fórmula de la planilla fuera del repositorio | 13 |
-| V-20 | ¿De qué dato sale el porcentaje de avance? ¿Dónde se configura la cantidad de optativos por carrera? ¿Qué significan `_0`, `_1` y `_2`? ¿Cómo los trata la simulación? | 14 |
-| SPEC metricas | (1) Una ventana ideal vacía o 0 multiplica la razón de ventanas de la FO por un millón: ¿se normaliza? (2) Tres clases en el mismo bloque suman 14 ventanas: ¿es lo esperado? | 15 (1); ventanas del resumen (2) |
-| SPEC fotografia 1 | (con el equipo, V-11) ¿De qué dato de la predicción importada sale R (parámetro de réplicas, columna o celda)? | 13, 14 |
-| SPEC fotografia 3 | Un bloque raro (`NaN`) cuenta como Vi 9-10 (bloque 32) en el reparto: ¿la importación salta esa fila con aviso, como las fechas (V-03)? | 13 |
-| SPEC cambios 3 | (A8) Con un laboratorio en dos salas del mismo bloque, mover una de las dos clases: «solo a los afectados» quita el bloque entero del paralelo y «repartir de nuevo» lo conserva (la otra sala sigue). ¿Cuál es el correcto? Se reproducen las dos | 11b, 13 |
-| SPEC diagnosticos 1 | (V-21) «PEDIDA» ya sigue como excluida (HANDOFF §4.9). ¿«RESERVA …» (sin «-DO») y «reservado …» en minúsculas también bloquean la sala? El modo `"v21"` [PROP] toma todo lo que empieza por «RESERV», sin distinguir mayúsculas | 13 |
-| SPEC diagnosticos 2 | (V-21) ¿El bloqueo aparece en la ocupación de salas exportada y se puede borrar en lote como las excluidas? Hoy, en el modo `"v21"`, ni una cosa ni la otra | 13, 16+ |
+| V-06 | Envío del script de K1 (dijo que lo manda en unos días) | Scraping |
+| V-20 | ¿Dónde se configura la cantidad de optativos por carrera: parámetro editable (4 por defecto) o tabla de mallas? ¿De qué hoja es la columna P? Y, si la 14a lo confirma, la diferencia entre «cantidad que falta» y el índice que usa el código | 14a, 14b |
+| V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. Se sigue con esa | 13a |
+| V-19 | (Menor) ¿De acuerdo con que la carga no cuente ayudantías ni réplicas y que un laboratorio dividido cuente una vez? | RC6 |
 
 ### Para el equipo
 
 | Id | Pregunta | Antes de |
 |---|---|---|
-| V-02 | ¿Dónde se guarda la copia anonimizada 2027-1 con su resultado esperado (no puede ir al repositorio)? ¿Basta la anonimización? | 13 |
-| V-07 | Un destino que bloquea, ¿se quita o se muestra deshabilitado? ¿Cómo se guarda la disponibilidad modificada? ¿Se avisan los choques de profesor importados (también en R-DIA-03: SPEC diagnosticos 3)? Propuesta del equipo enviada a Ignacio para validar el 2026-12-11: deshabilitado al final con motivo; Cambio con `origen`; aviso al importar sin bloquear. Sesión 11: la disponibilidad aceptada ya es un Cambio (`agregar_disponibilidad`); falta el destino deshabilitado y `origen` | 11b, 13 |
-| V-09 | ¿Se conserva el modo antiguo de normalización para las pruebas de paridad? | Normalización corregida |
+| V-02 | ¿Dónde se guarda la copia anonimizada 2027-1 con su resultado esperado? Sugerencia de Ignacio (2026-12-14): un caso inventado en el repositorio y la copia real solo en local | 13a |
+| V-09 | ¿Se conserva el modo antiguo de normalización solo para las pruebas de paridad y la app usa el corregido? | RC1 |
+| SPEC cambios 1 | La disponibilidad aceptada se escribe hoy en la columna donde la sigla ya aparece y, si no aparece, en «Disponibilidad». ¿Ese lugar, «Disponibilidad Agregados» por defecto, o una tabla aparte con `origen`? | 13c |
+| V-07 | Un choque de profesor que ya viene en la planilla, ¿se avisa al importar y en R-DIA-03, sin bloquear? (propuesta del equipo: sí) | 13a |
+| SPEC movimientos 2 | Al reubicar, la elección guardada por combinación de asignaturas se reutiliza aunque la ocupación haya cambiado. Fuera del modo antiguo, ¿se conserva o se vuelve a elegir por alumno? | RC2 |
+| D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Sugerencia de Ignacio (2026-12-14): mantener todo en Python y optimizar primero. Datos: una fotografía de 2 000 alumnos tarda 0,96 s en Python y 0,13 s en Node (Sesión 7); sugerencias de 35 destinos, 0,14 s sin reubicar y 1,24 s reubicando en Python, 0,011 s y 0,16 s en Node (Sesión 10); una verificación completa, 0,53 s en Python y 0,069 s en Node, y «Verificar todos» hace hasta 34 (Sesión 11) | Rendimiento, 16d |
+| D3 / V-14 | Persistencia del escenario sin base de datos: archivo JSON en el servidor con autoguardado y versión, o que el usuario descargue y suba su escenario | 13b |
+| D5 | ¿La interfaz va en el mismo servidor de FastAPI o en GitHub Pages? Ya se puede decidir: el equipo tiene los datos del servidor | Despliegue |
 | V-12 | ¿El componente E (`fo.py`, 46 funciones) sigue en el alcance? | 15 |
-| D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Datos: Sesión 7, una fotografía de 2 000 alumnos tarda 0,96 s en Python y 0,13 s en Node (con mejora local); la verificación completa arma una por destino. Sesión 10, sugerencias de 35 destinos (2 000 alumnos, 208 inscritos): sin reubicar 0,14 s en Python y 0,011 s en Node; reubicando 1,24 s y 0,16 s (6 000 alumnos: 3,3 s y 0,43 s). El 84 % reubicando está en `asignar_alumno` (specs/movimientos, «Entrega»). Sesión 11, una verificación completa (`simular_completo`) con 2 000 alumnos: 0,53 s en Python y 0,069 s en Node con mejora local; «Verificar todos» hace hasta 34 (specs/cambios, «Entrega», pregunta 2) | 13, 16+ |
-| SPEC cambios 1 | La disponibilidad aceptada se escribe en la grilla, para que deshacer y exportar la traten como cualquier celda: en la columna donde la sigla ya aparece y, si no aparece, en «Disponibilidad» (corregido en la revisión de la Sesión 11: antes decía «Disponibilidad Agregados»). ¿Ese lugar, «Disponibilidad Agregados» por defecto, o una tabla aparte con `origen`? | 13 |
-| SPEC movimientos 2 | Reubicando, la elección guardada por combinación de asignaturas se reutiliza aunque la ocupación haya cambiado (aproximación del original). Fuera del modo antiguo, ¿se conserva o se vuelve a elegir por alumno? | 11b |
-| D3 / V-14 | Persistencia del escenario sin base de datos | 13 |
-| D5 | ¿El frontend va en GitHub Pages o en el mismo servidor de FastAPI? | Despliegue |
-| SPEC fotografia 2 | ¿Se confirma no portar `pfSugerenciaReplicas_` (la nota del 2026-12-10 decía «se sigue portando por paridad»)? | 13 |
-| SPEC resumen 1 | `numero` toma los 2 últimos caracteres del paralelo (`IER010-100` → «0»): ¿la pantalla muestra el sufijo real o `numero`? | 16+ |
-| SPEC resumen 2 | `servicio` en `choquesTop` siempre es `false`: ¿la API lo conserva o lo quita? | 13 |
-| SPEC fotografia 4 | PF1 falla sin avisar con más de 46 656 paralelos: si se usa para caché o persistencia (D3/V-14), ¿se valida el tamaño o se cambia el formato? | 13 |
+| SPEC fotografia 2 | ¿Se confirma no portar `pfSugerenciaReplicas_`? | 13b |
+| SPEC fotografia 4 | PF1 falla sin avisar con más de 46 656 paralelos: si se usa para la persistencia, ¿se valida el tamaño o se cambia el formato? | 13b |
+| SPEC resumen 1 | `numero` toma los 2 últimos caracteres del paralelo (`IER010-100` → «0»): ¿la pantalla muestra el sufijo real? | 16b |
+| SPEC resumen 2 | `servicio` en `choquesTop` siempre es `false`: ¿la API lo conserva o lo quita? | 13b |
+| V-15 | ¿Se anota el nombre o el dominio del rol de coordinación? | 13d |

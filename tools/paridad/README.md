@@ -35,4 +35,4 @@ Requisitos: Node 18 o superior. No usa dependencias externas, solo `fs`, `path` 
 
 ## Siguiente paso
 
-Portar `runTestsPF` (292 afirmaciones, sobre `pfFixture_`) a pytest como primera batería y escribir las pruebas Python que lean `esperados/`.
+Hecho hasta la Sesión 12: los asertos de `runTestsPF` se portaron a pytest junto con cada módulo y las pruebas de `backend/tests/` leen `esperados/`. Lo que sigue es la Sesión 14a (`docs/HOJA-DE-RUTA.md`): cargar también `Prediccion.gs` y generar esperados nuevos (G-13 en adelante) sobre datos inventados de alumnos.
