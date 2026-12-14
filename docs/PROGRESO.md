@@ -14,11 +14,26 @@ Formato:
 
 ---
 
+## 2026-12-14 · equipo · revision-sesion-rc1 (revisión independiente de la Sesión RC1)
+Revisión de `git diff origin/main...origin/sesion-rc1-normalizacion-corregida`. `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
+- Hecho:
+  - Modo antiguo: las cuatro funciones de main, las de la rama (sin `modo` y con `"antiguo"`) y `PF_Todo.gs` en Node coinciden en 3070 entradas (70 casos límite a mano y 3000 al azar). Sin diferencias.
+  - Modo `"v09"`: las tablas del SPEC recalculadas a mano coinciden con el código; fuera del SPEC solo difiere lo que piden B-01…B-03 o el [PROP] del último guion, salvo los casos de H4.
+  - Hallazgos H1 a H7 en la sección «Revisión» de specs/normalizacion-corregida. Corregidos: H1 (E1 contaba «unos 30» llamados y omitía `normalizar_paralelo` y `normalizar_curso`: son 39; corregido en el SPEC, CLAUDE.md y la HOJA-DE-RUTA), H2 (marcas [PROP] en HANDOFF R-NOR-02 y 03), H3 (`es_externo` en `"v09"` rechaza un texto como `servicio`, con prueba), H5 (fila y prueba de paralelos de 4 o más caracteres), H6 (líneas de `normalizacion.py`). Pregunta nueva I5 para Ignacio (H4). H7 anotado sin cambio.
+  - INVENTARIO y ARQUITECTURA: de acuerdo con el código; sin cambios.
+- Verificado (Linux, Python 3.13, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: 951 pruebas pasan (948 + 3 de la revisión).
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `generar-esperados.js`: sin cambios. `comparar-handoff.js`: 112/112. `git diff --stat origin/main -- legacy tools/paridad/esperados backend/tests/test_catalogo.py`: vacío.
+- Sigue: **13a**, tras las respuestas del equipo a E1 (ahora con la lista completa de llamados), E2 y V-02. Para Ignacio: I1 a I5.
+- Bloqueado: nada nuevo.
+
+---
+
 ## 2026-12-14 · equipo · sesion-rc1-normalizacion-corregida (Sesión RC1)
 Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
 - Hecho:
   - SPEC `specs/normalizacion-corregida/SPEC.md`: resuelve los tres [PROP] de specs/catalogo-normalizacion: (1) lista `siglas_con_guion`, hoy `("FIN100-14",)`; (2) fuera de la lista, el último guion separa el paralelo (B-02: `IER010-100` → `IER010`); (3) `MAT1002-X` → `MAT1002-01` con la marca de servicio aparte (`servicio=True` y conjunto para `es_externo`). Casos calculados a mano para B-01, B-02 y B-03, con `FIN100-1401` como error de datos.
-  - `motor/catalogo/normalizacion.py` (283 líneas): modo `"v09"` con `leer_paralelo`, `LecturaParalelo`, `ParaleloInvalido(ValueError)`, `MODOS_NORMALIZACION`, `SIGLAS_CON_GUION` y un parámetro `modo` (por defecto `"antiguo"`) en `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso`. Modo desconocido → `ValueError`. Reexportado en `motor.catalogo`. Ningún otro módulo cambia.
+  - `motor/catalogo/normalizacion.py` (285 líneas; la entrega decía 283, corregido en la revisión): modo `"v09"` con `leer_paralelo`, `LecturaParalelo`, `ParaleloInvalido(ValueError)`, `MODOS_NORMALIZACION`, `SIGLAS_CON_GUION` y un parámetro `modo` (por defecto `"antiguo"`) en `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso`. Modo desconocido → `ValueError`. Reexportado en `motor.catalogo`. Ningún otro módulo cambia.
   - Pruebas nuevas `tests/test_catalogo_v09.py` (43): tablas del SPEC, errores de datos, servicio, modo desconocido, lista mal escrita y G-03 con `modo="antiguo"` explícito.
   - **Decisión del equipo (2026-12-14), no de Ignacio:** la app usa el modo corregido; el antiguo queda solo para las pruebas de paridad y para comparar con la app antigua. En el motor el antiguo sigue por defecto y la 13a pide `"v09"` explícito. Anotada en HANDOFF §13 (V-09 pasa a «Resuelto») y quitada de «Para el equipo» de la HOJA-DE-RUTA.
   - HANDOFF R-NOR-01…03 y §10 B-01…B-03, specs/catalogo-normalizacion, INVENTARIO (nota en las 4 filas; estados sin cambio: 128 / 172 / 144 / 89), ARQUITECTURA (fila `catalogo/` y A10), CLAUDE.md («Trampas conocidas») y HOJA-DE-RUTA (RC1 «Hecha», 13a «Lista» con el modo que debe pedir, preguntas nuevas).

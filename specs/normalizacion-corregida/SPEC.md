@@ -6,7 +6,7 @@
 - Tarjeta del tablero: RC1 — Normalización corregida.
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación importa la planilla (13a). Con la lectura antigua, los alumnos de `FIN100-14` pierden la asignatura (B-01), el paralelo `IER010-100` queda en una asignatura `IER010-` que no existe (B-02) y `MAT1002-X` deja de contar como curso de servicio (B-03). Con la lectura corregida, cada clase queda en su asignatura y la que viene mal escrita (`FIN100-1401`) se informa en lugar de cargarse en otra asignatura sin aviso.
 - Estado: acordada en lo que confirmó Ignacio (2026-12-10 y 2026-12-14); lo marcado [PROP] es propuesta del equipo y las preguntas del final siguen abiertas.
-- Fecha y resultado de la revisión: 2026-12-14, Sesión RC1. Sin revisión independiente todavía.
+- Fecha y resultado de la revisión: 2026-12-14, Sesión RC1. Revisión independiente el 2026-12-14 (rama revision-sesion-rc1): sin fallas de paridad ni de reglas confirmadas; hallazgos H1 a H7 en «Revisión», al final.
 
 ## Comportamiento actual y cambio solicitado
 
@@ -20,7 +20,7 @@
 **Decisión del equipo (2026-12-14, no de Ignacio):** la app usa el modo corregido; el modo antiguo se conserva solo para las pruebas de paridad y para comparar con la app antigua. En el motor el modo antiguo sigue por defecto y la importación (13a) pide `"v09"` de forma explícita. Anotada en HANDOFF §13 (V-09).
 
 **Fuera de esta entrega:**
-- Propagar el modo al resto del motor: `construir_catalogo` y unos 30 llamados a estas funciones en `fotografia/`, `diagnosticos/`, `movimientos/`, `resumen/`, `exportar/`, `cambios/` y `recursos.py` siguen en modo antiguo. La ficha de la RC1 solo toca `normalizacion.py`. Ver la pregunta E1.
+- Propagar el modo al resto del motor: `construir_catalogo` y 39 llamados a estas cuatro funciones en `catalogo/construccion.py`, `fotografia/`, `diagnosticos/`, `movimientos/`, `resumen/`, `exportar/`, `cambios/` y `recursos.py` siguen en modo antiguo (cuenta de la revisión, H1). La ficha de la RC1 solo toca `normalizacion.py`. Ver la pregunta E1.
 - Dónde se edita la lista de siglas con guion (configuración del escenario, archivo, constante): 13a/13b (pregunta E2).
 - El aviso al usuario con hoja y celda: lo arma la importación (13a) con la excepción que lanza el motor.
 
@@ -100,6 +100,7 @@ Paralelos (celda de sala). Antiguo: `normalizar_paralelo` → `curso_desde_paral
 | `ICI1241-1`, `ICI124101` | `ICI1241-01` / `ICI1241` / no (G-03) | igual | R-NOR-01 |
 | `ICI1241-01` | `ICI1241-01` / `ICI1241` / no | igual | — |
 | `FIN100-1` | `FIN100-01` / `FIN100` / no | igual (`1` no empieza por `14`) | — |
+| `ABC123-1234`, `MAT1002-XXX` | id igual / `ABC123-1`, `MAT1002-` / no | id igual / `ABC123`, `MAT1002` / no | [PROP] punto 2: el último guion separa el paralelo de cualquier largo (añadida en la revisión, H5) |
 | ` FIN100-14 - 3 ` | `FIN100-14-03` / `FIN100-14` / no | igual | recorte, como el antiguo |
 | `ABC12`, `CLAVE PROTEGIDA`, vacía | se ignoran (`None`) | igual | R-NOR-01 |
 
@@ -127,8 +128,16 @@ Siglas de matrícula (`normalizar_curso`, catálogo `{FIN100-14}`):
 - **I3.** Si el mismo paralelo aparece una vez como `MAT1002-X` y otra como `MAT1002-01`, ¿es de servicio? Propuesta [PROP]: sí, la marca es del paralelo; la importación avisa de la mezcla.
 - **I4.** Fuera de B-01…B-03, el modo `"v09"` conserva dos lecturas antiguas raras: `ICI1241-` (guion sin número) da el paralelo `ICI1241` y `-123456` (sin sigla) queda tal cual. Por V-03 («no se ignora nada en silencio»), ¿deberían ser errores de datos con aviso? No se cambia hasta que responda.
 
+- **I5.** (Revisión, H4.) Casos que el SPEC no listaba y que hoy siguen la regla 4 [PROP]: `FIN100-14X` y `FIN100-14 01` (espacio en lugar del guion) son error de datos; en una sigla de matrícula, `FIN100 - 14` (espacios alrededor del guion) es error de datos, aunque `FIN100-14` no lo es; y `fin100-1401` en minúsculas no es error (las siglas distinguen mayúsculas, como en el código antiguo) y queda en la asignatura `fin100`. ¿Está bien así, o se comparan sin espacios y sin distinguir mayúsculas? No se cambia hasta que responda.
+
 ### Preguntas para el equipo
-- **E1.** El modo `"v09"` cambia quién queda en qué asignatura, pero `construir_catalogo` y los demás módulos del motor llaman a estas funciones en modo antiguo. Para que la app use la lectura corregida de punta a punta hay que pasar el modo (y el conjunto `servicio`) a `construir_catalogo` y a los llamados de `curso_desde_paralelo` y `es_externo`, y sumar el modo a la huella de vigencia (`huella_config_foto`). ¿Va dentro de la 13a o en una sesión aparte antes de la 13b? (HOJA-DE-RUTA, «Para el equipo».)
+- **E1.** El modo `"v09"` cambia quién queda en qué asignatura, pero `construir_catalogo` y los demás módulos del motor llaman a estas funciones en modo antiguo. Para que la app use la lectura corregida de punta a punta hay que pasar el modo (y el conjunto `servicio` y la lista `siglas_con_guion`) a los 39 llamados de las cuatro funciones fuera de `normalizacion.py` (cuenta de la revisión, H1):
+  - `normalizar_paralelo` (8): `catalogo/construccion.py` (2), `fotografia/estimacion.py`, `diagnosticos/salas.py`, `cambios/grilla.py`, `cambios/mover.py` (2) y `cambios/nuevo.py`. Estos comparan el id leído de la grilla con el id guardado: si el catálogo se arma en `"v09"` (`MAT1002-01`) y la comparación sigue en antiguo (`MAT1002-0X`), dejan de coincidir. Todos tienen que usar el mismo modo.
+  - `normalizar_curso` (1): `fotografia/asignacion.py`, que hoy recibe `corregirSiglasConGuion`. Es donde B-01 hace perder la asignatura a los alumnos. En `"v09"` puede lanzar `ParaleloInvalido` con un token de la matrícula (`FIN100-1401`), y nadie lo captura todavía: falta decidir si lo informa la predicción (14a/14b) o la fotografía.
+  - `curso_desde_paralelo` (23) y `es_externo` (7): `catalogo/construccion.py`, `recursos.py`, `diagnosticos/` (`horas`, `comun`, `malla`, `salas`, `profesores`, `reparto`), `exportar/tablas.py`, `cambios/nuevo.py`, `resumen/choques.py` y `movimientos/` (`aplicar`, `analisis`, `sugerencias`).
+  - Sumar el modo a la huella de vigencia (`huella_config_foto`, que ya incluye `corregirSiglasConGuion`).
+
+  ¿Va dentro de la 13a o en una sesión aparte antes de la 13b? (HOJA-DE-RUTA, «Para el equipo».)
 - **E2.** ¿Dónde se edita la lista de siglas con guion: configuración del escenario, una hoja de la planilla o una constante del servidor?
 
 ## Criterios de aceptación
@@ -148,8 +157,31 @@ Siglas de matrícula (`normalizar_curso`, catálogo `{FIN100-14}`):
 
 ## Entrega
 - 2026-12-14, Sesión RC1 (Linux, Python 3.13.18, Node 22.23.5):
-  - `cd backend && .venv/bin/python -m pytest`: 948 pruebas pasan (905 de antes y 43 nuevas en `tests/test_catalogo_v09.py`). Se cumplen los criterios 1 a 7. `normalizacion.py` queda en 283 líneas.
+  - `cd backend && .venv/bin/python -m pytest`: 948 pruebas pasan (905 de antes y 43 nuevas en `tests/test_catalogo_v09.py`). Se cumplen los criterios 1 a 7. `normalizacion.py` queda en 285 líneas (283 en la entrega original: cuenta corregida en la revisión, H6; 287 tras la revisión).
   - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: ningún archivo de `tools/paridad/esperados/` cambia.
   - `git diff --stat main -- legacy tools/paridad/esperados backend/tests/test_catalogo.py`: vacío.
-- Diferencias pendientes: el resto del motor no recibe el modo (E1); preguntas I1 a I4 y E2.
+- Diferencias pendientes: el resto del motor no recibe el modo (E1); preguntas I1 a I5 y E2.
 - Revisión independiente: pendiente (HOJA-DE-RUTA, paso 4).
+
+## Revisión
+
+Revisión independiente, 2026-12-14, rama `revision-sesion-rc1` (desde `sesion-rc1-normalizacion-corregida`). Linux, Python 3.13, Node 22.23.5.
+
+Qué se comprobó:
+- **Modo antiguo sin cambios.** Un script compara las cuatro funciones de `origin/main` (antes de la RC1), las de la rama sin `modo` y con `modo="antiguo"`, y `PF_Todo.gs` en Node (el mismo cargador que `legacy_js`) sobre 3070 entradas: 70 casos límite escritos a mano (espacios Unicode `\u00a0`, `\u3000`, `\ufeff`, `\u2028`, `\x1c`, `\x85`; números, `NaN`, `1e21`, `None`, `True`/`False`; varios guiones, guiones con espacios; emoji y sustitutos sueltos; `-xx`, `-xX`, `-x` en minúsculas; dígitos no ASCII; `CLAVE PROTEGIDA` en minúsculas) y 3000 al azar con semilla fija. **Cero diferencias** entre main y la rama, y cero entre Python y JS. El `ValueError` de un modo desconocido no afecta a ningún llamado existente: los 39 llamados del motor pasan solo los argumentos de antes (ninguno da un segundo argumento posicional a `normalizar_paralelo`, `curso_desde_paralelo` o `es_externo`, ni un cuarto a `normalizar_curso`).
+- **Modo `"v09"`.** Recalculadas a mano las 14 filas de la tabla de paralelos y las 5 de la de siglas: todas coinciden con el código. Explorados casos fuera del SPEC (paralelos de 4 o más caracteres o no numéricos, guiones con espacios, `--`, guion final, sustitutos sueltos, siglas en minúsculas, `FIN100-14-X`): solo difieren del antiguo los que pide B-01, B-02 o B-03 o el punto [PROP] 2 (último guion), salvo los de H4.
+- **Reglas.** Lo marcado [CONF] coincide con HANDOFF V-09 (2026-12-10 y 2026-12-14). La decisión de usar el modo corregido en la app figura como del equipo en HANDOFF §13, este SPEC, ARQUITECTURA A10 y PROGRESO.
+- **Arquitectura.** `motor/` sigue sin E/S (`test_motor_puro.py`); `normalizacion.py` tiene 287 líneas; ningún otro módulo del motor cambia (el diff solo toca `catalogo/normalizacion.py` y `catalogo/__init__.py`).
+- **Cierre.** `pytest`: 951 pruebas pasan (948 + 3 nuevas de la revisión). `run-tests-pf.js`: 292 afirmaciones, 0 fallas. `generar-esperados.js`: ningún cambio. `comparar-handoff.js`: 112/112. `git diff --stat origin/main -- legacy tools/paridad/esperados backend/tests/test_catalogo.py`: vacío.
+
+Hallazgos:
+
+| Id | Gravedad | Hallazgo | Estado |
+|---|---|---|---|
+| H1 | documentación | La pregunta E1 (y CLAUDE.md y la fila E1 de la HOJA-DE-RUTA) hablaba de «unos 30 llamados» y solo de `curso_desde_paralelo` y `es_externo`. Son 39 llamados fuera de `normalizacion.py`, y faltaban los 6 de `normalizar_paralelo` fuera de `construccion.py` (`fotografia/estimacion`, `diagnosticos/salas`, `cambios/grilla`, `cambios/mover` ×2, `cambios/nuevo`), que comparan ids y fallarían con modos mezclados, y el de `normalizar_curso` en `fotografia/asignacion.py`, que es donde B-01 hace perder la asignatura y donde `ParaleloInvalido` no tiene quien lo capture. Los módulos nombrados eran correctos | Corregido: E1 detallada aquí, en CLAUDE.md y en la HOJA-DE-RUTA |
+| H2 | documentación | HANDOFF R-NOR-02 y R-NOR-03 describían como implementación, sin marca, decisiones que son [PROP] del equipo: «lo anterior al último guion» (Ignacio confirmó `IER010-100`, no la regla general), `FIN100-14-01` como sigla de matrícula → `FIN100-14` y `ParaleloInvalido` también en `normalizar_curso` | Corregido: marcadas [PROP] |
+| H3 | pruebas | `es_externo(…, "v09", servicio)` con un texto en `servicio` lo comparaba por subcadena (`es_externo("MAT", "v09", "MAT1002-01")` → `True`), mientras `siglas_con_guion` ya rechaza un texto. No afecta a ningún llamado actual | Corregido: `ValueError` solo en `"v09"` (el modo antiguo sigue ignorando `servicio`), con prueba |
+| H4 | corrige regla (pregunta) | Casos no listados en el SPEC que la regla 4 [PROP] resuelve como error de datos o no: `FIN100-14X`, `FIN100-14 01`, `FIN100 - 14` en la matrícula (error, aunque `FIN100-14` no lo es) y `fin100-1401` (no es error). No se cambió nada | Pregunta I5 para Ignacio |
+| H5 | pruebas | La tabla no mostraba que, por el punto [PROP] 2, la asignatura de un paralelo de 4 o más caracteres o no numérico cambia respecto del antiguo (`ABC123-1234` → `ABC123`, antes `ABC123-1`; `MAT1002-XXX` → `MAT1002`) | Corregido: fila en la tabla y prueba |
+| H6 | documentación | La entrega decía 283 líneas para `normalizacion.py`; eran 285 (287 tras H3) | Corregido aquí y en PROGRESO |
+| H7 | documentación | `LecturaParalelo.servicio` es `False` en las lecturas «como el antiguo» del punto 5 aunque el id termine en `-XX` (`ICI1241-XX-` → id `ICI1241-XX`); `es_externo` igual da `True` por el sufijo, así que el resultado final no cambia. Se anota para la 13a: el conjunto `servicio` no es la única fuente de la marca | Sin cambio (anotado) |

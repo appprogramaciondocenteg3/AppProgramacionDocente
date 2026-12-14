@@ -112,6 +112,24 @@ def test_servicio_solo_en_v09():
     assert not es_externo("MAT1002-02", "v09", {"MAT1002-01"})
 
 
+def test_servicio_como_texto():
+    """Revisión RC1, H3: un texto en ``servicio`` no se compara por subcadena."""
+    with pytest.raises(ValueError, match="conjunto de ids"):
+        es_externo("MAT", "v09", "MAT1002-01")
+    assert not es_externo("MAT", "antiguo", "MAT1002-01")  # el modo antiguo ignora servicio
+
+
+@pytest.mark.parametrize(("celda", "id_v09", "asig_antigua", "asig_v09"), [
+    ("ABC123-1234", "ABC123-1234", "ABC123-1", "ABC123"),
+    ("MAT1002-XXX", "MAT1002-XXX", "MAT1002-", "MAT1002"),
+])
+def test_paralelo_largo_ultimo_guion(celda, id_v09, asig_antigua, asig_v09):
+    """Revisión RC1, H5: [PROP] 2 del SPEC, el último guion separa el paralelo de cualquier largo."""
+    assert curso_desde_paralelo(normalizar_paralelo(celda)) == asig_antigua
+    lectura = leer_paralelo(celda)
+    assert (lectura.id, lectura.asignatura, lectura.servicio) == (id_v09, asig_v09, False)
+
+
 # sigla de matrícula → (antiguo sin corregir, antiguo corrigiendo, "v09"); catálogo {FIN100-14}
 SIGLAS = [
     ("FIN100-14", "FIN100", "FIN100-14", "FIN100-14"),
