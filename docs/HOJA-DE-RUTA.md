@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13). Estado del código: 905 pruebas en verde; 172 de las 300 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
+Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13). Estado del código (tras la 11b): 930 pruebas en verde; 181 de las 309 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -37,6 +37,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 10 · Movimientos | `movimientos/` | G-09, G-10 |
 | 11 · Cambios | `cambios/` | G-11, G-12 `salasLibres` |
 | 12 · Diagnósticos y exportar | `diagnosticos/`, `exportar/` | G-12 |
+| 11b · Otras ediciones | `cambios/ediciones.py` | En vivo con Node (cadenas de ediciones y deshacer) |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
 
@@ -46,9 +47,8 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 | Id | Sesión | Tipo | Carril | Depende de | Estado |
 |---|---|---|---|---|---|
-| 11b | Otras ediciones | Paridad | Edición | — | **Lista** |
-| RC2 | Movimientos con las reglas confirmadas | Regla confirmada | Edición | 11b | Lista tras 11b |
-| RC4 | Reservas como bloqueo de sala | Regla confirmada | Edición | 11b | Lista tras 11b |
+| RC2 | Movimientos con las reglas confirmadas | Regla confirmada | Edición | 11b | **Lista** |
+| RC4 | Reservas como bloqueo de sala | Regla confirmada | Edición | 11b | **Lista** |
 | RC1 | Normalización corregida | Regla confirmada | Datos | — | **Lista** |
 | 13a | Importación del XLSX | API | Datos | RC1 | Lista tras RC1 |
 | 13b | Escenario y consultas | API | Datos | 13a, 14b | Espera 13a y 14b |
@@ -73,30 +73,24 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | 15 | Evaluación de la FO | Paridad | — | — | En duda (V-12, equipo) |
 | Scraping | Horarios reales de profesores | — | — | — | Espera el archivo (V-06) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: RC1 → 13a, 14a → 14b, 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: 11b → RC2, 13c, Rendimiento y 16d. (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: RC1 → 13a, 14a → 14b, 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
 
 **Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
 
 ## Fichas
 
-### 11b · Otras ediciones
-- **Tipo:** Paridad. **Módulo:** `backend/motor/cambios/`.
-- **Alcance:** R-EDI con `aplicar_cambio` y `deshacer`: cambiar la actividad (`actividad`), marca A3 (`a3`), eliminar una clase o varias (`eliminar`, `eliminarVarios`, con `repartir_de_nuevo`), intercambiar celdas (`intercambio`; `pfIntercambiarCeldas_` sigue «no migrar»), profesores (`profesores`) y `aplicarCambioSala`/`cambiarSala`.
-- **No incluye:** reglas nuevas (van en RC2 y RC4).
-- **Lee antes:** HANDOFF §4.7 y §4.10; specs/cambios (los 5 avisos de la revisión de la Sesión 11, en PROGRESO); filas de `PF_App.html` en el INVENTARIO.
-- **Cierre:** en vivo con Node (`tools/paridad/cargar-cliente.js`), cadenas de cambios y deshacer paso a paso.
-
 ### RC2 · Movimientos con las reglas confirmadas
 - **Tipo:** Regla confirmada (V-07, V-24). **Módulos:** `movimientos/detalle.py`, `cambios/mover.py`, `cambios/pendientes.py`.
 - **Alcance:** completar el modo `"v07"`: la clave protegida bloquea, salvo confirmación del rol de coordinación, y la excepción queda registrada en el Cambio; `sugerencias_detalladas` deja los destinos bloqueados al final, con `bloqueado` y `motivo`; un laboratorio en dos salas del mismo bloque se mueve con las dos salas juntas, en las dos formas de A8.
 - **Decide el SPEC:** qué guarda el registro de la excepción (quién, cuándo, motivo); si al reubicar se conserva la elección guardada por combinación (specs/movimientos, pregunta 2).
-- **Lee antes:** HANDOFF R-MOV-04, 05, 09 y 11; specs/vigencia-recursos («respondido el 2026-12-14»); specs/movimientos (Parte B) y specs/cambios (Parte D y pregunta 3).
+- **Lee antes:** HANDOFF R-MOV-04, 05, 09 y 11; specs/vigencia-recursos («respondido el 2026-12-14»); specs/movimientos (Parte B) y specs/cambios (Parte D y pregunta 3); specs/otras-ediciones (Datos e interfaces).
+- **Ojo (11b):** el cambio de sala en el mismo bloque (`ediciones.aplicar_cambio_sala`, también desde las sugerencias de distribución y de salas propias) y `eliminar_clase` usan `mover_en_grilla` y `columna_replica`: el laboratorio en dos salas (V-24) también los afecta. Decide el SPEC si entran en el modo nuevo.
 - **Cierre:** casos a mano; G-09, G-10 y G-11 sin cambios.
 
 ### RC4 · Reservas como bloqueo de sala
 - **Tipo:** Regla confirmada (V-21). **Módulos:** `diagnosticos/fuera.py`, `exportar/`, `cambios/`.
-- **Alcance:** el modo `"v21"` ya bloquea con todo texto que empieza por «RESERV». Falta: que el bloqueo salga como «Reservada» en la ocupación de salas exportada y que se pueda borrar en lote (como las excluidas, con `eliminarVarios` de la 11b).
-- **Lee antes:** HANDOFF R-DIA-07 y B-05; specs/diagnosticos-exportar (preguntas 1 y 2).
+- **Alcance:** el modo `"v21"` ya bloquea con todo texto que empieza por «RESERV». Falta: que el bloqueo salga como «Reservada» en la ocupación de salas exportada y que se pueda borrar en lote: `cambios.eliminar_varios(trabajo, grupos, marcados)` (11b) recibe los grupos ya calculados, así que basta con pasarle los bloqueos agrupados como `fuera_de_planilla` (cambio `eliminarVarios` con su deshacer).
+- **Lee antes:** HANDOFF R-DIA-07 y B-05; specs/diagnosticos-exportar (preguntas 1 y 2); specs/otras-ediciones (`eliminar_varios`).
 - **Cierre:** casos a mano; el modo antiguo sin cambios.
 
 ### RC1 · Normalización corregida
@@ -122,9 +116,9 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### 13c · Edición, guardar y exportar
 - **Tipo:** API. **Módulo:** `backend/app/`.
-- **Alcance:** endpoints de cambios y deshacer (`cambios.aplicar_cambio`, `deshacer`). Regenerar (reemplaza a `pfRegenerarFotografia`; crea la entrada de deshacer `regeneracion`). Guardar (R-GUA-02…05: `pfGuardarCambiosApp`, `pfGuardarTodoApp`, control de versión en lugar del lock y la huella; `cambios.celdas_cambiadas` y `marcas_a3_cambiadas`). Archivos de exportar (XLSX o CSV) con las filas de `motor.exportar`; el `directorio` y la selección llegan como parámetros; marcar PROF como `mostrarTabla` (H6 de la revisión 12). Componente F (`copiarCursosAProfes.gs`, revisar destino). Avisos de la revisión 11: tras deshacer una regeneración, la configuración sigue a `trabajo["busquedaLocal"]`; la caché de «antes» se invalida con cada cambio de la grilla.
+- **Alcance:** endpoints de cambios y deshacer (`cambios.aplicar_cambio`, `deshacer`): mover y agregar (Sesión 11) y las otras ediciones de la 11b (`cambiar_tipo`, `alternar_a3`, `eliminar_clase`, `eliminar_fuera`, `intercambiar_salas`, `cambiar_sala` con las opciones de `salas_mismo_bloque`, `invertir_profesores`, ofrecido solo si `se_puede_invertir`). La API valida que el tipo sea uno de los 4 y pasa `nombres_sala` de la grilla cargada; tras cada edición rearma con `contexto_de_trabajo`. Si se ofrecen los bucles «Aplicar los n cambios» de distribución y salas propias, van aquí (specs/otras-ediciones, pregunta 3). Regenerar (reemplaza a `pfRegenerarFotografia`; crea la entrada de deshacer `regeneracion`). Guardar (R-GUA-02…05: `pfGuardarCambiosApp`, `pfGuardarTodoApp`, control de versión en lugar del lock y la huella; `cambios.celdas_cambiadas` y `marcas_a3_cambiadas`). Archivos de exportar (XLSX o CSV) con las filas de `motor.exportar`; el `directorio` y la selección llegan como parámetros; marcar PROF como `mostrarTabla` (H6 de la revisión 12). Componente F (`copiarCursosAProfes.gs`, revisar destino). Avisos de la revisión 11: tras deshacer una regeneración, la configuración sigue a `trabajo["busquedaLocal"]`; la caché de «antes» se invalida con cada cambio de la grilla.
 - **Necesita antes (equipo):** SPEC cambios 1 (dónde va la disponibilidad aceptada).
-- **Lee antes:** HANDOFF §4.10, §4.11 y §9.2; specs/cambios y diagnosticos-exportar.
+- **Lee antes:** HANDOFF §4.7, §4.10, §4.11 y §9.2; specs/cambios, otras-ediciones y diagnosticos-exportar.
 - **Cierre:** pruebas de la API: una cadena de cambios, deshacer, guardar y exportar sobre el escenario B.
 
 ### 13d · Ingreso y roles
@@ -209,6 +203,8 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | V-20 | ¿Dónde se configura la cantidad de optativos por carrera: parámetro editable (4 por defecto) o tabla de mallas? ¿De qué hoja es la columna P? Y, si la 14a lo confirma, la diferencia entre «cantidad que falta» y el índice que usa el código | 14a, 14b |
 | V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. Se sigue con esa | 13a |
 | V-19 | (Menor) ¿De acuerdo con que la carga no cuente ayudantías ni réplicas y que un laboratorio dividido cuente una vez? | RC6 |
+| SPEC otras-ediciones 1 | Invertir cátedra ↔ taller: el botón exige cátedra y taller con profesores distintos, pero la función invierte cualquier lista de 2 o más nombres; con 3 («A, B, C» → «B, A, C») solo mueve los dos primeros. ¿Es lo correcto? | 13c, 16e |
+| SPEC otras-ediciones 2 | Pedir A3 no marca la réplica de la clase (cambiar el tipo y eliminar sí la tocan). ¿La réplica debería pedir A3 junto con su clase? | 16e |
 
 ### Para el equipo
 
@@ -228,3 +224,4 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | SPEC resumen 1 | `numero` toma los 2 últimos caracteres del paralelo (`IER010-100` → «0»): ¿la pantalla muestra el sufijo real? | 16b |
 | SPEC resumen 2 | `servicio` en `choquesTop` siempre es `false`: ¿la API lo conserva o lo quita? | 13b |
 | V-15 | ¿Se anota el nombre o el dominio del rol de coordinación? | 13d |
+| SPEC otras-ediciones 3 | ¿La versión web ofrece «Aplicar los n cambios» de distribución y de salas propias (bucles de la interfaz, hasta 300 y 500)? | 13c |

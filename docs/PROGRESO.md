@@ -14,6 +14,24 @@ Formato:
 
 ---
 
+## 2026-12-14 · equipo · sesion-11b-otras-ediciones (Sesión 11b · otras ediciones)
+- Hecho:
+  - Rama `sesion-11b-otras-ediciones` desde `main` (`589bd9d`). `specs/otras-ediciones/SPEC.md` (plan aprobado en modo plan): reglas [OBS], rarezas, mapeo de las globales, decisiones [PROP] y 3 preguntas.
+  - Módulo nuevo `backend/motor/cambios/ediciones.py` (296 líneas; `pendientes.py` ya tenía 307), reexportado en `motor.cambios`: `cambiar_tipo` (cambio `actividad`, con la réplica), `alternar_a3` (`a3`), `eliminar_clase` (`eliminar` con reparto completo y, si era la última clase, `foto`), `eliminar_varios`/`eliminar_fuera` (`eliminarVarios`), `intercambiar_salas` (`intercambio`), `aplicar_cambio_sala`/`cambiar_sala` con `salas_mismo_bloque` (movimiento sin `tipo`, `reubicar: false`), `invertir_profesores` (`profesores`) y `se_puede_invertir` (la condición del botón del panel). Todas con las `aplicar_cambio` y `deshacer` de la Sesión 11, sin cambiarlas; nada muta lo recibido. `pfIntercambiarCeldas_` sigue «no migrar».
+  - `eliminar_varios` recibe los grupos ya calculados: la RC4 le pasa los de su modo `"v21"`.
+  - Diferencias con el HANDOFF (manda el código; preguntas en el SPEC y en HOJA-DE-RUTA): R-EDI-05, la condición «cátedra y taller con profesores distintos» es del botón, no de la función (con 3 nombres solo invierte los dos primeros); R-EDI-04, «quitar A3 devuelve `=D$1`» pasa al guardar, y pedir A3 no marca la réplica.
+  - `tools/paridad/cargar-cliente.js`: opción `ediciones` (sin tocar `legacy/` ni el contexto de las Sesiones 11 y 12) y fixture `legacy_ediciones`.
+  - INVENTARIO: 9 filas de `PF_App.html` de «pendiente (UI)» a «con paridad (Sesión 11b …)» con destino `cambios/ediciones.py` (`alternarA3`, `eliminarFuera`, `aplicarCambioSala`, `cambiarSala`, `intercambiarSalas`, `cambiarTipo`, `eliminarClase`, `invertirProfesores`, `abrirCambioSala`); resumen 128 / 181 / 135 / 89. ARQUITECTURA (fila `cambios/`), HOJA-DE-RUTA (11b hecha; RC2 y RC4 listas; fichas de RC2, RC4 y 13c ajustadas; 3 preguntas nuevas), `backend/CLAUDE.md` y `tools/paridad/README.md` (fixture nueva).
+- Verificado (Linux, Python 3.13.18, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: **930 pruebas pasan** (905 + 23 en `test_ediciones.py` y `test_ediciones_vivo.py` + 2 de `test_motor_puro.py` por el módulo nuevo). Ninguna prueba ni esperado anterior cambió.
+  - En vivo con Node, igualdad exacta con orden de claves en cada paso (grilla, fotografía, estado, `bloquesFoto`, pendientes y la pila entera): 10 cadenas al azar de ediciones, movimientos y deshacer (réplica, A3, profesores dobles, excluidas, PISCIS, sobrecupo, filas cortas), con las sugerencias aplicadas como `aplicarDistribucion(k)` y `aplicarSugerenciaSala(k)`, y casos dirigidos (última clase, orden de marcado, tipo desconocido con R 0/`None`, botón de invertir). Cada cadena termina deshaciendo todo.
+  - 17 mutaciones a mano: 16 detectadas y 1 equivalente.
+  - `node tools/paridad/run-tests-pf.js`: 292/0. `comparar-handoff.js` 112/112. `generar-esperados.js` sin cambios; `legacy/` y `tools/paridad/esperados/` sin cambios (G-11 igual).
+- Sigue: una revisión de la 11b en otro chat (solo el cambio, el original y el criterio de paridad); después, en el carril Edición, **RC2** (o RC4). La 13c ya tiene las funciones de edición que necesita.
+- Bloqueado: nada. Preguntas nuevas: SPEC otras-ediciones 1 y 2 (Ignacio) y 3 (equipo).
+
+---
+
 ## 2026-12-14 · equipo · claude/dreamy-babbage-yohuox (respuestas de Ignacio y nueva planificación)
 Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
 - Hecho:

@@ -8,7 +8,8 @@ Las pruebas de paridad comparan el motor Python con el código antiguo de dos fo
   (``PF_App.html``, extraídas por ``tools/paridad/cargar-cliente.js``) y el motor antiguo,
   con ``globales`` (datos JSON) puestas como variables globales; devuelve el valor de la
   última expresión. Sesión 11. ``legacy_diagnosticos`` es lo mismo con los diagnósticos y
-  las exportaciones del navegador (Sesión 12).
+  las exportaciones del navegador (Sesión 12), y ``legacy_ediciones``, con además las otras
+  ediciones (Sesión 11b).
 - ``legacy_js(expresion)`` evalúa una expresión en ``PF_Todo.gs`` cargado con
   ``tools/paridad/cargar-legacy.js`` y devuelve su resultado en JSON. Si no hay
   ``node``, **falla**: los criterios del SPEC dependen de estas comparaciones.
@@ -90,6 +91,12 @@ def legacy_cliente() -> Callable[..., Any]:
 def legacy_diagnosticos() -> Callable[..., Any]:
     """Como ``legacy_cliente``, con además los diagnósticos y las exportaciones del navegador (Sesión 12)."""
     return _ejecutor_cliente({"diagnosticos": True})
+
+
+@pytest.fixture(scope="session")
+def legacy_ediciones() -> Callable[..., Any]:
+    """Como ``legacy_diagnosticos``, con además las otras ediciones del navegador (Sesión 11b)."""
+    return _ejecutor_cliente({"ediciones": True})
 
 
 @pytest.fixture(scope="session")
