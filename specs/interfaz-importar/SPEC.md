@@ -79,7 +79,7 @@ Abierta: D5 (dónde se publica la interfaz), del equipo.
 ## Entrega
 - **Código:** proyecto de Angular 22.3 en `frontend/` (TypeScript 6 y plantillas en modo estricto). Pantalla en `src/app/importar/`: `informe.ts` (contrato), `importar.service.ts` (HTTP → resultado), `importar.*` (elegir y subir) e `informe-vista.*` (informe). `backend/`, `legacy/` y `tools/` no cambiaron.
 - **Pruebas:** `importar.spec.ts`, 20 (16 de la sesión y 4 de la revisión), con respuestas simuladas: 200, 422, 413, 413 sin informe, 422 de FastAPI, 500, sin conexión, filtro, formato de números y texto con HTML.
-- **CI:** trabajo `frontend` de `pruebas.yml`, con Node 22 y 26. Ensayado en local con los dos; en GitHub corre al subir la rama.
+- **CI:** trabajo `frontend` de `pruebas.yml`, con Node 22 y 26. Ensayado en local con los dos; en GitHub corre desde que se subió la rama (resultado en el PR).
 - **De punta a punta (2026-12-15):** criterios 1 a 4, 6 y 7 comprobados en el navegador con el backend real; el 5, en la prueba automática. Las celdas y cifras coinciden con el README del fixture.
 - **Diferencias pendientes:** las fechas se muestran como las entrega la API (`2026-05-06T00:00:00`).
 - **Revisó:** revisión independiente del 2026-12-15 (abajo).
@@ -101,7 +101,7 @@ Abierta: D5 (dónde se publica la interfaz), del equipo.
 | H7 | Baja | Al quitar el control de doble envío o el `role="status"`, las 16 pruebas seguían pasando | **Corregido:** pruebas nuevas para los dos |
 | H8 | Baja | `@angular/forms` estaba en `package.json` y nadie lo usa | **Corregido:** se quitó, junto con lo que solo él traía |
 | H9 | Documentación | El README decía 202 funciones y 1044 pruebas; son 204 y 1237 | **Corregido** |
-| H10 | Documentación | Nada de la 16a está en un commit: ni el archivo de bloqueo ni el trabajo del CI han llegado a GitHub | **Pendiente:** commit y subida de la rama. No incluir `PR-sesion-5.md`, que es de otra sesión |
+| H10 | Documentación | Nada de la 16a está en un commit: ni el archivo de bloqueo ni el trabajo del CI han llegado a GitHub | **Corregido** después de la revisión: commit de la sesión con la revisión, rama subida y PR abierto. `PR-sesion-5.md`, de otra sesión, quedó fuera |
 | H11 | Baja | Con una hoja que falta se lee «Valor leído: «ALUMNOS»», aunque no se leyó nada: la API pone en `texto` el nombre buscado (`hoja_faltante`, `encabezado_faltante`) | Sin cambio aquí: pedido 4 a la 13b |
 
 **Lo que se comprobó, por punto**
@@ -112,11 +112,11 @@ Abierta: D5 (dónde se publica la interfaz), del equipo.
 5. **Sin cálculo:** las cifras salen de `resumen` y `hojas`. Solo se cuentan los avisos recibidos, para el filtro. Sin `toFixed`; coma decimal con `DecimalPipe`.
 6. **Configuración:** la dirección sale de `API_URL`; `127.0.0.1:8000` solo está en `proxy.conf.json`. Sin claves ni datos reales.
 7. **Pruebas:** con el 422 roto falla 1; con el 413, 2; con el 5xx, 1; sin conexión, 1. Ver H7.
-8. **CI:** `npm ci`, Node 22 y 26 como el trabajo `motor` (que no cambia), jsdom sin navegador. El filtro de `innerHTML` se probó con tres casos y los detecta. Todavía no corre en GitHub.
+8. **CI:** `npm ci`, Node 22 y 26 como el trabajo `motor` (que no cambia), jsdom sin navegador. El filtro de `innerHTML` se probó con tres casos y los detecta. Al hacer la revisión todavía no corría en GitHub (H10).
 9. **Dependencias:** `npm audit` sin vulnerabilidades, todo desde registry.npmjs.org, `strict` y `strictTemplates` activos, `node_modules`, `dist` y `.angular` ignorados. Ver H8.
 10. **Uso:** etiqueta asociada al selector, foco visible, sin desplazamiento horizontal a 360 px (también con un nombre de archivo de 190 letras). 928 avisos se dibujan en 0,14 s y 8928 en 1,1 s. Ver H2 y H5.
 11. **Punta a punta:** en local no hay CORS: `ng serve` lleva `/api` a `127.0.0.1:8000` sin el prefijo (`proxy.conf.json`), así que el navegador ve un solo origen.
-12. **Documentación:** en una copia limpia, con Windows y Node 26: instalar el backend, `uvicorn`, `npm ci`, `npm test`, `npm run build` y `npm start` (en otro puerto, porque el 4200 estaba ocupado). INVENTARIO cuadra (537; `errorGeneral` y `esc`). **No se repitió** con Node 22.
+12. **Documentación:** en una copia limpia, con Windows y Node 26: instalar el backend, `uvicorn`, `npm ci`, `npm test`, `npm run build` y `npm start` (en otro puerto, porque el 4200 estaba ocupado). INVENTARIO cuadra (537; `errorGeneral` y `esc`). La revisión no lo repitió con Node 22; se hizo después, desde una copia limpia del commit: `npm ci`, 20 pruebas y `npm run build`, con Node 22.24.
 
 **Capturas** (datos inventados, después de las correcciones): [escritorio, avisos](capturas/escritorio-1280-avisos.jpg), [escritorio, conteos](capturas/escritorio-1280-conteos.jpg), [celular, avisos](capturas/celular-360-avisos.jpg), [celular, conteos](capturas/celular-360-conteos.jpg).
 

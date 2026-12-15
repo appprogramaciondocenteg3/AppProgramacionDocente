@@ -19,9 +19,10 @@ Solo `frontend/` y documentos. `backend/`, `legacy/`, `tools/` y el CI no cambia
 - Hallazgos: 11, ninguno alto.
   - **Corregidos con prueba previa:** el 413 por exceso de celdas no decía en qué hoja y daba un consejo equivocado (H1); el foco del teclado se perdía al importar (H2); no se mostraban el código del aviso (H3) ni los cursos del promedio de aprobación (H4); el lector de pantalla no recibía el motivo de la falla (H5); se juntaban los espacios del valor leído (H6).
   - **Otros corregidos:** pruebas para el doble envío y el aviso del resultado (H7), `@angular/forms` sobraba (H8), cifras del README (H9).
-  - **Sin corregir:** nada de la 16a está en un commit (H10); `texto` en lo que falta, pedido a la 13b (H11).
-- Verificado (Windows, Node 26): `npm test -- --watch=false`: **20 pruebas pasan**; `npm run build` sin avisos; `npm audit`, 0 vulnerabilidades; backend, 1237 pasan y 1 se salta. Al romper a propósito el 422 falla 1 prueba y al romper el 413, 2. De punta a punta desde una copia limpia: los 28 avisos coinciden con el JSON de la API; HTML y scripts en celdas, hoja y nombre de archivo se ven como texto; 928 avisos en 0,14 s; a 360 px no hay desplazamiento horizontal. No se probó con Node 22, y el trabajo `frontend` del CI todavía no corre en GitHub.
-- Sigue: commit, subir la rama y PR, cuando Sofía lo pida. Pregunta nueva para el equipo: formato de las fechas en el informe.
+  - **Corregido después:** nada de la 16a estaba en un commit (H10); ya hay commit, rama subida y PR.
+  - **Sin corregir:** `texto` en lo que falta, pedido a la 13b (H11).
+- Verificado (Windows, Node 26): `npm test -- --watch=false`: **20 pruebas pasan**; `npm run build` sin avisos; `npm audit`, 0 vulnerabilidades; backend, 1237 pasan y 1 se salta. Al romper a propósito el 422 falla 1 prueba y al romper el 413, 2. De punta a punta desde una copia limpia: los 28 avisos coinciden con el JSON de la API; HTML y scripts en celdas, hoja y nombre de archivo se ven como texto; 928 avisos en 0,14 s; a 360 px no hay desplazamiento horizontal. Después, desde una copia limpia del commit con Node 22.24: `npm ci`, 20 pruebas y compilación, bien. El trabajo `frontend` del CI corre en GitHub desde que se subió la rama (resultado en el PR).
+- Sigue: fusionar el PR con el CI en verde. Pregunta nueva para el equipo: formato de las fechas en el informe.
 - Bloqueado: nada.
 
 ---

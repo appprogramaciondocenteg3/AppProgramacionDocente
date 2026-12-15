@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, RC1b, 14a, 14b, 13a y 16a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (main con la RC1b, la 14b y la 13a): 1237 pruebas en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`) y tiene su pantalla en Angular (`/importar`, 20 pruebas; revisada, todavía sin fusionar); el resto de la interfaz falta.
+Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, RC1b, 14a, 14b, 13a y 16a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (main con la RC1b, la 14b y la 13a): 1237 pruebas en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`) y tiene su pantalla en Angular (`/importar`, 20 pruebas; revisada, con PR abierto); el resto de la interfaz falta.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
