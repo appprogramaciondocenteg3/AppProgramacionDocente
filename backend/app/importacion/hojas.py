@@ -119,7 +119,7 @@ def exigir(hoja: str, encabezados: Sequence[Any], nombres: Sequence[str], inform
     faltan = [n for n in nombres if n not in idx]
     for n in faltan:
         informe.error("encabezado_faltante", hoja, "",
-                      f"La hoja «{hoja}» no tiene la columna «{n}» en la fila 1.", n)
+                      f"La hoja «{hoja}» no tiene la columna «{n}» en la fila 1.")
     return None if faltan else idx
 
 

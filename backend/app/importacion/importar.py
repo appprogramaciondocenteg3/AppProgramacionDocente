@@ -101,7 +101,7 @@ def importar_xlsx(contenido: bytes, siglas_con_guion: Sequence[str] = SIGLAS_CON
 
     for h in OBLIGATORIAS:
         if h not in elegidas:
-            informe.error("hoja_faltante", h, "", f"Falta la hoja obligatoria «{h}».", h)
+            informe.error("hoja_faltante", h, "", f"Falta la hoja obligatoria «{h}».")
     if informe.errores:
         return ResultadoImportacion(informe)
 

@@ -1,0 +1,95 @@
+"""Rutas de ``/escenarios``: HTTP ⇄ ``servicio``. specs/escenario/SPEC.md."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Awaitable, Callable
+from typing import Annotated, Any
+
+from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt
+
+from app.escenarios import servicio
+from app.escenarios.almacen import Almacen
+from app.escenarios.modelo import ErrorEscenario, Escenario
+from app.importacion import ResultadoImportacion
+
+_registro = logging.getLogger(__name__)
+
+Importar = Callable[[UploadFile, "str | None"], Awaitable["ResultadoImportacion | JSONResponse"]]
+
+
+class CambioConfiguracion(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # siglasConGuion no se edita: que no se ignore en silencio
+    version: StrictInt
+    usarBusquedaLocal: StrictBool  # noqa: N815 — nombre de la API
+
+
+class PedidoPrediccion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: StrictInt
+    parametros: dict[str, Any] | None = None
+
+
+def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
+    """Agrega las rutas a ``app``. ``importar`` lee y valida la subida igual que ``POST /importar``;
+    sin ``almacen`` (falta ``ESCENARIOS_DIR``) todas responden 503."""
+    rutas = APIRouter(prefix="/escenarios")
+
+    def carpeta() -> Almacen:
+        if almacen is None:
+            raise ErrorEscenario(503, "sin_carpeta",
+                                 "El servidor no tiene dónde guardar escenarios: falta configurar ESCENARIOS_DIR.")
+        return almacen
+
+    def base(e: Escenario) -> dict[str, Any]:
+        return {"escenarioId": e.id, "version": e.version}
+
+    @rutas.post("/importar", status_code=201)
+    async def importar_escenario(archivo: Annotated[UploadFile, File(description="La planilla descargada como XLSX")],
+                                 siglas_con_guion: Annotated[str | None, Form()] = None) -> Any:
+        """Importa la planilla y crea el escenario. 422 o 413 con el informe si la carga se detiene."""
+        destino = carpeta()
+        resultado = await importar(archivo, siglas_con_guion)
+        if isinstance(resultado, JSONResponse):
+            return resultado
+        return await run_in_threadpool(lambda: servicio.vista_escenario(servicio.crear(destino, resultado)))
+
+    @rutas.get("/{id_escenario}")
+    def leer(id_escenario: str) -> dict[str, Any]:
+        return servicio.vista_escenario(carpeta().obtener(id_escenario))
+
+    @rutas.patch("/{id_escenario}/configuracion")
+    def configurar(id_escenario: str, cambio: CambioConfiguracion) -> dict[str, Any]:
+        """Guarda la configuración y, si hay predicción, regenera la fotografía."""
+        e = servicio.configurar(carpeta(), id_escenario, cambio.version, cambio.usarBusquedaLocal)
+        return {**base(e), "configuracion": e.configuracion, "fotografia": servicio.vista_fotografia(e)}
+
+    @rutas.get("/{id_escenario}/prediccion")
+    def leer_prediccion(id_escenario: str) -> dict[str, Any]:
+        e = carpeta().obtener(id_escenario)
+        return {**base(e), "parametros": servicio.parametros_de(e), "prediccion": servicio.vista_prediccion(e)}
+
+    @rutas.post("/{id_escenario}/prediccion")
+    def predecir(id_escenario: str, pedido: PedidoPrediccion) -> dict[str, Any]:
+        """Genera la predicción y la fotografía. Sin ``parametros`` usa los guardados."""
+        e = servicio.predecir(carpeta(), id_escenario, pedido.version, pedido.parametros)
+        return {**base(e), "parametros": servicio.parametros_de(e), "prediccion": servicio.vista_prediccion(e),
+                "fotografia": servicio.vista_fotografia(e), "avisos": servicio.avisos(e)}
+
+    @rutas.get("/{id_escenario}/fotografia")
+    def leer_fotografia(id_escenario: str) -> dict[str, Any]:
+        e = carpeta().obtener(id_escenario)
+        return {**base(e), "fotografia": servicio.vista_fotografia(e)}
+
+    @app.exception_handler(ErrorEscenario)
+    async def responder_error(pedido: Request, error: ErrorEscenario) -> JSONResponse:
+        if error.estado == 500:  # la respuesta no dice la causa; el registro sí, sin datos del escenario
+            causa = error.__cause__  # con str: el repr de un UnicodeDecodeError trae el contenido del archivo
+            _registro.error("%s en %s %s: %s: %s", error.cuerpo["codigo"], pedido.method, pedido.url.path,
+                            type(causa).__name__, causa)
+        return JSONResponse(status_code=error.estado, content=error.cuerpo)
+
+    app.include_router(rutas)

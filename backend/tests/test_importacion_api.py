@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from apoyo_importacion import PLANILLA_A, grilla_minima, planilla_minima
@@ -52,6 +53,15 @@ def test_siglas_con_guion_por_formulario() -> None:
     r = _subir(planilla_minima(), siglas_con_guion="FIN100")
     assert r.status_code == 422
     assert r.json()["informe"]["errores"][0]["codigo"] == "siglas_con_guion_invalida"
+
+
+@pytest.mark.parametrize("vacio", ["", "  ", " , "])
+def test_siglas_con_guion_vacias_usan_el_valor_por_defecto(vacio: str) -> None:
+    """R5 (equipo, 2026-12-15): ``FIN100-1401`` sigue avisándose; con la lista vacía se leería como FIN100."""
+    contenido = planilla_minima(HorariosYSalas=grilla_minima({(3, 0): ["FIN100-1401", "CATEDRA", ""]}))
+    r = _subir(contenido, siglas_con_guion=vacio)
+    assert r.status_code == 200 and r.json() == _subir(contenido).json()
+    assert "paralelo_invalido" in [a["codigo"] for a in r.json()["informe"]["avisos"]]
 
 
 def test_sin_archivo_da_422_de_fastapi() -> None:

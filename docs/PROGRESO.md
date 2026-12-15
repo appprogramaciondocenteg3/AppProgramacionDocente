@@ -14,6 +14,31 @@ Formato:
 
 ---
 
+## 2026-12-15 · Sofía · sesion-13b-escenario (revisión independiente de la Sesión 13b, primera parte)
+Solo `backend/app/`, sus pruebas y documentos. `backend/motor/`, `legacy/`, `tools/` y `frontend/` no cambian. Detalle en specs/escenario, «Revisión».
+- Hallazgos: 10, ninguno alto.
+  - **Corregidos con prueba previa:** faltaba un parámetro y la predicción corría igual, con falso o 0 (H1); un `NaN` en el cuerpo daba un 500 sin formato (H2); los errores 500 no dejaban su causa en el registro (H3); podían quedar temporales con datos reales (H4). Además, conteos y estado de la 16a en HOJA-DE-RUTA y README (H5).
+  - **Abiertos:** seis cambios que las pruebas no detectan (H6); archivo con estructura dañada (H7); tiempos con 200 réplicas (H8); rutas especiales de Windows (H9); pregunta al equipo sobre `texto` en los avisos de ALUMNOS (H10).
+- Verificado (Windows): `pytest`: **1330 pasan** y 1 se salta (26 nuevas); `run-tests-pf.js`, 292 sin fallas; `comparar-handoff.js`, 112 cifras; `npm test`, 20 (antes de corregir; `frontend/` no cambió). H1 a H3, también con uvicorn real. El CI todavía no corre con esta rama.
+- Sigue: commit y PR de la 13b. Después, la 16b, la 16h y la 13b2.
+- Bloqueado: nada.
+
+---
+
+## 2026-12-15 · Sofía · sesion-13b-escenario (Sesión 13b, primera parte: el escenario en la API)
+Rama creada desde `main` (`734ed22`). Solo `backend/app/`, pruebas y documentos: `backend/motor/`, `legacy/`, `tools/` y `frontend/` no cambian.
+- Hecho:
+  - **SPEC** specs/escenario: rutas, errores, persistencia, las 8 decisiones del equipo del 2026-12-15 y 7 preguntas, 5 ya respondidas.
+  - **`backend/app/escenarios/`:** importar crea un escenario en `"v09"`; la predicción y la fotografía se generan y guardan juntas; R sale de la predicción; `usarBusquedaLocal` se cambia y regenera. Las celdas y siglas mal escritas salen como avisos. Los datos de alumnos no salen por la API.
+  - **Persistencia (D3, ahora A11):** un JSON por escenario en `ESCENARIOS_DIR`, escritura atómica, versión con 409 y un candado por escenario. Un error no cambia nada, tampoco si falla el disco.
+  - **Respuestas posteriores del equipo (2026-12-15):** R4, la importación vacía también Día y Bloque de una fila saltada (`importacion/horarios.py`); R5, `siglas_con_guion` sin ninguna sigla usa la lista por defecto; el informe muestra las fechas como `03-02-2026` y no pone `texto` en lo que falta; E5, cumplida desde la 13a; las 5 funciones de PF_Io sin sesión, a la 13b2; P1, se sigue con los supuestos de la 13a.
+  - **Documentos:** las 8 respuestas en HANDOFF §13 y en los SPEC que preguntaron; ficha nueva **13b2** y fichas 13c, 13d, 16b, 16d, 16f, 16h y Despliegue ajustadas; INVENTARIO (4 «probada», 1 «no migrar»).
+- Verificado (Windows, Python 3.12, Node 26): `pytest`: **1304 pasan** y 1 se salta (67 nuevas). G-06 y G-07 por HTTP desde un XLSX del escenario B. Con uvicorn real, la respuesta tras reiniciar es idéntica. `run-tests-pf.js` y `comparar-handoff.js` bien; `generar-esperados.js` no cambia el contenido de `tools/paridad/esperados/`. El CI todavía no corre con esta rama.
+- Sigue: revisión de esta parte en otro chat y PR. Después, la **16b** y la **16h** quedan listas, y la **13b2** en el carril Datos. Para el equipo: las preguntas de specs/escenario y D5.
+- Bloqueado: nada. P1 (encabezados reales de la hoja de asignaturas) se confirma con la planilla real.
+
+---
+
 ## 2026-12-15 · Sofía · sesion-16a-angular-importar (revisión independiente de la Sesión 16a)
 Solo `frontend/` y documentos. `backend/`, `legacy/`, `tools/` y el CI no cambian en la revisión. Detalle y capturas en specs/interfaz-importar, «Revisión».
 - Hallazgos: 11, ninguno alto.
