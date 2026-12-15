@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, 14a y 13a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (rama de la 13a, con su revisión): 1085 pruebas en verde y 1 que solo corre en local; 199 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`); no hay interfaz todavía.
+Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, 14a, 14b y 13a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (main con la 14b y la 13a): 1126 pruebas en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`); no hay interfaz todavía.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -40,6 +40,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 11b · Otras ediciones | `cambios/ediciones.py` | En vivo con Node (cadenas de ediciones y deshacer); revisada (2026-12-14) |
 | RC1 · Normalización corregida | `catalogo/normalizacion.py`, modo `"v09"` | Regla confirmada: casos a mano; G-03 y runTestsPF sin cambios |
 | 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
+| 14b · Predicción: réplicas y salida | `prediccion/salida.py`, `textos.py`, `validar_parametros` | G-18…G-21, de punta a punta hasta la fotografía; revisada (H1 corregido) |
 | 13a · Importación del XLSX | `backend/app/importacion/` y `POST /importar` | API con un XLSX inventado (`fixtures/importacion-a`); componente G en vivo con Node (`test.gs`) |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
@@ -55,11 +56,11 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | RC1 | Normalización corregida | Regla confirmada | Datos | — | Hecha (2026-12-14) |
 | RC1b | Modo corregido en todo el motor | Regla confirmada | Datos | RC1 | **Lista** |
 | 13a | Importación del XLSX | API | Datos | RC1 | Hecha (2026-12-15) |
-| 13b | Escenario y consultas | API | Datos | 13a, 14b, RC1b | Espera 14b y RC1b |
+| 13b | Escenario y consultas | API | Datos | 13a, 14b, RC1b | Espera RC1b |
 | 13c | Edición, guardar y exportar | API | Datos | 13b, 11b | Espera 13b |
 | 13d | Ingreso y roles | API | Datos | 13b | Espera 13b |
 | 14a | Predicción: paridad y núcleo | Paridad | Predicción | — | Hecha (2026-12-14) |
-| 14b | Predicción: optativos, réplicas y salida | Paridad | Predicción | 14a | **Lista** |
+| 14b | Predicción: optativos, réplicas y salida | Paridad | Predicción | 14a | Hecha (2026-12-14) |
 | RC3 | Ventanas corregidas | Regla confirmada | Libre | — | **Lista** |
 | RC5 | Profesor por actividad | Regla confirmada | Libre | — | Lista; mejor tras RC1b (`recursos.py`) |
 | RC6 | Carga del profesor | Regla confirmada | Libre | RC5 | Lista tras RC5 |
@@ -71,13 +72,13 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | 16e | Otras ediciones y agregar clase | Interfaz | Interfaz | 16d | Espera 16d |
 | 16f | Diagnósticos | Interfaz | Interfaz | 16c, RC4 | Espera 16c |
 | 16g | Guardar y exportar | Interfaz | Interfaz | 16d | Espera 16d |
-| 16h | Predicción y sus parámetros | Interfaz | Interfaz | 16a, 14b | Espera 14b |
+| 16h | Predicción y sus parámetros | Interfaz | Interfaz | 16a, 13b, 14b | Espera 16a y 13b |
 | 16i | Profesores: actividad y carga | Interfaz | Interfaz | 16c, RC6 | Espera RC6 |
 | Despliegue | FastAPI en el servidor | Operación | Operación | 13b | Espera 13b y D5 |
 | 15 | Evaluación de la FO | Paridad | — | — | En duda (V-12, equipo) |
 | Scraping | Horarios reales de profesores | — | — | — | Espera el archivo (V-06) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: RC1b (RC1 y 13a ya están hechas), 14b (14a ya está hecha), 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: RC1b (RC1, 14a, 14b y 13a ya están hechas), 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
 
 **Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
 
@@ -121,11 +122,11 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### 13b · Escenario y consultas
 - **Tipo:** API. **Módulo:** `backend/app/`.
-- **Alcance:** escenario en memoria por id. Flujo importar → generar la predicción → fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). R sale de la predicción generada (V-11) y `usarBusquedaLocal` es configuración del escenario (reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`). Vigencia con la huella de la predicción (`pfHuellaPrediccion_`). Diagnósticos y sugerencias. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (también −1). `nombres_sala` de la grilla cargada (H5 de la revisión 11).
+- **Alcance:** escenario en memoria por id. Flujo importar → generar la predicción → fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). La predicción es `prediccion.generar_prediccion(mallas, alumnos, grilla, guardados, segundos=…)` con las filas de MALLAS, ALUMNOS y la grilla tal como las entrega la 13a; devuelve `asignaciones` (A:B), `replicas` (R), `etiquetas`, `resumen`, `texto`, `registro` y `maxReal`, y la fotografía se arma con `cursos_por_alumno(matriz_prediccion(asignaciones), …)` (specs/prediccion-salida). Los parámetros se validan con `prediccion.validar_parametros` antes de guardarlos (su `ValueError` trae el mensaje para la pantalla); la API mide los segundos y reemplaza el lock del original («Ya hay una predicción corriendo») con lo que corresponda a un escenario. R sale de la predicción generada (V-11) y `usarBusquedaLocal` es configuración del escenario (reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`). Vigencia con la huella de la predicción (`pfHuellaPrediccion_`). Diagnósticos y sugerencias. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (también −1). `nombres_sala` de la grilla cargada (H5 de la revisión 11).
 - **Normalización:** el catálogo, la fotografía y las consultas se arman en el modo `"v09"`, que la RC1b lleva a todo el motor. La lista de siglas con guion (`siglas_con_guion`, por defecto `("FIN100-14",)`) se guarda en la configuración del escenario (decisión del equipo sobre E2, 2026-12-15).
 - **Desde la 13a (2026-12-15):** el escenario se arma sobre `importar_xlsx(contenido, siglas_con_guion)` de `app.importacion`: guarda `resultado.datos` (grilla limpia, MALLAS con `prob_aprob` de G, ALUMNOS sin RUT, `clases` y `servicio` en `"v09"`, listas del semestre, `profesores_por_actividad`) y el informe, y le pasa la lista de siglas de la configuración del escenario. `POST /escenarios/importar` (§9.2) reutiliza la validación de `POST /importar`. Las listas del semestre (`datos.listas`, incluido `profesoresCursos`) ya vienen en `"v09"`, igual que los ids de `clases`, `servicio` y `profesores_por_actividad`: el catálogo solo puede usarlas con la RC1b hecha; antes, el modo antiguo las leería distinto (`MAT1002-01` frente a `MAT1002-0X`). Decide R4 (revisión de la 13a, H8): si la grilla limpia vacía también Día y Bloque de las filas saltadas. Funciones de PF_Io con destino aquí: `pfVistaPrevia`, `pfListaProfesores`, `pfContextoDesdeHorario_` y `pfAnalizarCelda_`; decide además `pfTextoFiltroAsignaturas_` y `pfUbicarParalelo_` (decisión pendiente en INVENTARIO).
-- **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4.
-- **Lee antes:** HANDOFF §9.2 y §9.4; specs/importacion («Salida»); specs/fotografia, resumen y vigencia-recursos.
+- **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4, SPEC prediccion-salida 2 a 5 (encabezado y huella de PREDICCION; la frase final del texto; listas en `validar_parametros`; qué hacer con el `ValueError` de `generar_prediccion` sin alumnos simulados).
+- **Lee antes:** HANDOFF §9.2 y §9.4; specs/importacion («Salida»); specs/fotografia, resumen, vigencia-recursos y prediccion-salida (Datos e interfaces).
 - **Cierre:** pruebas de la API sobre el escenario B: las cifras son las de G-06/G-07.
 
 ### 13c · Edición, guardar y exportar
@@ -147,13 +148,11 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - V-20: el código confirma que el sufijo de `OPT_4CR_n` es un índice desde 0 y que nada limita a `_2` (con 4 optativos existe `_3`, que entra si le caben los créditos). Va como pregunta para Ignacio (V-20 abajo; SPEC, pregunta 1).
 - Revisión independiente (2026-12-14, rama `revision-sesion-14a`): un hallazgo de paridad corregido (`NaN || 0` del ruido con un `RUIDO_PROB` no numérico) y uno documentado (parámetros guardados como lista u objeto). La explicación de V-20 es correcta, con tres precisiones. Detalle en SPEC prediccion, «Revisión».
 
-### 14b · Predicción: optativos, réplicas y salida
-- **Tipo:** Paridad. **Módulo:** `backend/motor/prediccion/` (módulo nuevo, por ejemplo `salida.py`; los demás ya tienen hasta 308 líneas).
-- **Alcance:** el bucle de `N_SIMULACIONES` réplicas de `ejecutarPrediccion_` sobre `simular_replica` (el generador se crea una vez con `mulberry32(SEMILLA)` y sigue entre réplicas) y la suma de los ingresos a `max_real`; `escribirAsignaciones_` (A:B como filas `[correlativo, "sigla, sigla…"]`) y `escribirResumen_` (totales G:K y matriz de co-ocurrencia como datos, sin limpiar ni dar formato a la hoja), `textoIncompatibles_` y el texto del resumen. Cómo aparecen los optativos `OPT_4CR_…` en la salida y en la fotografía (V-20: «en la simulación sí deben aparecer»; `cursos_por_alumno` descarta las siglas que no están en el catálogo). La predicción se entrega con su R (V-11). `contar_max_real` y la lectura ya están hechos. De la revisión de la 14a: leer (o copiar) los alumnos en cada corrida, porque `simular_alumno` guarda `nivel` en el alumno y una lista reutilizada lo deja viejo; y validar los parámetros como `guardarParametrosPrediccion` antes del motor, porque `numero_js` lanza con listas y dicts (SPEC prediccion, Revisión H2).
-- **Decide el SPEC:** si el resumen de texto se porta letra por letra (sus `Math.round` y `toast` no) y qué entrega el motor a la API (13b): filas A:B, R y `etiquetas`.
-- **Lee antes:** specs/prediccion/SPEC.md (Datos e interfaces y V-20); specs/fotografia (qué recibe `cursos_por_alumno`); `Prediccion.gs` l. 105-195 y 534-638.
-- **Herramientas:** `tools/paridad/esperados-prediccion.js` ya prepara la lectura (`preparado`) y una réplica (`REPLICA`); los esperados nuevos (G-18 en adelante) corren `ejecutarPrediccion_` con `escribirAsignaciones_` y `escribirResumen_` sobre una hoja falsa que registre los `setValues`.
-- **Cierre:** predicción → fotografía de punta a punta sobre `fixtures/prediccion-a/`, igual al código antiguo.
+### 14b · Predicción: optativos, réplicas y salida — Hecha (2026-12-14)
+- `prediccion/salida.py` (`generar_prediccion`, `matriz_prediccion`), `textos.py` (resumen e incompatibles, letra por letra) y `validar_parametros`. G-18…G-21 sobre `fixtures/prediccion-a/` con `grilla.json`: `ejecutarPrediccion_` completo y la fotografía antigua sobre su A:B, con igualdad exacta. Detalle en `PROGRESO.md` y en specs/prediccion-salida/SPEC.md.
+- Los alumnos se leen en cada corrida; los parámetros se validan con `validar_parametros` (avisos de la revisión 14a).
+- V-20: los `OPT_4CR_n` salen en A:B (sufijo índice, sin cambios), no en la matriz y la fotografía los descarta. Va como pregunta para Ignacio (V-20, punto 4).
+- Revisión independiente hecha (2026-12-15, rama `revision-sesion-14b`). H1, corregido: sin alumnos simulados el original falla en Sheets y ahora `generar_prediccion` lanza `ValueError` (la hoja falsa lanza como Sheets con rangos vacíos). H2: la diferencia [PROP] de `validar_parametros` es solo con listas. V-20 confirmado, con dos precisiones. 11 pruebas nuevas, 7 de ellas en vivo con Node. Preguntas 4 y 5 del SPEC para el equipo (13b). Lista para el PR.
 
 ### RC3 · Ventanas corregidas
 - **Tipo:** Regla confirmada (V-23). **Módulo:** `metricas/`.
@@ -190,7 +189,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **16e:** otras ediciones y agregar clase.
 - **16f:** diagnósticos, con las reservas.
 - **16g:** guardar y exportar.
-- **16h:** predicción y sus parámetros.
+- **16h:** predicción y sus parámetros: la ventana de `ParametrosPrediccion.gs` (los mismos campos y rangos; los errores vienen de `validar_parametros` vía la API), el texto del resumen tal cual y la matriz con sus totales G:K (`resumen` de `generar_prediccion`, con las etiquetas de fila y columna y su semestre). Sin cálculo en el navegador. Lee specs/prediccion-salida.
 - **16i:** profesor por actividad y tabla de carga.
 - **Lee antes:** `frontend/CLAUDE.md`; HANDOFF §4.12, §6 y §9.3; el manual App_de_horarios.pdf (fuera del repositorio).
 
@@ -215,7 +214,7 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | Id | Pregunta | Afecta a |
 |---|---|---|
 | V-06 | Envío del script de K1 (dijo que lo manda en unos días) | Scraping |
-| V-20 | (1) La 14a confirmó en el código que el sufijo de `OPT_4CR_n` es un **índice** (`_0` = primer optativo que falta; a quien le faltan 3 se le agregan `_0`, `_1` y `_2`) y que el máximo `_2` observado se debe a los datos y al tope de 23 créditos, no a un límite (con 4 optativos existe `_3`). ¿Es lo que esperaba? Si no, es un cambio de regla (modo aparte, A10). (2) ¿Dónde se configura la cantidad de optativos por carrera: el parámetro `N_OPTATIVOS` (uno para todas, 4) o una tabla por carrera? ¿De qué hoja sale `opt_faltantes`? (3) ¿Es intencional que los optativos de ICI_ e INF_ no pidan prerrequisito? (specs/prediccion, preguntas 1 a 3) | 14b |
+| V-20 | (1) La 14a confirmó en el código que el sufijo de `OPT_4CR_n` es un **índice** (`_0` = primer optativo que falta; a quien le faltan 3 se le agregan `_0`, `_1` y `_2`) y que el máximo `_2` observado se debe a los datos y al tope de 23 créditos, no a un límite (con 4 optativos existe `_3`). ¿Es lo que esperaba? Si no, es un cambio de regla (modo aparte, A10). (2) ¿Dónde se configura la cantidad de optativos por carrera: el parámetro `N_OPTATIVOS` (uno para todas, 4) o una tabla por carrera? ¿De qué hoja sale `opt_faltantes`? (3) ¿Es intencional que los optativos de ICI_ e INF_ no pidan prerrequisito? (specs/prediccion, preguntas 1 a 3). (4) La 14b confirmó que los optativos aparecen en las asignaciones de cada alumno simulado, pero no en la matriz de demanda ni en la fotografía: no tienen paralelo, no ocupan horario ni cuentan para choques o ventanas, y un alumno al que solo le quedan optativos queda sin carga. ¿Es lo esperado, o deberían ocupar algo en la fotografía? (specs/prediccion-salida, pregunta 1) | 13b, 16h (si cambia: RC) |
 | V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. La 13a la siguió (specs/importacion, tabla §9.1 → informe) | 13b, 16a |
 | SPEC importacion 1 a 4 | (Con propuesta, la 13a la siguió) (1) ¿Se acepta la actividad con tilde u otra forma («Cátedra»)? Hoy se salta la clase con aviso. (2) ¿De dónde salen la aprobación y los paralelos del semestre anterior (componente G)? Hoy, hoja `AprobacionAnterior` en el mismo XLSX. (3) G pedía confirmación antes de escribir en MALLAS: ¿basta con mostrar los cambios en el informe? (4) Un bloque escrito en dos filas: ¿se cargan las dos con aviso (hoy) o se salta la segunda? | 13b, 16a |
 | V-19 | (Menor) ¿De acuerdo con que la carga no cuente ayudantías ni réplicas y que un laboratorio dividido cuente una vez? | RC6 |
@@ -241,5 +240,9 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | SPEC importacion R1 a R5 | (Revisión de la 13a, con propuesta) R1: `"1,5"` en las horas de MALLAS pasa la validación pero el motor lo lee como 0, sin aviso; ¿advertencia? R2: un semestre que no es número salta la asignatura entera; ¿hay textos legítimos en la copia real («Optativo»)? R3: con varias columnas «Paralelos ⟨año⟩», ¿la de año mayor? R4: ¿la grilla limpia vacía también Día y Bloque de una fila saltada? R5: ¿`siglas_con_guion` vacío vale «por defecto»? | 13b, 16a |
 | SPEC importacion P2 | ¿Sirven los límites de 15 MB y 2 000 000 de celdas para la planilla real? Desde la revisión (H1), también 256 MiB de XML descomprimido, 5 000 000 de elementos XML y 16 384 celdas por fila: confirmar que la copia local sigue cargándose | 16a, Despliegue |
 | INVENTARIO PF_Io | Tres funciones puras del panel de análisis quedaron sin sesión (`pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfArmarAnalisis_`): ¿se suman a la 13b, a la 16f o no se migran? Y `pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_` (decisión pendiente) | 13b, 16f |
+| SPEC prediccion-salida 2 | Encabezado de PREDICCION: el motor usa `["alumno", "asignaturas"]` (la hoja antigua no lo escribía). La huella de la predicción (`pfHuellaPrediccion_`) se calcula sobre `matriz_prediccion` | 13b |
+| SPEC prediccion-salida 3 | El texto de la predicción termina con «Recuerda regenerar la Fotografía…». Si la API regenera la fotografía sola, ¿se muestra igual? | 13b, 16h |
+| SPEC prediccion-salida 4 | (Revisión 14b, H2) `validar_parametros` rechaza las listas [PROP]; el original las convierte con `Number` (`[5]` → 5, `[]` → 0). ¿Se igualan (unas diez líneas) o se siguen rechazando? | 13b |
+| SPEC prediccion-salida 5 | (Revisión 14b, H1) Sin alumnos simulados, `generar_prediccion` lanza `ValueError` (el original fallaba en Sheets). ¿Qué muestra la API y se conserva la predicción anterior del escenario? | 13b |
 | V-15 | ¿Se anota el nombre o el dominio del rol de coordinación? | 13d |
 | SPEC otras-ediciones 3 | ¿La versión web ofrece «Aplicar los n cambios» de distribución y de salas propias (bucles de la interfaz, hasta 300 y 500)? | 13c |

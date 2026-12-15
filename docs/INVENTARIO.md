@@ -25,10 +25,10 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 72 |
-| Con paridad | 199 |
+| Pendiente (motor o API) | 68 |
+| Con paridad | 204 |
 | Probada, sin paridad en vivo (lecturas de hojas de la API) | 8 |
-| Pendiente (interfaz) | 135 |
+| Pendiente (interfaz) | 134 |
 | No migrar | 117 |
 | Decisión pendiente | 2 |
 | Portar como pruebas | 4 |
@@ -43,6 +43,8 @@ Sesión 11b: 9 filas de `PF_App.html` pasan de «pendiente (UI)» a «con parida
 2026-12-14: 23 filas reciben la nota «Decisión 2026-12-14» con las respuestas de Ignacio de ese día (HANDOFF §13). Ningún estado cambia.
 
 Sesión 14a (2026-12-14): 22 filas de `Prediccion.gs` cambian. 16 pasan a «con paridad» (lectura, parámetros, incompatibles, simulación de un alumno, ingreso, max_real y utilidades; `mulberry32_` es `azar.mulberry32`) y 6 a «no migrar» (menú y formato de la hoja). `ejecutarPrediccion_`, `escribirAsignaciones_`, `escribirResumen_` y `textoIncompatibles_` siguen pendientes para la 14b.
+
+Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`, `escribirAsignaciones_`, `escribirResumen_` y `textoIncompatibles_` (de «pendiente», en `prediccion/salida.py` y `textos.py`) y `guardarParametrosPrediccion` (de «pendiente (UI)»: su validación, en `parametros.py`; guardar es de la 13b). G-18…G-21, specs/prediccion-salida.
 
 ## PF_Todo.gs › PF_Indice
 
@@ -559,7 +561,7 @@ Sesión 14a (2026-12-14): 22 filas de `Prediccion.gs` cambian. 16 pasan a «con 
 | Función antigua | Origen (archivo:línea) | Módulo antiguo | Destino propuesto | HANDOFF | Estado |
 |---|---|---|---|---|---|
 | `recalcularPrediccion` | Prediccion.gs:100 | Prediccion.gs | — | §2.2 (D), §12 | no migrar (menú y aviso de Sheets; la app llama a la predicción desde la API, 13b/16h) |
-| `ejecutarPrediccion_` | Prediccion.gs:105 | Prediccion.gs | backend/motor/prediccion/ | §2.2 (D), §12 | pendiente · Decisión 2026-12-10: V-20 parcial, `OPT_4CR_0…2` = optativos faltantes, que se obtienen del porcentaje de avance y de la cantidad de optativos por carrera (por lo general 4); faltan las preguntas de V-20 · Decisión 2026-12-14: V-04, la predicción la genera siempre la app y la hoja PREDICCION no se importa; V-20, la columna P es el porcentaje de avance, el sufijo es la cantidad de optativos que faltan y en la simulación sí aparecen. Falta revisar en este código por qué el máximo es `_2` y qué significa `_0` (Sesión 14a) · Sesión 14a: el cuerpo de una réplica quedó con paridad como prediccion.simular_replica (G-16, G-17); el bucle de N réplicas, el texto del resumen y la entrega con R quedan para la 14b. V-20 confirmado en el código: el sufijo es un índice (specs/prediccion, pregunta 1) |
+| `ejecutarPrediccion_` | Prediccion.gs:105 | Prediccion.gs | backend/motor/prediccion/salida.py y textos.py | §2.2 (D), §12 | con paridad (Sesión 14b: `generar_prediccion`, con el bucle de réplicas, los ingresos en max_real, el texto y la línea del Logger; G-18 y G-19 de punta a punta hasta la fotografía, specs/prediccion-salida. El lock y los toast no se migran: la API, 13b) · Decisión 2026-12-10: V-20 parcial, `OPT_4CR_0…2` = optativos faltantes, que se obtienen del porcentaje de avance y de la cantidad de optativos por carrera (por lo general 4); faltan las preguntas de V-20 · Decisión 2026-12-14: V-04, la predicción la genera siempre la app y la hoja PREDICCION no se importa; V-20, la columna P es el porcentaje de avance, el sufijo es la cantidad de optativos que faltan y en la simulación sí aparecen. Falta revisar en este código por qué el máximo es `_2` y qué significa `_0` (Sesión 14a) · Sesión 14a: el cuerpo de una réplica quedó con paridad como prediccion.simular_replica (G-16, G-17); el bucle de N réplicas, el texto del resumen y la entrega con R quedan para la 14b. V-20 confirmado en el código: el sufijo es un índice (specs/prediccion, pregunta 1) |
 | `leerMallas_` | Prediccion.gs:199 | Prediccion.gs | backend/motor/prediccion/lectura.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion; recibe las filas de MALLAS) |
 | `leerAlumnos_` | Prediccion.gs:302 | Prediccion.gs | backend/motor/prediccion/lectura.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion; recibe las filas de ALUMNOS) |
 | `carreraDe_` | Prediccion.gs:337 | Prediccion.gs | backend/motor/prediccion/lectura.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion; NFD y el «.» de JS) |
@@ -568,15 +570,15 @@ Sesión 14a (2026-12-14): 22 filas de `Prediccion.gs` cambian. 16 pasan a «con 
 | `cursandoEnMalla_` | Prediccion.gs:476 | Prediccion.gs | backend/motor/prediccion/simulacion.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion) |
 | `contarMaxReal_` | Prediccion.gs:494 | Prediccion.gs | backend/motor/prediccion/simulacion.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion. Sumar los ingresos a max_real es de ejecutarPrediccion_, 14b) |
 | `cargarParametrosGuardados_` | Prediccion.gs:519 | Prediccion.gs | backend/motor/prediccion/parametros.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion; recibe lo que da JSON.parse y devuelve un dict nuevo, sin estado global) |
-| `escribirAsignaciones_` | Prediccion.gs:534 | Prediccion.gs | backend/motor/prediccion/ | §2.2 (D), §12 | pendiente (Sesión 14b: A:B como lista de filas con correlativo y siglas, lo que consume la fotografía) |
-| `escribirResumen_` | Prediccion.gs:545 | Prediccion.gs | backend/motor/prediccion/ | §2.2 (D), §12 | pendiente (Sesión 14b: totales G:K y matriz de co-ocurrencia como datos; limpiar, ocultar y bordes no se migran) |
+| `escribirAsignaciones_` | Prediccion.gs:534 | Prediccion.gs | backend/motor/prediccion/salida.py | §2.2 (D), §12 | con paridad (Sesión 14b: `filas_asignaciones`, G-18 y G-19; `matriz_prediccion` arma la entrada de la fotografía) · Antes: pendiente (Sesión 14b: A:B como lista de filas con correlativo y siglas, lo que consume la fotografía) |
+| `escribirResumen_` | Prediccion.gs:545 | Prediccion.gs | backend/motor/prediccion/salida.py | §2.2 (D), §12 | con paridad (Sesión 14b: `resumen_matriz`, G-18 y G-19) · Antes: pendiente (Sesión 14b: totales G:K y matriz de co-ocurrencia como datos; limpiar, ocultar y bordes no se migran) |
 | `dejarVisibleSoloMatriz_` | Prediccion.gs:640 | Prediccion.gs | — | §2.2 (D), §12 | no migrar (plataforma Sheets: formato de la hoja PREDICCION) |
 | `mostrarTodoPrediccion` | Prediccion.gs:654 | Prediccion.gs | — | §2.2 (D), §12 | no migrar (plataforma Sheets: formato de la hoja PREDICCION) |
 | `dibujarBordesSemestre_` | Prediccion.gs:664 | Prediccion.gs | — | §2.2 (D), §12 | no migrar (plataforma Sheets: formato de la hoja PREDICCION) |
 | `prepararIncompatibles_` | Prediccion.gs:723 | Prediccion.gs | backend/motor/prediccion/incompatibles.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion; recibe la grilla de HorariosYSalas y devuelve Incompatibles en vez de variables globales) |
 | `paresIncompatibles_` | Prediccion.gs:750 | Prediccion.gs | backend/motor/prediccion/incompatibles.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion) |
 | `chocaConTomados_` | Prediccion.gs:794 | Prediccion.gs | backend/motor/prediccion/incompatibles.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion) |
-| `textoIncompatibles_` | Prediccion.gs:808 | Prediccion.gs | backend/motor/prediccion/ | §2.2 (D), §12 | pendiente (Sesión 14b: texto del resumen) |
+| `textoIncompatibles_` | Prediccion.gs:808 | Prediccion.gs | backend/motor/prediccion/textos.py | §2.2 (D), §12 | con paridad (Sesión 14b: `texto_incompatibles`, G-20 y dentro del texto de G-18 y G-19) |
 | `mulberry32_` | Prediccion.gs:839 | Prediccion.gs | backend/motor/azar.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion: idéntica a pfRandom_, se usa motor.azar.mulberry32) |
 | `hoja_` | Prediccion.gs:850 | Prediccion.gs | — | §2.2 (D), §12 | no migrar (plataforma Sheets) |
 | `indiceColumnas_` | Prediccion.gs:856 | Prediccion.gs | backend/motor/prediccion/lectura.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion) |
@@ -587,7 +589,7 @@ Sesión 14a (2026-12-14): 22 filas de `Prediccion.gs` cambian. 16 pasan a «con 
 | `abrirPrediccion` | ParametrosPrediccion.gs:9 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
 | `obtenerParametrosPrediccion` | ParametrosPrediccion.gs:15 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
 | `obtenerValoresPorDefectoPrediccion` | ParametrosPrediccion.gs:23 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
-| `guardarParametrosPrediccion` | ParametrosPrediccion.gs:30 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `guardarParametrosPrediccion` | ParametrosPrediccion.gs:30 | ParametrosPrediccion.gs | backend/motor/prediccion/parametros.py (validación); guardar, API 13b | §2.2 (D), §12 | con paridad (Sesión 14b: `validar_parametros`, G-21; una lista u objeto se rechaza [PROP], specs/prediccion-salida. Guardar es de la API, 13b; la ventana, de la 16h) |
 | `ejecutarPrediccionDesdeVentana` | ParametrosPrediccion.gs:63 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
 | `_pairKey_` | evaluar_fo.gs:16 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_splitPairKey_` | evaluar_fo.gs:22 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |

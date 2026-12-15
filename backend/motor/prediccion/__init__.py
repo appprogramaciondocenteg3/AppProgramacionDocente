@@ -32,6 +32,17 @@ from motor.prediccion.parametros import (
     PRERREQ_OPTATIVO,
     cargar_parametros,
     editables,
+    validar_parametros,
+)
+from motor.prediccion.salida import (
+    ENCABEZADO_PREDICCION,
+    ENCABEZADO_TOTALES,
+    ejecutar_replicas,
+    filas_asignaciones,
+    generar_prediccion,
+    matriz_prediccion,
+    resumen_matriz,
+    sumar_ingresos_max_real,
 )
 from motor.prediccion.simulacion import (
     Tomados,
@@ -41,11 +52,15 @@ from motor.prediccion.simulacion import (
     simular_ingreso,
     simular_replica,
 )
+from motor.prediccion.textos import texto_ausentes, texto_incompatibles, texto_resumen
 
 __all__ = [
-    "CARRERAS", "EDITABLES", "Incompatibles", "POR_DEFECTO", "PRERREQ_OPTATIVO", "Tomados",
+    "CARRERAS", "EDITABLES", "ENCABEZADO_PREDICCION", "ENCABEZADO_TOTALES", "Incompatibles",
+    "POR_DEFECTO", "PRERREQ_OPTATIVO", "Tomados",
     "cargar_parametros", "carrera_de", "choca_con_tomados", "contar_max_real", "cursando_en_malla",
-    "editables", "indice_columnas", "leer_alumnos", "leer_mallas", "lista_", "numero_",
-    "pares_incompatibles", "preparar_incompatibles", "simular_alumno", "simular_ingreso",
-    "simular_replica", "texto_",
+    "editables", "ejecutar_replicas", "filas_asignaciones", "generar_prediccion", "indice_columnas",
+    "leer_alumnos", "leer_mallas", "lista_", "matriz_prediccion", "numero_",
+    "pares_incompatibles", "preparar_incompatibles", "resumen_matriz", "simular_alumno",
+    "simular_ingreso", "simular_replica", "sumar_ingresos_max_real", "texto_",
+    "texto_ausentes", "texto_incompatibles", "texto_resumen", "validar_parametros",
 ]
