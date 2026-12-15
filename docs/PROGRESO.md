@@ -14,7 +14,7 @@ Formato:
 
 ---
 
-## 2026-12-14 · revisor (Claude Code) · revision-sesion-14a (revisión independiente de la Sesión 14a)
+## 2026-12-14 · Felipe (revisión independiente de la Sesión 14a)
 - Hecho:
   - Revisión del diff de la 14a contra `Prediccion.gs`, línea a línea, y en vivo con Node, con escenarios hechos a mano. Detalle en specs/prediccion/SPEC.md, «Revisión».
   - **H1, corregido.** `simular_alumno` usaba `ruido.get(clave) or 0`. Con un `RUIDO_PROB` guardado no numérico, el ruido es `NaN`: en JS `NaN || 0` da 0, en Python daba `nan`, y el alumno reprobaba siempre lo que cursa. Arreglo: `_o_cero`. Prueba `test_ruido_nan_vale_cero_como_en_js`, que fallaba antes del arreglo.
@@ -29,7 +29,7 @@ Formato:
 - Sigue: fusionar la 14a con esta revisión (PR cuando lo pidan) y la 14b.
 - Bloqueado: nada.
 
-## 2026-12-14 · equipo · sesion-14a-prediccion-nucleo (Sesión 14a: predicción, paridad y núcleo)
+## 2026-12-14 · Felipe (Sesión 14a: predicción, paridad y núcleo)
 - Hecho:
   - SPEC nuevo `specs/prediccion/SPEC.md` (plan aprobado en modo plan). Módulo nuevo `backend/motor/prediccion/` con `parametros.py` (valores por defecto, `cargar_parametros` sin estado global), `lectura.py` (MALLAS y ALUMNOS desde sus filas, `carrera_de`, `numero_` con `parseFloat` de JS), `incompatibles.py` (pares de servicio que chocan siempre; `Incompatibles` en vez de variables globales) y `simulacion.py` (alumno, ingreso, `cursando_en_malla`, `contar_max_real` y `simular_replica`). `mulberry32_` es idéntica a `pfRandom_`: se usa `azar.mulberry32`.
   - Datos inventados `fixtures/prediccion-a/` (MALLAS, ALUMNOS y HorariosYSalas con las rarezas de lectura). `tools/paridad/cargar-prediccion.js` carga `Prediccion.gs` sin modificarlo; `esperados-prediccion.js` genera **G-13…G-17** (parámetros guardados y generador; lectura y `carreraDe_`; incompatibles, `max_real` y `cursandoEnMalla_`; una réplica por defecto; dos réplicas seguidas con ingresos, período par, 2 optativos y tope 20).
@@ -47,7 +47,7 @@ Formato:
 
 ---
 
-## 2026-12-14 · equipo · revision-sesion-rc1 (revisión independiente de la Sesión RC1)
+## 2026-12-14 · Felipe (revisión independiente de la Sesión RC1)
 Revisión de `git diff origin/main...origin/sesion-rc1-normalizacion-corregida`. `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
 - Hecho:
   - Modo antiguo: las cuatro funciones de main, las de la rama (sin `modo` y con `"antiguo"`) y `PF_Todo.gs` en Node coinciden en 3070 entradas (70 casos límite a mano y 3000 al azar). Sin diferencias.
@@ -62,7 +62,7 @@ Revisión de `git diff origin/main...origin/sesion-rc1-normalizacion-corregida`.
 
 ---
 
-## 2026-12-14 · equipo · sesion-rc1-normalizacion-corregida (Sesión RC1)
+## 2026-12-14 · Felipe (Sesión RC1)
 Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
 - Hecho:
   - SPEC `specs/normalizacion-corregida/SPEC.md`: resuelve los tres [PROP] de specs/catalogo-normalizacion: (1) lista `siglas_con_guion`, hoy `("FIN100-14",)`; (2) fuera de la lista, el último guion separa el paralelo (B-02: `IER010-100` → `IER010`); (3) `MAT1002-X` → `MAT1002-01` con la marca de servicio aparte (`servicio=True` y conjunto para `es_externo`). Casos calculados a mano para B-01, B-02 y B-03, con `FIN100-1401` como error de datos.
@@ -78,7 +78,7 @@ Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y 
 
 ---
 
-## 2026-12-14 · equipo · revision-sesion-11b (revisión de la Sesión 11b)
+## 2026-12-14 · Felipe (revisión de la Sesión 11b)
 - Hecho: revisión independiente de la Sesión 11b contra `PF_App.html` (`alternarA3`, `eliminarFuera`, `aplicarCambioSala`, `cambiarSala`, `intercambiarSalas`, `cambiarTipo`, `eliminarClase`, `invertirProfesores`, `abrirCambioSala`, la condición del botón de `pintarDetalleClase` y `deshacerUltimo`), desde `origin/sesion-11b-otras-ediciones` (`3b20c49`), mirando solo `git diff 589bd9d...origin/sesion-11b-otras-ediciones`. **Sin errores de paridad en lo alcanzable.** Detalle en `specs/otras-ediciones/SPEC.md › Revisión`:
   - H1 (caso límite, corregido): con `"__proto__"` entre los marcados de «fuera de la planilla», `eliminar_varios` lanzaba `NotImplementedError`; en JS `marcadosFuera["__proto__"] = true` no crea clave y `eliminarFuera` la ignora. Ahora el motor también (1 línea en `ediciones.py`).
   - H2 (pruebas, corregido): 2 mutaciones vivas por huecos (respaldo `entrada.sala` cuando `salasInfo` no tiene la columna; `trim` de JS frente a `strip` al invertir profesores). Pruebas nuevas contra Node.
@@ -93,7 +93,7 @@ Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y 
 
 ---
 
-## 2026-12-14 · equipo · sesion-11b-otras-ediciones (Sesión 11b · otras ediciones)
+## 2026-12-14 ·Felipe (Sesión 11b · otras ediciones)
 - Hecho:
   - Rama `sesion-11b-otras-ediciones` desde `main` (`589bd9d`). `specs/otras-ediciones/SPEC.md` (plan aprobado en modo plan): reglas [OBS], rarezas, mapeo de las globales, decisiones [PROP] y 3 preguntas.
   - Módulo nuevo `backend/motor/cambios/ediciones.py` (296 líneas; `pendientes.py` ya tenía 307), reexportado en `motor.cambios`: `cambiar_tipo` (cambio `actividad`, con la réplica), `alternar_a3` (`a3`), `eliminar_clase` (`eliminar` con reparto completo y, si era la última clase, `foto`), `eliminar_varios`/`eliminar_fuera` (`eliminarVarios`), `intercambiar_salas` (`intercambio`), `aplicar_cambio_sala`/`cambiar_sala` con `salas_mismo_bloque` (movimiento sin `tipo`, `reubicar: false`), `invertir_profesores` (`profesores`) y `se_puede_invertir` (la condición del botón del panel). Todas con las `aplicar_cambio` y `deshacer` de la Sesión 11, sin cambiarlas; nada muta lo recibido. `pfIntercambiarCeldas_` sigue «no migrar».
@@ -111,7 +111,7 @@ Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y 
 
 ---
 
-## 2026-12-14 · equipo · claude/dreamy-babbage-yohuox (respuestas de Ignacio y nueva planificación)
+## 2026-12-14 · Felipe (respuestas de Ignacio y nueva planificación)
 Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
 - Hecho:
   - **Respuestas de Ignacio del 2026-12-14** al documento «Consultas Sobre el proyecto» (Drive del equipo), anotadas con [CONF Ignacio 2026-12-14]:
