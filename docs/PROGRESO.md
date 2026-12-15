@@ -45,6 +45,39 @@ Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y 
 
 ---
 
+## 2026-12-14 · equipo · revision-sesion-11b (revisión de la Sesión 11b)
+- Hecho: revisión independiente de la Sesión 11b contra `PF_App.html` (`alternarA3`, `eliminarFuera`, `aplicarCambioSala`, `cambiarSala`, `intercambiarSalas`, `cambiarTipo`, `eliminarClase`, `invertirProfesores`, `abrirCambioSala`, la condición del botón de `pintarDetalleClase` y `deshacerUltimo`), desde `origin/sesion-11b-otras-ediciones` (`3b20c49`), mirando solo `git diff 589bd9d...origin/sesion-11b-otras-ediciones`. **Sin errores de paridad en lo alcanzable.** Detalle en `specs/otras-ediciones/SPEC.md › Revisión`:
+  - H1 (caso límite, corregido): con `"__proto__"` entre los marcados de «fuera de la planilla», `eliminar_varios` lanzaba `NotImplementedError`; en JS `marcadosFuera["__proto__"] = true` no crea clave y `eliminarFuera` la ignora. Ahora el motor también (1 línea en `ediciones.py`).
+  - H2 (pruebas, corregido): 2 mutaciones vivas por huecos (respaldo `entrada.sala` cuando `salasInfo` no tiene la columna; `trim` de JS frente a `strip` al invertir profesores). Pruebas nuevas contra Node.
+  - H3 ([OBS], aviso): `eliminar_varios` confía en los grupos que recibe; la API (13c) y la RC4 los calculan con la grilla del mismo trabajo. Anotado en sus fichas.
+  - Decisiones [PROP] de la sesión juzgadas: las 4 de acuerdo (tipo inválido → `ValueError`; grupos como parámetro; `se_puede_invertir`; imports dentro de las funciones, ciclo comprobado).
+  - Comparador al azar propio fuera del repositorio: 250 cadenas (9 912 pasos) que mezclan las 9 ediciones, mover, agregar y deshacer (también con la pila vacía), con filas cortas, réplicas 0/`None`/1-3, con y sin mejora local, salas con el mismo nombre, PISCIS, A3, réplica eliminada, laboratorio dividido, la última clase dos veces seguidas y fuera de la planilla con claves repetidas y ausentes: iguales a Node en cada paso (grilla, fotografía, estado, `bloquesFoto`, pendientes y la pila entera, con orden de claves).
+  - 22 mutaciones de la revisión: 18 detectadas por las pruebas de la sesión, 2 huecos (ahora detectados) y 2 equivalentes.
+  - `tests/test_ediciones_revision.py` (3 pruebas). INVENTARIO sin cambios de estado; HOJA-DE-RUTA: 11b revisada, avisos H3 en RC4 y 13c.
+- Verificado (Linux, Python 3.13, Node 22.23.5): `cd backend && .venv/bin/python -m pytest`: **933 pruebas pasan** (930 + 3). La de H1 falla con el código anterior. `node tools/paridad/run-tests-pf.js`: 292/0. `comparar-handoff.js` 112/112; `generar-esperados.js` sin cambios; `legacy/` y `tools/paridad/esperados/` sin cambios.
+- Sigue: **la 11b tiene visto bueno** (fusionar su PR con esta rama, si el equipo la acepta). Después, en el carril Edición, RC2 o RC4.
+- Bloqueado: nada. Siguen abiertas las preguntas 1-3 del SPEC otras-ediciones.
+
+---
+
+## 2026-12-14 · equipo · sesion-11b-otras-ediciones (Sesión 11b · otras ediciones)
+- Hecho:
+  - Rama `sesion-11b-otras-ediciones` desde `main` (`589bd9d`). `specs/otras-ediciones/SPEC.md` (plan aprobado en modo plan): reglas [OBS], rarezas, mapeo de las globales, decisiones [PROP] y 3 preguntas.
+  - Módulo nuevo `backend/motor/cambios/ediciones.py` (296 líneas; `pendientes.py` ya tenía 307), reexportado en `motor.cambios`: `cambiar_tipo` (cambio `actividad`, con la réplica), `alternar_a3` (`a3`), `eliminar_clase` (`eliminar` con reparto completo y, si era la última clase, `foto`), `eliminar_varios`/`eliminar_fuera` (`eliminarVarios`), `intercambiar_salas` (`intercambio`), `aplicar_cambio_sala`/`cambiar_sala` con `salas_mismo_bloque` (movimiento sin `tipo`, `reubicar: false`), `invertir_profesores` (`profesores`) y `se_puede_invertir` (la condición del botón del panel). Todas con las `aplicar_cambio` y `deshacer` de la Sesión 11, sin cambiarlas; nada muta lo recibido. `pfIntercambiarCeldas_` sigue «no migrar».
+  - `eliminar_varios` recibe los grupos ya calculados: la RC4 le pasa los de su modo `"v21"`.
+  - Diferencias con el HANDOFF (manda el código; preguntas en el SPEC y en HOJA-DE-RUTA): R-EDI-05, la condición «cátedra y taller con profesores distintos» es del botón, no de la función (con 3 nombres solo invierte los dos primeros); R-EDI-04, «quitar A3 devuelve `=D$1`» pasa al guardar, y pedir A3 no marca la réplica.
+  - `tools/paridad/cargar-cliente.js`: opción `ediciones` (sin tocar `legacy/` ni el contexto de las Sesiones 11 y 12) y fixture `legacy_ediciones`.
+  - INVENTARIO: 9 filas de `PF_App.html` de «pendiente (UI)» a «con paridad (Sesión 11b …)» con destino `cambios/ediciones.py` (`alternarA3`, `eliminarFuera`, `aplicarCambioSala`, `cambiarSala`, `intercambiarSalas`, `cambiarTipo`, `eliminarClase`, `invertirProfesores`, `abrirCambioSala`); resumen 128 / 181 / 135 / 89. ARQUITECTURA (fila `cambios/`), HOJA-DE-RUTA (11b hecha; RC2 y RC4 listas; fichas de RC2, RC4 y 13c ajustadas; 3 preguntas nuevas), `backend/CLAUDE.md` y `tools/paridad/README.md` (fixture nueva).
+- Verificado (Linux, Python 3.13.18, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: **930 pruebas pasan** (905 + 23 en `test_ediciones.py` y `test_ediciones_vivo.py` + 2 de `test_motor_puro.py` por el módulo nuevo). Ninguna prueba ni esperado anterior cambió.
+  - En vivo con Node, igualdad exacta con orden de claves en cada paso (grilla, fotografía, estado, `bloquesFoto`, pendientes y la pila entera): 10 cadenas al azar de ediciones, movimientos y deshacer (réplica, A3, profesores dobles, excluidas, PISCIS, sobrecupo, filas cortas), con las sugerencias aplicadas como `aplicarDistribucion(k)` y `aplicarSugerenciaSala(k)`, y casos dirigidos (última clase, orden de marcado, tipo desconocido con R 0/`None`, botón de invertir). Cada cadena termina deshaciendo todo.
+  - 17 mutaciones a mano: 16 detectadas y 1 equivalente.
+  - `node tools/paridad/run-tests-pf.js`: 292/0. `comparar-handoff.js` 112/112. `generar-esperados.js` sin cambios; `legacy/` y `tools/paridad/esperados/` sin cambios (G-11 igual).
+- Sigue: una revisión de la 11b en otro chat (solo el cambio, el original y el criterio de paridad); después, en el carril Edición, **RC2** (o RC4). La 13c ya tiene las funciones de edición que necesita.
+- Bloqueado: nada. Preguntas nuevas: SPEC otras-ediciones 1 y 2 (Ignacio) y 3 (equipo).
+
+---
+
 ## 2026-12-14 · equipo · claude/dreamy-babbage-yohuox (respuestas de Ignacio y nueva planificación)
 Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
 - Hecho:

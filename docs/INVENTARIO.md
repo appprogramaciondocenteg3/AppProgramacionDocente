@@ -26,14 +26,16 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 |---|---|
 | Total | 537 |
 | Pendiente (motor o API) | 128 |
-| Con paridad | 172 |
-| Pendiente (interfaz) | 144 |
+| Con paridad | 181 |
+| Pendiente (interfaz) | 135 |
 | No migrar | 89 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 0 |
 
 Sesión 12: 58 filas cambian. 57 pasan a «con paridad»: 34 del motor (diagnósticos, exportar, `pfNumeroColumna_`, guardado), 22 ayudantes del navegador que estaban como interfaz y que los diagnósticos o la tabla necesitan (pasan al motor; ver specs/diagnosticos-exportar › Funciones que cubre) y `pfColorPorSeveridad_`, que estaba en «revisar». `pfAjustarMatriz_` pasa a «no migrar».
+
+Sesión 11b: 9 filas de `PF_App.html` pasan de «pendiente (UI)» a «con paridad» (la lógica de las otras ediciones, en `cambios/ediciones.py`; el panel sigue en la interfaz). `pfIntercambiarCeldas_` sigue «no migrar».
 
 2026-12-14: 23 filas reciben la nota «Decisión 2026-12-14» con las respuestas de Ignacio de ese día (HANDOFF §13). Ningún estado cambia.
 
@@ -441,7 +443,7 @@ Sesión 12: 58 filas cambian. 57 pasan a «con paridad»: 34 del motor (diagnós
 | `salaVisible` | PF_App.html:956 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `salaParaTexto` | PF_App.html:958 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `solicitudesA3` | PF_App.html:960 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
-| `alternarA3` | PF_App.html:965 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `alternarA3` | PF_App.html:965 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`alternar_a3`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: pedir o quitar A3; el panel sigue pendiente (UI)) |
 | `marcasA3Cambiadas` | PF_App.html:977 | PF_App.html (cliente) | backend/motor/cambios/guardado.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; arma el paquete de «Guardar», que la Sesión 13 lleva a la API) |
 | `alternarSala` | PF_App.html:993 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `ningunaSala` | PF_App.html:994 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -459,7 +461,7 @@ Sesión 12: 58 filas cambian. 57 pasan a «con paridad»: 34 del motor (diagnós
 | `htmlFueraDePlanilla` | PF_App.html:1228 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `alternarFuera` | PF_App.html:1252 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `marcarFuera` | PF_App.html:1253 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `eliminarFuera` | PF_App.html:1259 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `eliminarFuera` | PF_App.html:1259 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`eliminar_fuera` y `eliminar_varios`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: cambio `eliminarVarios`; `eliminar_varios` recibe los grupos de cualquier modo (RC4); el panel sigue pendiente (UI)) |
 | `choquesDeMallaTodos` | PF_App.html:1280 | PF_App.html (cliente) | backend/motor/diagnosticos/malla.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; `textoChoqueMalla` sin HTML) |
 | `htmlChoquesDeMalla` | PF_App.html:1293 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `textoChoqueMalla` | PF_App.html:1325 | PF_App.html (cliente) | backend/motor/diagnosticos/malla.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; `textoChoqueMalla` sin HTML) |
@@ -500,8 +502,8 @@ Sesión 12: 58 filas cambian. 57 pasan a «con paridad»: 34 del motor (diagnós
 | `verificarDestino` | PF_App.html:1955 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `verificarTodos` | PF_App.html:1973 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `aplicarMovimiento` | PF_App.html:1992 | PF_App.html (cliente) | backend/motor/cambios/pendientes.py (`mover_clase`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11: la lógica, en vivo con Node en cadenas de movimientos y deshacer; el panel sigue pendiente (UI)) |
-| `aplicarCambioSala` | PF_App.html:2024 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `cambiarSala` | PF_App.html:2038 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `aplicarCambioSala` | PF_App.html:2024 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`aplicar_cambio_sala`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: cambio de sala en el mismo bloque, también desde las sugerencias de distribución y de salas propias; el panel sigue pendiente (UI)) |
+| `cambiarSala` | PF_App.html:2038 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`cambiar_sala`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: con la sala de `salas_mismo_bloque`; el panel sigue pendiente (UI)) |
 | `prioridadAct` | PF_App.html:2052 | PF_App.html (cliente) | backend/motor/diagnosticos/comun.py | §4.12, §6 | con paridad (Sesión 12: ayudante de los diagnósticos, pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `sugerenciasSalasPropias` | PF_App.html:2060 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `conflictosDeProfesores` | PF_App.html:2095 | PF_App.html (cliente) | backend/motor/diagnosticos/profesores.py | §4.12, §6 | con paridad (Sesión 12: modo "antiguo" en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; modo "v07" aparte) · Decisión 2026-12-10: V-07 parcial, «no disponible» avisa y al aceptar se modifica la disponibilidad; un profesor con dos clases a la vez bloquea; la clave protegida sigue abierta. La paridad sigue con el comportamiento antiguo (todo blando) · Decisión 2026-12-14: V-07 resuelta en lo de Ignacio, la clave protegida bloquea salvo que el administrador lo confirme, con registro; los destinos bloqueados van al final, deshabilitados y con su motivo (Sesión RC2). La paridad sigue con el comportamiento antiguo |
@@ -514,17 +516,17 @@ Sesión 12: 58 filas cambian. 57 pasan a «con paridad»: 34 del motor (diagnós
 | `sugerenciasDistribucion` | PF_App.html:2184 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `sobrecupoTotal` | PF_App.html:2233 | PF_App.html (cliente) | backend/motor/diagnosticos/salas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `htmlDistribucion` | PF_App.html:2242 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `intercambiarSalas` | PF_App.html:2262 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `intercambiarSalas` | PF_App.html:2262 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`intercambiar_salas`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: cambio `intercambio`, contra `aplicarDistribucion`; el panel sigue pendiente (UI)) |
 | `aplicarOpDistribucion` | PF_App.html:2271 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `aplicarDistribucion` | PF_App.html:2275 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `aplicarDistribucionTodas` | PF_App.html:2282 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `htmlSalasPropias` | PF_App.html:2290 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `aplicarSugerenciaSala` | PF_App.html:2315 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `aplicarTodasSalas` | PF_App.html:2323 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `cambiarTipo` | PF_App.html:2334 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `eliminarClase` | PF_App.html:2358 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `invertirProfesores` | PF_App.html:2396 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `abrirCambioSala` | PF_App.html:2415 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `cambiarTipo` | PF_App.html:2334 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`cambiar_tipo`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: cambio `actividad`, con la réplica; el panel sigue pendiente (UI)) |
+| `eliminarClase` | PF_App.html:2358 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`eliminar_clase`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: cambio `eliminar` y, si era la última clase, `foto`; el panel sigue pendiente (UI)) |
+| `invertirProfesores` | PF_App.html:2396 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`invertir_profesores`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: cambio `profesores`; la condición del botón, `se_puede_invertir`; el panel sigue pendiente (UI)) |
+| `abrirCambioSala` | PF_App.html:2415 | PF_App.html (cliente) | backend/motor/cambios/ediciones.py (`salas_mismo_bloque`; el panel, frontend/) | §4.12, §6 | con paridad (Sesión 11b: la lógica, en vivo con Node en cadenas de ediciones y deshacer paso a paso, specs/otras-ediciones: las salas libres del bloque; el panel sigue pendiente (UI)) |
 | `deshacerUltimo` | PF_App.html:2422 | PF_App.html (cliente) | backend/motor/cambios/pendientes.py (`deshacer`; el botón, frontend/) | §4.12, §6 | con paridad (Sesión 11: en vivo con Node: cadenas, agregar y la entrada de una regeneración; no muta) |
 | `cambiarReubicar` | PF_App.html:2441 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `celdasCambiadas` | PF_App.html:2444 | PF_App.html (cliente) | backend/motor/cambios/guardado.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; arma el paquete de «Guardar», que la Sesión 13 lleva a la API) |
