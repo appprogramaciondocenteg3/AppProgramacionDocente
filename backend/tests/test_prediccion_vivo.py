@@ -137,3 +137,22 @@ def test_numero_y_carrera_en_vivo(legacy_prediccion_expr):
                ["Ingeniería Civil en Ciencia de Datos", "101-1"], ["ı-INFORMATICA", ""], ["straße informatica", ""]]
     afirmar_igual([carrera_de(n, p) for n, p in nombres],
                   legacy_prediccion_expr("N.map(([n, p]) => carreraDe_(n, p))", N=nombres))
+
+
+def test_ruido_nan_vale_cero_como_en_js(legacy_prediccion):
+    """Revisión de la Sesión 14a (H1): con ``RUIDO_PROB`` no numérico el ruido es ``NaN`` y
+    ``ruido.get(clave) || 0`` de JS da 0; en Python ``nan or 0`` daba ``nan`` y el alumno
+    reprobaba siempre lo que cursa."""
+    malla_enc = ["Clave", "Cr.", "Pre-requisitos", "Semestre", "Homologaciones", "SeDicta?",
+                 "Se Dicta Homologable?", "Carrera", "prob_aprob"]
+    alumnos_enc = ["carrera", "codigo", "claves_cursando", "claves_no_aprobadas", "opt_faltantes"]
+    esc = {"datos": {
+        "mallas": [malla_enc, ["A100", 5, "", 1, "H1", "SI", "", "ICI", 0.9],
+                   ["B100", 5, "A100", 2, "", "SI", "", "ICI", 0.9], ["H1", 5, "", 1, "", "SI", "", "ICD", 0.8]],
+        "alumnos": [alumnos_enc, ["CIVIL INFORMATICA", "", "A100-1", "A100, B100", 0],
+                    ["CIVIL INFORMATICA", "", "H1-2", "A100, B100", 0]],
+        "horario": [["", "S1"], ["", "Curso"], ["Lu 1 - 2", "X-XX"]]},
+        "guardados": json.dumps({"RUIDO_PROB": "abc"}), "replicas": 2}
+    obtenido = _simular_py(esc)
+    afirmar_igual(obtenido, legacy_prediccion([esc])[0])
+    assert [f["siglas"] for f in obtenido["replicas"][0]["filas"]] == [["B100"], ["A100"]]
