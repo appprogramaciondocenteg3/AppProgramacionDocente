@@ -1,5 +1,5 @@
 <div class="titulo">
-  <h1>Horario</h1>
+  <h1 #titulo tabindex="-1">Horario</h1>
   @if (escenario()) {
     <a routerLink="/importar">Importar otra planilla</a>
   }
@@ -15,6 +15,8 @@
       <p>{{ falla.mensaje }}</p>
     } @else if (!datos()) {
       <p class="ayuda">Cargando el horario…</p>
+    } @else {
+      <span class="solo-lector">Horario cargado</span>
     }
   </div>
   @if (fallaAlLeer()) {
@@ -23,7 +25,7 @@
 }
 
 @if (datos(); as d) {
-  <section class="cifras" aria-label="Cifras del semestre">
+  <section #cifras class="cifras" tabindex="-1" aria-label="Cifras del semestre">
     @if (d.fotografia; as fotografia) {
       <app-barra-cifras [fotografia]="fotografia" />
     } @else {
@@ -33,6 +35,7 @@
       </p>
       <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
       <button
+        #botonGenerar
         type="button"
         class="boton principal"
         [attr.aria-disabled]="generando() || null"
@@ -55,10 +58,23 @@
     }
   </section>
 
+  @if (importacion().avisos.length) {
+    <details class="importacion">
+      <summary>
+        Avisos de la importación: {{ importacion().avisos.length }}
+        @if (importacion().sinCargar; as n) {
+          ({{ n }} {{ n === 1 ? 'fila o clase' : 'filas o clases' }} sin cargar)
+        }
+      </summary>
+      <p class="ayuda">Lo que no se cargó no está en la semana ni en las cifras.</p>
+      <app-lista-avisos [avisos]="importacion().avisos" />
+    </details>
+  }
+
   <app-semana [catalogo]="d.catalogo" [salas]="d.salas" />
 
   @if (excluidas().length) {
-    <details>
+    <details class="excluidas">
       <summary>Celdas que no están en la semana: {{ excluidas().length }}</summary>
       <p class="ayuda">
         Su asignatura o su paralelo no está en las listas del semestre. Las salas reservadas también

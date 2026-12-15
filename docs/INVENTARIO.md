@@ -371,8 +371,8 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 |---|---|---|---|---|---|
 | `$` | PF_App.html:224 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `R` | PF_App.html:225 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `fmt` | PF_App.html:226 | PF_App.html (cliente) | frontend/src/app/comun/cifra.pipe.ts | §4.12, §6 | portada (UI) (Sesión 16b: `| cifra`; comparada con valores del código antiguo, comun.spec.ts) |
-| `signo` | PF_App.html:227 | PF_App.html (cliente) | frontend/src/app/comun/cifra.pipe.ts | §4.12, §6 | portada (UI) (Sesión 16b: `| cifra: 'signo'`; comparada con valores del código antiguo, comun.spec.ts. La usará la 16d) |
+| `fmt` | PF_App.html:226 | PF_App.html (cliente) | frontend/src/app/comun/cifra.pipe.ts | §4.12, §6 | portada (UI) (Sesión 16b: `\| cifra`; comparada con valores del código antiguo, comun.spec.ts) |
+| `signo` | PF_App.html:227 | PF_App.html (cliente) | frontend/src/app/comun/cifra.pipe.ts | §4.12, §6 | portada (UI) (Sesión 16b: `\| cifra: 'signo'`; comparada con valores del código antiguo, comun.spec.ts. La usará la 16d) |
 | `signo2` | PF_App.html:229 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `esc` | PF_App.html:230 | PF_App.html (cliente) | — | §4.12, §6 | no migrar (Sesión 16a: Angular escapa al interpolar, igual que `pfEscaparHtml_`) |
 | `tono` | PF_App.html:231 | PF_App.html (cliente) | frontend/src/app/comun/tono.ts | §4.12, §6 | portada (UI) (Sesión 16b: comparada con valores del código antiguo, comun.spec.ts) |

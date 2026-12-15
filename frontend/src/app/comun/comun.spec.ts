@@ -32,6 +32,8 @@ describe('CifraPipe, igual a la app de Sheets', () => {
     [4.666666666666667, '4,7', '+4,7'],
     [8.45, '8,5', '+8,5'],
     [-23.5, '-23,5', '-23,5'],
+    [57.349999999999994, '57,4', '+57,4'], // a un paso del medio: se redondea como la app antigua
+    [3.9499999999999997, '4', '+4'],
     [1234.56, '1.234,6', '+1.234,6'],
     [25700, '25.700', '+25.700'],
   ])('%d → %s, y con signo %s', (valor, fmt, signo) => {
@@ -48,6 +50,13 @@ describe('tono, igual a la app de Sheets', () => {
     ['MAT1002', '#dde3c2'],
     ['CCC3003', '#c9e0f0'],
     ['ÑÑÑ1', '#dde3c2'],
+    ['AAA1014', '#cfdcf3'],
+    ['AAA1015', '#d3ead0'],
+    ['AAA1002', '#e2d3f0'],
+    ['AAA1005', '#f2cddb'],
+    ['AAA1007', '#d7d9e6'],
+    ['AAA1008', '#f0d9c4'],
+    ['AAA1013', '#e8d0c9'],
   ])('%s → %s', (asignatura, color) => {
     expect(tono(asignatura)).toBe(color);
   });

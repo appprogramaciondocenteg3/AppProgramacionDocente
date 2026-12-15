@@ -14,6 +14,18 @@ Formato:
 
 ---
 
+## 2026-12-15 · Sofía · sesion-16b-semana-cifras (revisión independiente de la Sesión 16b)
+Solo `frontend/` y documentos. `backend/`, `legacy/`, `tools/` y `fixtures/` no cambian. Detalle en specs/interfaz-semana, «Revisión».
+- Hallazgos: 10, ninguno alto.
+  - **Corregidos:** `/horario` no decía qué quedó sin cargar (H3); el foco del teclado se perdía (H4); con muchas clases no se veía el día (H5); 16 cambios a propósito que las pruebas no detectaban, salvo el puerto del proxy (H6); redondeo a un paso del medio (H7); INVENTARIO y README (H8).
+  - **Pedidos a la 13b2:** numerar las salas repetidas (H1), mostrar A3 en vez de la sala (H2) y el texto original de una reserva (H9).
+  - **Abierto:** `.gitattributes` para que `prettier --check` pase en Windows (H10).
+- Verificado (Windows, Node 22.24 y 26): `npm test -- --watch=false`, **98 pasan** (24 nuevas); compilación y formato de lo cambiado, bien; `pytest`, 1330 pasan y 1 se salta. De punta a punta con `fixtures/importacion-a`: 16 clases, 5 cifras y 28 avisos, iguales a la API. Con 759 clases inventadas, la semana coincide con `pintarGrilla` ejecutado en Node, salvo lo anotado. El CI, en verde antes de las correcciones; no ha corrido con ellas.
+- Sigue: commit de las correcciones y PR de la 16b. Después, la **13b2** y la **16h**.
+- Bloqueado: nada. Sin comprobar: la planilla real y un lector de pantalla real.
+
+---
+
 ## 2026-12-15 · Sofía · sesion-16b-semana-cifras (Sesión 16b: la semana y la barra de cifras)
 Rama creada desde `main` (`e3be391`, con la 13b). Solo `frontend/` y documentos: `backend/`, `legacy/`, `tools/` y `fixtures/` no cambian.
 - Hecho:

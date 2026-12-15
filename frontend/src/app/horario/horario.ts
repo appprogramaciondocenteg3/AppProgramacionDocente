@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Escenario, Falla } from '../escenario/escenario';
@@ -36,6 +46,17 @@ export class Horario {
     }));
   });
 
+  /** Lo que informó la importación: sin esto, la semana se vería incompleta sin decirlo. */
+  protected readonly importacion = computed(() => {
+    const informe = this.datos()?.informe;
+    const avisos = informe ? [...informe.errores, ...informe.avisos] : [];
+    return { avisos, sinCargar: avisos.filter((a) => a.nivel.startsWith('salto_')).length };
+  });
+
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
+  private readonly cifras = viewChild<ElementRef<HTMLElement>>('cifras');
+  private readonly botonGenerar = viewChild<ElementRef<HTMLElement>>('botonGenerar');
+
   private readonly intento = signal(0);
   private prediccion?: Subscription;
 
@@ -53,6 +74,7 @@ export class Horario {
   }
 
   protected cargarDeNuevo(): void {
+    this.titulo().nativeElement.focus(); // el botón desaparece: que no se pierda el foco del teclado
     this.intento.update((n) => n + 1);
   }
 
@@ -65,6 +87,10 @@ export class Horario {
       this.generando.set(false);
       if (r.ok) {
         const { version, fotografia, avisos } = r.valor;
+        // El botón desaparece. Si la persona ya se movió a otra parte, el foco queda ahí.
+        if (document.activeElement === this.botonGenerar()?.nativeElement) {
+          this.cifras()?.nativeElement.focus();
+        }
         this.datos.set({ ...datos, version, fotografia, avisos });
       } else {
         this.fallaAlGenerar.set(r.falla);

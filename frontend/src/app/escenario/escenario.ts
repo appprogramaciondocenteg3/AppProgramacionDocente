@@ -1,5 +1,5 @@
 /** Contrato de `/escenarios` (specs/escenario/SPEC.md). Solo lo que usan las pantallas. */
-import { Aviso } from '../importar/informe';
+import { Aviso, Informe } from '../importar/informe';
 
 export interface Entrada {
   /** Id completo, por ejemplo `IER010-100`. Se muestra así: no se recorta ni se interpreta. */
@@ -62,6 +62,8 @@ export interface Escenario {
   catalogo: Catalogo;
   salas: Sala[];
   avisos: Aviso[];
+  /** El de la importación: qué filas y clases no se cargaron. */
+  informe: Informe;
   /** `null` si todavía no se genera la predicción. */
   fotografia: Fotografia | null;
 }

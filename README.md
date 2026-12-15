@@ -44,7 +44,7 @@ Más detalle en `backend/CLAUDE.md`, `frontend/CLAUDE.md` y `tools/paridad/READM
 
 ## Cómo actualizar los datos
 
-Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). Desde la Sesión 13a el backend la recibe en `POST /importar` (specs/importacion) y responde con el informe de validación; la pantalla `/importar` la sube y lo muestra.
+Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). Desde la Sesión 13a el backend la recibe en `POST /importar` (specs/importacion) y responde con el informe de validación. La pantalla `/importar` la sube a `POST /escenarios/importar`, que además la guarda, y muestra el informe.
 
 1. En Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx).
 2. En la app, «Elegir archivo» y luego «Importar planilla».

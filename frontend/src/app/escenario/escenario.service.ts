@@ -46,7 +46,14 @@ function esEscenario(cuerpo: unknown): cuerpo is Escenario {
   const e = cuerpo as Partial<Escenario> | null;
   return (
     typeof e?.version === 'number' &&
-    [e.catalogo?.entradas, e.catalogo?.excluidas, e.salas, e.avisos].every(Array.isArray) &&
+    [
+      e.catalogo?.entradas,
+      e.catalogo?.excluidas,
+      e.salas,
+      e.avisos,
+      e.informe?.errores,
+      e.informe?.avisos,
+    ].every(Array.isArray) &&
     !!e.catalogo?.cursoParalelos &&
     (e.fotografia === null || !!e.fotografia?.resumen)
   );

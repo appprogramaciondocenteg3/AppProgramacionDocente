@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { API_URL } from '../api-url';
+import { appConfig } from '../app.config';
 import { routes } from '../app.routes';
 import { Entrada, Escenario, Fotografia } from '../escenario/escenario';
 
@@ -64,6 +65,31 @@ const ESCENARIO: Escenario = {
     { columna: 19, nombre: 'Sala grande' },
   ],
   avisos: [],
+  informe: {
+    cargada: true,
+    errores: [],
+    avisos: [
+      {
+        nivel: 'salto_clase',
+        codigo: 'actividad_desconocida',
+        hoja: 'HorariosYSalas',
+        celda: 'E6',
+        mensaje: 'Actividad desconocida. Se saltó esa clase.',
+        texto: 'Cátedra',
+      },
+      {
+        nivel: 'advertencia',
+        codigo: 'sala_sin_capacidad',
+        hoja: 'HorariosYSalas',
+        celda: 'N1',
+        mensaje: 'La sala no tiene capacidad.',
+        texto: 'LAB 1',
+      },
+    ],
+    hojas: [],
+    hojasNoLeidas: [],
+    aprobacion: null,
+  },
   fotografia: null,
 };
 
@@ -154,6 +180,21 @@ describe('Horario', () => {
     await abrir();
     expect(limpio(pagina.querySelector('[role=status]'))).toBe('Cargando el horario…');
     http.expectOne(`${API}/abc123`).flush(ESCENARIO);
+    harness.detectChanges();
+    expect(limpio(pagina.querySelector('[role=status]'))).toBe('Horario cargado');
+  });
+
+  it('si se abre otro escenario mientras carga, cancela la lectura anterior', async () => {
+    await abrir();
+    const pendiente = http.expectOne(`${API}/abc123`);
+    await harness.navigateByUrl('/horario?escenario=otro');
+    expect(pendiente.cancelled).toBe(true);
+    http.expectOne(`${API}/otro`).flush(ESCENARIO);
+  });
+
+  it('codifica el id que venga en la dirección', async () => {
+    await abrir('/horario?escenario=a%2Fb');
+    http.expectOne(`${API}/a%2Fb`).flush(ESCENARIO);
   });
 
   describe('la semana', () => {
@@ -170,8 +211,25 @@ describe('Horario', () => {
       ]);
       const filas = [...pagina.querySelectorAll('tbody tr')];
       expect(filas.map((f) => f.querySelectorAll('td').length)).toEqual(Array(7).fill(5));
-      expect(limpio(filas[0].querySelector('th'))).toBe('1 - 2 08:50 – 10:00');
-      expect(limpio(filas[6].querySelector('th'))).toBe('13 - 14 17:40 – 18:50');
+      expect(filas.map((f) => limpio(f.querySelector('th')))).toEqual([
+        '1 - 2 08:50 – 10:00',
+        '3 - 4 10:10 – 11:20',
+        '5 - 6 11:30 – 12:40',
+        '7 - 8 12:50 – 14:00',
+        '9 - 10 15:00 – 16:10',
+        '11 - 12 16:20 – 17:30',
+        '13 - 14 17:40 – 18:50',
+      ]);
+    });
+
+    it('deja los días a la vista al bajar por la semana', () => {
+      for (const dia of pagina.querySelectorAll('thead th'))
+        expect(getComputedStyle(dia).position).toBe('sticky');
+    });
+
+    it('da el nombre completo del día y de la actividad', () => {
+      expect(boton('Mi')!.getAttribute('aria-label')).toBe('Miércoles');
+      expect(celda(0, 1).querySelector('abbr')!.title).toBe('Taller');
     });
 
     it('pone cada clase en su día y bloque, ordenadas por paralelo', () => {
@@ -191,6 +249,8 @@ describe('Horario', () => {
     it('usa el color de la asignatura que indica la API', () => {
       const color = celda(4, 6).querySelector('li')!.style.backgroundColor;
       expect(color).toBe('rgb(200, 231, 228)'); // tono('FIN100-14'), no tono('FIN100')
+      const deIer = celda(0, 1).querySelector('li')!.style.backgroundColor;
+      expect(deIer).toBe('rgb(241, 226, 179)'); // tono('IER010'): no se recorta el id
     });
 
     it('en celular se elige el día', () => {
@@ -206,11 +266,36 @@ describe('Horario', () => {
     });
 
     it('nombra las celdas que no están en la semana', () => {
-      expect(limpio(pagina.querySelector('summary'))).toBe('Celdas que no están en la semana: 1');
-      expect(limpio(pagina.querySelector('details li'))).toBe(
+      expect(limpio(pagina.querySelector('.excluidas summary'))).toBe(
+        'Celdas que no están en la semana: 1',
+      );
+      expect(limpio(pagina.querySelector('details.excluidas li'))).toBe(
         'RESERVADO DECANATO · Martes 5 - 6, LAB 1',
       );
     });
+  });
+
+  it('si la sala no está en la lista, muestra el texto de la celda', async () => {
+    await abrirCon({
+      catalogo: { ...ESCENARIO.catalogo, entradas: [entrada({ columna: 99, sala: 'Sala rara' })] },
+    });
+    expect(clases(0, 0)).toEqual(['AAA1001-01 cát Sala rara']);
+  });
+
+  it('dice qué dejó la importación sin cargar, con los avisos del informe', async () => {
+    await abrirCon();
+    const informe = pagina.querySelector('details.importacion')!;
+    expect(limpio(informe.querySelector('summary'))).toBe(
+      'Avisos de la importación: 2 (1 fila o clase sin cargar)',
+    );
+    expect(limpio(informe)).toContain('E6');
+    expect(limpio(informe)).toContain('Actividad desconocida. Se saltó esa clase.');
+    expect(informe.querySelectorAll('.aviso').length).toBe(2);
+  });
+
+  it('sin avisos de la importación no muestra esa lista', async () => {
+    await abrirCon({ informe: { ...ESCENARIO.informe, avisos: [] } });
+    expect(pagina.querySelector('details.importacion')).toBeNull();
   });
 
   it('muestra como texto el HTML que venga en el archivo', async () => {
@@ -227,7 +312,7 @@ describe('Horario', () => {
     });
     expect(pagina.querySelector('img')).toBeNull();
     expect(clases(0, 0)[0]).toContain(HTML);
-    expect(limpio(pagina.querySelector('details li'))).toContain(HTML);
+    expect(limpio(pagina.querySelector('details.excluidas li'))).toContain(HTML);
   });
 
   it('con predicción: muestra las cifras tal como llegan, sin dividir por las réplicas', async () => {
@@ -261,7 +346,7 @@ describe('Horario', () => {
         },
       ],
     });
-    const aviso = limpio(pagina.querySelector('.aviso'));
+    const aviso = limpio(pagina.querySelector('h2 + app-lista-avisos .aviso'));
     expect(aviso).toContain('D4');
     expect(aviso).toContain('Valor leído: «FIN100-1401»');
     expect(aviso).toContain('Clase no cargada');
@@ -296,6 +381,25 @@ describe('Horario', () => {
       expect(cifras()[0]).toEqual(['alumnos con choque', '214,4 (16,7%)']);
       expect(texto()).toContain('Sigla mal escrita.');
       expect(pagina.querySelectorAll('td li').length).toBe(5);
+      expect(limpio(pagina.querySelector('.cifras [role=status]'))).toBe('Cifras listas');
+      const pantalla = harness.routeDebugElement!.componentInstance as { datos(): Escenario };
+      expect(pantalla.datos().version).toBe(2); // la que hay que enviar en el próximo cambio
+    });
+
+    it('al terminar, el foco del botón pasa a las cifras', () => {
+      boton('Generar predicción')!.focus();
+      generar().flush(prediccion());
+      harness.detectChanges();
+      expect(document.activeElement).toBe(pagina.querySelector('.cifras'));
+    });
+
+    it('al terminar, no mueve el foco si la persona ya está en otra parte', () => {
+      const pedido = generar();
+      const enlace = pagina.querySelector('a')!;
+      enlace.focus();
+      pedido.flush(prediccion());
+      harness.detectChanges();
+      expect(document.activeElement).toBe(enlace);
     });
 
     it('mientras la genera no la pide dos veces, lo dice y el botón conserva el foco', () => {
@@ -322,8 +426,10 @@ describe('Horario', () => {
       expect(limpio(pagina.querySelector('.cifras [role=status]'))).toContain(
         'Alguien lo cambió antes.',
       );
+      boton('Cargar de nuevo')!.focus();
       boton('Cargar de nuevo')!.click();
       harness.detectChanges();
+      expect(document.activeElement).toBe(pagina.querySelector('h1')); // el botón desaparece
       http.expectOne(`${API}/abc123`).flush({ ...ESCENARIO, version: 2, fotografia: FOTOGRAFIA });
       harness.detectChanges();
       expect(cifras().length).toBe(5);
@@ -337,6 +443,7 @@ describe('Horario', () => {
       ['500', 500, { codigo: 'no_se_pudo_guardar', mensaje: 'No se guardó.' }, 'No se guardó.'],
       ['504 de un proxy', 504, '<html>Gateway Timeout</html>', 'error 504'],
       ['200 con otra forma', 200, { version: 2 }, 'no reconoce'],
+      ['200 sin avisos', 200, { version: 2, fotografia: FOTOGRAFIA }, 'no reconoce'],
     ])('%s: muestra el error, deja la semana y permite reintentar', (_, status, cuerpo, dice) => {
       generar().flush(cuerpo, { status, statusText: 'x' });
       harness.detectChanges();
@@ -346,6 +453,7 @@ describe('Horario', () => {
       generar().flush(prediccion());
       harness.detectChanges();
       expect(cifras().length).toBe(5);
+      expect(texto()).not.toContain('No se pudo generar');
     });
 
     it('si se abre otro escenario, la predicción pendiente no pisa la pantalla', async () => {
@@ -365,6 +473,10 @@ describe('Horario', () => {
     [502, '<html>Bad Gateway</html>', 'error 502'],
     [200, { otra: 'cosa' }, 'no reconoce'],
     [200, null, 'no reconoce'],
+    [200, { ...ESCENARIO, salas: undefined }, 'no reconoce'],
+    [200, { ...ESCENARIO, informe: undefined }, 'no reconoce'],
+    [200, { ...ESCENARIO, informe: { errores: [] } }, 'no reconoce'],
+    [200, { ...ESCENARIO, informe: { avisos: [] } }, 'no reconoce'],
   ])('%i al abrir: muestra la falla y el paso a importar', async (status, cuerpo, dice) => {
     await abrir();
     http.expectOne(`${API}/abc123`).flush(cuerpo, { status, statusText: 'x' });
@@ -386,4 +498,16 @@ describe('Horario', () => {
     harness.detectChanges();
     expect(pagina.querySelectorAll('td li').length).toBe(5);
   });
+});
+
+it('con la configuración de la app, lee el id de la dirección y escribe la coma decimal', async () => {
+  TestBed.configureTestingModule({
+    providers: [...appConfig.providers, provideHttpClientTesting()],
+  });
+  const harness = await RouterTestingHarness.create('/horario?escenario=abc123');
+  TestBed.inject(HttpTestingController)
+    .expectOne((p) => p.url.endsWith('/escenarios/abc123'))
+    .flush({ ...ESCENARIO, fotografia: FOTOGRAFIA });
+  harness.detectChanges();
+  expect(harness.routeNativeElement!.querySelector('dd')!.textContent).toContain('214,4');
 });

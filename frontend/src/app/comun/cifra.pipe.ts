@@ -15,7 +15,9 @@ export class CifraPipe implements PipeTransform {
   transform(valor: number, modo?: 'signo'): string {
     if (valor === 0) return '0';
     // El signo va aparte: así −2,35 se redondea igual que 2,35.
-    const absoluto = formatNumber(Math.abs(valor), this.idioma, '1.0-1');
+    // Se redondea como `pfFmt_`: `formatNumber` solo daría 57,3 para 57,349999999999994.
+    const redondeado = Math.round(Math.abs(valor) * 10) / 10;
+    const absoluto = formatNumber(redondeado, this.idioma, '1.0-1');
     if (absoluto === '0') return '≈0';
     if (valor < 0) return `-${absoluto}`;
     return modo === 'signo' ? `+${absoluto}` : absoluto;

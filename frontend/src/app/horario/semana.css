@@ -21,6 +21,15 @@ th {
   color: var(--tinta-suave);
 }
 
+/* Con muchas clases la semana es larga: los días quedan a la vista al bajar. */
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 4px;
+  background: var(--tablero);
+}
+
 th.hora {
   width: 96px;
 }
@@ -90,7 +99,16 @@ abbr {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
-    margin-bottom: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 4px 0;
+    background: var(--tablero);
+  }
+
+  /* Quedan bajo los botones de día: 44px más su margen. */
+  thead th {
+    top: 52px;
   }
 
   .dias button {
