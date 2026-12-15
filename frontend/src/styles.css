@@ -1,0 +1,53 @@
+/* Letra incluida en el proyecto: no se pide nada a servidores externos. */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-600.css';
+
+/* Paleta de la app de Sheets (legacy, PF_App.html), para que las pantallas se reconozcan. */
+:root {
+  --tinta: #1d2b45;
+  --tinta-suave: #5a6680;
+  --tablero: #eef1f4;
+  --papel: #ffffff;
+  --linea: #d6dbe3;
+  --mejora: #2f7d51;
+  --empeora: #b4402f;
+  --clave: #b7801b;
+  --clave-texto: #85590b; /* --clave no alcanza el contraste mínimo como texto */
+  --foco: #2f5fb3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--tablero);
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

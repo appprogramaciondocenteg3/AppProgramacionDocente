@@ -6,7 +6,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 ## Comandos
 - Pruebas del motor: `cd backend && pytest` (la primera vez: `pip install -e ".[dev]"`; detalle en `backend/CLAUDE.md`)
 - Servidor: `cd backend && uvicorn app.main:app --reload`
-- Frontend: `cd frontend && ng serve` · pruebas: `ng test` (el proyecto de Angular todavía no existe: lo crea la Sesión 16a)
+- Frontend: `cd frontend && npm start` (con el servidor levantado) · pruebas: `npm test -- --watch=false` (la primera vez: `npm ci`; detalle en `frontend/CLAUDE.md`)
 - Resultados esperados del código antiguo: ver `tools/paridad/README.md`
 - Regenerar el inventario: `python3 tools/generar_inventario.py legacy/apps-script-2026-12-07 > docs/INVENTARIO.md` (sobrescribe los estados: úsalo solo si cambia legacy/)
 

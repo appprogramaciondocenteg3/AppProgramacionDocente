@@ -28,11 +28,14 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Pendiente (motor o API) | 68 |
 | Con paridad | 204 |
 | Probada, sin paridad en vivo (lecturas de hojas de la API) | 8 |
-| Pendiente (interfaz) | 134 |
-| No migrar | 117 |
+| Pendiente (interfaz) | 132 |
+| Portada (interfaz) | 1 |
+| No migrar | 118 |
 | Decisión pendiente | 2 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 0 |
+
+Sesión 16a: 2 filas de `PF_App.html` cambian: `errorGeneral` pasa a «portada (UI)» y `esc` a «no migrar» (Angular escapa al interpolar). `arrancar` y `cargar` siguen pendientes: necesitan el escenario de la 13b.
 
 Sesión 13a: 47 filas cambian. Las 37 de PF_Io marcadas «(revisar destino)» reciben destino: 26 «no migrar» (caché, vistas y selección de Sheets), 2 «probada» (`pfNombreHojaAsignaturas_`, `pfListasSemestre_`), 7 siguen «pendiente» (4 de la 13b y 3 de lógica pura sin sesión: `pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfArmarAnalisis_`) y 2 «decisión pendiente» (`pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_`). Seis lecturas de hojas que estaban en «no migrar» pasan a «probada» en `backend/app/importacion/` (las lee la importación por encabezado; no hay paridad en vivo porque el original lee la hoja abierta). De `test.gs`, `calcularProbAprobacion_` y `calcularParalelos_` pasan a «con paridad» y sus dos funciones de menú a «no migrar».
 
@@ -367,7 +370,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `fmt` | PF_App.html:226 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `signo` | PF_App.html:227 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `signo2` | PF_App.html:229 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `esc` | PF_App.html:230 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `esc` | PF_App.html:230 | PF_App.html (cliente) | — | §4.12, §6 | no migrar (Sesión 16a: Angular escapa al interpolar, igual que `pfEscaparHtml_`) |
 | `tono` | PF_App.html:231 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `arrancar` | PF_App.html:240 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `difPlanilla` | PF_App.html:250 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -376,7 +379,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `cerrarVentana` | PF_App.html:305 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `pedirCerrar` | PF_App.html:311 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `recargar` | PF_App.html:326 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `errorGeneral` | PF_App.html:339 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `errorGeneral` | PF_App.html:339 | PF_App.html (cliente) | frontend/src/app/importar/ (importar.html e importar.service.ts) | §4.12, §6 | portada (UI) (Sesión 16a: mensajes de falla de la pantalla de importar, como texto; importar.spec.ts) |
 | `cargar` | PF_App.html:343 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `usarFotografia` | PF_App.html:391 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `filasPrediccion` | PF_App.html:403 | PF_App.html (cliente) | backend/app/ (decodificar `D.prediccion` es transporte, Sesión 13) | §4.12, §6 | pendiente (Sesión 11: el motor recibe las filas ya decodificadas, `prediccion`) |

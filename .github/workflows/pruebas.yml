@@ -56,3 +56,41 @@ jobs:
         run: |
           node tools/paridad/generar-esperados.js
           git diff --exit-code -- tools/paridad/esperados
+
+  # Pruebas de la interfaz con Vitest y jsdom: no abren ningún navegador (Sesión 16a).
+  frontend:
+    name: Frontend · Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "26"]
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NG_CLI_ANALYTICS: "false"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar el frontend
+        run: npm ci
+
+      - name: Sin HTML armado a mano con datos importados (XSS)
+        run: |
+          if grep -rnE "\[?(inner|outer)HTML|insertAdjacentHTML|bypassSecurityTrust" src --include=*.ts --include=*.html --exclude=*.spec.ts | grep -vE "^[^:]+:[0-9]+:\s*(\*|//)"; then
+            echo "Usa la interpolación de Angular (frontend/CLAUDE.md)."; exit 1
+          fi
+
+      - name: ng test
+        run: npm test -- --watch=false
+
+      - name: ng build (producción)
+        run: npm run build
