@@ -4,7 +4,7 @@ Herramienta para programar los horarios de la Escuela de Ingeniería Informátic
 
 Reemplaza a la app que hoy funciona dentro de Google Sheets con Apps Script (copia de referencia en `legacy/`).
 
-**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-15 el motor de cálculo en Python reproduce 204 de las 304 funciones del motor y la API antiguos, con 1237 pruebas (la predicción completa, desde la Sesión 14b); la importación de la planilla ya funciona, con su pantalla (2026-12-15); faltan el resto de la API y de la interfaz (plan en `docs/HOJA-DE-RUTA.md`). **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
+**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-15 el motor de cálculo en Python reproduce 204 de las 304 funciones del motor y la API antiguos, con 1330 pruebas (la predicción completa, desde la Sesión 14b); la importación de la planilla ya funciona, con su pantalla (2026-12-15); faltan el resto de la API y de la interfaz (plan en `docs/HOJA-DE-RUTA.md`). **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
 
 **Equipo:** Felipe Aguilera, Sofía Mena y Samuel Astudillo, con el profesor Ignacio Araya.
 
@@ -45,7 +45,7 @@ Decidido con Ignacio: la coordinación carga la planilla actual descargada como 
 2. En la app, «Elegir archivo» y luego «Importar planilla».
 3. Revisar el informe: cada aviso dice la hoja, la celda y qué quedó sin cargar. Si hay algo que corregir, se corrige en la planilla y se importa de nuevo.
 
-La app todavía no guarda lo importado (Sesión 13b). Para probar hay una planilla inventada en `fixtures/importacion-a/planilla.xlsx`.
+La pantalla todavía no guarda lo importado (Sesión 16b). El backend sí: `POST /escenarios/importar` crea un escenario, genera su predicción y su fotografía y lo guarda en `ESCENARIOS_DIR`, una carpeta fuera del repositorio (`backend/CLAUDE.md`). Para probar hay una planilla inventada en `fixtures/importacion-a/planilla.xlsx`.
 
 ## Estructura del repositorio
 

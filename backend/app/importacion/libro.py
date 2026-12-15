@@ -194,11 +194,16 @@ def es_numero_o_vacio(v: Any) -> bool:
 
 
 def texto_de_celda(v: Any) -> str:
-    """El valor de una celda para mostrarlo en el informe."""
+    """El valor de una celda para mostrarlo en el informe; una fecha, como «03-02-2026» (día-mes-año),
+    con la hora solo si no es medianoche."""
     if v is None:
         return ""
-    if isinstance(v, (dt.datetime, dt.date, dt.time)):
-        return v.isoformat()
+    if isinstance(v, dt.date):  # también datetime
+        fecha = f"{v.day:02d}-{v.month:02d}-{v.year:04d}"
+        hora = v.time() if isinstance(v, dt.datetime) else dt.time()
+        return fecha if hora == dt.time() else f"{fecha} {hora.isoformat('seconds')}"
+    if isinstance(v, dt.time):
+        return v.isoformat("seconds")
     return str(v)
 
 

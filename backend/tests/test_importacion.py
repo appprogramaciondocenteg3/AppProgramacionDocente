@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from app.importacion import importar_xlsx
+from app.importacion.libro import texto_de_celda
 from app.importacion.listas import elegir_hoja_asignaturas
 from motor.catalogo import construir_catalogo
 from motor.diagnosticos import horas_de_mallas
@@ -87,7 +88,16 @@ def test_aviso_trae_texto_y_mensaje(resultado_a: Any) -> None:
     assert aviso.texto == "FIN100-1401"
     assert "FIN100-14-NN" in aviso.mensaje and "Se saltó esa clase" in aviso.mensaje
     fecha = next(a for a in resultado_a.informe.avisos if a.celda == "C5")
-    assert fecha.texto == "2026-05-06T00:00:00"
+    assert fecha.texto == "06-05-2026"  # día-mes-año
+
+
+@pytest.mark.parametrize(("valor", "esperado"), [
+    (dt.datetime(2026, 2, 3), "03-02-2026"), (dt.date(2026, 12, 1), "01-12-2026"),
+    (dt.datetime(2026, 2, 3, 14, 5), "03-02-2026 14:05:00"), (dt.time(14, 5), "14:05:00"),
+    (None, ""), ("2026-02-03", "2026-02-03"), (4, "4"),
+])
+def test_texto_de_celda(valor: Any, esperado: str) -> None:
+    assert texto_de_celda(valor) == esperado
 
 
 # --- Criterio 2: la grilla limpia sirve al motor ---
@@ -104,6 +114,9 @@ def test_clases_y_filas_saltadas_quedan_vacias(resultado_a: Any) -> None:
     assert g[4][3:8] == ["", "", "", "", ""]  # fila 5: fecha en Bloque
     assert g[4][2] == ""
     assert g[6][3:8] == ["", "", "", "", ""]  # fila 7: «LU»
+    for i in (4, 6, 7):  # filas 5, 7 y 8, saltadas enteras: sin Día ni Bloque (R4)
+        assert (g[i][0], g[i][2]) == ("", ""), i
+    assert g[3][0] and g[3][2]  # la fila 4 solo perdió una clase: conserva su bloque
     assert g[9][13:18] == ["", "", "", "", ""]  # P10: número en Profesores
     assert g[37][3:8] == ["", "", "", "", ""]  # D38: sala doble
     assert g[37][18] == "EEE5005-1"  # otra sala de la fila repetida: se carga
@@ -204,7 +217,8 @@ def test_semestre_con_nombre_de_profesor_salta_esa_fila(resultado_a: Any) -> Non
 def test_falta_una_hoja_obligatoria(hoja: str) -> None:
     r = importar_xlsx(planilla_minima(**{hoja: None}))
     assert r.datos is None and not r.informe.cargada
-    assert [(e.codigo, e.hoja) for e in r.informe.errores] == [("hoja_faltante", hoja)]
+    assert [(e.codigo, e.hoja, e.texto) for e in r.informe.errores] == [("hoja_faltante", hoja, "")]
+    assert f"«{hoja}»" in r.informe.errores[0].mensaje
 
 
 def test_faltan_encabezados_se_informan_todos() -> None:
@@ -214,16 +228,19 @@ def test_faltan_encabezados_se_informan_todos() -> None:
     r = importar_xlsx(planilla_minima(HorariosYSalas=grilla, MALLAS=mallas))
     assert r.datos is None
     errores = [(e.codigo, e.hoja, e.celda, e.texto) for e in r.informe.errores]
-    assert errores[0] == ("encabezado_faltante", "HorariosYSalas", "C2", "Bloque")
-    assert [e[3] for e in errores[1:]] == ["Pre-requisitos", "Semestre", "Homologaciones", "SeDicta?",
-                                           "Se Dicta Homologable?", "Carrera", "prob_aprob"]
+    assert errores[0] == ("encabezado_faltante", "HorariosYSalas", "C2", "")  # no se leyó ningún valor
+    nombres = ["Pre-requisitos", "Semestre", "Homologaciones", "SeDicta?", "Se Dicta Homologable?", "Carrera",
+               "prob_aprob"]
+    assert [e.mensaje for e in r.informe.errores[1:]] == [
+        f"La hoja «MALLAS» no tiene la columna «{n}» en la fila 1." for n in nombres]
+    assert all(e[3] == "" for e in errores)
 
 
 def test_sin_salas_bloquea() -> None:
     grilla = grilla_minima()
     grilla[1][3] = "Asignatura"
     r = importar_xlsx(planilla_minima(HorariosYSalas=grilla))
-    assert [(e.codigo, e.celda) for e in r.informe.errores] == [("encabezado_faltante", "D2")]
+    assert [(e.codigo, e.celda, e.texto) for e in r.informe.errores] == [("encabezado_faltante", "D2", "")]
 
 
 def test_archivo_que_no_es_xlsx() -> None:

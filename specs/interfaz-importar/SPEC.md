@@ -35,7 +35,7 @@
 1. **CORS o mismo origen (D5).** El backend no envía cabeceras CORS. Si la interfaz se publica en otro origen (GitHub Pages), hay que permitir ese origen. Si va en el mismo servidor, hay que servir la API bajo `/api` o cambiar `environment.ts`.
 2. **`escenarioId`.** `POST /importar` no guarda nada: para pasar de esta pantalla a la semana (16b), la 13b debe entregar el id con el mismo `informe` y `resumen`.
 3. **413 de un proxy.** El límite del servidor web no debe ser menor que 15 MB, o el usuario no verá el mensaje de la API.
-4. **`texto` de lo que falta (revisión, H11).** En `hoja_faltante` y `encabezado_faltante`, `texto` trae el nombre buscado y no un valor leído. Propuesta: dejarlo vacío, porque `mensaje` ya lo dice.
+4. **`texto` de lo que falta (revisión, H11).** En `hoja_faltante` y `encabezado_faltante`, `texto` trae el nombre buscado y no un valor leído. Propuesta: dejarlo vacío, porque `mensaje` ya lo dice. **Hecho en la 13b (2026-12-15, equipo).**
 
 ## Funciones antiguas que cubre
 
@@ -81,7 +81,7 @@ Abierta: D5 (dónde se publica la interfaz), del equipo.
 - **Pruebas:** `importar.spec.ts`, 20 (16 de la sesión y 4 de la revisión), con respuestas simuladas: 200, 422, 413, 413 sin informe, 422 de FastAPI, 500, sin conexión, filtro, formato de números y texto con HTML.
 - **CI:** trabajo `frontend` de `pruebas.yml`, con Node 22 y 26. Ensayado en local con los dos; en GitHub corre desde que se subió la rama (resultado en el PR).
 - **De punta a punta (2026-12-15):** criterios 1 a 4, 6 y 7 comprobados en el navegador con el backend real; el 5, en la prueba automática. Las celdas y cifras coinciden con el README del fixture.
-- **Diferencias pendientes:** las fechas se muestran como las entrega la API (`2026-05-06T00:00:00`).
+- **Diferencias pendientes:** ninguna en las fechas: desde la 13b la API las entrega como `06-05-2026`. Las capturas son anteriores.
 - **Revisó:** revisión independiente del 2026-12-15 (abajo).
 
 ## Revisión
@@ -102,7 +102,7 @@ Abierta: D5 (dónde se publica la interfaz), del equipo.
 | H8 | Baja | `@angular/forms` estaba en `package.json` y nadie lo usa | **Corregido:** se quitó, junto con lo que solo él traía |
 | H9 | Documentación | El README decía 202 funciones y 1044 pruebas; son 204 y 1237 | **Corregido** |
 | H10 | Documentación | Nada de la 16a está en un commit: ni el archivo de bloqueo ni el trabajo del CI han llegado a GitHub | **Corregido** después de la revisión: commit de la sesión con la revisión, rama subida y PR abierto. `PR-sesion-5.md`, de otra sesión, quedó fuera |
-| H11 | Baja | Con una hoja que falta se lee «Valor leído: «ALUMNOS»», aunque no se leyó nada: la API pone en `texto` el nombre buscado (`hoja_faltante`, `encabezado_faltante`) | Sin cambio aquí: pedido 4 a la 13b |
+| H11 | Baja | Con una hoja que falta se lee «Valor leído: «ALUMNOS»», aunque no se leyó nada: la API pone en `texto` el nombre buscado (`hoja_faltante`, `encabezado_faltante`) | Sin cambio aquí: pedido 4 a la 13b, hecho el 2026-12-15 |
 
 **Lo que se comprobó, por punto**
 1. **Alcance:** `git diff --stat main -- backend legacy tools/paridad/esperados` vacío. Nada de la 16b ni la 16c.
@@ -121,4 +121,4 @@ Abierta: D5 (dónde se publica la interfaz), del equipo.
 **Capturas** (datos inventados, después de las correcciones): [escritorio, avisos](capturas/escritorio-1280-avisos.jpg), [escritorio, conteos](capturas/escritorio-1280-conteos.jpg), [celular, avisos](capturas/celular-360-avisos.jpg), [celular, conteos](capturas/celular-360-conteos.jpg).
 
 **Pregunta para el equipo**
-1. Las fechas del valor leído se ven como `2026-02-03T00:00:00`, pero en la planilla se ven como «3-feb» o «5-6». ¿Se muestran como `03-02-2026`? Propuesta: sí, y que lo entregue la API en `texto`, para no interpretar datos en el navegador.
+1. Las fechas del valor leído se ven como `2026-02-03T00:00:00`, pero en la planilla se ven como «3-feb» o «5-6». ¿Se muestran como `03-02-2026`? Propuesta: sí, y que lo entregue la API en `texto`, para no interpretar datos en el navegador. **Respondida (2026-12-15, equipo):** sí, implementado en la 13b.

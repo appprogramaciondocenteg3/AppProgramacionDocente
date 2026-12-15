@@ -925,6 +925,8 @@ prediccion.csv     alumno,asignaturas                         1,"ICI1111, ICI222
 
 Valores en alumnos simulados; la interfaz divide por R.
 
+La Sesión 13b implementó la importación, la configuración, la predicción y la fotografía, con algunas diferencias con esta tabla (sin PF1, sin `recursos` por ahora, y la fotografía se regenera sola). Manda specs/escenario.
+
 | Endpoint | Entrada | Salida |
 |---|---|---|
 | `POST /escenarios/importar` | Archivos | `{escenarioId, version, informe, catalogo, recursos}` |
@@ -947,6 +949,7 @@ Valores en alumnos simulados; la interfaz divide por R.
 - Un escenario en memoria del servidor por `escenarioId`, con copia exportable en el cliente (IndexedDB) para retomarlo.
 - Control optimista por `version` en lugar del sello y la huella de R-GUA-02.
 - «Exportar escenario» reemplaza a «Guardar en la planilla».
+- **Respondida (2026-12-15, equipo), V-14:** el escenario se guarda en el servidor, en un archivo JSON con versión, y no en el navegador (IndexedDB). Lo implementado está en specs/escenario.
 - Autenticación y despliegue: V-15. [CONF Ignacio 2026-12-10]: correo institucional y un rol de coordinación (§2.4, ARQUITECTURA A7). D5 sigue abierta; el equipo ya tiene los datos del servidor (2026-12-14).
 
 ### 9.5 Rendimiento
@@ -1101,7 +1104,7 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 | Id | Pregunta | Responsable |
 |---|---|---|
 | V-13 | ¿Motor solo en Python o estimación también en TS? Tiempos objetivo. Las mediciones de las Sesiones 7, 10 y 11 están en la HOJA-DE-RUTA (D2). Sugerencia de Ignacio (2026-12-14), que no es una decisión [PROP]: mantener todo en Python y optimizar antes de duplicar código en TypeScript. Decide el equipo. | Equipo |
-| V-14 | Formato del archivo «escenario», autoguardado, reinicio del servidor | Equipo |
+| V-14 | **Resuelto (2026-12-15).** Formato del archivo «escenario», autoguardado, reinicio del servidor → **Respondida (2026-12-15, equipo), no de Ignacio:** un archivo JSON por escenario en el servidor, con autoguardado y número de versión. La carpeta va fuera del repositorio y su ruta es configuración del servidor: los escenarios tienen datos reales y nunca se suben. ARQUITECTURA A11; specs/escenario. Queda abierta cuánto se conservan los archivos (specs/escenario, pregunta 7). | Equipo |
 | V-15 | **Parcial (2026-12-10).** Autenticación, roles de consulta, despliegue (GitHub Pages + hosting de FastAPI). (2026-12-09) FastAPI corre en un servidor propio que entregaron al equipo [CONF Ignacio]; faltan los datos de acceso. (2026-12-10) Los docentes entran con el correo institucional; una persona de la coordinación tiene acceso completo (leer, editar, modificar) y puede dar permisos extra a otros usuarios [CONF Ignacio 2026-12-10]. Se registra el rol, no el nombre ni el dominio del correo (CLAUDE.md: sin datos de profesores en el repositorio). §2.4, ARQUITECTURA A7. Falta: dónde se publica el frontend (D5); los datos de acceso del servidor. **Equipo**: si se anota el nombre de esa persona o el dominio del correo. (2026-12-14) Ignacio entregó los datos del servidor a un integrante del equipo, fuera del repositorio; no se anotan aquí. Ya no falta nada de Ignacio: queda D5, que decide el equipo. | Equipo |
 | V-16 | **Resuelto (2026-12-14).** ¿Hace falta exportar el XLSX con la forma de HorariosYSalas durante la transición? ¿Se consigue App_de_horarios.pdf? → La app exporta lo que sea útil (horarios seleccionados, el resumen, la ocupación de salas…); no hace falta reproducir la forma completa de la planilla [CONF Ignacio 2026-12-10] (§4.11, §9.2). El equipo ya tiene App_de_horarios.pdf, el manual de la app actual (2026-12-14). | Ignacio / Equipo |
 | V-18 | **Resuelto (2026-12-14).** ¿Se usan las hojas `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador`, `Tabla horarios` y `Hoja 31`? El código antiguo no las lee (§7.1) → `HORARIOS`, `CalendarioProgramación`, `ProgramacionEnNavegador` y `Hoja 31` no son necesarias para la app [CONF Ignacio 2026-12-10]. (2026-12-14) `Tabla horarios` no se usa y no hace falta importarla [CONF Ignacio 2026-12-14]. | Ignacio |
@@ -1112,3 +1115,21 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 | V-22 | **Resuelto (2026-12-10).** (Preguntado sin número junto a la columna Est.) ¿Por qué Est. tiene decimales y hace falta? → Tiene decimales porque es una estimación. No es necesaria en la planilla y se podría eliminar, pero la app debe poder calcular la estimación por su cuenta [CONF Ignacio 2026-12-10] (R-GUA-04, §7.1). | Ignacio |
 | V-23 | **Resuelto (2026-12-14).** (Preguntado sin número: specs/metricas, preguntas 1 y 2.) Una ventana ideal vacía o 0 multiplica por un millón la razón de ventanas de la FO, y tres clases en el mismo bloque suman 14 ventanas: ¿se corrige? → **La ventana ideal tiene que ser al menos 1, y las clases en el mismo bloque cuentan como choque**, no como ventana [CONF Ignacio 2026-12-14]. Cambia R-MET-01 y R-MET-02 fuera del modo antiguo; G-02 y G-08 no cambian. Sesión RC3. | Ignacio |
 | V-24 | **Resuelto (2026-12-14).** (Preguntado sin número: specs/cambios, pregunta 3.) Al mover una de las dos clases de un laboratorio que ocupa dos salas en el mismo bloque, las dos formas de A8 dan bloques distintos: ¿cuál es la correcta? → **Las dos salas se mueven juntas** [CONF Ignacio 2026-12-14]. Con eso las dos formas vuelven a coincidir. R-MOV-09; Sesión RC2. | Ignacio |
+
+**Decisiones del equipo del 2026-12-15 para la API (Sesión 13b), no de Ignacio**
+
+| Pregunta | Respondida (2026-12-15, equipo) |
+|---|---|
+| D3 / V-14 | Un archivo JSON por escenario en el servidor, con autoguardado y versión, en una carpeta fuera del repositorio |
+| SPEC fotografia 2 | No se porta `pfSugerenciaReplicas_`; R sale de la predicción |
+| SPEC fotografia 4 | El formato PF1 no se usa para guardar; el escenario se guarda como JSON |
+| SPEC resumen 2 | La API quita `servicio` de `choquesTop`. El motor no cambia |
+| SPEC prediccion-salida 2 | Encabezado `["alumno", "asignaturas"]` y huella sobre `matriz_prediccion` |
+| SPEC prediccion-salida 3 | La API regenera la fotografía después de la predicción y no muestra «Recuerda regenerar la Fotografía…». El texto del motor no cambia |
+| SPEC prediccion-salida 4 | `validar_parametros` sigue rechazando las listas |
+| SPEC prediccion-salida 5 | Sin alumnos simulados, la API responde con el mensaje de error y conserva la predicción anterior del escenario |
+| SPEC importacion R4 | La importación vacía también Día y Bloque de una fila saltada: no cuenta para la disponibilidad |
+| E5 (SPEC modo-corregido-motor) | La importación deja vacía la celda inválida y la informa; ya era así desde la 13a |
+| SPEC importacion R5 | `siglas_con_guion` sin ninguna sigla vale la lista por defecto |
+| SPEC interfaz-importar 1 y pedido 4 | El informe muestra las fechas como `03-02-2026` y deja `texto` vacío si falta la hoja o el encabezado |
+| Funciones de PF_Io sin sesión | A la 13b2; de `pfTextoFiltroAsignaturas_`, los datos y no el texto |

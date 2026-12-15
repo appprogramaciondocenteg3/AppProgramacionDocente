@@ -75,10 +75,10 @@ Filas de `docs/INVENTARIO.md`: `ejecutarPrediccion_` (el bucle, los ingresos en 
 1. **(V-20, optativos en la fotografía)** Usted pidió que los optativos aparezcan en la simulación. Aparecen en las asignaciones de cada alumno simulado, pero no en la matriz de demanda ni en la fotografía: no tienen paralelo, así que no ocupan horario ni cuentan para choques o ventanas. Un alumno al que solo le quedan optativos queda sin carga. ¿Es lo que espera, o los optativos deberían ocupar algo en la fotografía (por ejemplo, los paralelos de optativos que se dictan)? Si es lo segundo, es una regla nueva (modo aparte, A10).
 
 ### Para el equipo
-2. Encabezado de PREDICCION: la hoja antigua no lo escribe (A1:B1 queda como estaba). El motor usa `["alumno", "asignaturas"]` [PROP]. La huella de la predicción (`pfHuellaPrediccion_`, 13b) se calcula sobre `matriz_prediccion`.
-3. La 13b decide si la frase final del texto se muestra cuando la API regenera la fotografía sola.
-4. (Revisión, H2) ¿`validar_parametros` acepta las listas como el original (`[5]` → 5, `[]` → 0) o las sigue rechazando [PROP]? La ventana nunca las manda; solo importa si la API 13b recibe parámetros sin tipar.
-5. (Revisión, H1) Sin alumnos simulados, `generar_prediccion` lanza `ValueError`. La 13b decide qué muestra y si conserva la predicción anterior del escenario (el original dejaba A:B borrada y la matriz anterior en la hoja).
+2. Encabezado de PREDICCION: la hoja antigua no lo escribe (A1:B1 queda como estaba). El motor usa `["alumno", "asignaturas"]` [PROP]. La huella de la predicción (`pfHuellaPrediccion_`, 13b) se calcula sobre `matriz_prediccion`. **Respondida (2026-12-15, equipo):** se aceptan el encabezado y la huella sobre `matriz_prediccion`. Sesión 13b.
+3. La 13b decide si la frase final del texto se muestra cuando la API regenera la fotografía sola. **Respondida (2026-12-15, equipo):** la API regenera la fotografía después de la predicción y no muestra la frase; el texto del motor no cambia. Sesión 13b.
+4. (Revisión, H2) ¿`validar_parametros` acepta las listas como el original (`[5]` → 5, `[]` → 0) o las sigue rechazando [PROP]? La ventana nunca las manda; solo importa si la API 13b recibe parámetros sin tipar. **Respondida (2026-12-15, equipo):** las sigue rechazando.
+5. (Revisión, H1) Sin alumnos simulados, `generar_prediccion` lanza `ValueError`. La 13b decide qué muestra y si conserva la predicción anterior del escenario (el original dejaba A:B borrada y la matriz anterior en la hoja). **Respondida (2026-12-15, equipo):** la API responde con el mensaje de error y conserva la predicción anterior. Sesión 13b.
 
 ## Criterios de aceptación
 - Dado el fixture `prediccion-a` y la grilla inventada, cuando se genera la predicción con los parámetros por defecto, entonces `asignaciones`, etiquetas, totales, matriz, texto (con 0 s) y registro son idénticos a lo que escribe y devuelve `ejecutarPrediccion_` (G-18).

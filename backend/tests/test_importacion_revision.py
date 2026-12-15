@@ -17,11 +17,13 @@ import zipfile
 import openpyxl
 import pytest
 
-from apoyo_importacion import MALLAS_MINIMA, planilla_minima
+from apoyo_importacion import MALLAS_MINIMA, grilla_minima, planilla_minima
 from app.importacion import importar_xlsx
 from app.importacion import libro
 from app.importacion.libro import ArchivoDemasiadoGrande, abrir_libro, es_numero_o_vacio, tipo_permitido
 from app.importacion.listas import elegir_hoja_asignaturas
+from motor.catalogo import construir_catalogo
+from motor.recursos import construir_recursos
 
 HOJA_MALLAS = "xl/worksheets/sheet2.xml"  # planilla_minima: HorariosYSalas, MALLAS, ALUMNOS
 
@@ -142,7 +144,6 @@ def test_hoja_asignaturas_con_digitos_no_ascii_o_salto_final() -> None:
 
 
 def test_numero_no_finito_en_sala_o_est_salta_la_clase() -> None:
-    from apoyo_importacion import grilla_minima
     grilla = grilla_minima({(3, 0): ["AAA1001-1", "CATEDRA", "", "S1", 20]})
     xlsx = _cambiar_parte(planilla_minima(HorariosYSalas=grilla), "xl/worksheets/sheet1.xml",
                           lambda x: re.sub(r'(<c r="H3"[^>]*>)<v>20</v>', r"\1<v>1e999</v>", x))
@@ -150,3 +151,21 @@ def test_numero_no_finito_en_sala_o_est_salta_la_clase() -> None:
     aviso = next(a for a in r.informe.avisos if a.celda == "H3")
     assert (aviso.nivel, aviso.codigo) == ("salto_clase", "tipo_invalido")
     assert r.datos.clases == []
+
+
+# --- H8 (R4, equipo 2026-12-15): una fila saltada no cuenta para la disponibilidad ---
+
+@pytest.mark.parametrize("columna, valor", [(2, "constructor"), (2, "toString"), (2, "1 a 2"), (0, "LUN")])
+def test_fila_saltada_no_aporta_disponibilidad(columna: int, valor: str) -> None:
+    grilla = [f + [""] for f in grilla_minima()]
+    grilla[1][-1] = "Disponibilidad"
+    grilla[2][-1] = "AB"  # fila 3, que se salta
+    grilla[3][-1] = "CD"  # fila 4, buena
+    grilla[2][columna] = valor
+    r = importar_xlsx(planilla_minima(HorariosYSalas=grilla))
+    (aviso,) = [a for a in r.informe.avisos if a.nivel == "salto_fila"]
+    assert (aviso.codigo, aviso.texto) == ("bloque_invalido", valor)  # el aviso conserva el texto original
+    fila = r.datos.horarios[2]
+    assert (fila[0], fila[2], fila[-1]) == ("", "", "AB")
+    recursos = construir_recursos(r.datos.horarios, construir_catalogo(r.datos.horarios))
+    assert {b: list(s) for b, s in recursos["disponibilidad"].items() if s} == {1: ["CD"]}

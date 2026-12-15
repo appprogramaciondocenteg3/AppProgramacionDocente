@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, RC1b, 14a, 14b, 13a y 16a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (main con la RC1b, la 14b y la 13a): 1237 pruebas en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`) y tiene su pantalla en Angular (`/importar`, 20 pruebas; revisada, con PR abierto); el resto de la interfaz falta.
+Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, RC1b, 14a, 14b, 13a, 16a y 13b, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (con la 13b): 1330 pruebas en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; el escenario va de la planilla a la fotografía y se guarda en el servidor (`/escenarios`); la importación del XLSX está hecha (`POST /importar`) y tiene su pantalla en Angular (`/importar`, 20 pruebas; revisada); el resto de la interfaz falta.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -43,6 +43,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
 | 14b · Predicción: réplicas y salida | `prediccion/salida.py`, `textos.py`, `validar_parametros` | G-18…G-21, de punta a punta hasta la fotografía; revisada (H1 corregido) |
 | 13a · Importación del XLSX | `backend/app/importacion/` y `POST /importar` | API con un XLSX inventado (`fixtures/importacion-a`); componente G en vivo con Node (`test.gs`) |
+| 13b · Escenario (primera parte) | `backend/app/escenarios/` y las rutas `/escenarios` | API: G-06 y G-07 por HTTP desde un XLSX del escenario B, y reinicio con las mismas cifras; revisada (H1 a H5 resueltos) |
 | 16a · Angular: esqueleto e importar | `frontend/` y el trabajo `frontend` del CI | Interfaz: `ng test` (200, 422 y 413) y de punta a punta con `fixtures/importacion-a`; revisada (H1 a H9 resueltos) |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
@@ -58,9 +59,10 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | RC1 | Normalización corregida | Regla confirmada | Datos | — | Hecha (2026-12-14) |
 | RC1b | Modo corregido en todo el motor | Regla confirmada | Datos | RC1 | Hecha (2026-12-14) |
 | 13a | Importación del XLSX | API | Datos | RC1 | Hecha (2026-12-15) |
-| 13b | Escenario y consultas | API | Datos | 13a, 14b, RC1b | **Lista** |
-| 13c | Edición, guardar y exportar | API | Datos | 13b, 11b | Espera 13b |
-| 13d | Ingreso y roles | API | Datos | 13b | Espera 13b |
+| 13b | Escenario: importar, predicción, fotografía y persistencia | API | Datos | 13a, 14b, RC1b | Hecha (2026-12-15) |
+| 13b2 | Vigencia, diagnósticos y sugerencias | API | Datos | 13b | **Lista** |
+| 13c | Edición, guardar y exportar | API | Datos | 13b, 11b | Espera al equipo (SPEC cambios 1); no a la vez que la 13b2 |
+| 13d | Ingreso y roles | API | Datos | 13b | **Lista** (ver «Necesita antes») |
 | 14a | Predicción: paridad y núcleo | Paridad | Predicción | — | Hecha (2026-12-14) |
 | 14b | Predicción: optativos, réplicas y salida | Paridad | Predicción | 14a | Hecha (2026-12-14) |
 | RC3 | Ventanas corregidas | Regla confirmada | Libre | — | **Lista** |
@@ -68,23 +70,25 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | RC6 | Carga del profesor | Regla confirmada | Libre | RC5 | Lista tras RC5 |
 | Rendimiento | Verificación de destinos más rápida | Operación | Libre | — | Espera al equipo (D2) |
 | 16a | Angular: esqueleto e importar | Interfaz | Interfaz | 13a | Hecha (2026-12-15) |
-| 16b | Semana y barra de cifras | Interfaz | Interfaz | 16a, 13b | Espera 13b |
+| 16b | Semana y barra de cifras | Interfaz | Interfaz | 16a, 13b | **Lista** |
 | 16c | Lista lateral y detalle | Interfaz | Interfaz | 16b | Espera 16b |
-| 16d | Mover una clase | Interfaz | Interfaz | 16c, 13c, RC2 | Espera 13c |
+| 16d | Mover una clase | Interfaz | Interfaz | 16c, 13b2, 13c, RC2 | Espera 13b2 y 13c |
 | 16e | Otras ediciones y agregar clase | Interfaz | Interfaz | 16d | Espera 16d |
-| 16f | Diagnósticos | Interfaz | Interfaz | 16c, RC4 | Espera 16c |
+| 16f | Diagnósticos | Interfaz | Interfaz | 16c, 13b2, RC4 | Espera 13b2 y 16c |
 | 16g | Guardar y exportar | Interfaz | Interfaz | 16d | Espera 16d |
-| 16h | Predicción y sus parámetros | Interfaz | Interfaz | 16a, 13b, 14b | Espera 13b |
+| 16h | Predicción y sus parámetros | Interfaz | Interfaz | 16a, 13b, 14b | **Lista** |
 | 16i | Profesores: actividad y carga | Interfaz | Interfaz | 16c, RC6 | Espera RC6 |
-| Despliegue | FastAPI en el servidor | Operación | Operación | 13b | Espera 13b y D5 |
+| Despliegue | FastAPI en el servidor | Operación | Operación | 13b | Espera D5 |
 | 15 | Evaluación de la FO | Paridad | — | — | En duda (V-12, equipo) |
 | Scraping | Horarios reales de profesores | — | — | — | Espera el archivo (V-06) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: 13b (RC1, RC1b, 14a, 14b, 13a y 16a ya están hechas), 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: 16b y el despliegue (el backend ya está: 13a, 13b, 14a, 14b, RC1 y RC1b). (2) *Mover una clase*: RC2, 13b2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
 
 **Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
 
 **Qué cambió el 2026-12-15.** El equipo decidió E1: llevar el modo corregido de la normalización al resto del motor es una sesión aparte, la RC1b, que va antes de la 13b. La 13a ya no espera ninguna decisión.
+
+**Qué cambió con la 13b (2026-12-15).** La ficha era demasiado grande para un chat y se dividió. La 13b hizo el escenario, la predicción, la fotografía y la persistencia; la vigencia, los diagnósticos y las sugerencias son la 13b2. La 16b, la 16h y el Despliegue dependen de la 13b; la 16d y la 16f, de la 13b2.
 
 **Qué cambió con la RC1b (2026-12-14).** El modo `"v09"` llega a todo el motor: viaja en la configuración del escenario (`modoNormalizacion`, `siglasConGuion`) y el catálogo registra con qué se armó. La 13b ya no la espera, y la RC2, la RC4 y la RC5 ya no tienen que ir después.
 
@@ -126,18 +130,28 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 ### 13a · Importación del XLSX
 - **Estado:** hecha (2026-12-15). SPEC en specs/importacion; detalle en `PROGRESO.md`. `importar_xlsx` (`backend/app/importacion/`) lee la planilla por encabezado, en modo `"v09"`, con la regla mixta de V-03, y devuelve el informe y las matrices limpias (`datos`); `POST /importar` devuelve solo el informe y un resumen. Preguntas que dejó: 1 a 4 para Ignacio y P1, P2 para el equipo (abajo). **Revisión independiente (2026-12-15):** 11 hallazgos (SPEC, «Revisión»). Corregidos con prueba: H1, límites contra XLSX maliciosos (dimensión declarada enorme, filas de millones de celdas, XML descomprimido enorme, DTD), revisados antes de abrir el archivo; H2, textos que Python lee como número y JS no (`nan`, `inf`, `1_000`) y números no finitos; H3, la regla de la hoja de asignaturas como en JS. Quedan como preguntas R1 a R5 (abajo) y H4 para el Despliegue.
 
-### 13b · Escenario y consultas
-- **Tipo:** API. **Módulo:** `backend/app/`.
-- **Alcance:** escenario en memoria por id. Flujo importar → generar la predicción → fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). La predicción es `prediccion.generar_prediccion(mallas, alumnos, grilla, guardados, segundos=…)` con las filas de MALLAS, ALUMNOS y la grilla tal como las entrega la 13a; devuelve `asignaciones` (A:B), `replicas` (R), `etiquetas`, `resumen`, `texto`, `registro` y `maxReal`, y la fotografía se arma con `cursos_por_alumno(matriz_prediccion(asignaciones), …)` (specs/prediccion-salida). Los parámetros se validan con `prediccion.validar_parametros` antes de guardarlos (su `ValueError` trae el mensaje para la pantalla); la API mide los segundos y reemplaza el lock del original («Ya hay una predicción corriendo») con lo que corresponda a un escenario. R sale de la predicción generada (V-11) y `usarBusquedaLocal` es configuración del escenario (reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`). Vigencia con la huella de la predicción (`pfHuellaPrediccion_`). Diagnósticos y sugerencias. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (también −1). `nombres_sala` de la grilla cargada (H5 de la revisión 11).
-- **Normalización:** el escenario guarda en su configuración `modoNormalizacion: "v09"` y `siglasConGuion` (por defecto `["FIN100-14"]`; decisión del equipo sobre E2, 2026-12-15) y con eso se arman el catálogo, la fotografía y las consultas; el motor lee el modo del catálogo (RC1b, specs/modo-corregido-motor). Las celdas de `catalogo["invalidas"]` y las siglas de `fotografia.siglas_invalidas(matricula, catalogo)` salen como avisos (V-03). Cambiar el modo o la lista deja la fotografía «no al día» (la huella los incluye).
-- **Desde la 13a (2026-12-15):** el escenario se arma sobre `importar_xlsx(contenido, siglas_con_guion)` de `app.importacion`: guarda `resultado.datos` (grilla limpia, MALLAS con `prob_aprob` de G, ALUMNOS sin RUT, `clases` y `servicio` en `"v09"`, listas del semestre, `profesores_por_actividad`) y el informe, y le pasa la lista de siglas de la configuración del escenario. `POST /escenarios/importar` (§9.2) reutiliza la validación de `POST /importar`. Las listas del semestre (`datos.listas`, incluido `profesoresCursos`) ya vienen en `"v09"`, igual que los ids de `clases`, `servicio` y `profesores_por_actividad`: el catálogo las lee en `"v09"` desde la RC1b. Decide R4 (revisión de la 13a, H8): si la grilla limpia vacía también Día y Bloque de las filas saltadas. Funciones de PF_Io con destino aquí: `pfVistaPrevia`, `pfListaProfesores`, `pfContextoDesdeHorario_` y `pfAnalizarCelda_`; decide además `pfTextoFiltroAsignaturas_` y `pfUbicarParalelo_` (decisión pendiente en INVENTARIO).
-- **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4, SPEC prediccion-salida 2 a 5 (encabezado y huella de PREDICCION; la frase final del texto; listas en `validar_parametros`; qué hacer con el `ValueError` de `generar_prediccion` sin alumnos simulados).
-- **Lee antes:** HANDOFF §9.2 y §9.4; specs/importacion («Salida»); specs/fotografia, resumen, vigencia-recursos y prediccion-salida (Datos e interfaces); specs/modo-corregido-motor (Datos e interfaces).
-- **Cierre:** pruebas de la API sobre el escenario B: las cifras son las de G-06/G-07.
+### 13b · Escenario: importar, predicción, fotografía y persistencia — Hecha (2026-12-15)
+- **Estado:** primera parte de la antigua «Escenario y consultas». SPEC en specs/escenario; detalle en `PROGRESO.md`. Revisada el 2026-12-15: 10 hallazgos, ninguno alto; H1 a H5 corregidos. Quedan abiertos H6 (pruebas), H7 (archivo con estructura dañada), H8 (tiempos con muchas réplicas), H9 (rutas especiales de Windows) y H10 (pregunta al equipo): specs/escenario, «Revisión».
+- **Qué dejó:** `backend/app/escenarios/` y las rutas `POST /escenarios/importar`, `GET /escenarios/{id}`, `PATCH …/configuracion`, `GET` y `POST …/prediccion`, `GET …/fotografia`. Un JSON por escenario en `ESCENARIOS_DIR`, con versión. La fotografía guarda su `origen` (las tres huellas).
+- **Preguntas que dejó al equipo:** quedan 3 de specs/escenario: P1 (se sigue con los supuestos), cuánto se conservan los archivos y si se oculta `texto` en los avisos de ALUMNOS. Respondidas el 2026-12-15: R4 (implementada en la importación), R5 y el formato del informe (implementadas), E5 (cumplida) y PF_Io (a la 13b2).
+
+### 13b2 · Vigencia, diagnósticos y sugerencias
+- **Tipo:** API. **Módulo:** `backend/app/escenarios/`, sobre el `Escenario` de la 13b. El código ya portado de `backend/motor/` no cambia; las funciones puras de PF_Io (abajo) se agregan ahí con su paridad.
+- **Alcance:**
+  - **Vigencia:** `vigencia.revisar_fotografia` con el `origen` guardado (`pred`, `paralelos`, `config`). Espera la meta como `{marca, meta, sello}`: hay que armar `marca` (por ejemplo, la fecha) y pasar `origen` como `meta`. Hoy la API regenera sola y la fotografía siempre está al día; empieza a importar con las ediciones de la 13c.
+  - **Diagnósticos:** `GET /escenarios/{id}/diagnosticos`, las secciones R-DIA de `motor.diagnosticos`.
+  - **Sugerencias y análisis:** `POST …/sugerencias` (`{paralelo, bloqueDesde, reubicar}`) y `POST …/simular` (A8, las dos formas). Ids de bloque desde HTTP: enteros validados en 0…34 antes del motor (también −1). `nombres_sala` sale de la grilla cargada (`cambios.nombres_salas`; H5 de la revisión 11).
+  - **Recursos:** la lista de profesores (`recursos.lista_profesores`), que la 13b no entrega.
+- **Funciones de PF_Io:** `pfVistaPrevia`, `pfListaProfesores`, `pfAnalizarCelda_` y lo que falta de `pfContextoDesdeHorario_` (vigencia y `avisosForma` con `catalogo.validar_columnas`). Asignadas por el equipo el 2026-12-15 (specs/escenario, pregunta 3): `pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfArmarAnalisis_` y `pfUbicarParalelo_`; de `pfTextoFiltroAsignaturas_`, los datos y no el texto. Usa la skill `portar-funcion`.
+- **Desde la 13b:** usa `Escenario.contexto` (trae `estado`, `replicas`, `bloquesFoto`, `busquedaLocal` y `recursos`), `Escenario.catalogo` y `Escenario.config_motor`, ya en `"v09"`; nadie debe modificar sus dicts. Los cálculos que no guardan nada no usan el candado. Errores con `ErrorEscenario`. Sin fotografía, `contexto` es `None`: decide qué responde cada ruta.
+- **Necesita antes:** nada pendiente.
+- **Lee antes:** HANDOFF §4.4, §4.6, §4.9 y §9.2; specs/escenario; specs/vigencia-recursos, movimientos y diagnosticos-exportar (Datos e interfaces).
+- **Cierre:** pruebas de la API sobre el escenario B: las cifras son las de G-09 a G-12, y una prueba de cada motivo de vigencia.
 
 ### 13c · Edición, guardar y exportar
 - **Tipo:** API. **Módulo:** `backend/app/`.
 - **Alcance:** endpoints de cambios y deshacer (`cambios.aplicar_cambio`, `deshacer`): mover y agregar (Sesión 11) y las otras ediciones de la 11b (`cambiar_tipo`, `alternar_a3`, `eliminar_clase`, `eliminar_fuera`, `intercambiar_salas`, `cambiar_sala` con las opciones de `salas_mismo_bloque`, `invertir_profesores`, ofrecido solo si `se_puede_invertir`; los grupos de `eliminar_varios` se calculan con la grilla del mismo trabajo, nunca guardados de antes: revisión 11b, H3). La API valida que el tipo sea uno de los 4 y pasa `nombres_sala` de la grilla cargada; tras cada edición rearma con `contexto_de_trabajo`. Si se ofrecen los bucles «Aplicar los n cambios» de distribución y salas propias, van aquí (specs/otras-ediciones, pregunta 3). Regenerar (reemplaza a `pfRegenerarFotografia`; crea la entrada de deshacer `regeneracion`). Guardar (R-GUA-02…05: `pfGuardarCambiosApp`, `pfGuardarTodoApp`, control de versión en lugar del lock y la huella; `cambios.celdas_cambiadas` y `marcas_a3_cambiadas`). Archivos de exportar (XLSX o CSV) con las filas de `motor.exportar`; el `directorio` y la selección llegan como parámetros; marcar PROF como `mostrarTabla` (H6 de la revisión 12). Componente F (`copiarCursosAProfes.gs`, revisar destino). Avisos de la revisión 11: tras deshacer una regeneración, la configuración sigue a `trabajo["busquedaLocal"]`; la caché de «antes» se invalida con cada cambio de la grilla.
+- **Desde la 13b (2026-12-15):** cada cambio va dentro de `Almacen.cambio(id, version)`, que da el 409 y el candado, y termina en `Almacen.guardar`, que escribe el JSON y sube a memoria. `Escenario.trabajo` hoy arma el trabajo sin `pendientes` ni `pila` y toma la grilla de `datos["horarios"]`: hay que guardar la grilla editada, `pendientes` y `pila` (sube `FORMATO` o acepta los archivos viejos) y calcular `estado` con los bloques de la grilla editada, no con `bloquesFoto`. `PATCH …/configuracion` y `POST …/prediccion` regeneran la fotografía: decide qué pasa con los cambios pendientes. Las ediciones pueden dejar celdas inválidas: `avisos` ya las muestra.
 - **Necesita antes (equipo):** SPEC cambios 1 (dónde va la disponibilidad aceptada).
 - **Lee antes:** HANDOFF §4.7, §4.10, §4.11 y §9.2; specs/cambios, otras-ediciones y diagnosticos-exportar.
 - **Cierre:** pruebas de la API: una cadena de cambios, deshacer, guardar y exportar sobre el escenario B.
@@ -145,6 +159,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 ### 13d · Ingreso y roles
 - **Tipo:** API. **Módulo:** `backend/app/`.
 - **Alcance:** ingreso con el correo institucional y rol de coordinación con acceso completo (A7). La excepción de la clave protegida (RC2) solo la confirma ese rol.
+- **Desde la 13b:** todas las rutas están en `escenarios/rutas.py › instalar`; hoy basta conocer el id para leer o cambiar un escenario.
 - **Necesita antes:** saber si el servidor permite el inicio de sesión institucional (los datos del servidor los tiene el equipo, fuera del repositorio).
 - **Lee antes:** HANDOFF §2.4 y V-15; ARQUITECTURA A7.
 - **Cierre:** pruebas de la API con usuarios inventados: sin rol no se edita.
@@ -190,13 +205,13 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 ### 16a a 16i · Interfaz
 - **Tipo:** Interfaz. **Módulo:** `frontend/`. Una pantalla por sesión; toda la lógica de cálculo queda en el backend.
 - **16a:** hecha (specs/interfaz-importar). Dejó el proyecto de Angular 22 en `frontend/`, el trabajo `frontend` del CI y la pantalla `/importar` con el informe. Las sesiones siguientes reutilizan: `API_URL` (`src/app/api-url.ts`, dirección por entorno), la paleta y la letra de `src/styles.css`, el idioma `es-CL` (coma decimal) y los tipos de `src/app/importar/informe.ts`. Pedidos a la 13b y a Despliegue en el SPEC: `escenarioId`, CORS o mismo origen, el límite del proxy y `texto` vacío en lo que falta. De su revisión, para las pantallas que siguen: un botón que espera usa `aria-disabled` (con `disabled` se pierde el foco del teclado) y el mensaje completo va dentro de `role="status"`.
-- **16b:** semana de 7 bloques por 5 días y barra de cifras (R-UI-01, R-UI-03), en la ruta `/horario`. Es una ruta nueva en `src/app/app.routes.ts`. También conecta la importación: con el `escenarioId` que entregue la 13b, `/importar` debe ofrecer el paso a `/horario` (hoy termina en el informe, porque `POST /importar` no guarda nada). `tono` (color de la asignatura, R-UI-04), `fmt` y `signo` del INVENTARIO entran aquí; los números, con `DecimalPipe` en `es-CL` o con el texto que entregue la API.
+- **16b:** semana de 7 bloques por 5 días y barra de cifras (R-UI-01, R-UI-03), en la ruta `/horario`. Es una ruta nueva en `src/app/app.routes.ts`. También conecta la importación: `/importar` pasa a subir a `POST /escenarios/importar` (201, con el mismo `informe` y `resumen`, más `escenarioId` y `version`; 422 y 413 iguales) y ofrece el paso a `/horario`. La semana y las cifras salen de `GET /escenarios/{id}`: `catalogo.entradas` (la sala de una clase es la de `salas` con `columna` igual a `entrada.columna + 1`) y `fotografia.resumen`, que **ya está dividido por R**. Sin predicción, `fotografia` es `null`: la semana se ve igual y las cifras piden generarla (`POST …/prediccion` con solo `version`, o la 16h). Las reservas («RESERVADO…») vienen en `catalogo.excluidas` hasta la RC4. `avisos` se muestra como los del informe. Contrato y errores: specs/escenario. `tono` (color de la asignatura, R-UI-04), `fmt` y `signo` del INVENTARIO entran aquí; los números, con `DecimalPipe` en `es-CL` o con el texto que entregue la API.
 - **16c:** lista lateral (Asignaturas, Profesores, Salas) y detalle.
-- **16d:** mover una clase: sugerencias con los bloqueados al final, verificación, aplicar y deshacer.
+- **16d:** (depende de la 13b2 y la 13c) mover una clase: sugerencias con los bloqueados al final, verificación, aplicar y deshacer.
 - **16e:** otras ediciones y agregar clase.
-- **16f:** diagnósticos, con las reservas.
+- **16f:** (depende de la 13b2) diagnósticos, con las reservas.
 - **16g:** guardar y exportar.
-- **16h:** predicción y sus parámetros: la ventana de `ParametrosPrediccion.gs` (los mismos campos y rangos; los errores vienen de `validar_parametros` vía la API), el texto del resumen tal cual y la matriz con sus totales G:K (`resumen` de `generar_prediccion`, con las etiquetas de fila y columna y su semestre). Sin cálculo en el navegador. Lee specs/prediccion-salida. El proyecto, `API_URL` y el formato `es-CL` ya existen (16a): es una ruta nueva. Los textos del resumen se muestran interpolados, con sus saltos de línea por CSS (`white-space: pre-wrap`), nunca con `innerHTML`.
+- **16h:** (depende de la 13b, hecha: `GET` y `POST /escenarios/{id}/prediccion`; el texto ya viene sin el recordatorio de regenerar; con 25 740 alumnos simulados tardó unos 8 s en un PC, así que la pantalla debe mostrar que está trabajando) predicción y sus parámetros: la ventana de `ParametrosPrediccion.gs` (los mismos campos y rangos; los errores vienen de `validar_parametros` vía la API), el texto del resumen tal cual y la matriz con sus totales G:K (`resumen` de `generar_prediccion`, con las etiquetas de fila y columna y su semestre). Sin cálculo en el navegador. Lee specs/prediccion-salida. El proyecto, `API_URL` y el formato `es-CL` ya existen (16a): es una ruta nueva. Los textos del resumen se muestran interpolados, con sus saltos de línea por CSS (`white-space: pre-wrap`), nunca con `innerHTML`.
 - **16i:** profesor por actividad y tabla de carga.
 - **Lee antes:** `frontend/CLAUDE.md`; HANDOFF §4.12, §6 y §9.3; el manual App_de_horarios.pdf (fuera del repositorio).
 
@@ -204,6 +219,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Tipo:** Operación. FastAPI en el servidor propio (A5). Los datos de acceso los tiene el equipo y no van al repositorio.
 - **Desde la revisión de la 13a (H4):** el tope de 15 MB de `POST /importar` se mide cuando Starlette ya recibió y guardó el cuerpo entero. Poner el tope antes: en el proxy (por ejemplo, `client_max_body_size 16m`) o con un middleware que corte por `Content-Length` y por bytes leídos; y un tope de memoria y de tiempo por proceso.
 - **Desde la 16a:** la interfaz llama a la API en `/api` (`frontend/src/environments/environment.ts`, provisional). En el mismo servidor, el proxy lleva `/api` a FastAPI sin el prefijo y sirve `index.html` en las rutas de Angular; en otro origen (GitHub Pages), cambiar esa dirección y permitir CORS en el backend, que hoy no lo hace.
+- **Desde la 13b (2026-12-15):** definir `ESCENARIOS_DIR` con una carpeta fuera del código, que solo lea el usuario del servicio, y respaldarla: ahí están los datos reales. Correr **un solo proceso** (`uvicorn` sin `--workers`): la memoria y los candados no se comparten entre procesos. El tiempo de espera del proxy debe cubrir una predicción (unos 8 s medidos con 25 740 alumnos simulados; 132 s con 200 réplicas, el máximo: specs/escenario, H8). No abrirlo a internet sin ingreso (13d): hoy basta el id para ver un escenario. Decidir cuánto se conservan los archivos (specs/escenario, pregunta 7).
 - **Necesita antes (equipo):** D5, dónde se publica la interfaz.
 
 ### 15 · Evaluación de la FO
@@ -215,7 +231,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ## Preguntas abiertas
 
-Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V-21 y las de ventanas, laboratorio en dos salas y réplicas) están en HANDOFF §13 y en el SPEC que las hizo. Las que decidió el equipo el 2026-12-15 (V-02, E1, E2 y la parte de V-07 sobre los choques que ya vienen en la planilla) están en HANDOFF §13 y en specs/normalizacion-corregida.
+Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V-21 y las de ventanas, laboratorio en dos salas y réplicas) están en HANDOFF §13 y en el SPEC que las hizo. Las que decidió el equipo el 2026-12-15 (V-02, E1, E2 y la parte de V-07 sobre los choques que ya vienen en la planilla) están en HANDOFF §13 y en specs/normalizacion-corregida. Las ocho que respondió el equipo para la 13b (D3/V-14, SPEC fotografia 2 y 4, resumen 2 y prediccion-salida 2 a 5) están en HANDOFF §13, en specs/escenario y en el SPEC que las hizo.
 
 ### Para Ignacio
 
@@ -238,24 +254,15 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | SPEC cambios 1 | La disponibilidad aceptada se escribe hoy en la columna donde la sigla ya aparece y, si no aparece, en «Disponibilidad». ¿Ese lugar, «Disponibilidad Agregados» por defecto, o una tabla aparte con `origen`? | 13c |
 | SPEC movimientos 2 | Al reubicar, la elección guardada por combinación de asignaturas se reutiliza aunque la ocupación haya cambiado. Fuera del modo antiguo, ¿se conserva o se vuelve a elegir por alumno? | RC2 |
 | D2 / V-13 | ¿La estimación de movimientos se duplica en TypeScript? Sugerencia de Ignacio (2026-12-14): mantener todo en Python y optimizar primero. Datos: una fotografía de 2 000 alumnos tarda 0,96 s en Python y 0,13 s en Node (Sesión 7); sugerencias de 35 destinos, 0,14 s sin reubicar y 1,24 s reubicando en Python, 0,011 s y 0,16 s en Node (Sesión 10); una verificación completa, 0,53 s en Python y 0,069 s en Node, y «Verificar todos» hace hasta 34 (Sesión 11) | Rendimiento, 16d |
-| D3 / V-14 | Persistencia del escenario sin base de datos: archivo JSON en el servidor con autoguardado y versión, o que el usuario descargue y suba su escenario | 13b |
 | D5 | ¿La interfaz va en el mismo servidor de FastAPI o en GitHub Pages? Ya se puede decidir: el equipo tiene los datos del servidor | Despliegue |
 | V-12 | ¿El componente E (`fo.py`, 46 funciones) sigue en el alcance? | 15 |
-| SPEC fotografia 2 | ¿Se confirma no portar `pfSugerenciaReplicas_`? | 13b |
-| SPEC fotografia 4 | PF1 falla sin avisar con más de 46 656 paralelos: si se usa para la persistencia, ¿se valida el tamaño o se cambia el formato? | 13b |
 | SPEC resumen 1 | `numero` toma los 2 últimos caracteres del paralelo (`IER010-100` → «0»): ¿la pantalla muestra el sufijo real? | 16b |
-| SPEC resumen 2 | `servicio` en `choquesTop` siempre es `false`: ¿la API lo conserva o lo quita? | 13b |
-| SPEC importacion P1 | Los encabezados reales de `Asignaturas⟨año⟩-⟨n⟩` no se vieron; la 13a supone `Clave`, `Tipo`, `Nombre`, `Semestre`, `Carreras`, `Audiencias`. Confirmarlos corriendo en local la prueba de la copia real (`IMPORTACION_COPIA_REAL`) | 13b |
-| SPEC importacion R1 a R5 | (Revisión de la 13a, con propuesta) R1: `"1,5"` en las horas de MALLAS pasa la validación pero el motor lo lee como 0, sin aviso; ¿advertencia? R2: un semestre que no es número salta la asignatura entera; ¿hay textos legítimos en la copia real («Optativo»)? R3: con varias columnas «Paralelos ⟨año⟩», ¿la de año mayor? R4: ¿la grilla limpia vacía también Día y Bloque de una fila saltada? R5: ¿`siglas_con_guion` vacío vale «por defecto»? | 13b, 16a |
+| SPEC importacion P1 | Los encabezados reales de `Asignaturas⟨año⟩-⟨n⟩` no se vieron; la 13a supone `Clave`, `Tipo`, `Nombre`, `Semestre`, `Carreras`, `Audiencias`. Confirmarlos corriendo en local la prueba de la copia real (`IMPORTACION_COPIA_REAL`). El equipo indicó seguir con los supuestos (2026-12-15) | Primera carga real |
+| SPEC importacion R1 a R3 | (Revisión de la 13a, con propuesta) R1: `"1,5"` en las horas de MALLAS pasa la validación pero el motor lo lee como 0, sin aviso; ¿advertencia? R2: un semestre que no es número salta la asignatura entera; ¿hay textos legítimos en la copia real («Optativo»)? R3: con varias columnas «Paralelos ⟨año⟩», ¿la de año mayor? | 16b, Despliegue |
 | SPEC importacion P2 | ¿Sirven los límites de 15 MB y 2 000 000 de celdas para la planilla real? Desde la revisión (H1), también 256 MiB de XML descomprimido, 5 000 000 de elementos XML y 16 384 celdas por fila: confirmar que la copia local sigue cargándose | 16a, Despliegue |
-| SPEC interfaz-importar 1 | (Revisión de la 16a, con propuesta) Las fechas del valor leído se ven como `2026-02-03T00:00:00`. ¿La API las entrega como `03-02-2026`? Propuesta: sí | 13b |
-| INVENTARIO PF_Io | Tres funciones puras del panel de análisis quedaron sin sesión (`pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfArmarAnalisis_`): ¿se suman a la 13b, a la 16f o no se migran? Y `pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_` (decisión pendiente) | 13b, 16f |
-| SPEC prediccion-salida 2 | Encabezado de PREDICCION: el motor usa `["alumno", "asignaturas"]` (la hoja antigua no lo escribía). La huella de la predicción (`pfHuellaPrediccion_`) se calcula sobre `matriz_prediccion` | 13b |
-| SPEC prediccion-salida 3 | El texto de la predicción termina con «Recuerda regenerar la Fotografía…». Si la API regenera la fotografía sola, ¿se muestra igual? | 13b, 16h |
-| SPEC prediccion-salida 4 | (Revisión 14b, H2) `validar_parametros` rechaza las listas [PROP]; el original las convierte con `Number` (`[5]` → 5, `[]` → 0). ¿Se igualan (unas diez líneas) o se siguen rechazando? | 13b |
-| SPEC prediccion-salida 5 | (Revisión 14b, H1) Sin alumnos simulados, `generar_prediccion` lanza `ValueError` (el original fallaba en Sheets). ¿Qué muestra la API y se conserva la predicción anterior del escenario? | 13b |
 | V-15 | ¿Se anota el nombre o el dominio del rol de coordinación? | 13d |
-| E3 (SPEC modo-corregido-motor) | La fotografía informa las siglas mal escritas de la matrícula (`siglas_invalidas`). ¿Se validan además las de MALLAS al importar (13a) o en la predicción (14b)? Propuesta: en la 13a, con la regla de V-03 | 13a |
+| E3 (SPEC modo-corregido-motor) | La fotografía informa las siglas mal escritas de la matrícula (`siglas_invalidas`). ¿Se validan además las de MALLAS al importar (13a) o en la predicción (14b)? Propuesta: en la 13a, con la regla de V-03. Desde la 13b, una sigla así de MALLAS sale en `avisos` del escenario al generar la predicción | 16b |
 | E4 (SPEC modo-corregido-motor) | Lecturas del número de paralelo que no pasan por la normalización: `cambios/nuevo._numero_final` y `paralelos_sin_horario`, `diagnosticos/fuera.tipo_fuera`, `resumen/cifras._numero_paralelo` (SPEC resumen 1), `diagnosticos/reparto._numero`, el orden de `exportar/tablas.tabla_horarios` y `prediccion/incompatibles` (`-XX`). En `"v09"` se ven: `IER010-100` sale como paralelo «0» y se ordena antes que `IER010-01` (revisión RC1b, H3). ¿Se revisan en la RC2 o en una sesión propia? No cambian ids ni asignaturas | RC2 |
-| E5 (SPEC modo-corregido-motor) | Una celda inválida (`FIN100-1401`) que queda en la grilla ocupa la sala para `salas_libres` y `validar_mover`, pero no se ve en la semana ni en «fuera de planilla» ni se puede borrar. ¿La 13a la deja vacía en la grilla del escenario? Propuesta: sí, y la informa con hoja y celda (revisión RC1b, H4) | 13a |
+| SPEC escenario 7 | Cada importación crea un archivo de escenario y nada los borra. ¿Cuánto se conservan y quién los borra? Propuesta: decidirlo con el respaldo de la carpeta | Despliegue |
+| SPEC escenario 8 | (Revisión de la 13b, H10, con propuesta) Un dato en la columna equivocada de ALUMNOS, por ejemplo un RUT, sale en `texto` del aviso y se guarda con el escenario. ¿Se oculta? Propuesta: sí, la hoja y la celda bastan | 16b, Despliegue |
 | SPEC otras-ediciones 3 | ¿La versión web ofrece «Aplicar los n cambios» de distribución y de salas propias (bucles de la interfaz, hasta 300 y 500)? | 13c |

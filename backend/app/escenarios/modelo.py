@@ -1,0 +1,116 @@
+"""El escenario como datos, su forma en JSON y los errores que la API traduce a HTTP."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass
+from functools import cached_property
+from typing import Any
+
+from motor.cambios import contexto_de_trabajo
+from motor.catalogo import construir_catalogo
+from motor.config import config_por_defecto
+from motor.metricas import estado_desde_fotografia
+
+FORMATO = 1  # súbelo si cambia la forma del archivo
+
+
+def utf8(texto: str) -> str:
+    """``texto`` sin sustitutos sueltos (``\\ud800``), que JSON admite y una respuesta no puede llevar."""
+    return texto.encode("utf-8", "replace").decode("utf-8")
+
+
+class ErrorEscenario(Exception):
+    """Error con su estado HTTP, un código para la interfaz y un mensaje para el usuario."""
+
+    def __init__(self, estado: int, codigo: str, mensaje: str, **extra: Any) -> None:
+        super().__init__(mensaje)
+        self.estado = estado
+        self.cuerpo: dict[str, Any] = {"codigo": codigo, "mensaje": mensaje, **extra}
+
+
+# Listas del semestre (importación) → clave de la configuración del motor.
+_LISTAS = {"nombres": "nombresAsignaturas", "semestres": "semestresAsignaturas", "carreras": "carrerasAsignaturas",
+           "horas": "horasMallas", "tipos": "tiposAsignaturas", "audiencias": "audienciasAsignaturas"}
+
+
+@dataclass(frozen=True)
+class Escenario:
+    """Inmutable: cada cambio crea otro con ``dataclasses.replace``. Nadie debe modificar sus dicts.
+
+    - ``configuracion``: ``modoNormalizacion``, ``siglasConGuion`` y ``usarBusquedaLocal``.
+    - ``importacion``: ``informe``, ``resumen`` y ``datos`` (``DatosImportados`` como dict).
+    - ``prediccion``: ``parametros`` y lo que devuelve ``generar_prediccion``; ``None`` si no hay.
+    - ``fotografia``: ``alumnos`` (los paralelos de cada alumno simulado), ``bloquesFoto``,
+      ``busquedaLocal`` y ``origen``; ``None`` si no hay predicción.
+    """
+
+    id: str
+    version: int
+    creado: str
+    actualizado: str
+    configuracion: dict[str, Any]
+    importacion: dict[str, Any]
+    prediccion: dict[str, Any] | None = None
+    fotografia: dict[str, Any] | None = None
+
+    @property
+    def datos(self) -> dict[str, Any]:
+        return self.importacion["datos"]
+
+    @cached_property
+    def config_motor(self) -> dict[str, Any]:
+        """Configuración que recibe el motor: la de por defecto, la del escenario y las listas
+        del semestre. Una lista vacía no filtra.
+
+        Origen: PF_Todo.gs › pfLeerConfig_ (sin leer ni guardar propiedades de Sheets)
+        """
+        listas = self.datos["listas"]
+        cfg = {**config_por_defecto(), **self.configuracion}
+        if listas["asignaturas"]:
+            cfg["asignaturasSemestre"] = listas["asignaturas"]
+            cfg["hojaAsignaturasUsada"] = listas["hoja"]
+        if listas["paralelos"]:
+            cfg["paralelosCursos"] = listas["paralelos"]
+        cfg.update({clave: listas[k] for k, clave in _LISTAS.items()})
+        return cfg
+
+    @cached_property
+    def catalogo(self) -> Mapping[str, Any]:
+        return construir_catalogo(self.datos["horarios"], self.config_motor)
+
+    @cached_property
+    def trabajo(self) -> dict[str, Any] | None:
+        """El «trabajo» de ``motor.cambios`` sin cambios pendientes; ``None`` sin fotografía."""
+        if self.fotografia is None or self.prediccion is None:
+            return None
+        foto = self.fotografia
+        return {"grilla": self.datos["horarios"], "fotografia": foto["alumnos"],
+                # Sin ediciones (13c), los bloques de ahora son los de la fotografía.
+                "estado": estado_desde_fotografia(foto["alumnos"], foto["bloquesFoto"], self.config_motor["ventanaIdeal"]),
+                "bloquesFoto": foto["bloquesFoto"], "replicas": self.prediccion["replicas"],
+                "busquedaLocal": foto["busquedaLocal"], "pendientes": [], "pila": []}
+
+    @cached_property
+    def contexto(self) -> dict[str, Any] | None:
+        """El contexto del motor (catálogo, recursos, índice…); ``None`` sin fotografía."""
+        return None if self.trabajo is None else contexto_de_trabajo(self.trabajo, self.config_motor)
+
+    def a_json(self) -> str:
+        """Texto del archivo. Un número no finito lanza ``ValueError``: no es JSON."""
+        return json.dumps({"formato": FORMATO, **asdict(self)}, allow_nan=False, separators=(",", ":"))
+
+    @classmethod
+    def de_json(cls, contenido: str) -> Escenario:
+        """El inverso de ``a_json``. ``ValueError`` si no es un escenario de este formato."""
+        d = json.loads(contenido)
+        if not isinstance(d, Mapping) or d.get("formato") != FORMATO:
+            raise ValueError("no es un escenario de este formato")
+        try:
+            esc = cls(**{k: v for k, v in d.items() if k != "formato"})
+        except TypeError as e:
+            raise ValueError("el escenario no tiene los campos esperados") from e
+        if not isinstance(esc.version, int) or not isinstance(esc.importacion, Mapping) or "datos" not in esc.importacion:
+            raise ValueError("el escenario no tiene los campos esperados")
+        return esc

@@ -1,30 +1,38 @@
-"""Punto de entrada de la API: /salud y la importación de la planilla (Sesión 13a)."""
+"""Punto de entrada de la API: /salud, /importar (Sesión 13a) y /escenarios (Sesión 13b).
 
+``ESCENARIOS_DIR`` es la carpeta donde se guardan los escenarios, fuera del repositorio. Sin
+ella, /escenarios responde 503 y lo demás funciona. specs/escenario/SPEC.md, «Persistencia».
+"""
+
+import os
+from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.importacion import importar_xlsx
+from app.escenarios import Almacen, instalar
+from app.escenarios.modelo import utf8
+from app.importacion import ResultadoImportacion, importar_xlsx
 from motor.catalogo import SIGLAS_CON_GUION
 
 LIMITE_BYTES = 15 * 1024 * 1024  # [PROP] specs/importacion/SPEC.md, «Límites»
 
-app = FastAPI(title="Programación Docente PUCV")
+rutas = APIRouter()
 
 
-@app.get("/salud")
+@rutas.get("/salud")
 def salud() -> dict[str, str]:
     """Responde si el servidor está en pie."""
     return {"estado": "ok"}
 
 
 def _siglas(texto: str | None) -> tuple[str, ...]:
-    """«FIN100-14, ABC10-2» → ``("FIN100-14", "ABC10-2")``; sin el campo, el valor por defecto (E2)."""
-    if texto is None:
-        return SIGLAS_CON_GUION
-    return tuple(s.strip() for s in texto.split(",") if s.strip())
+    """«FIN100-14, ABC10-2» → ``("FIN100-14", "ABC10-2")``; sin el campo, o sin ninguna sigla, el
+    valor por defecto (E2 y R5)."""
+    return tuple(s.strip() for s in (texto or "").split(",") if s.strip()) or SIGLAS_CON_GUION
 
 
 def _error(estado: int, codigo: str, mensaje: str) -> JSONResponse:
@@ -34,21 +42,49 @@ def _error(estado: int, codigo: str, mensaje: str) -> JSONResponse:
     return JSONResponse(status_code=estado, content={"cargada": False, "informe": informe})
 
 
-@app.post("/importar", responses={413: {"description": "Archivo demasiado grande"},
-                                  422: {"description": "La carga se detuvo: ver informe.errores"}})
+async def _importar(archivo: UploadFile, siglas_con_guion: str | None) -> ResultadoImportacion | JSONResponse:
+    """Lee y valida la subida: el resultado con sus datos, o la respuesta 413 o 422 con el informe."""
+    contenido = await archivo.read(LIMITE_BYTES + 1)
+    if len(contenido) > LIMITE_BYTES:
+        return _error(413, "archivo_demasiado_grande", "El archivo pasa de 15 MB.")
+    resultado = await run_in_threadpool(importar_xlsx, contenido, _siglas(siglas_con_guion))
+    if not resultado.informe.cargada:
+        informe = resultado.informe.a_dict()
+        estado = 413 if any(e["codigo"] == "archivo_demasiado_grande" for e in informe["errores"]) else 422
+        return JSONResponse(status_code=estado, content={"cargada": False, "informe": informe})
+    return resultado
+
+
+@rutas.post("/importar", responses={413: {"description": "Archivo demasiado grande"},
+                                    422: {"description": "La carga se detuvo: ver informe.errores"}})
 async def importar(archivo: Annotated[UploadFile, File(description="La planilla descargada como XLSX")],
                    siglas_con_guion: Annotated[str | None, Form()] = None) -> Any:
     """Importa la planilla (XLSX) y devuelve el informe de validación (HANDOFF §9.1).
 
     200 si se cargó (aunque haya avisos), 422 si un error la detuvo, 413 si pasa de 15 MB.
-    Los datos limpios no viajan en la respuesta: los guarda el escenario (Sesión 13b).
+    Los datos limpios no viajan en la respuesta: los guarda el escenario (POST /escenarios/importar).
     """
-    contenido = await archivo.read(LIMITE_BYTES + 1)
-    if len(contenido) > LIMITE_BYTES:
-        return _error(413, "archivo_demasiado_grande", "El archivo pasa de 15 MB.")
-    resultado = await run_in_threadpool(importar_xlsx, contenido, _siglas(siglas_con_guion))
-    informe = resultado.informe.a_dict()
-    if not resultado.informe.cargada:
-        estado = 413 if any(e["codigo"] == "archivo_demasiado_grande" for e in informe["errores"]) else 422
-        return JSONResponse(status_code=estado, content={"cargada": False, "informe": informe})
-    return {"cargada": True, "informe": informe, "resumen": resultado.resumen}
+    resultado = await _importar(archivo, siglas_con_guion)
+    if isinstance(resultado, JSONResponse):
+        return resultado
+    return {"cargada": True, "informe": resultado.informe.a_dict(), "resumen": resultado.resumen}
+
+
+async def _pedido_mal_formado(_: Request, error: RequestValidationError) -> JSONResponse:
+    """El 422 de FastAPI sin repetir el valor recibido: un ``NaN`` no cabe en JSON y daba un 500."""
+    detalle = [{"type": e["type"], "loc": [utf8(x) if isinstance(x, str) else x for x in e["loc"]],
+                "msg": utf8(e["msg"])} for e in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": detalle})
+
+
+def crear_app(carpeta_escenarios: str | Path | None = None) -> FastAPI:
+    """La aplicación, con los escenarios en ``carpeta_escenarios``. ``ValueError`` si la carpeta
+    está dentro del repositorio: los escenarios tienen datos reales."""
+    nueva = FastAPI(title="Programación Docente PUCV")
+    nueva.include_router(rutas)
+    nueva.add_exception_handler(RequestValidationError, _pedido_mal_formado)  # type: ignore[arg-type]
+    instalar(nueva, Almacen(carpeta_escenarios) if carpeta_escenarios else None, _importar)
+    return nueva
+
+
+app = crear_app(os.environ.get("ESCENARIOS_DIR"))

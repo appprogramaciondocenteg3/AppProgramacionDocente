@@ -1,7 +1,8 @@
 """HorariosYSalas: la grilla bloque × sala, validada con la regla mixta de V-03.
 
-Error en el bloque horario (columnas Día o Bloque) → se salta la fila completa; error en
-una celda de la clase → se salta solo esa clase (las 5 columnas de la sala). Los paralelos
+Error en el bloque horario (columnas Día o Bloque) → se salta la fila completa,
+que queda también sin Día ni Bloque; error en una celda de la clase → se salta solo esa
+clase (las 5 columnas de la sala). Los paralelos
 se leen en modo ``"v09"`` con ``leer_paralelo`` (decisión del equipo, V-09). La grilla
 limpia que se devuelve solo tiene ``str``, números, ``bool`` y ``None``.
 specs/importacion/SPEC.md.
@@ -56,11 +57,11 @@ def revisar_encabezados(datos: Matriz, informe: Informe) -> bool:
     ok = True
     if encabezado_normal(celda(fila2, 2)) != "BLOQUE":
         informe.error("encabezado_faltante", HOJA, "C2",
-                      "Falta el encabezado «Bloque» en la celda C2 de HorariosYSalas.", "Bloque")
+                      "Falta el encabezado «Bloque» en la celda C2 de HorariosYSalas.")
         ok = False
     if not columnas_de_sala([[], [v if tipo_permitido(v) else "" for v in fila2]]):
         informe.error("encabezado_faltante", HOJA, "D2",
-                      "Falta el encabezado «Curso» en la celda D2 de HorariosYSalas: no hay salas que leer.", "Curso")
+                      "Falta el encabezado «Curso» en la celda D2 de HorariosYSalas: no hay salas que leer.")
         ok = False
     return ok
 
@@ -110,8 +111,8 @@ def leer_horarios(datos: Matriz, informe: Informe, siglas_con_guion: Sequence[st
                            mensaje + ": se saltó la fila completa (todas las salas).", texto_de_celda(v))
             for c in columnas:
                 _vaciar(fila, c)
-            for c in (0, 2):
-                if c < len(fila) and not tipo_permitido(fila[c]):
+            for c in (0, 2):  # sin Día ni Bloque, los recursos tampoco leen la disponibilidad de la fila (R4)
+                if c < len(fila):
                     fila[c] = ""
             conteo.filasSaltadas += 1
             continue
