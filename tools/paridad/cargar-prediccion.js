@@ -68,14 +68,25 @@ function cargarPrediccion(opciones) {
 /**
  * Hoja falsa que se escribe (PREDICCION, Sesión 14b): guarda celdas, calcula
  * getLastRow/getLastColumn como Sheets (última celda no vacía), registra cada
- * setValues en hoja.__escrituras y acepta sin efecto lo demás (bordes, ocultar,
- * mostrar, inmovilizar). Empieza vacía, con 1000 filas y 26 columnas.
+ * setValues en hoja.__escrituras y acepta sin efecto lo demás (bordes, inmovilizar).
+ * Empieza vacía, con 1000 filas y 26 columnas. Como Sheets, getRange y ocultar o
+ * mostrar filas y columnas lanzan con 0 filas o columnas o fuera de la hoja
+ * (revisión de la 14b: con 0 alumnos simulados, escribirAsignaciones_ falla en Sheets).
  */
 function hojaEscribible(nombre) {
   const celdas = new Map();
   const escrituras = [];
   let maxFilas = 1000;
   let maxCols = 26;
+  const comprobar = (f, c, nf, nc) => {
+    if (!(nf >= 1)) throw new Error("The number of rows in the range must be at least 1.");
+    if (!(nc >= 1)) throw new Error("The number of columns in the range must be at least 1.");
+    if (!(f >= 1 && c >= 1 && f + nf - 1 <= maxFilas && c + nc - 1 <= maxCols)) {
+      throw new Error("The coordinates of the range are outside the dimensions of the sheet.");
+    }
+  };
+  const filas = (f, n) => comprobar(f, 1, n, 1);
+  const columnas = (c, n) => comprobar(1, c, 1, n);
   const clave = (f, c) => f + "," + c;
   const vacia = (v) => v === "" || v === null || v === undefined;
   const ultima = (i) => {
@@ -119,7 +130,15 @@ function hojaEscribible(nombre) {
     insertColumnsAfter: (_, n) => { maxCols += n; },
     getLastRow: () => ultima(0),
     getLastColumn: () => ultima(1),
-    getRange: (f, c, nf, nc) => rango(f, c, nf === undefined ? 1 : nf, nc === undefined ? 1 : nc),
+    getRange: (f, c, nf, nc) => {
+      const [a, b] = [nf === undefined ? 1 : nf, nc === undefined ? 1 : nc];
+      comprobar(f, c, a, b);
+      return rango(f, c, a, b);
+    },
+    hideRows: (f, n) => filas(f, n === undefined ? 1 : n),
+    showRows: (f, n) => filas(f, n === undefined ? 1 : n),
+    hideColumns: (c, n) => columnas(c, n === undefined ? 1 : n),
+    showColumns: (c, n) => columnas(c, n === undefined ? 1 : n),
     getDataRange: () => rango(1, 1, Math.max(ultima(0), 1), Math.max(ultima(1), 1)),
     __escrituras: escrituras
   };

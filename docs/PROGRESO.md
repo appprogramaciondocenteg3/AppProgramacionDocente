@@ -14,6 +14,21 @@ Formato:
 
 ---
 
+## 2026-12-15 · Samuel (revisión independiente de la Sesión 14b) · revision-sesion-14b
+- Hecho:
+  - Revisión del diff de la 14b (`main...sesion-14b-prediccion-salida`, `ebe715b`) contra `Prediccion.gs` y `ParametrosPrediccion.gs`, línea a línea, y en vivo con Node: un comparador fuera del repositorio corrió `ejecutarPrediccion_` sin modificar y el motor con 27 corridas hechas a mano, 61 validaciones y 12 textos de incompatibles (datos inventados). Detalle en specs/prediccion-salida/SPEC.md, «Revisión».
+  - **H1, corregido (paridad).** Sin alumnos simulados (ALUMNOS vacío y sin ingresos con malla, o 0 réplicas sin validar), el original falla en Sheets al pedir un rango de 0 filas en `escribirAsignaciones_`, y el motor entregaba una predicción vacía. Ahora `generar_prediccion` lanza `ValueError` (mensaje del motor [PROP]). `hojaEscribible` lanza como Sheets con 0 filas o columnas y fuera de la hoja. Prueba `test_sin_alumnos_simulados_falla_como_en_sheets` (fallaba antes del arreglo), con el fixture nuevo `legacy_ejecutar_prediccion` (corre `ejecutarPrediccion_` completo con datos dados).
+  - **H2, documentado.** La diferencia [PROP] de `validar_parametros` es solo con listas: con objetos el original da el mismo error. Pregunta 4 para el equipo.
+  - **H3, V-20.** La explicación es correcta. Dos precisiones: se descartan de la fotografía porque la grilla no tiene esa asignatura, y en la simulación ocupan créditos sobrantes.
+  - **H4.** La copia de `maxReal` (l. 117-130) es fiel: es igual al argumento real de `escribirResumen_`, capturado con un espía.
+  - Pruebas nuevas: `test_corrida_en_vivo_como_node` (7 casos límite de JS en vivo; la de ausentes detecta un orden no estable que antes ninguna prueba veía) y `test_solo_ingresos_de_primer_ano_como_en_node`.
+- Verificado (Windows, Python 3.13.14, Node 26.13.0):
+  - `cd backend && .venv/Scripts/python -m pytest`: 1055 pasan (1044 + 11).
+  - `node tools/paridad/generar-esperados.js`: G-01…G-21 sin cambios de contenido (`git diff --ignore-cr-at-eol --stat` vacío; fin de línea restaurado con `git checkout`). `run-tests-pf.js` 292/0; `comparar-handoff.js` 112/112.
+  - `git diff --stat main -- legacy`: vacío.
+- Sigue: PR de la 14b con esta revisión cuando lo pidan. Después, 13b (decide qué hace con el `ValueError` sin alumnos: SPEC prediccion-salida, pregunta 5) y 16h.
+- Bloqueado: nada. Para el equipo: SPEC prediccion-salida, preguntas 4 y 5.
+
 ## 2026-12-14 · Samuel (Sesión 14b: predicción, réplicas y salida) · sesion-14b-prediccion-salida
 - Hecho:
   - SPEC nuevo `specs/prediccion-salida/SPEC.md` (plan aprobado en modo plan). Decide: el texto del resumen se porta letra por letra (sin `toast` ni lock; los segundos los mide quien llama); el motor entrega a la API `generar_prediccion(...)` → `asignaciones` (A:B), `replicas` (R, V-11), `semilla`, `etiquetas`, `resumen` (encabezado, totales G:K, matriz), `texto`, `registro` (la línea del `Logger`) y `maxReal`; `matriz_prediccion` arma la entrada de `fotografia.cursos_por_alumno`.

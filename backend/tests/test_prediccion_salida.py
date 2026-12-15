@@ -121,6 +121,73 @@ def test_corridas_seguidas_no_arrastran_el_nivel():
     assert despues["texto"] == sola["texto"]
 
 
+@pytest.mark.parametrize("alumnos,guardados", [
+    ([ALUMNOS[0]], None),                     # ALUMNOS sin filas y sin ingresos de primer año
+    ([ALUMNOS[0]], '{"INGRESOS":{"ABC":3,"10":2}}'),  # ingresos solo de carreras sin malla
+    (ALUMNOS, '{"N_SIMULACIONES":"abc"}'),    # 0 réplicas (parámetros sin validar)
+])
+def test_sin_alumnos_simulados_falla_como_en_sheets(legacy_ejecutar_prediccion, alumnos, guardados):
+    """Revisión de la 14b, H1: sin filas simuladas, ``escribirAsignaciones_`` pide a Sheets un
+    rango de 0 filas y la corrida falla (no hay predicción). El motor tampoco la entrega."""
+    js = legacy_ejecutar_prediccion(MALLAS, alumnos, GRILLA, guardados)
+    assert js == {"error": "The number of rows in the range must be at least 1."}
+    with pytest.raises(ValueError, match="no hay alumnos simulados"):
+        generar_prediccion(MALLAS, alumnos, GRILLA, _guardados(guardados))
+
+
+def test_solo_ingresos_de_primer_ano_como_en_node(legacy_ejecutar_prediccion):
+    """Sin alumnos en ALUMNOS pero con ingresos sí hay filas: lo mismo que el original."""
+    guardados = '{"N_SIMULACIONES":2,"INGRESOS":{"ICI":2,"INF":1}}'
+    js = legacy_ejecutar_prediccion(MALLAS, [ALUMNOS[0]], GRILLA, guardados)
+    p = generar_prediccion(MALLAS, [ALUMNOS[0]], GRILLA, _guardados(guardados))
+    afirmar_igual(p["asignaciones"], js["asignaciones"])
+    assert p["texto"] == js["texto"]
+
+
+def _mallas_con_codigo_numerico() -> list[list[Any]]:
+    """Copia los ramos de ICD como mallas «10» y «2» (claves de índice en JS)."""
+    extra = [f[:8] + [car] + f[9:] for f in MALLAS[1:] if f[8] == "ICD" for car in ("10", "2")]
+    return MALLAS + extra
+
+
+def _alumnos_con_carreras_raras() -> list[list[Any]]:
+    """``sinCarrera`` con nombres numéricos y del prototipo (``constructor`` dos veces)."""
+    nombres = ("2024x", "100", "abc", "constructor", "constructor", "toString", "__proto__", "7", "0", "01")
+    return ALUMNOS + [["Z", "", n, "ICI1110", "", 0] for n in nombres]
+
+
+def _alumnos_con_ausentes() -> list[list[Any]]:
+    """Más de 20 claves ausentes de la malla, con empates (orden estable y tope de 20)."""
+    claves = [f"ZZ{i:02d}" for i in range(25)]
+    return ALUMNOS + [
+        ["Y1", "101-2", "INGENIERÍA CIVIL INFORMÁTICA", ", ".join(claves), "", 0],
+        ["Y2", "101-2", "INGENIERÍA CIVIL INFORMÁTICA", ", ".join(reversed(claves[5:])), "", 0],
+        ["Y3", "", "INGENIERÍA EN CIENCIA DE DATOS", ", ".join(claves[10:3:-1]), "", 0],
+    ]
+
+
+@pytest.mark.parametrize("mallas,alumnos,guardados", [
+    (MALLAS, ALUMNOS, '{"N_SIMULACIONES":2.5}'),
+    (MALLAS, ALUMNOS, '{"N_SIMULACIONES":" 0x2 ","SEMILLA":"0x1F"}'),
+    (MALLAS, ALUMNOS, '{"N_SIMULACIONES":2,"INGRESOS":{"ICI":2,"constructor":0.3,"__proto__":{"INF":4}}}'),
+    (MALLAS, ALUMNOS, '{"N_SIMULACIONES":2,"INGRESOS":{"ICI":0.5,"INF":-0.5,"ICD":"0x2"}}'),
+    (_mallas_con_codigo_numerico(), ALUMNOS, '{"N_SIMULACIONES":2,"INGRESOS":{"ICI":1,"10":2,"2":1,"2024":1}}'),
+    (MALLAS, _alumnos_con_carreras_raras(), '{"N_SIMULACIONES":2}'),
+    (MALLAS, _alumnos_con_ausentes(), '{"N_SIMULACIONES":2.5}'),
+], ids=["N decimal", "N y semilla hex", "INGRESOS del prototipo", "INGRESOS .5",
+        "mallas numericas", "sinCarrera rara", "ausentes"])
+def test_corrida_en_vivo_como_node(legacy_ejecutar_prediccion, mallas, alumnos, guardados):
+    """Revisión de la 14b: casos límite de JS en la corrida completa, en vivo con Node
+    (texto, A:B, totales, matriz y la línea del ``Logger``)."""
+    js = legacy_ejecutar_prediccion(mallas, alumnos, GRILLA, guardados)
+    p = generar_prediccion(mallas, alumnos, GRILLA, _guardados(guardados))
+    assert p["texto"] == js["texto"]
+    assert ([p["registro"]] if p["registro"] is not None else []) == js["logger"]
+    afirmar_igual(p["asignaciones"], js["asignaciones"])
+    afirmar_igual(p["resumen"]["totales"], js["totales"])
+    afirmar_igual(p["resumen"]["matriz"], js["matriz"])
+
+
 # ---------- G-20: textoIncompatibles_ ----------
 
 _PAR = {"a": "FIS1110", "b": "QUI1000", "bloques": ["Lu 1 - 2", "Mi 1 - 2"]}

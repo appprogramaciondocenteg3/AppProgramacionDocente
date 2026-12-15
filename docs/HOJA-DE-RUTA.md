@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13), las Sesiones 11b, RC1, 14a y 14b y sus revisiones (la de la 14b, pendiente). Estado del código: 1044 pruebas en verde; 202 de las 304 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
+Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, 14a y 14b y sus revisiones (la de la 14b, el 2026-12-15). Estado del código: 1055 pruebas en verde; 202 de las 304 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -40,7 +40,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 11b · Otras ediciones | `cambios/ediciones.py` | En vivo con Node (cadenas de ediciones y deshacer); revisada (2026-12-14) |
 | RC1 · Normalización corregida | `catalogo/normalizacion.py`, modo `"v09"` | Regla confirmada: casos a mano; G-03 y runTestsPF sin cambios |
 | 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
-| 14b · Predicción: réplicas y salida | `prediccion/salida.py`, `textos.py`, `validar_parametros` | G-18…G-21, de punta a punta hasta la fotografía; revisión pendiente |
+| 14b · Predicción: réplicas y salida | `prediccion/salida.py`, `textos.py`, `validar_parametros` | G-18…G-21, de punta a punta hasta la fotografía; revisada (H1 corregido) |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
 
@@ -115,7 +115,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 ### 13b · Escenario y consultas
 - **Tipo:** API. **Módulo:** `backend/app/`.
 - **Alcance:** escenario en memoria por id. Flujo importar → generar la predicción → fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). La predicción es `prediccion.generar_prediccion(mallas, alumnos, grilla, guardados, segundos=…)` con las filas de MALLAS, ALUMNOS y la grilla tal como las entrega la 13a; devuelve `asignaciones` (A:B), `replicas` (R), `etiquetas`, `resumen`, `texto`, `registro` y `maxReal`, y la fotografía se arma con `cursos_por_alumno(matriz_prediccion(asignaciones), …)` (specs/prediccion-salida). Los parámetros se validan con `prediccion.validar_parametros` antes de guardarlos (su `ValueError` trae el mensaje para la pantalla); la API mide los segundos y reemplaza el lock del original («Ya hay una predicción corriendo») con lo que corresponda a un escenario. R sale de la predicción generada (V-11) y `usarBusquedaLocal` es configuración del escenario (reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`). Vigencia con la huella de la predicción (`pfHuellaPrediccion_`). Diagnósticos y sugerencias. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (también −1). `nombres_sala` de la grilla cargada (H5 de la revisión 11).
-- **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4, SPEC prediccion-salida 2 y 3 (encabezado y huella de PREDICCION; la frase final del texto).
+- **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4, SPEC prediccion-salida 2 a 5 (encabezado y huella de PREDICCION; la frase final del texto; listas en `validar_parametros`; qué hacer con el `ValueError` de `generar_prediccion` sin alumnos simulados).
 - **Lee antes:** HANDOFF §9.2 y §9.4; specs/fotografia, resumen, vigencia-recursos y prediccion-salida (Datos e interfaces).
 - **Cierre:** pruebas de la API sobre el escenario B: las cifras son las de G-06/G-07.
 
@@ -142,7 +142,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - `prediccion/salida.py` (`generar_prediccion`, `matriz_prediccion`), `textos.py` (resumen e incompatibles, letra por letra) y `validar_parametros`. G-18…G-21 sobre `fixtures/prediccion-a/` con `grilla.json`: `ejecutarPrediccion_` completo y la fotografía antigua sobre su A:B, con igualdad exacta. Detalle en `PROGRESO.md` y en specs/prediccion-salida/SPEC.md.
 - Los alumnos se leen en cada corrida; los parámetros se validan con `validar_parametros` (avisos de la revisión 14a).
 - V-20: los `OPT_4CR_n` salen en A:B (sufijo índice, sin cambios), no en la matriz y la fotografía los descarta. Va como pregunta para Ignacio (V-20, punto 4).
-- Falta la revisión independiente en otro chat antes de fusionar.
+- Revisión independiente hecha (2026-12-15, rama `revision-sesion-14b`). H1, corregido: sin alumnos simulados el original falla en Sheets y ahora `generar_prediccion` lanza `ValueError` (la hoja falsa lanza como Sheets con rangos vacíos). H2: la diferencia [PROP] de `validar_parametros` es solo con listas. V-20 confirmado, con dos precisiones. 11 pruebas nuevas, 7 de ellas en vivo con Node. Preguntas 4 y 5 del SPEC para el equipo (13b). Lista para el PR.
 
 ### RC3 · Ventanas corregidas
 - **Tipo:** Regla confirmada (V-23). **Módulo:** `metricas/`.
@@ -230,5 +230,7 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | SPEC resumen 2 | `servicio` en `choquesTop` siempre es `false`: ¿la API lo conserva o lo quita? | 13b |
 | SPEC prediccion-salida 2 | Encabezado de PREDICCION: el motor usa `["alumno", "asignaturas"]` (la hoja antigua no lo escribía). La huella de la predicción (`pfHuellaPrediccion_`) se calcula sobre `matriz_prediccion` | 13b |
 | SPEC prediccion-salida 3 | El texto de la predicción termina con «Recuerda regenerar la Fotografía…». Si la API regenera la fotografía sola, ¿se muestra igual? | 13b, 16h |
+| SPEC prediccion-salida 4 | (Revisión 14b, H2) `validar_parametros` rechaza las listas [PROP]; el original las convierte con `Number` (`[5]` → 5, `[]` → 0). ¿Se igualan (unas diez líneas) o se siguen rechazando? | 13b |
+| SPEC prediccion-salida 5 | (Revisión 14b, H1) Sin alumnos simulados, `generar_prediccion` lanza `ValueError` (el original fallaba en Sheets). ¿Qué muestra la API y se conserva la predicción anterior del escenario? | 13b |
 | V-15 | ¿Se anota el nombre o el dominio del rol de coordinación? | 13d |
 | SPEC otras-ediciones 3 | ¿La versión web ofrece «Aplicar los n cambios» de distribución y de salas propias (bucles de la interfaz, hasta 300 y 500)? | 13c |

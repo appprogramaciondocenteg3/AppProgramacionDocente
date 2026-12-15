@@ -172,7 +172,8 @@ def generar_prediccion(mallas: Sequence[Sequence[Any]], alumnos: Sequence[Sequen
     con ``validar_parametros``). ``segundos`` lo mide quien llama. Devuelve
     ``asignaciones`` (A:B), ``replicas`` (R, V-11), ``semilla``, ``etiquetas``,
     ``resumen`` (encabezado, totales, matriz), ``texto``, ``registro`` (la línea del
-    ``Logger`` o ``None``) y ``maxReal`` (con los ingresos).
+    ``Logger`` o ``None``) y ``maxReal`` (con los ingresos). Sin filas simuladas lanza
+    ``ValueError``: el original falla al escribir A:B (rango de 0 filas en Sheets).
 
     Origen: Prediccion.gs › ejecutarPrediccion_ (sin el lock, los toast ni la escritura)
     """
@@ -184,6 +185,11 @@ def generar_prediccion(mallas: Sequence[Sequence[Any]], alumnos: Sequence[Sequen
     sumar_ingresos_max_real(max_real, lectura["mallas"], parametros)
 
     filas, carreras, ausentes = ejecutar_replicas(leidos["alumnos"], lectura, parametros, inc)
+    if not filas:
+        # escribirAsignaciones_ pide a Sheets un rango de 0 filas y la corrida falla: no hay
+        # predicción (revisión de la 14b, H1). El mensaje es del motor [PROP].
+        raise ValueError("La predicción no tiene filas: no hay alumnos simulados "
+                         "(ALUMNOS sin alumnos, sin ingresos de primer año con malla o sin réplicas).")
     asignaciones = filas_asignaciones(filas)
     resumen = resumen_matriz(filas, carreras, lectura["etiquetas"], max_real, parametros["N_SIMULACIONES"])
     texto = texto_resumen(
