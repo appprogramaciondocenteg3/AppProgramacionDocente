@@ -132,6 +132,27 @@ def legacy_js() -> Callable[[str], Any]:
     return evaluar
 
 
+CARGAR_TEST_GS = RAIZ / "tools" / "paridad" / "cargar-test-gs.js"
+
+
+@pytest.fixture(scope="session")
+def legacy_test_gs() -> Callable[..., Any]:
+    """``legacy_test_gs("calcularProbAprobacion_", datos, aprob)``: corre una función pura de
+    ``test.gs`` (componente G) en Node con esos argumentos (JSON) y devuelve su resultado.
+    Sesión 13a; solo con datos inventados."""
+    node = _node()
+
+    def correr(funcion: str, *args: Any) -> Any:
+        salida = subprocess.run(
+            [node, str(CARGAR_TEST_GS)],
+            input=json.dumps({"funcion": funcion, "args": list(args)}),
+            capture_output=True, check=True, cwd=RAIZ, encoding="utf-8",
+        )
+        return json.loads(salida.stdout)
+
+    return correr
+
+
 ESPERADOS_PREDICCION = RAIZ / "tools" / "paridad" / "esperados-prediccion.js"
 
 

@@ -21,7 +21,7 @@
 
 **Fuera de esta entrega:**
 - Propagar el modo al resto del motor: `construir_catalogo` y 39 llamados a estas cuatro funciones en `catalogo/construccion.py`, `fotografia/`, `diagnosticos/`, `movimientos/`, `resumen/`, `exportar/`, `cambios/` y `recursos.py` siguen en modo antiguo (cuenta de la revisión, H1). La ficha de la RC1 solo toca `normalizacion.py`. Ver la pregunta E1.
-- Dónde se edita la lista de siglas con guion (configuración del escenario, archivo, constante): 13a/13b (pregunta E2).
+- Dónde se edita la lista de siglas con guion: en la configuración del escenario, Sesión 13b (pregunta E2, respondida el 2026-12-15).
 - El aviso al usuario con hoja y celda: lo arma la importación (13a) con la excepción que lanza el motor.
 
 ## Datos e interfaces
@@ -137,8 +137,8 @@ Siglas de matrícula (`normalizar_curso`, catálogo `{FIN100-14}`):
   - `curso_desde_paralelo` (23) y `es_externo` (7): `catalogo/construccion.py`, `recursos.py`, `diagnosticos/` (`horas`, `comun`, `malla`, `salas`, `profesores`, `reparto`), `exportar/tablas.py`, `cambios/nuevo.py`, `resumen/choques.py` y `movimientos/` (`aplicar`, `analisis`, `sugerencias`).
   - Sumar el modo a la huella de vigencia (`huella_config_foto`, que ya incluye `corregirSiglasConGuion`).
 
-  ¿Va dentro de la 13a o en una sesión aparte antes de la 13b? (HOJA-DE-RUTA, «Para el equipo».)
-- **E2.** ¿Dónde se edita la lista de siglas con guion: configuración del escenario, una hoja de la planilla o una constante del servidor?
+  ¿Va dentro de la 13a o en una sesión aparte antes de la 13b? **Respondida (2026-12-15, equipo):** en una sesión aparte, la RC1b «Modo corregido en todo el motor» de la HOJA-DE-RUTA, antes de la 13b. No se hace en paralelo con la RC2, la RC4 ni la RC5, que tocan los mismos archivos.
+- **E2.** ¿Dónde se edita la lista de siglas con guion: configuración del escenario, una hoja de la planilla o una constante del servidor? **Respondida (2026-12-15, equipo):** configuración del escenario (Sesión 13b), con `("FIN100-14",)` por defecto. En el motor sigue siendo un parámetro y no entra en `config_por_defecto()`, que tiene paridad con el código antiguo.
 
 ## Criterios de aceptación
 1. Dado cada caso de la tabla de paralelos, cuando se lee con `"v09"`, entonces el id, la asignatura y el servicio son los de la tabla, y los errores lanzan `ParaleloInvalido` con la celda en `texto` y un `motivo` no vacío.

@@ -25,13 +25,16 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 102 |
-| Con paridad | 202 |
+| Pendiente (motor o API) | 68 |
+| Con paridad | 204 |
+| Probada, sin paridad en vivo (lecturas de hojas de la API) | 8 |
 | Pendiente (interfaz) | 134 |
-| No migrar | 95 |
-| Decisión pendiente | 0 |
+| No migrar | 117 |
+| Decisión pendiente | 2 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 0 |
+
+Sesión 13a: 47 filas cambian. Las 37 de PF_Io marcadas «(revisar destino)» reciben destino: 26 «no migrar» (caché, vistas y selección de Sheets), 2 «probada» (`pfNombreHojaAsignaturas_`, `pfListasSemestre_`), 7 siguen «pendiente» (4 de la 13b y 3 de lógica pura sin sesión: `pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfArmarAnalisis_`) y 2 «decisión pendiente» (`pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_`). Seis lecturas de hojas que estaban en «no migrar» pasan a «probada» en `backend/app/importacion/` (las lee la importación por encabezado; no hay paridad en vivo porque el original lee la hoja abierta). De `test.gs`, `calcularProbAprobacion_` y `calcularParalelos_` pasan a «con paridad» y sus dos funciones de menú a «no migrar».
 
 Sesión 12: 58 filas cambian. 57 pasan a «con paridad»: 34 del motor (diagnósticos, exportar, `pfNumeroColumna_`, guardado), 22 ayudantes del navegador que estaban como interfaz y que los diagnósticos o la tabla necesitan (pasan al motor; ver specs/diagnosticos-exportar › Funciones que cubre) y `pfColorPorSeveridad_`, que estaba en «revisar». `pfAjustarMatriz_` pasa a «no migrar».
 
@@ -162,20 +165,20 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 |---|---|---|---|---|---|
 | `pfInstalar` | PF_Todo.gs:2145 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfAgregarMenu` | PF_Todo.gs:2160 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfEmpezar_` | PF_Todo.gs:2187 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfEmpezar_` | PF_Todo.gs:2187 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: vacía PF_MEMO, memoria de una ejecución de Apps Script) |
 | `pfLibro_` | PF_Todo.gs:2191 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfHojaOpcional_` | PF_Todo.gs:2197 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfOlvidarHojas_` | PF_Todo.gs:2204 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfNombreHojaAsignaturas_` | PF_Todo.gs:2209 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfLeerParalelosCursos_` | PF_Todo.gs:2222 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfListasSemestre_` | PF_Todo.gs:2244 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfSumarCursosFueraDeLista_` | PF_Todo.gs:2275 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfLeerHorasMallas_` | PF_Todo.gs:2307 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
+| `pfOlvidarHojas_` | PF_Todo.gs:2204 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: plataforma Sheets, hojas memorizadas) |
+| `pfNombreHojaAsignaturas_` | PF_Todo.gs:2209 | PF_Io | backend/app/importacion/listas.py › elegir_hoja_asignaturas | §4.2, §4.4, §4.10 | probada (Sesión 13a: regla «auto» con casos a mano, test_importacion.py; sin paridad en vivo porque lee getSheets(); specs/importacion) |
+| `pfLeerParalelosCursos_` | PF_Todo.gs:2222 | PF_Io | backend/app/importacion/listas.py › leer_cursos, completar_con_cursos | §4.2, §4.4, §4.10 | probada (Sesión 13a: por encabezado «Paralelo» y en modo v09; test_importacion.py) |
+| `pfListasSemestre_` | PF_Todo.gs:2244 | PF_Io | backend/app/importacion/listas.py e importar.py | §4.2, §4.4, §4.10 | probada (Sesión 13a: listas del semestre por encabezado y en modo v09, sin la caché PF_LISTAS; test_importacion.py › test_listas_del_semestre) |
+| `pfSumarCursosFueraDeLista_` | PF_Todo.gs:2275 | PF_Io | backend/app/importacion/listas.py › completar_con_cursos | §4.2, §4.4, §4.10 | probada (Sesión 13a: tipo «OTRAS ESCUELAS»; los errores van al informe en vez del try/catch vacío; test_importacion.py) |
+| `pfLeerHorasMallas_` | PF_Todo.gs:2307 | PF_Io | backend/app/importacion/importar.py (llama a diagnosticos.horas_de_mallas) | §4.2, §4.4, §4.10 | probada (Sesión 13a: la parte pura, pfHorasDeMallas_, ya tenía paridad) |
 | `pfHorasDeMallas_` | PF_Todo.gs:2320 | PF_Io | backend/motor/diagnosticos/horas.py | §4.2, §4.4, §4.10 | con paridad (Sesión 12: runTestsPF y en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
-| `pfLeerAsignaturasSemestre_` | PF_Todo.gs:2338 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
+| `pfLeerAsignaturasSemestre_` | PF_Todo.gs:2338 | PF_Io | backend/app/importacion/listas.py › leer_asignaturas | §4.2, §4.4, §4.10 | probada (Sesión 13a: por encabezado en vez de por letra, specs/importacion pregunta P1; test_importacion.py) |
 | `pfLeerConfig_` | PF_Todo.gs:2367 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfGuardarConfig` | PF_Todo.gs:2404 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfHoja_` | PF_Todo.gs:2416 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfHoja_` | PF_Todo.gs:2416 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: plataforma Sheets; la hoja obligatoria que falta es un error del informe, hoja_faltante) |
 | `pfHashFilas_` | PF_Todo.gs:2444 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfHuellaParalelos_` | PF_Todo.gs:2462 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfHuellaConfigFoto_` | PF_Todo.gs:2472 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
@@ -201,72 +204,72 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfVerResumen` | PF_Todo.gs:2810 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfResumenDeContexto_` | PF_Todo.gs:2821 | PF_Io | backend/app/ (Sesión 13) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: la parte pura es armar_resumen(cat, ocupacion_completa(cat, foto), estado, R, busquedaLocal, 8, foto); la caché de Sheets no se porta, D3/V-14) |
 | `pfResumenTrasMovimiento_` | PF_Todo.gs:2836 | PF_Io | backend/motor/movimientos/aplicar.py | §4.2, §4.4, §4.10 | con paridad (Sesión 10 [PROP]: entra con pfAplicarMovimiento_; runTestsPF l. 6245-6256 y en vivo con Node) |
-| `pfVistaPrevia` | PF_Todo.gs:2854 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfVistaPrevia` | PF_Todo.gs:2854 | PF_Io | backend/app/ (Sesión 13b; endpoint simular, forma incremental, A8) | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lo puro ya está en cambios/grilla.py › validar_origen, movimientos/aplicar.py › resumen_tras_movimiento, movimientos/estado.py › contexto y resumen/cifras.py › armar_resumen) |
 | `pfResumenFotografia` | PF_Todo.gs:2872 | PF_Io | backend/app/ (Sesión 13) | §4.2, §4.4, §4.10 | pendiente (Sesión 8 [PROP]: punto de entrada del panel y el menú; será el endpoint de la fotografía) |
 | `pfTextoModo_` | PF_Todo.gs:2884 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: línea de modo para la respuesta de regenerar, Sesión 13; runTestsPF l. 6151; letra por letra con Node) |
 | `pfPreguntarReplicasUi_` | PF_Todo.gs:2895 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfRegenerarFotografia_` | PF_Todo.gs:2917 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfPintarExcluidas_` | PF_Todo.gs:3025 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfNotaExcluida_` | PF_Todo.gs:3076 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfNotaExcluida_` | PF_Todo.gs:3076 | PF_Io | backend/motor/catalogo/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lógica pura sin sesión asignada; runTestsPF l. 6139) |
+| `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/catalogo/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lógica pura sin sesión asignada; necesita la predicción generada; runTestsPF l. 6109-6110 y 6132-6134) |
+| `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/catalogo/ [PROP] | §4.2, §4.4, §4.10 | decisión pendiente (Sesión 13a: su texto cita las celdas pintadas por pfPintarExcluidas_, que no se migra; ¿la API entrega el texto o los datos? Lo decide el SPEC de la 13b; runTestsPF l. 6113-6116 y 6136-6138) |
 | `pfNumeroColumna_` | PF_Todo.gs:3169 | PF_Io | backend/motor/catalogo/grilla.py | §4.2, §4.4, §4.10 | con paridad (Sesión 12: en vivo con Node; la usa `columnas_resumen`, specs/diagnosticos-exportar) |
 | `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/fotografia/estimacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: runTestsPF l. 6083-6086 y 15 casos en vivo con Node: prototipo, orden UTF-16, R 0/"20"/null/NaN) · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
-| `pfTramos_` | PF_Todo.gs:3204 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfTramos_` | PF_Todo.gs:3204 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: agrupa escrituras en la hoja; solo la usan pfEscribirEstimacion_ y pfRestaurarEstimacion, V-22) |
 | `pfLeerRespaldoEstimacion_` | PF_Todo.gs:3222 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfGuardarRespaldoEstimacion_` | PF_Todo.gs:3237 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfFormulaOriginal_` | PF_Todo.gs:3254 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfFormulaOriginal_` | PF_Todo.gs:3254 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: respaldo _EstimacionOriginal de la hoja, V-22) |
 | `pfEscribirEstimacion_` | PF_Todo.gs:3266 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfResumenEstimacion_` | PF_Todo.gs:3316 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 8 [PROP]: frase sobre la columna Est. de la hoja) · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfRestaurarEstimacion` | PF_Todo.gs:3323 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: menú de Sheets; lo reemplaza el endpoint de regenerar de la Sesión 13, que llama a construir_fotografia; su mensaje es del resumen, Sesión 8) |
 | `pfFijarReplicas_` | PF_Todo.gs:3371 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfDatosRegenerar` | PF_Todo.gs:3383 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfListaProfesores` | PF_Todo.gs:3390 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfFilaDeCurso_` | PF_Todo.gs:3401 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfDatosRegenerar` | PF_Todo.gs:3383 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: V-11, la interfaz no pide R; usarBusquedaLocal es configuración del escenario, 13b) |
+| `pfListaProfesores` | PF_Todo.gs:3390 | PF_Io | backend/app/ (Sesión 13b) | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lo puro ya está en recursos.py › lista_profesores, con paridad desde la Sesión 9) |
+| `pfFilaDeCurso_` | PF_Todo.gs:3401 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: busca la fila de CursosYProfes para escribir; la importación indexa por paralelo) |
 | `pfAsignarProfesor` | PF_Todo.gs:3413 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfTextoReplicas` | PF_Todo.gs:3450 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: panel de Sheets; con V-11 la interfaz no pide R) |
 | `pfCambiarReplicas` | PF_Todo.gs:3456 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: panel de Sheets; con V-11 la interfaz no cambia R) · Decisión 2026-12-10: V-11, R se toma automáticamente de la predicción; se sigue portando por paridad, pero la interfaz no pide R · Decisión 2026-12-14: V-11 y V-04, no hay celda que guarde R: la app guarda R junto con la predicción que genera, y la hoja PREDICCION no se importa |
-| `pfRegenerarDesdePanel` | PF_Todo.gs:3468 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfRegenerarDesdePanel` | PF_Todo.gs:3468 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: panel de Sheets; lo reemplazan la fotografía de la 13b y el regenerar de la 13c; texto_modo y leer_replicas ya están portados) |
 | `pfEscribirFotografia_` | PF_Todo.gs:3480 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfClavesFoto_` | PF_Todo.gs:3515 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfClavesFoto_` | PF_Todo.gs:3515 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService; la codificación PF1 está en fotografia/codificacion.py) |
 | `pfCodificarFotografia_` | PF_Todo.gs:3522 | PF_Io | backend/motor/fotografia/codificacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: G-04/G-05, runTestsPF l. 6049-6052, 13 fotografías y > 46 656 paralelos en vivo con Node) |
 | `pfDecodificarFotografia_` | PF_Todo.gs:3544 | PF_Io | backend/motor/fotografia/codificacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: runTestsPF l. 6049-6053, 48 textos malformados y 8 entradas que no son texto en vivo con Node) |
-| `pfGuardarFotoCache_` | PF_Todo.gs:3565 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfLeerFotoCache_` | PF_Todo.gs:3580 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfGuardarFotoCache_` | PF_Todo.gs:3565 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService; persistencia D3/V-14, 13b) |
+| `pfLeerFotoCache_` | PF_Todo.gs:3580 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService) |
 | `pfLeerFotografia_` | PF_Todo.gs:3595 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfHash_` | PF_Todo.gs:3617 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfHuellaEstado_` | PF_Todo.gs:3628 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfMarcaFotografia_` | PF_Todo.gs:3633 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfCache_` | PF_Todo.gs:3639 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfCacheGet_` | PF_Todo.gs:3643 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfCachePrecargar_` | PF_Todo.gs:3653 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfCachePut_` | PF_Todo.gs:3678 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfCacheGet_` | PF_Todo.gs:3643 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService) |
+| `pfCachePrecargar_` | PF_Todo.gs:3653 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService) |
+| `pfCachePut_` | PF_Todo.gs:3678 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService) |
 | `pfContextoVivo_` | PF_Todo.gs:3689 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfContextoDesdeHorario_` | PF_Todo.gs:3703 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfContextoDesdeHorario_` | PF_Todo.gs:3703 | PF_Io | backend/app/ (Sesión 13b) | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lo puro ya está portado; cambios/pendientes.py › contexto_de_trabajo junta casi todo, salvo avisosForma (catalogo.validar_columnas) y la revisión de vigencia; sin la caché) |
 | `pfPanelHtml_` | PF_Todo.gs:3747 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfAbrirPanel` | PF_Todo.gs:3754 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfAbrirPanelAncho` | PF_Todo.gs:3766 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfCeldaActiva_` | PF_Todo.gs:3775 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfEsHojaVista_` | PF_Todo.gs:3791 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfClaveCelda_` | PF_Todo.gs:3801 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfBloqueDeVista_` | PF_Todo.gs:3815 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfParsearVista_` | PF_Todo.gs:3831 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfEsHojaVista_` | PF_Todo.gs:3791 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: vistas de la planilla, GeneraHorarios y Sinópticos) |
+| `pfClaveCelda_` | PF_Todo.gs:3801 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: selección de Sheets) |
+| `pfBloqueDeVista_` | PF_Todo.gs:3815 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: vistas de la planilla) |
+| `pfParsearVista_` | PF_Todo.gs:3831 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: vistas con fórmulas DEBUGHORARIO) |
 | `pfResolverVista_` | PF_Todo.gs:3851 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfResolverCurso_` | PF_Todo.gs:3904 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfCeldaSeleccionada` | PF_Todo.gs:3938 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfSalaDeColumna_` | PF_Todo.gs:3947 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfClaveAnalisis_` | PF_Todo.gs:3959 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfAnalizarSeleccion` | PF_Todo.gs:3970 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfAnalizarEn` | PF_Todo.gs:3982 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfDesdeVista_` | PF_Todo.gs:3996 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfPrecargar` | PF_Todo.gs:4006 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfUbicarParalelo_` | PF_Todo.gs:4026 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfCeldaSeleccionada` | PF_Todo.gs:3938 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: plataforma Sheets) |
+| `pfSalaDeColumna_` | PF_Todo.gs:3947 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: la API recibe {paralelo, bloqueDesde}, HANDOFF §9.2, no una columna de la hoja) |
+| `pfClaveAnalisis_` | PF_Todo.gs:3959 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: clave de CacheService) |
+| `pfAnalizarSeleccion` | PF_Todo.gs:3970 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: lee la selección de Sheets) |
+| `pfAnalizarEn` | PF_Todo.gs:3982 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: punto de entrada del panel; lo reemplaza el endpoint de la 13b) |
+| `pfDesdeVista_` | PF_Todo.gs:3996 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: vistas y clave de selección) |
+| `pfPrecargar` | PF_Todo.gs:4006 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: llena la caché de Sheets; rendimiento V-13/D2) |
+| `pfUbicarParalelo_` | PF_Todo.gs:4026 | PF_Io | backend/motor/movimientos/ [PROP] | §4.2, §4.4, §4.10 | decisión pendiente (Sesión 13a: es pura, runTestsPF l. 5985-5993; sus llamadores no se migran, pero el enlace ?clase=…&bloque=… de HANDOFF §9.3 necesita lo mismo; lo decide el SPEC de la 13b) |
 | `pfIrAParalelo` | PF_Todo.gs:4047 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfSeleccionarCelda` | PF_Todo.gs:4069 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfAnalizarEnCelda_` | PF_Todo.gs:4076 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfAnalizarCelda_` | PF_Todo.gs:4105 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
-| `pfArmarAnalisis_` | PF_Todo.gs:4185 | PF_Io | backend/motor/ (revisar destino) | §4.2, §4.4, §4.10 | pendiente |
+| `pfAnalizarEnCelda_` | PF_Todo.gs:4076 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: selección de Sheets y meta de _Fotografia; R y búsqueda local salen del escenario, V-11) |
+| `pfAnalizarCelda_` | PF_Todo.gs:4105 | PF_Io | backend/app/ (Sesión 13b; endpoint de análisis/sugerencias, HANDOFF §9.2) | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lo puro ya está portado salvo pfArmarAnalisis_ y pfNotaExcluida_; sin caché) |
+| `pfArmarAnalisis_` | PF_Todo.gs:4185 | PF_Io | backend/motor/movimientos/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lógica pura sin sesión asignada; todas sus piezas tienen paridad, falta el ensamblado y sus textos; runTestsPF l. 6224-6243) |
 
 ## PF_Todo.gs › PF_Mover
 
@@ -330,8 +333,8 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfLeerUltimaGrilla_` | PF_Todo.gs:5116 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfGuardarUltimaGrilla_` | PF_Todo.gs:5124 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfHuellaApp` | PF_Todo.gs:5133 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
-| `pfProfesoresDeCursos_` | PF_Todo.gs:5144 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
-| `pfLeerDirectorio_` | PF_Todo.gs:5163 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
+| `pfProfesoresDeCursos_` | PF_Todo.gs:5144 | PF_App (servidor) | backend/app/importacion/listas.py › completar_con_cursos (profesoresCursos) | §4.10, §7.1 | probada (Sesión 13a: test_importacion.py) |
+| `pfLeerDirectorio_` | PF_Todo.gs:5163 | PF_App (servidor) | backend/app/importacion/hojas.py › leer_directorio | §4.10, §7.1 | probada (Sesión 13a: una fila sin nombre se salta con aviso; test_importacion.py) |
 | `pfDatosApp` | PF_Todo.gs:5182 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfAgregarClase_` | PF_Todo.gs:5239 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfGuardarFotografiaApp` | PF_Todo.gs:5273 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
@@ -637,10 +640,10 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | (archivo completo) | ConfiguracionFO.html | ConfiguracionFO.html | frontend/ (configuración de la FO) | §2.2 (E) | pendiente (UI) |
 | `copiarCursosAProfes` | copiarCursosAProfes.gs:23 | copiarCursosAProfes.gs | backend/ (revisar destino: copia de cursos sobre CursosYProfes importada) | §2.2 (F) | pendiente |
 | `letraAColumna_` | copiarCursosAProfes.gs:122 | copiarCursosAProfes.gs | backend/ (revisar destino: copia de cursos sobre CursosYProfes importada) | §2.2 (F) | pendiente |
-| `actualizarProbAprobacion` | test.gs:73 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
-| `calcularProbAprobacion_` | test.gs:92 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
-| `actualizarParalelos2026` | test.gs:123 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
-| `calcularParalelos_` | test.gs:138 | test.gs | backend/app/ (importación; los datos llegan en un archivo, nunca en el repositorio) | §2.2 (G) | pendiente |
+| `actualizarProbAprobacion` | test.gs:73 | test.gs | — | §2.2 (G) | no migrar (Sesión 13a: diálogo y escritura de Sheets; lo reemplaza la importación con la hoja AprobacionAnterior) |
+| `calcularProbAprobacion_` | test.gs:92 | test.gs | backend/app/importacion/aprobacion.py › calcular_prob_aprobacion | §2.2 (G) | con paridad (Sesión 13a: en vivo con Node sobre test.gs sin modificar, 21 MALLAS inventadas; test_importacion_aprobacion.py) |
+| `actualizarParalelos2026` | test.gs:123 | test.gs | — | §2.2 (G) | no migrar (Sesión 13a: diálogo y escritura de Sheets; lo reemplaza la importación) |
+| `calcularParalelos_` | test.gs:138 | test.gs | backend/app/importacion/aprobacion.py › calcular_paralelos | §2.2 (G) | con paridad (Sesión 13a: en vivo con Node sobre test.gs sin modificar; el encabezado «Paralelos 2026» pasa a ser un parámetro) |
 | `debugCodigoBase_` | DebugHorario.gs:16 | DebugHorario.gs | — | §2.2 (H) | no migrar (fórmula de la planilla) |
 | `debugParaleloNormal_` | DebugHorario.gs:23 | DebugHorario.gs | — | §2.2 (H) | no migrar (fórmula de la planilla) |
 | `DEBUGHORARIO` | DebugHorario.gs:32 | DebugHorario.gs | — | §2.2 (H) | no migrar (fórmula de la planilla) |
