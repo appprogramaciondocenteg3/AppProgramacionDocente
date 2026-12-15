@@ -47,6 +47,70 @@ Formato:
 
 ---
 
+## 2026-12-14 · equipo · revision-sesion-rc1 (revisión independiente de la Sesión RC1)
+Revisión de `git diff origin/main...origin/sesion-rc1-normalizacion-corregida`. `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
+- Hecho:
+  - Modo antiguo: las cuatro funciones de main, las de la rama (sin `modo` y con `"antiguo"`) y `PF_Todo.gs` en Node coinciden en 3070 entradas (70 casos límite a mano y 3000 al azar). Sin diferencias.
+  - Modo `"v09"`: las tablas del SPEC recalculadas a mano coinciden con el código; fuera del SPEC solo difiere lo que piden B-01…B-03 o el [PROP] del último guion, salvo los casos de H4.
+  - Hallazgos H1 a H7 en la sección «Revisión» de specs/normalizacion-corregida. Corregidos: H1 (E1 contaba «unos 30» llamados y omitía `normalizar_paralelo` y `normalizar_curso`: son 39; corregido en el SPEC, CLAUDE.md y la HOJA-DE-RUTA), H2 (marcas [PROP] en HANDOFF R-NOR-02 y 03), H3 (`es_externo` en `"v09"` rechaza un texto como `servicio`, con prueba), H5 (fila y prueba de paralelos de 4 o más caracteres), H6 (líneas de `normalizacion.py`). Pregunta nueva I5 para Ignacio (H4). H7 anotado sin cambio.
+  - INVENTARIO y ARQUITECTURA: de acuerdo con el código; sin cambios.
+- Verificado (Linux, Python 3.13, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: 951 pruebas pasan (948 + 3 de la revisión).
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `generar-esperados.js`: sin cambios. `comparar-handoff.js`: 112/112. `git diff --stat origin/main -- legacy tools/paridad/esperados backend/tests/test_catalogo.py`: vacío.
+- Sigue: **13a**, tras las respuestas del equipo a E1 (ahora con la lista completa de llamados), E2 y V-02. Para Ignacio: I1 a I5.
+- Bloqueado: nada nuevo.
+
+---
+
+## 2026-12-14 · equipo · sesion-rc1-normalizacion-corregida (Sesión RC1)
+Regla confirmada (V-09), no de paridad: `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
+- Hecho:
+  - SPEC `specs/normalizacion-corregida/SPEC.md`: resuelve los tres [PROP] de specs/catalogo-normalizacion: (1) lista `siglas_con_guion`, hoy `("FIN100-14",)`; (2) fuera de la lista, el último guion separa el paralelo (B-02: `IER010-100` → `IER010`); (3) `MAT1002-X` → `MAT1002-01` con la marca de servicio aparte (`servicio=True` y conjunto para `es_externo`). Casos calculados a mano para B-01, B-02 y B-03, con `FIN100-1401` como error de datos.
+  - `motor/catalogo/normalizacion.py` (285 líneas; la entrega decía 283, corregido en la revisión): modo `"v09"` con `leer_paralelo`, `LecturaParalelo`, `ParaleloInvalido(ValueError)`, `MODOS_NORMALIZACION`, `SIGLAS_CON_GUION` y un parámetro `modo` (por defecto `"antiguo"`) en `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso`. Modo desconocido → `ValueError`. Reexportado en `motor.catalogo`. Ningún otro módulo cambia.
+  - Pruebas nuevas `tests/test_catalogo_v09.py` (43): tablas del SPEC, errores de datos, servicio, modo desconocido, lista mal escrita y G-03 con `modo="antiguo"` explícito.
+  - **Decisión del equipo (2026-12-14), no de Ignacio:** la app usa el modo corregido; el antiguo queda solo para las pruebas de paridad y para comparar con la app antigua. En el motor el antiguo sigue por defecto y la 13a pide `"v09"` explícito. Anotada en HANDOFF §13 (V-09 pasa a «Resuelto») y quitada de «Para el equipo» de la HOJA-DE-RUTA.
+  - HANDOFF R-NOR-01…03 y §10 B-01…B-03, specs/catalogo-normalizacion, INVENTARIO (nota en las 4 filas; estados sin cambio: 128 / 172 / 144 / 89), ARQUITECTURA (fila `catalogo/` y A10), CLAUDE.md («Trampas conocidas») y HOJA-DE-RUTA (RC1 «Hecha», 13a «Lista» con el modo que debe pedir, preguntas nuevas).
+- Verificado (Linux, Python 3.13.18, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: 948 pruebas pasan.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: sin cambios.
+- Sigue: **13a** (importación), que pide `leer_paralelo` / `modo="v09"`. Antes, el equipo decide **E1**: `construir_catalogo` y unos 30 llamados del motor todavía usan el modo antiguo, y la huella de vigencia no registra el modo; ¿se propaga en la 13a o en una sesión aparte? También E2 (dónde se edita la lista de siglas con guion) y V-02. Para Ignacio, menores con propuesta: I1 a I4 del SPEC. Falta la revisión independiente de esta sesión.
+- Bloqueado: nada nuevo.
+
+---
+
+## 2026-12-14 · equipo · revision-sesion-11b (revisión de la Sesión 11b)
+- Hecho: revisión independiente de la Sesión 11b contra `PF_App.html` (`alternarA3`, `eliminarFuera`, `aplicarCambioSala`, `cambiarSala`, `intercambiarSalas`, `cambiarTipo`, `eliminarClase`, `invertirProfesores`, `abrirCambioSala`, la condición del botón de `pintarDetalleClase` y `deshacerUltimo`), desde `origin/sesion-11b-otras-ediciones` (`3b20c49`), mirando solo `git diff 589bd9d...origin/sesion-11b-otras-ediciones`. **Sin errores de paridad en lo alcanzable.** Detalle en `specs/otras-ediciones/SPEC.md › Revisión`:
+  - H1 (caso límite, corregido): con `"__proto__"` entre los marcados de «fuera de la planilla», `eliminar_varios` lanzaba `NotImplementedError`; en JS `marcadosFuera["__proto__"] = true` no crea clave y `eliminarFuera` la ignora. Ahora el motor también (1 línea en `ediciones.py`).
+  - H2 (pruebas, corregido): 2 mutaciones vivas por huecos (respaldo `entrada.sala` cuando `salasInfo` no tiene la columna; `trim` de JS frente a `strip` al invertir profesores). Pruebas nuevas contra Node.
+  - H3 ([OBS], aviso): `eliminar_varios` confía en los grupos que recibe; la API (13c) y la RC4 los calculan con la grilla del mismo trabajo. Anotado en sus fichas.
+  - Decisiones [PROP] de la sesión juzgadas: las 4 de acuerdo (tipo inválido → `ValueError`; grupos como parámetro; `se_puede_invertir`; imports dentro de las funciones, ciclo comprobado).
+  - Comparador al azar propio fuera del repositorio: 250 cadenas (9 912 pasos) que mezclan las 9 ediciones, mover, agregar y deshacer (también con la pila vacía), con filas cortas, réplicas 0/`None`/1-3, con y sin mejora local, salas con el mismo nombre, PISCIS, A3, réplica eliminada, laboratorio dividido, la última clase dos veces seguidas y fuera de la planilla con claves repetidas y ausentes: iguales a Node en cada paso (grilla, fotografía, estado, `bloquesFoto`, pendientes y la pila entera, con orden de claves).
+  - 22 mutaciones de la revisión: 18 detectadas por las pruebas de la sesión, 2 huecos (ahora detectados) y 2 equivalentes.
+  - `tests/test_ediciones_revision.py` (3 pruebas). INVENTARIO sin cambios de estado; HOJA-DE-RUTA: 11b revisada, avisos H3 en RC4 y 13c.
+- Verificado (Linux, Python 3.13, Node 22.23.5): `cd backend && .venv/bin/python -m pytest`: **933 pruebas pasan** (930 + 3). La de H1 falla con el código anterior. `node tools/paridad/run-tests-pf.js`: 292/0. `comparar-handoff.js` 112/112; `generar-esperados.js` sin cambios; `legacy/` y `tools/paridad/esperados/` sin cambios.
+- Sigue: **la 11b tiene visto bueno** (fusionar su PR con esta rama, si el equipo la acepta). Después, en el carril Edición, RC2 o RC4.
+- Bloqueado: nada. Siguen abiertas las preguntas 1-3 del SPEC otras-ediciones.
+
+---
+
+## 2026-12-14 · equipo · sesion-11b-otras-ediciones (Sesión 11b · otras ediciones)
+- Hecho:
+  - Rama `sesion-11b-otras-ediciones` desde `main` (`589bd9d`). `specs/otras-ediciones/SPEC.md` (plan aprobado en modo plan): reglas [OBS], rarezas, mapeo de las globales, decisiones [PROP] y 3 preguntas.
+  - Módulo nuevo `backend/motor/cambios/ediciones.py` (296 líneas; `pendientes.py` ya tenía 307), reexportado en `motor.cambios`: `cambiar_tipo` (cambio `actividad`, con la réplica), `alternar_a3` (`a3`), `eliminar_clase` (`eliminar` con reparto completo y, si era la última clase, `foto`), `eliminar_varios`/`eliminar_fuera` (`eliminarVarios`), `intercambiar_salas` (`intercambio`), `aplicar_cambio_sala`/`cambiar_sala` con `salas_mismo_bloque` (movimiento sin `tipo`, `reubicar: false`), `invertir_profesores` (`profesores`) y `se_puede_invertir` (la condición del botón del panel). Todas con las `aplicar_cambio` y `deshacer` de la Sesión 11, sin cambiarlas; nada muta lo recibido. `pfIntercambiarCeldas_` sigue «no migrar».
+  - `eliminar_varios` recibe los grupos ya calculados: la RC4 le pasa los de su modo `"v21"`.
+  - Diferencias con el HANDOFF (manda el código; preguntas en el SPEC y en HOJA-DE-RUTA): R-EDI-05, la condición «cátedra y taller con profesores distintos» es del botón, no de la función (con 3 nombres solo invierte los dos primeros); R-EDI-04, «quitar A3 devuelve `=D$1`» pasa al guardar, y pedir A3 no marca la réplica.
+  - `tools/paridad/cargar-cliente.js`: opción `ediciones` (sin tocar `legacy/` ni el contexto de las Sesiones 11 y 12) y fixture `legacy_ediciones`.
+  - INVENTARIO: 9 filas de `PF_App.html` de «pendiente (UI)» a «con paridad (Sesión 11b …)» con destino `cambios/ediciones.py` (`alternarA3`, `eliminarFuera`, `aplicarCambioSala`, `cambiarSala`, `intercambiarSalas`, `cambiarTipo`, `eliminarClase`, `invertirProfesores`, `abrirCambioSala`); resumen 128 / 181 / 135 / 89. ARQUITECTURA (fila `cambios/`), HOJA-DE-RUTA (11b hecha; RC2 y RC4 listas; fichas de RC2, RC4 y 13c ajustadas; 3 preguntas nuevas), `backend/CLAUDE.md` y `tools/paridad/README.md` (fixture nueva).
+- Verificado (Linux, Python 3.13.18, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: **930 pruebas pasan** (905 + 23 en `test_ediciones.py` y `test_ediciones_vivo.py` + 2 de `test_motor_puro.py` por el módulo nuevo). Ninguna prueba ni esperado anterior cambió.
+  - En vivo con Node, igualdad exacta con orden de claves en cada paso (grilla, fotografía, estado, `bloquesFoto`, pendientes y la pila entera): 10 cadenas al azar de ediciones, movimientos y deshacer (réplica, A3, profesores dobles, excluidas, PISCIS, sobrecupo, filas cortas), con las sugerencias aplicadas como `aplicarDistribucion(k)` y `aplicarSugerenciaSala(k)`, y casos dirigidos (última clase, orden de marcado, tipo desconocido con R 0/`None`, botón de invertir). Cada cadena termina deshaciendo todo.
+  - 17 mutaciones a mano: 16 detectadas y 1 equivalente.
+  - `node tools/paridad/run-tests-pf.js`: 292/0. `comparar-handoff.js` 112/112. `generar-esperados.js` sin cambios; `legacy/` y `tools/paridad/esperados/` sin cambios (G-11 igual).
+- Sigue: una revisión de la 11b en otro chat (solo el cambio, el original y el criterio de paridad); después, en el carril Edición, **RC2** (o RC4). La 13c ya tiene las funciones de edición que necesita.
+- Bloqueado: nada. Preguntas nuevas: SPEC otras-ediciones 1 y 2 (Ignacio) y 3 (equipo).
+
+---
+
 ## 2026-12-14 · equipo · claude/dreamy-babbage-yohuox (respuestas de Ignacio y nueva planificación)
 Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
 - Hecho:

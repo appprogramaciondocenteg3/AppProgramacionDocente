@@ -52,6 +52,16 @@ const VARIABLES_DIAGNOSTICOS = [
   "NOMBRES_CARRERA", "DIAS_LARGOS", "CAMPOS_TABLA", "camposTabla", "fuentesTabla"
 ];
 
+/**
+ * Sesión 11b: otras ediciones (R-EDI). Se cargan con cargarCliente({ ediciones: true }), que
+ * carga también los diagnósticos (las usan eliminarFuera y las sugerencias de distribución).
+ */
+const FUNCIONES_EDICIONES = [
+  "alternarA3", "eliminarFuera", "intercambiarSalas", "aplicarOpDistribucion", "aplicarDistribucion",
+  "aplicarSugerenciaSala", "aplicarCambioSala", "abrirCambioSala", "cambiarSala", "cambiarTipo", "eliminarClase",
+  "invertirProfesores"
+];
+
 /** Globales de la app (PF_App.html l. 204-214 y 1886) y lo que la interfaz pone. */
 const GLOBALES =
   "var m = this;\n" +
@@ -128,10 +138,13 @@ function cargarCliente(opciones) {
   const c = cargarMotor();
   const fuente = fs.readFileSync(HTML, "utf8");
   let codigo = GLOBALES + FUNCIONES.map(function (n) { return extraer(fuente, n); }).join("\n");
-  if (opciones && opciones.diagnosticos) {
+  if (opciones && (opciones.diagnosticos || opciones.ediciones)) {
     // La declaración posterior de horasFaltantes reemplaza al doble vacío de GLOBALES.
     codigo += "\n" + VARIABLES_DIAGNOSTICOS.map(function (n) { return extraerVariable(fuente, n); }).join("\n") +
       "\n" + FUNCIONES_DIAGNOSTICOS.map(function (n) { return extraer(fuente, n); }).join("\n");
+  }
+  if (opciones && opciones.ediciones) {
+    codigo += "\nvar marcadosFuera = {};\n" + FUNCIONES_EDICIONES.map(function (n) { return extraer(fuente, n); }).join("\n");
   }
   vm.runInContext(codigo, c, { filename: HTML + " (funciones extraídas)" });
   return c;
@@ -142,4 +155,4 @@ function evaluar(c, codigo) {
   return vm.runInContext(codigo, c);
 }
 
-module.exports = { cargarCliente, evaluar, extraer, extraerVariable, FUNCIONES, FUNCIONES_DIAGNOSTICOS };
+module.exports = { cargarCliente, evaluar, extraer, extraerVariable, FUNCIONES, FUNCIONES_DIAGNOSTICOS, FUNCIONES_EDICIONES };
