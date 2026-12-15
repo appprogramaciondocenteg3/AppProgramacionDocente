@@ -1,0 +1,55 @@
+<div class="dias" role="group" aria-label="Día que se muestra">
+  @for (nombre of dias; track nombre; let d = $index) {
+    <button
+      type="button"
+      [attr.aria-label]="nombre"
+      [attr.aria-pressed]="dia() === d"
+      (click)="dia.set(d)"
+    >
+      {{ nombre.slice(0, 2) }}
+    </button>
+  }
+</div>
+
+<table>
+  <caption class="solo-lector">
+    Clases de la semana por bloque y día
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col" class="hora">Bloque</th>
+      @for (nombre of dias; track nombre; let d = $index) {
+        <th scope="col" [class.otro-dia]="dia() !== d">{{ nombre }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (fila of filas(); track fila.texto) {
+      <tr>
+        <th scope="row" class="hora">
+          <b>{{ fila.texto }}</b> {{ fila.horas }}
+        </th>
+        @for (clases of fila.celdas; track $index; let d = $index) {
+          <td [class.otro-dia]="dia() !== d">
+            @if (clases.length) {
+              <ul>
+                @for (clase of clases; track $index) {
+                  <li [class.replica]="clase.replica" [style.background-color]="clase.color">
+                    <b>{{ clase.paralelo }}</b>&ngsp;
+                    <abbr [title]="clase.actividad">{{
+                      clase.actividad.slice(0, 3).toLowerCase()
+                    }}</abbr>&ngsp;
+                    <span class="sala">{{ clase.sala }}</span>
+                    @if (clase.replica) {
+                      &ngsp;<span class="sala">(réplica)</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

@@ -51,3 +51,38 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Textos y botones que usan todas las pantallas. */
+.ayuda {
+  color: var(--tinta-suave);
+}
+
+.bien {
+  color: var(--mejora);
+}
+
+.mal {
+  color: var(--empeora);
+}
+
+.boton {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 4px;
+  background: var(--papel);
+  color: var(--tinta);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton.principal {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.boton[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}

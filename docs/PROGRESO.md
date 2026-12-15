@@ -14,6 +14,20 @@ Formato:
 
 ---
 
+## 2026-12-15 · Sofía · sesion-16b-semana-cifras (Sesión 16b: la semana y la barra de cifras)
+Rama creada desde `main` (`e3be391`, con la 13b). Solo `frontend/` y documentos: `backend/`, `legacy/`, `tools/` y `fixtures/` no cambian.
+- Hecho:
+  - **SPEC** specs/interfaz-semana, con cinco pedidos a la 13b2 y capturas.
+  - **`/horario?escenario=<id>`:** semana de 7 bloques por 5 días y cifras de `fotografia.resumen`, sin otra cuenta. Sin predicción, la semana se ve igual y la barra ofrece «Generar predicción». En celular se ve un día a la vez.
+  - **`/importar`** sube a `POST /escenarios/importar` y ofrece «Ver la semana». Ahora necesita `ESCENARIOS_DIR` en el servidor.
+  - **Decisión del equipo (SPEC resumen 1):** se muestra el número real del paralelo. La semana muestra el id completo; corregir `numero` en la API queda para la 13b2.
+  - **Documentos:** INVENTARIO (4 filas a «portada (UI)», 3 parciales), HOJA-DE-RUTA (16b hecha; fichas 13b2, 16c y 16h; primer hito), HANDOFF §13, README y `frontend/CLAUDE.md`.
+- Verificado (Windows, Node 26): `ng test`, **74 pasan** (54 nuevas); compilación de producción bien; `pytest`, 1330 pasan y 1 se salta, sin cambios. De punta a punta con `fixtures/importacion-a`: las 16 entradas y las 5 cifras de la pantalla coinciden con `GET /escenarios/{id}`; 404 y 409 reales; sin desplazamiento lateral a 375 px. Sin comprobar: la planilla real, Node 22 y el CI.
+- Sigue: revisión independiente y PR de la 16b. Después, la **13b2** (la 16c espera sus datos de asignaturas) y la **16h**.
+- Bloqueado: nada. El primer hito funciona en local; publicarlo espera D5.
+
+---
+
 ## 2026-12-15 · Sofía · sesion-13b-escenario (revisión independiente de la Sesión 13b, primera parte)
 Solo `backend/app/`, sus pruebas y documentos. `backend/motor/`, `legacy/`, `tools/` y `frontend/` no cambian. Detalle en specs/escenario, «Revisión».
 - Hallazgos: 10, ninguno alto.

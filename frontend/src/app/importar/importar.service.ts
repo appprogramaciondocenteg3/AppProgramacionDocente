@@ -2,12 +2,10 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 import { API_URL } from '../api-url';
+import { RESPUESTA_INESPERADA, errorDeLaApi } from '../escenario/falla';
 import { Informe, Resultado, Resumen } from './informe';
 
-const RESPUESTA_INESPERADA =
-  'El servidor respondió algo que esta pantalla no reconoce. Avisa al equipo de la app.';
-
-/** Sube la planilla a `POST /importar` y traduce cada respuesta HTTP a un `Resultado`. */
+/** Sube la planilla a `POST /escenarios/importar`, que la guarda, y traduce cada respuesta HTTP a un `Resultado`. */
 @Injectable({ providedIn: 'root' })
 export class ImportarService {
   private readonly http = inject(HttpClient);
@@ -16,7 +14,7 @@ export class ImportarService {
   importar(archivo: File): Observable<Resultado> {
     const formulario = new FormData();
     formulario.append('archivo', archivo);
-    return this.http.post<unknown>(`${this.apiUrl}/importar`, formulario).pipe(
+    return this.http.post<unknown>(`${this.apiUrl}/escenarios/importar`, formulario).pipe(
       map(leerCarga),
       catchError((e: HttpErrorResponse) => of(leerError(e))),
     );
@@ -25,9 +23,9 @@ export class ImportarService {
 
 function leerCarga(cuerpo: unknown): Resultado {
   const informe = informeDe(cuerpo);
-  const resumen = (cuerpo as { resumen?: Resumen } | null)?.resumen;
-  return informe && resumen
-    ? { tipo: 'cargada', informe, resumen }
+  const { resumen, escenarioId } = (cuerpo ?? {}) as { resumen?: Resumen; escenarioId?: string };
+  return informe && resumen && escenarioId
+    ? { tipo: 'cargada', informe, resumen, escenarioId }
     : { tipo: 'falla', mensaje: RESPUESTA_INESPERADA };
 }
 
@@ -52,6 +50,8 @@ function leerError(e: HttpErrorResponse): Resultado {
         'No se pudo enviar el archivo. Revisa la conexión y, si cambiaste el archivo después de elegirlo, elígelo otra vez.',
     };
   }
+  const deLaApi = errorDeLaApi(e); // por ejemplo, el servidor no tiene dónde guardar (503)
+  if (deLaApi) return { tipo: 'falla', mensaje: deLaApi.mensaje };
   if (e.status >= 500) {
     return {
       tipo: 'falla',

@@ -1123,6 +1123,7 @@ Resumen del componente D (predicción), que se migra (V-04, resuelto) [OBS]:
 | D3 / V-14 | Un archivo JSON por escenario en el servidor, con autoguardado y versión, en una carpeta fuera del repositorio |
 | SPEC fotografia 2 | No se porta `pfSugerenciaReplicas_`; R sale de la predicción |
 | SPEC fotografia 4 | El formato PF1 no se usa para guardar; el escenario se guarda como JSON |
+| SPEC resumen 1 | La pantalla muestra el número real del paralelo (`IER010-100` → 100), no los 2 últimos caracteres. Lo entrega la API (13b2); el motor no cambia |
 | SPEC resumen 2 | La API quita `servicio` de `choquesTop`. El motor no cambia |
 | SPEC prediccion-salida 2 | Encabezado `["alumno", "asignaturas"]` y huella sobre `matriz_prediccion` |
 | SPEC prediccion-salida 3 | La API regenera la fotografía después de la predicción y no muestra «Recuerda regenerar la Fotografía…». El texto del motor no cambia |

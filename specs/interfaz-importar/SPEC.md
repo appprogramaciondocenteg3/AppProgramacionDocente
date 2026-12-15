@@ -16,6 +16,8 @@
 - Fuera de esta entrega: la semana y la barra de cifras (16b), la lista lateral y el detalle (16c), guardar lo importado en un escenario (13b), y el campo `siglas_con_guion` en la pantalla (se usa el valor por defecto de la API).
 
 ## Datos e interfaces
+**Desde la 16b (2026-12-15):** la pantalla sube a `POST /escenarios/importar`, que además guarda lo importado (201 con `escenarioId`), y ofrece «Ver la semana». Las demás respuestas son las de esta tabla; un 500 o 503 con `mensaje` muestra ese texto. Ver specs/interfaz-semana.
+
 - **Produce:** `POST /importar` (specs/importacion, «Salida» y «API»). **Consume:** `frontend/src/app/importar/`.
 - **Envío:** `multipart/form-data` con el campo `archivo`.
 - **Respuestas:**

@@ -1,3 +1,9 @@
+:host {
+  display: block;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
 h1 {
   margin: 0 0 4px;
   font-size: 26px;
@@ -16,18 +22,6 @@ p {
   margin: 0 0 12px;
 }
 
-.ayuda {
-  color: var(--tinta-suave);
-}
-
-.bien {
-  color: var(--mejora);
-}
-
-.mal {
-  color: var(--empeora);
-}
-
 .carga {
   display: flex;
   flex-wrap: wrap;
@@ -42,21 +36,6 @@ p {
   overflow-wrap: anywhere;
 }
 
-.boton {
-  padding: 8px 14px;
-  border: 1px solid var(--tinta-suave);
-  border-radius: 4px;
-  background: var(--papel);
-  cursor: pointer;
-}
-
-.boton.principal {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--papel);
-}
-
-.boton[aria-disabled='true'],
 input:disabled + .boton {
   opacity: 0.55;
   cursor: default;
