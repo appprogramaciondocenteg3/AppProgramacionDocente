@@ -10,6 +10,9 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
+    "openpyxl>=3.1",  # lectura del XLSX de la planilla (Sesión 13a)
+    "defusedxml>=0.7",  # openpyxl la usa, si está, contra XML malicioso en el XLSX subido
+    "python-multipart>=0.0.9",  # formularios con archivo en FastAPI (POST /importar)
 ]
 
 [project.optional-dependencies]

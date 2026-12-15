@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1 y 14a y sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código: 1014 pruebas en verde; 197 de las 303 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
+Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, 14a y 13a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (rama de la 13a, con su revisión): 1085 pruebas en verde y 1 que solo corre en local; 199 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`); no hay interfaz todavía.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -40,6 +40,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 11b · Otras ediciones | `cambios/ediciones.py` | En vivo con Node (cadenas de ediciones y deshacer); revisada (2026-12-14) |
 | RC1 · Normalización corregida | `catalogo/normalizacion.py`, modo `"v09"` | Regla confirmada: casos a mano; G-03 y runTestsPF sin cambios |
 | 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
+| 13a · Importación del XLSX | `backend/app/importacion/` y `POST /importar` | API con un XLSX inventado (`fixtures/importacion-a`); componente G en vivo con Node (`test.gs`) |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
 
@@ -53,8 +54,8 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | RC4 | Reservas como bloqueo de sala | Regla confirmada | Edición | 11b | Lista; mejor tras RC1b (mismos archivos) |
 | RC1 | Normalización corregida | Regla confirmada | Datos | — | Hecha (2026-12-14) |
 | RC1b | Modo corregido en todo el motor | Regla confirmada | Datos | RC1 | **Lista** |
-| 13a | Importación del XLSX | API | Datos | RC1 | **Lista** |
-| 13b | Escenario y consultas | API | Datos | 13a, 14b, RC1b | Espera 13a, 14b y RC1b |
+| 13a | Importación del XLSX | API | Datos | RC1 | Hecha (2026-12-15) |
+| 13b | Escenario y consultas | API | Datos | 13a, 14b, RC1b | Espera 14b y RC1b |
 | 13c | Edición, guardar y exportar | API | Datos | 13b, 11b | Espera 13b |
 | 13d | Ingreso y roles | API | Datos | 13b | Espera 13b |
 | 14a | Predicción: paridad y núcleo | Paridad | Predicción | — | Hecha (2026-12-14) |
@@ -63,7 +64,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | RC5 | Profesor por actividad | Regla confirmada | Libre | — | Lista; mejor tras RC1b (`recursos.py`) |
 | RC6 | Carga del profesor | Regla confirmada | Libre | RC5 | Lista tras RC5 |
 | Rendimiento | Verificación de destinos más rápida | Operación | Libre | — | Espera al equipo (D2) |
-| 16a | Angular: esqueleto e importar | Interfaz | Interfaz | 13a | Espera 13a |
+| 16a | Angular: esqueleto e importar | Interfaz | Interfaz | 13a | **Lista** |
 | 16b | Semana y barra de cifras | Interfaz | Interfaz | 16a, 13b | Espera 13b |
 | 16c | Lista lateral y detalle | Interfaz | Interfaz | 16b | Espera 16b |
 | 16d | Mover una clase | Interfaz | Interfaz | 16c, 13c, RC2 | Espera 13c |
@@ -76,7 +77,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | 15 | Evaluación de la FO | Paridad | — | — | En duda (V-12, equipo) |
 | Scraping | Horarios reales de profesores | — | — | — | Espera el archivo (V-06) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: 13a y RC1b (RC1 ya está hecha), 14b (14a ya está hecha), 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: RC1b (RC1 y 13a ya están hechas), 14b (14a ya está hecha), 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
 
 **Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
 
@@ -116,19 +117,15 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Cierre:** casos a mano de punta a punta sobre una grilla inventada con `FIN100-14-01`, `IER010-100` y `MAT1002-X`: catálogo, fotografía, diagnósticos, movimientos y exportar dan en `"v09"` los mismos ids y asignaturas. Una prueba que falle si queda un llamado a las cuatro funciones sin modo fuera de `normalizacion.py`. Todas las pruebas de paridad y `tools/paridad/esperados/` sin cambios. Al cerrar, actualizar «Trampas conocidas» de `CLAUDE.md`.
 
 ### 13a · Importación del XLSX
-- **Tipo:** API. **Módulo:** `backend/app/`.
-- **Alcance:** leer la planilla descargada como XLSX, por encabezado (A3). Informe de validación con hoja y celda. Regla mixta de V-03: error en el bloque horario, se salta la fila completa; error en una celda, solo esa clase. No se leen PREDICCION (V-04), «Tabla horarios» ni las otras hojas de V-18. Hoja opcional «ProfesoresPorActividad» (V-10). Fechas y tipos de celda (paso 0 de specs/catalogo-grilla; validar tipos, H9 de la revisión 12). Datos de entrada de la predicción y componente G (`test.gs`: aprobación por sigla y paralelos del semestre anterior). Asignar destino a las 37 funciones de PF_Io «(revisar destino)».
-- **Normalización:** la importación pide el modo corregido de forma explícita (decisión del equipo, V-09): `leer_paralelo(celda)` de `motor.catalogo` (o `modo="v09"` en `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso`), nunca el modo por defecto. `ParaleloInvalido` (`FIN100-1401`) se captura: se salta esa clase y se avisa con hoja, celda y `motivo` (V-03). Los ids con `servicio=True` (`MAT1002-X` → `MAT1002-01`) forman el conjunto que recibe `es_externo(…, "v09", servicio)`. La 13a no construye el catálogo ni toca el motor: `construir_catalogo` y el resto del motor reciben el modo en la Sesión RC1b (decisión del equipo sobre E1, 2026-12-15).
-- **Decidido por el equipo (2026-12-15):** V-02: el caso de prueba del repositorio es un XLSX inventado con la forma de la planilla (`fixtures/`); la copia real queda solo en local, fuera del repositorio, y su prueba se activa con una ruta local y no corre en el CI [PROP: el nombre de la variable lo fija el SPEC]. V-07: un choque de profesor que ya viene en la planilla se avisa en el informe de importación y no bloquea la carga. E2: la lista de siglas con guion es configuración del escenario (13b), con `("FIN100-14",)` por defecto; la 13a la recibe como parámetro.
-- **Lee antes:** HANDOFF §7.1, §9.1 y §10 (B-01 a B-03, B-22); specs/normalizacion-corregida; ARQUITECTURA A3; specs/catalogo-grilla y catalogo-normalizacion (decisiones sobre fechas).
-- **Cierre:** pruebas con un XLSX inventado con la forma de la planilla, que incluya cada error de la tabla de §9.1.
+- **Estado:** hecha (2026-12-15). SPEC en specs/importacion; detalle en `PROGRESO.md`. `importar_xlsx` (`backend/app/importacion/`) lee la planilla por encabezado, en modo `"v09"`, con la regla mixta de V-03, y devuelve el informe y las matrices limpias (`datos`); `POST /importar` devuelve solo el informe y un resumen. Preguntas que dejó: 1 a 4 para Ignacio y P1, P2 para el equipo (abajo). **Revisión independiente (2026-12-15):** 11 hallazgos (SPEC, «Revisión»). Corregidos con prueba: H1, límites contra XLSX maliciosos (dimensión declarada enorme, filas de millones de celdas, XML descomprimido enorme, DTD), revisados antes de abrir el archivo; H2, textos que Python lee como número y JS no (`nan`, `inf`, `1_000`) y números no finitos; H3, la regla de la hoja de asignaturas como en JS. Quedan como preguntas R1 a R5 (abajo) y H4 para el Despliegue.
 
 ### 13b · Escenario y consultas
 - **Tipo:** API. **Módulo:** `backend/app/`.
 - **Alcance:** escenario en memoria por id. Flujo importar → generar la predicción → fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). R sale de la predicción generada (V-11) y `usarBusquedaLocal` es configuración del escenario (reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`). Vigencia con la huella de la predicción (`pfHuellaPrediccion_`). Diagnósticos y sugerencias. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (también −1). `nombres_sala` de la grilla cargada (H5 de la revisión 11).
 - **Normalización:** el catálogo, la fotografía y las consultas se arman en el modo `"v09"`, que la RC1b lleva a todo el motor. La lista de siglas con guion (`siglas_con_guion`, por defecto `("FIN100-14",)`) se guarda en la configuración del escenario (decisión del equipo sobre E2, 2026-12-15).
+- **Desde la 13a (2026-12-15):** el escenario se arma sobre `importar_xlsx(contenido, siglas_con_guion)` de `app.importacion`: guarda `resultado.datos` (grilla limpia, MALLAS con `prob_aprob` de G, ALUMNOS sin RUT, `clases` y `servicio` en `"v09"`, listas del semestre, `profesores_por_actividad`) y el informe, y le pasa la lista de siglas de la configuración del escenario. `POST /escenarios/importar` (§9.2) reutiliza la validación de `POST /importar`. Las listas del semestre (`datos.listas`, incluido `profesoresCursos`) ya vienen en `"v09"`, igual que los ids de `clases`, `servicio` y `profesores_por_actividad`: el catálogo solo puede usarlas con la RC1b hecha; antes, el modo antiguo las leería distinto (`MAT1002-01` frente a `MAT1002-0X`). Decide R4 (revisión de la 13a, H8): si la grilla limpia vacía también Día y Bloque de las filas saltadas. Funciones de PF_Io con destino aquí: `pfVistaPrevia`, `pfListaProfesores`, `pfContextoDesdeHorario_` y `pfAnalizarCelda_`; decide además `pfTextoFiltroAsignaturas_` y `pfUbicarParalelo_` (decisión pendiente en INVENTARIO).
 - **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4.
-- **Lee antes:** HANDOFF §9.2 y §9.4; specs/fotografia, resumen y vigencia-recursos.
+- **Lee antes:** HANDOFF §9.2 y §9.4; specs/importacion («Salida»); specs/fotografia, resumen y vigencia-recursos.
 - **Cierre:** pruebas de la API sobre el escenario B: las cifras son las de G-06/G-07.
 
 ### 13c · Edición, guardar y exportar
@@ -186,7 +183,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### 16a a 16i · Interfaz
 - **Tipo:** Interfaz. **Módulo:** `frontend/`. Una pantalla por sesión; toda la lógica de cálculo queda en el backend.
-- **16a:** proyecto de Angular, `ng test` en el CI, pantalla de importar con el informe de validación. Al cerrar, completar los comandos de `frontend/CLAUDE.md` y del README.
+- **16a:** proyecto de Angular, `ng test` en el CI, pantalla de importar con el informe de validación. Sube el XLSX a `POST /importar` (multipart, campo `archivo`; `siglas_con_guion` opcional) y muestra el informe: 200 con `informe` y `resumen`, 422 con los errores que bloquean, 413 si pasa de 15 MB. El formato del informe (niveles, códigos, hoja y celda, conteos por hoja, hojas no leídas) está en specs/importacion, «Salida»; el XLSX de `fixtures/importacion-a/` sirve para probarla. Los textos del informe vienen del archivo: se muestran como texto, nunca con `innerHTML`. Al cerrar, completar los comandos de `frontend/CLAUDE.md` y del README.
 - **16b:** semana de 7 bloques por 5 días y barra de cifras (R-UI-01).
 - **16c:** lista lateral (Asignaturas, Profesores, Salas) y detalle.
 - **16d:** mover una clase: sugerencias con los bloqueados al final, verificación, aplicar y deshacer.
@@ -199,6 +196,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### Despliegue
 - **Tipo:** Operación. FastAPI en el servidor propio (A5). Los datos de acceso los tiene el equipo y no van al repositorio.
+- **Desde la revisión de la 13a (H4):** el tope de 15 MB de `POST /importar` se mide cuando Starlette ya recibió y guardó el cuerpo entero. Poner el tope antes: en el proxy (por ejemplo, `client_max_body_size 16m`) o con un middleware que corte por `Content-Length` y por bytes leídos; y un tope de memoria y de tiempo por proceso.
 - **Necesita antes (equipo):** D5, dónde se publica la interfaz.
 
 ### 15 · Evaluación de la FO
@@ -218,9 +216,10 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 |---|---|---|
 | V-06 | Envío del script de K1 (dijo que lo manda en unos días) | Scraping |
 | V-20 | (1) La 14a confirmó en el código que el sufijo de `OPT_4CR_n` es un **índice** (`_0` = primer optativo que falta; a quien le faltan 3 se le agregan `_0`, `_1` y `_2`) y que el máximo `_2` observado se debe a los datos y al tope de 23 créditos, no a un límite (con 4 optativos existe `_3`). ¿Es lo que esperaba? Si no, es un cambio de regla (modo aparte, A10). (2) ¿Dónde se configura la cantidad de optativos por carrera: el parámetro `N_OPTATIVOS` (uno para todas, 4) o una tabla por carrera? ¿De qué hoja sale `opt_faltantes`? (3) ¿Es intencional que los optativos de ICI_ e INF_ no pidan prerrequisito? (specs/prediccion, preguntas 1 a 3) | 14b |
-| V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. Se sigue con esa | 13a |
+| V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. La 13a la siguió (specs/importacion, tabla §9.1 → informe) | 13b, 16a |
+| SPEC importacion 1 a 4 | (Con propuesta, la 13a la siguió) (1) ¿Se acepta la actividad con tilde u otra forma («Cátedra»)? Hoy se salta la clase con aviso. (2) ¿De dónde salen la aprobación y los paralelos del semestre anterior (componente G)? Hoy, hoja `AprobacionAnterior` en el mismo XLSX. (3) G pedía confirmación antes de escribir en MALLAS: ¿basta con mostrar los cambios en el informe? (4) Un bloque escrito en dos filas: ¿se cargan las dos con aviso (hoy) o se salta la segunda? | 13b, 16a |
 | V-19 | (Menor) ¿De acuerdo con que la carga no cuente ayudantías ni réplicas y que un laboratorio dividido cuente una vez? | RC6 |
-| I1 a I5 (SPEC normalizacion-corregida) | (Menores, con propuesta) ¿`-x` minúscula vale como `-X`? ¿`FIN100-14` sin paralelo y `FIN100-140` son errores de datos? ¿Un paralelo escrito una vez `MAT1002-X` y otra `MAT1002-01` es de servicio? ¿`ICI1241-` y `-123456` deberían ser errores con aviso (V-03)? ¿Espacios y minúsculas en `FIN100-14` (I5, de la revisión)? | 13a |
+| I1 a I5 (SPEC normalizacion-corregida) | (Menores, con propuesta; la 13a siguió las propuestas) ¿`-x` minúscula vale como `-X`? ¿`FIN100-14` sin paralelo y `FIN100-140` son errores de datos? ¿Un paralelo escrito una vez `MAT1002-X` y otra `MAT1002-01` es de servicio? ¿`ICI1241-` y `-123456` deberían ser errores con aviso (V-03)? ¿Espacios y minúsculas en `FIN100-14` (I5, de la revisión)? | RC1b, 13b |
 | SPEC otras-ediciones 1 | Invertir cátedra ↔ taller: el botón exige cátedra y taller con profesores distintos, pero la función invierte cualquier lista de 2 o más nombres; con 3 («A, B, C» → «B, A, C») solo mueve los dos primeros. ¿Es lo correcto? | 13c, 16e |
 | SPEC otras-ediciones 2 | Pedir A3 no marca la réplica de la clase (cambiar el tipo y eliminar sí la tocan). ¿La réplica debería pedir A3 junto con su clase? | 16e |
 
@@ -238,5 +237,9 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | SPEC fotografia 4 | PF1 falla sin avisar con más de 46 656 paralelos: si se usa para la persistencia, ¿se valida el tamaño o se cambia el formato? | 13b |
 | SPEC resumen 1 | `numero` toma los 2 últimos caracteres del paralelo (`IER010-100` → «0»): ¿la pantalla muestra el sufijo real? | 16b |
 | SPEC resumen 2 | `servicio` en `choquesTop` siempre es `false`: ¿la API lo conserva o lo quita? | 13b |
+| SPEC importacion P1 | Los encabezados reales de `Asignaturas⟨año⟩-⟨n⟩` no se vieron; la 13a supone `Clave`, `Tipo`, `Nombre`, `Semestre`, `Carreras`, `Audiencias`. Confirmarlos corriendo en local la prueba de la copia real (`IMPORTACION_COPIA_REAL`) | 13b |
+| SPEC importacion R1 a R5 | (Revisión de la 13a, con propuesta) R1: `"1,5"` en las horas de MALLAS pasa la validación pero el motor lo lee como 0, sin aviso; ¿advertencia? R2: un semestre que no es número salta la asignatura entera; ¿hay textos legítimos en la copia real («Optativo»)? R3: con varias columnas «Paralelos ⟨año⟩», ¿la de año mayor? R4: ¿la grilla limpia vacía también Día y Bloque de una fila saltada? R5: ¿`siglas_con_guion` vacío vale «por defecto»? | 13b, 16a |
+| SPEC importacion P2 | ¿Sirven los límites de 15 MB y 2 000 000 de celdas para la planilla real? Desde la revisión (H1), también 256 MiB de XML descomprimido, 5 000 000 de elementos XML y 16 384 celdas por fila: confirmar que la copia local sigue cargándose | 16a, Despliegue |
+| INVENTARIO PF_Io | Tres funciones puras del panel de análisis quedaron sin sesión (`pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfArmarAnalisis_`): ¿se suman a la 13b, a la 16f o no se migran? Y `pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_` (decisión pendiente) | 13b, 16f |
 | V-15 | ¿Se anota el nombre o el dominio del rol de coordinación? | 13d |
 | SPEC otras-ediciones 3 | ¿La versión web ofrece «Aplicar los n cambios» de distribución y de salas propias (bucles de la interfaz, hasta 300 y 500)? | 13c |

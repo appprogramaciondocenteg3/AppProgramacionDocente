@@ -14,6 +14,36 @@ Formato:
 
 ---
 
+## 2026-12-15 · Samuel · sesion-13a-importacion-xlsx (revisión independiente de la Sesión 13a)
+Revisión en otro chat, sin memoria de la sesión, en el mismo worktree (`.claude/worktrees/sesion-13a`) y la misma rama; sin commit. No toca `backend/motor/`, `legacy/` ni `tools/paridad/esperados/`.
+- Hecho:
+  - Revisados los 11 puntos del encargo: alcance y modo `"v09"`, la regla mixta de V-03 con casos borde (palabras del prototipo de JS en Bloque, número en Bloque, booleano en Día, bloque repetido, sala doble, `ParaleloInvalido`, servicio, siglas con guion por parámetro), la tabla de §9.1 contra el fixture (las 28 celdas de `AVISOS_A` abiertas con openpyxl), V-07, G línea a línea y en vivo con Node con entradas que las pruebas no cubren, las listas contra `pfListasSemestre_`, la seguridad, la API, el CI, el INVENTARIO (suma 537, transiciones cuadran) y el estado [PROP] de las preguntas.
+  - **11 hallazgos** en specs/importacion, «Revisión». Corregidos con prueba previa (`backend/tests/test_importacion_revision.py`, 29 pruebas): **H1** (alta, seguridad): el límite de celdas no protegía. Un XLSX de 7,6 KB con una dimensión declarada enorme tardaba 6,8 s (minutos con más filas), y uno de 95 KB con una fila de 3 millones de celdas usaba 1,26 GB y se cargaba. Ahora `libro.revisar_paquete` revisa el zip antes de abrirlo: tope de lo descomprimido, expat sin árbol, sin DTD, tope de elementos y 16 384 celdas por fila. Además, `reset_dimensions()` y las celdas se cuentan antes de recortar. **H2**: `float()` aceptaba `nan`, `inf`, `1_000`, `١٢` y `1e999` como números, y un `float` infinito pasaba como tipo válido (también en Sala y Est.). **H3**: la regla de la hoja de asignaturas como en JS (`[0-9]`, `\Z`).
+  - Sin cambio en el código: H4 (el tope de 15 MB se mide con el cuerpo ya recibido) va a la ficha de Despliegue; H5 a H10 quedan como preguntas R1 a R5 con propuesta; H11 corrige la ficha 13b (también son ids `"v09"` `clases`, `servicio`, `profesoresCursos` y `profesores_por_actividad`) y el conteo del SPEC (4 lecturas de PF_Io y 2 de PF_App).
+  - HOJA-DE-RUTA: encabezado, fichas 13a, 13b y Despliegue, P2 con los topes nuevos y la fila R1 a R5.
+- Verificado (Windows, Python 3.13, Node 26): `cd backend && .venv/Scripts/python -m pytest`: 1085 pasan y 1 se salta (la copia local). `run-tests-pf.js` 292/0; `comparar-handoff.js` 112 cifras; `generar-esperados.js` sin cambios en `tools/paridad/esperados/`; `git diff --stat bd298cb -- backend/motor legacy tools/paridad/esperados`: vacío.
+- Sigue: lo mismo que la entrada de la 13a. Antes de fusionar, conviene correr en local la prueba de la copia real (`IMPORTACION_COPIA_REAL`) para confirmar P2 con los topes nuevos y mirar R2.
+- Bloqueado: nada.
+
+---
+
+## 2026-12-15 · Samuel · sesion-13a-importacion-xlsx (Sesión 13a: importación del XLSX)
+Rama creada desde `bd298cb` (`origin/claude/dreamy-babbage-yohuox`: main + las decisiones del equipo del 2026-12-15, que todavía no están en main). Hecha en un worktree aparte (`.claude/worktrees/sesion-13a`), porque la RC1b usaba la carpeta principal al mismo tiempo. No toca `backend/motor/`, `legacy/` ni `tools/paridad/esperados/`.
+- Hecho:
+  - **SPEC** specs/importacion: hojas que se leen y las que no (PREDICCION, «Tabla horarios»…), encabezados obligatorios, tabla de HANDOFF §9.1 → códigos del informe, salida, API, componente G y preguntas.
+  - **`backend/app/importacion/`:** `importar_xlsx(contenido, siglas_con_guion)` lee el XLSX por encabezado (openpyxl en solo lectura, con defusedxml; límite de celdas), valida tipos (fechas, `fecha_en_celda`), aplica la regla mixta de V-03 (error en el bloque → se salta la fila; error en una celda → solo esa clase), lee los paralelos en modo `"v09"` con `leer_paralelo` (`ParaleloInvalido` → se salta la clase con aviso), arma `servicio`, avisa choques de profesor que ya vienen (V-07, no bloquea), profesores sin sigla, paralelos sin profesor, salas sin capacidad, réplicas sin sala y asignaturas fuera de las listas. Devuelve el informe (errores, avisos con nivel, código, hoja y celda; conteos por hoja; hojas no leídas) y las matrices limpias para la 13b (ALUMNOS sin RUT).
+  - **Listas del semestre** (`pfListasSemestre_` y sus lecturas: Asignaturas⟨año⟩-⟨n⟩, CursosYProfes, horas de MALLAS, DIRECTORIO) en `"v09"`.
+  - **Componente G** (`test.gs`: `calcularProbAprobacion_`, `calcularParalelos_`) portado con la hoja `AprobacionAnterior` [PROP] en vez de las constantes; paridad en vivo con Node (`tools/paridad/cargar-test-gs.js`, nuevo, carga `test.gs` sin modificarlo).
+  - **`POST /importar`:** 200 con informe y resumen, 422 si no se puede cargar, 413 sobre 15 MB [PROP]. Dependencias nuevas: `openpyxl`, `defusedxml`, `python-multipart` (el CI las instala desde `pyproject.toml`).
+  - **Datos inventados:** `fixtures/importacion-a/` (XLSX reproducible con un caso de cada error de §9.1, más `FIN100-1401`, `FIN100-14-01`, `IER010-100`, `MAT1002-X`, una fecha en Bloque y en una celda Curso, un choque de profesor y un semestre con nombre de profesor). Prueba de la copia real solo en local (V-02): `IMPORTACION_COPIA_REAL`.
+  - **INVENTARIO:** destino para las 37 funciones de PF_Io «(revisar destino)» y estados de G (47 filas). Quedan 2 «(revisar destino)», de la 13c (`copiarCursosAProfes`, `letraAColumna_`).
+  - HOJA-DE-RUTA (13a hecha, 16a lista, fichas 13b y 16a), ARQUITECTURA (A3 y el paquete), `backend/CLAUDE.md`, README y `fixtures/README.md`.
+- Verificado (Windows, Python 3.13.14, Node 26.13): `cd backend && .venv/Scripts/python -m pytest`: 1056 pasan y 1 se salta (la copia local). `run-tests-pf.js` 292/0; `comparar-handoff.js` 112 cifras; `generar-esperados.js` sin cambios en `tools/paridad/esperados/`. `git diff --stat bd298cb -- backend/motor legacy tools/paridad/esperados`: vacío. `uvicorn` + `POST /importar` con el XLSX del fixture: 200 con el informe del README.
+- Sigue: **16a** (pantalla de importar) ya puede empezar. La **13b** espera a la 14b y a la RC1b: las listas del semestre salen en `"v09"` y el catálogo en modo antiguo no debe usarlas antes de la RC1b. Fusionar antes la rama de las decisiones del 15-12 (o esta, que la incluye).
+- Bloqueado: nada. Preguntas nuevas (con propuesta, la sesión las siguió): 1 a 4 de specs/importacion para Ignacio; P1 (encabezados reales de Asignaturas, verlos con la copia local) y P2 (límites) para el equipo.
+
+---
+
 ## 2026-12-15 · equipo · claude/dreamy-babbage-yohuox (decisiones del equipo y ficha RC1b)
 Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
 - Hecho:

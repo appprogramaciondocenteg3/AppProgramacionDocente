@@ -28,7 +28,7 @@ El frontend todavía no existe (Sesión 16a de la hoja de ruta). Más detalle en
 
 ## Cómo actualizar los datos
 
-Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). La importación todavía no está hecha (Sesión 13a). [Completar con los pasos cuando exista.]
+Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). Desde la Sesión 13a el backend la recibe en `POST /importar` (specs/importacion) y responde con el informe de validación; la pantalla para subirla es la Sesión 16a. [Completar con los pasos cuando exista la pantalla.]
 
 ## Estructura del repositorio
 
