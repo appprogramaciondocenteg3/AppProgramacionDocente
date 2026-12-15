@@ -4,7 +4,7 @@ Herramienta para programar los horarios de la Escuela de Ingeniería Informátic
 
 Reemplaza a la app que hoy funciona dentro de Google Sheets con Apps Script (copia de referencia en `legacy/`).
 
-**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-14 el motor de cálculo en Python reproduce 188 de las 294 funciones del motor antiguo, con 940 pruebas; faltan la importación, la salida de la predicción (14b) y la interfaz (plan en `docs/HOJA-DE-RUTA.md`). **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
+**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-14 el motor de cálculo en Python reproduce 202 de las 304 funciones del motor y la API antiguos, con 1044 pruebas (la predicción completa, desde la Sesión 14b); faltan la importación, la API y la interfaz (plan en `docs/HOJA-DE-RUTA.md`). **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
 
 **Equipo:** Felipe Aguilera, Sofía Mena y Samuel Astudillo, con el profesor Ignacio Araya.
 
@@ -28,7 +28,7 @@ El frontend todavía no existe (Sesión 16a de la hoja de ruta). Más detalle en
 
 ## Cómo actualizar los datos
 
-Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). La importación todavía no está hecha (Sesión 13a). [Completar con los pasos cuando exista.]
+Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). Desde la Sesión 13a el backend la recibe en `POST /importar` (specs/importacion) y responde con el informe de validación; la pantalla para subirla es la Sesión 16a. [Completar con los pasos cuando exista la pantalla.]
 
 ## Estructura del repositorio
 

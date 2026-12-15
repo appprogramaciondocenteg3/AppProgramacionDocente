@@ -27,6 +27,36 @@ El equipo aprobó los cambios de código de H1, H2 y H5 de la revisión (entrada
 
 ---
 
+## 2026-12-15 · Samuel · sesion-13a-importacion-xlsx (revisión independiente de la Sesión 13a)
+Revisión en otro chat, sin memoria de la sesión, en el mismo worktree (`.claude/worktrees/sesion-13a`) y la misma rama; sin commit. No toca `backend/motor/`, `legacy/` ni `tools/paridad/esperados/`.
+- Hecho:
+  - Revisados los 11 puntos del encargo: alcance y modo `"v09"`, la regla mixta de V-03 con casos borde (palabras del prototipo de JS en Bloque, número en Bloque, booleano en Día, bloque repetido, sala doble, `ParaleloInvalido`, servicio, siglas con guion por parámetro), la tabla de §9.1 contra el fixture (las 28 celdas de `AVISOS_A` abiertas con openpyxl), V-07, G línea a línea y en vivo con Node con entradas que las pruebas no cubren, las listas contra `pfListasSemestre_`, la seguridad, la API, el CI, el INVENTARIO (suma 537, transiciones cuadran) y el estado [PROP] de las preguntas.
+  - **11 hallazgos** en specs/importacion, «Revisión». Corregidos con prueba previa (`backend/tests/test_importacion_revision.py`, 29 pruebas): **H1** (alta, seguridad): el límite de celdas no protegía. Un XLSX de 7,6 KB con una dimensión declarada enorme tardaba 6,8 s (minutos con más filas), y uno de 95 KB con una fila de 3 millones de celdas usaba 1,26 GB y se cargaba. Ahora `libro.revisar_paquete` revisa el zip antes de abrirlo: tope de lo descomprimido, expat sin árbol, sin DTD, tope de elementos y 16 384 celdas por fila. Además, `reset_dimensions()` y las celdas se cuentan antes de recortar. **H2**: `float()` aceptaba `nan`, `inf`, `1_000`, `١٢` y `1e999` como números, y un `float` infinito pasaba como tipo válido (también en Sala y Est.). **H3**: la regla de la hoja de asignaturas como en JS (`[0-9]`, `\Z`).
+  - Sin cambio en el código: H4 (el tope de 15 MB se mide con el cuerpo ya recibido) va a la ficha de Despliegue; H5 a H10 quedan como preguntas R1 a R5 con propuesta; H11 corrige la ficha 13b (también son ids `"v09"` `clases`, `servicio`, `profesoresCursos` y `profesores_por_actividad`) y el conteo del SPEC (4 lecturas de PF_Io y 2 de PF_App).
+  - HOJA-DE-RUTA: encabezado, fichas 13a, 13b y Despliegue, P2 con los topes nuevos y la fila R1 a R5.
+- Verificado (Windows, Python 3.13, Node 26): `cd backend && .venv/Scripts/python -m pytest`: 1085 pasan y 1 se salta (la copia local). `run-tests-pf.js` 292/0; `comparar-handoff.js` 112 cifras; `generar-esperados.js` sin cambios en `tools/paridad/esperados/`; `git diff --stat bd298cb -- backend/motor legacy tools/paridad/esperados`: vacío.
+- Sigue: lo mismo que la entrada de la 13a. Antes de fusionar, conviene correr en local la prueba de la copia real (`IMPORTACION_COPIA_REAL`) para confirmar P2 con los topes nuevos y mirar R2.
+- Bloqueado: nada.
+
+---
+
+## 2026-12-15 · Samuel · sesion-13a-importacion-xlsx (Sesión 13a: importación del XLSX)
+Rama creada desde `bd298cb` (`origin/claude/dreamy-babbage-yohuox`: main + las decisiones del equipo del 2026-12-15, que todavía no están en main). Hecha en un worktree aparte (`.claude/worktrees/sesion-13a`), porque la RC1b usaba la carpeta principal al mismo tiempo. No toca `backend/motor/`, `legacy/` ni `tools/paridad/esperados/`.
+- Hecho:
+  - **SPEC** specs/importacion: hojas que se leen y las que no (PREDICCION, «Tabla horarios»…), encabezados obligatorios, tabla de HANDOFF §9.1 → códigos del informe, salida, API, componente G y preguntas.
+  - **`backend/app/importacion/`:** `importar_xlsx(contenido, siglas_con_guion)` lee el XLSX por encabezado (openpyxl en solo lectura, con defusedxml; límite de celdas), valida tipos (fechas, `fecha_en_celda`), aplica la regla mixta de V-03 (error en el bloque → se salta la fila; error en una celda → solo esa clase), lee los paralelos en modo `"v09"` con `leer_paralelo` (`ParaleloInvalido` → se salta la clase con aviso), arma `servicio`, avisa choques de profesor que ya vienen (V-07, no bloquea), profesores sin sigla, paralelos sin profesor, salas sin capacidad, réplicas sin sala y asignaturas fuera de las listas. Devuelve el informe (errores, avisos con nivel, código, hoja y celda; conteos por hoja; hojas no leídas) y las matrices limpias para la 13b (ALUMNOS sin RUT).
+  - **Listas del semestre** (`pfListasSemestre_` y sus lecturas: Asignaturas⟨año⟩-⟨n⟩, CursosYProfes, horas de MALLAS, DIRECTORIO) en `"v09"`.
+  - **Componente G** (`test.gs`: `calcularProbAprobacion_`, `calcularParalelos_`) portado con la hoja `AprobacionAnterior` [PROP] en vez de las constantes; paridad en vivo con Node (`tools/paridad/cargar-test-gs.js`, nuevo, carga `test.gs` sin modificarlo).
+  - **`POST /importar`:** 200 con informe y resumen, 422 si no se puede cargar, 413 sobre 15 MB [PROP]. Dependencias nuevas: `openpyxl`, `defusedxml`, `python-multipart` (el CI las instala desde `pyproject.toml`).
+  - **Datos inventados:** `fixtures/importacion-a/` (XLSX reproducible con un caso de cada error de §9.1, más `FIN100-1401`, `FIN100-14-01`, `IER010-100`, `MAT1002-X`, una fecha en Bloque y en una celda Curso, un choque de profesor y un semestre con nombre de profesor). Prueba de la copia real solo en local (V-02): `IMPORTACION_COPIA_REAL`.
+  - **INVENTARIO:** destino para las 37 funciones de PF_Io «(revisar destino)» y estados de G (47 filas). Quedan 2 «(revisar destino)», de la 13c (`copiarCursosAProfes`, `letraAColumna_`).
+  - HOJA-DE-RUTA (13a hecha, 16a lista, fichas 13b y 16a), ARQUITECTURA (A3 y el paquete), `backend/CLAUDE.md`, README y `fixtures/README.md`.
+- Verificado (Windows, Python 3.13.14, Node 26.13): `cd backend && .venv/Scripts/python -m pytest`: 1056 pasan y 1 se salta (la copia local). `run-tests-pf.js` 292/0; `comparar-handoff.js` 112 cifras; `generar-esperados.js` sin cambios en `tools/paridad/esperados/`. `git diff --stat bd298cb -- backend/motor legacy tools/paridad/esperados`: vacío. `uvicorn` + `POST /importar` con el XLSX del fixture: 200 con el informe del README.
+- Sigue: **16a** (pantalla de importar) ya puede empezar. La **13b** espera a la 14b y a la RC1b: las listas del semestre salen en `"v09"` y el catálogo en modo antiguo no debe usarlas antes de la RC1b. Fusionar antes la rama de las decisiones del 15-12 (o esta, que la incluye).
+- Bloqueado: nada. Preguntas nuevas (con propuesta, la sesión las siguió): 1 a 4 de specs/importacion para Ignacio; P1 (encabezados reales de Asignaturas, verlos con la copia local) y P2 (límites) para el equipo.
+
+---
+
 ## 2026-12-14 · Samuel · sesion-rc1b-modo-corregido-motor (revisión independiente de la Sesión RC1b)
 Revisión sobre el worktree sin commit (`main` + `bd298cb`). Solo se cambió documentación: código, pruebas, `legacy/`, `backend/app/` y `tools/paridad/esperados/` sin tocar.
 - Hecho:
@@ -72,6 +102,39 @@ Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad
 - Verificado (Linux, Python 3.13, Node 22): `cd backend && .venv/bin/python -m pytest`: 1014 pruebas pasan. `git diff --stat origin/main -- legacy backend tools/paridad/esperados`: vacío.
 - Sigue: pueden empezar ya, sin pisarse en el código, **14b** (predicción), **RC1b** (motor) y **13a** (API). RC3 también está libre. RC2, RC4 y RC5, después de la RC1b.
 - Bloqueado: nada para estas sesiones. Para la 13b faltan D3/V-14 y las preguntas de los SPEC de fotografia y resumen; para el despliegue, D5.
+
+---
+## 2026-12-15 · Samuel (revisión independiente de la Sesión 14b) · revision-sesion-14b
+- Hecho:
+  - Revisión del diff de la 14b (`main...sesion-14b-prediccion-salida`, `ebe715b`) contra `Prediccion.gs` y `ParametrosPrediccion.gs`, línea a línea, y en vivo con Node: un comparador fuera del repositorio corrió `ejecutarPrediccion_` sin modificar y el motor con 27 corridas hechas a mano, 61 validaciones y 12 textos de incompatibles (datos inventados). Detalle en specs/prediccion-salida/SPEC.md, «Revisión».
+  - **H1, corregido (paridad).** Sin alumnos simulados (ALUMNOS vacío y sin ingresos con malla, o 0 réplicas sin validar), el original falla en Sheets al pedir un rango de 0 filas en `escribirAsignaciones_`, y el motor entregaba una predicción vacía. Ahora `generar_prediccion` lanza `ValueError` (mensaje del motor [PROP]). `hojaEscribible` lanza como Sheets con 0 filas o columnas y fuera de la hoja. Prueba `test_sin_alumnos_simulados_falla_como_en_sheets` (fallaba antes del arreglo), con el fixture nuevo `legacy_ejecutar_prediccion` (corre `ejecutarPrediccion_` completo con datos dados).
+  - **H2, documentado.** La diferencia [PROP] de `validar_parametros` es solo con listas: con objetos el original da el mismo error. Pregunta 4 para el equipo.
+  - **H3, V-20.** La explicación es correcta. Dos precisiones: se descartan de la fotografía porque la grilla no tiene esa asignatura, y en la simulación ocupan créditos sobrantes.
+  - **H4.** La copia de `maxReal` (l. 117-130) es fiel: es igual al argumento real de `escribirResumen_`, capturado con un espía.
+  - Pruebas nuevas: `test_corrida_en_vivo_como_node` (7 casos límite de JS en vivo; la de ausentes detecta un orden no estable que antes ninguna prueba veía) y `test_solo_ingresos_de_primer_ano_como_en_node`.
+- Verificado (Windows, Python 3.13.14, Node 26.13.0):
+  - `cd backend && .venv/Scripts/python -m pytest`: 1055 pasan (1044 + 11).
+  - `node tools/paridad/generar-esperados.js`: G-01…G-21 sin cambios de contenido (`git diff --ignore-cr-at-eol --stat` vacío; fin de línea restaurado con `git checkout`). `run-tests-pf.js` 292/0; `comparar-handoff.js` 112/112.
+  - `git diff --stat main -- legacy`: vacío.
+- Sigue: PR de la 14b con esta revisión cuando lo pidan. Después, 13b (decide qué hace con el `ValueError` sin alumnos: SPEC prediccion-salida, pregunta 5) y 16h.
+- Bloqueado: nada. Para el equipo: SPEC prediccion-salida, preguntas 4 y 5.
+
+## 2026-12-14 · Samuel (Sesión 14b: predicción, réplicas y salida) · sesion-14b-prediccion-salida
+- Hecho:
+  - SPEC nuevo `specs/prediccion-salida/SPEC.md` (plan aprobado en modo plan). Decide: el texto del resumen se porta letra por letra (sin `toast` ni lock; los segundos los mide quien llama); el motor entrega a la API `generar_prediccion(...)` → `asignaciones` (A:B), `replicas` (R, V-11), `semilla`, `etiquetas`, `resumen` (encabezado, totales G:K, matriz), `texto`, `registro` (la línea del `Logger`) y `maxReal`; `matriz_prediccion` arma la entrada de `fotografia.cursos_por_alumno`.
+  - Motor: `prediccion/salida.py` (bucle de N réplicas con un generador, ingresos sumados a `max_real`, A:B, totales y matriz), `prediccion/textos.py` (resumen, incompatibles con su redondeo de JS y coma, ausentes) y `validar_parametros` en `parametros.py` (`guardarParametrosPrediccion` sin guardar).
+  - Avisos de la revisión 14a: `generar_prediccion` lee MALLAS y ALUMNOS en cada corrida (el `nivel` guardado no queda viejo; prueba con corridas seguidas) y `validar_parametros` corta antes del motor las listas y objetos que harían lanzar a `numero_js` [PROP: JS los convertiría con `Number`].
+  - **V-20 [OBS]**: el sufijo de `OPT_4CR_n` sigue siendo un índice. Los optativos salen en A:B, no en totales ni matriz (no son etiquetas SI) y la fotografía los descarta (no tienen paralelo en el catálogo): no ocupan bloque ni cuentan para choques o ventanas. Va como pregunta 1 del SPEC y punto 4 de V-20.
+  - No se reproduce [PROP]: las «filas fantasma» de `pfLeerPrediccion_` (lee hasta `getLastRow()`, que en una hoja chica incluye la matriz). El motor entrega solo A:B; el generador de esperados falla si un caso las tuviera.
+  - Paridad: `fixtures/prediccion-a/grilla.json` (inventada, forma de escenario-b). `tools/paridad/esperados-prediccion-salida.js` corre `ejecutarPrediccion_` completo sin modificarlo sobre una planilla falsa (`hojaEscribible` registra cada `setValues`) y la fotografía antigua sobre su A:B: **G-18** (por defecto: 380 filas, matriz 25 × 25) y **G-19** (`N_SIMULACIONES` "3", ingresos 2,5 / XYZ / "10" / 0,3, semilla 99, 2 optativos); **G-20** (`textoIncompatibles_`) y **G-21** (`guardarParametrosPrediccion`, 29 entradas).
+  - Pruebas: `tests/test_prediccion_salida.py` (26), igualdad estricta de punta a punta: predicción → `matriz_prediccion` → `cursos_por_alumno` → `construir_fotografia`.
+  - Docs: INVENTARIO (5 filas a «con paridad»; resumen 102 / 202 / 134 / 95 / 4 = 537), ARQUITECTURA (fila `prediccion/`), HOJA-DE-RUTA (14b hecha; fichas 13b y 16h; V-20 punto 4; dos preguntas para el equipo), `tools/paridad/README.md`, `fixtures/prediccion-a/README.md` y README (estado).
+- Verificado (Windows, Python 3.13, Node 22):
+  - `cd backend && .venv/Scripts/python -m pytest`: 1044 pasan (1018 + 26). Las nuevas fallaban antes de portar. Mutaciones a mano detectadas: `round` de Python en el texto (3 fallas) y un generador nuevo por réplica (8 fallas).
+  - `node tools/paridad/generar-esperados.js`: 21 archivos; G-01…G-17 sin cambios de contenido (en Windows solo cambia el fin de línea; se restauran con `git checkout`); G-18…G-21 iguales en dos corridas. `run-tests-pf.js` 292/0; `comparar-handoff.js` 112/112.
+  - `git diff --stat main -- legacy`: vacío.
+- Sigue: revisión independiente de la 14b en otro chat; PR cuando lo pidan. Después, 13b (usa `generar_prediccion`) y 16h.
+- Bloqueado: nada. Para Ignacio: V-20 punto 4 (optativos en la fotografía). Para el equipo: SPEC prediccion-salida 2 y 3.
 
 ---
 

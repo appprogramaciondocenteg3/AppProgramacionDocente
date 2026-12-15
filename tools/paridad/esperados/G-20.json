@@ -1,0 +1,44 @@
+{
+  "id": "G-20",
+  "caso": "textoIncompatibles_ en sus variantes (los estados están en tools/paridad/esperados-prediccion-salida.js)",
+  "entradas": {
+    "fixture": "fixtures/prediccion-a",
+    "grilla": "grilla.json"
+  },
+  "resultado": {
+    "textos": [
+      {
+        "caso": "inactivo",
+        "texto": ""
+      },
+      {
+        "caso": "sin pares",
+        "texto": "Ramos de servicio que no se pueden tomar juntos: ninguno con el horario actual.\n\n"
+      },
+      {
+        "caso": "pares sin alumnos afectados",
+        "texto": "Ramos de servicio que no se pueden tomar juntos (chocan con cualquier paralelo): FIS1110 con QUI1000 (Lu 1 - 2, Mi 1 - 2); ICI1110 con MAT1001 ((a mano)).\nSolo entre ramos de servicio: si uno de servicio choca con un ramo propio, el alumno toma los dos (con choque), para que se vea en el panel y se pueda mover el propio.\nNingún alumno los tenía juntos.\n\n"
+      },
+      {
+        "caso": "pares sin alumnos, todos los ramos",
+        "texto": "Ramos de servicio que no se pueden tomar juntos (chocan con cualquier paralelo): FIS1110 con QUI1000 (Lu 1 - 2, Mi 1 - 2).\nNingún alumno los tenía juntos.\n\n"
+      },
+      {
+        "caso": "con alumnos, 20 réplicas (redondeos .5)",
+        "texto": "Ramos de servicio que no se pueden tomar juntos (chocan con cualquier paralelo): FIS1110 con QUI1000 (Lu 1 - 2, Mi 1 - 2).\nSolo entre ramos de servicio: si uno de servicio choca con un ramo propio, el alumno toma los dos (con choque), para que se vea en el panel y se pueda mover el propio.\nEn cada semestre simulado, en promedio:\n  · QUI1000: 0,5 alumnos lo dejan para más adelante (0,3 porque ya toman FIS1110; 0,2 porque ya toman MAT2002)\n  · FIS1110: 0,5 alumnos lo dejan para más adelante (0,5 porque ya toman QUI1000)\n  · A: 0,5 alumnos lo dejan para más adelante (0,5 porque ya toman B)\n  · ABC: 0,3 alumnos lo dejan para más adelante (0,3 porque ya toman undefined)\n  · MAT2002: 0,1 alumnos lo dejan para más adelante (0,1 porque ya toman FIS1110)\nEsos alumnos toman otro ramo en su lugar.\n\n"
+      },
+      {
+        "caso": "con alumnos, N_SIMULACIONES 0",
+        "texto": "Ramos de servicio que no se pueden tomar juntos (chocan con cualquier paralelo): FIS1110 con QUI1000 (Lu 1 - 2, Mi 1 - 2).\nSolo entre ramos de servicio: si uno de servicio choca con un ramo propio, el alumno toma los dos (con choque), para que se vea en el panel y se pueda mover el propio.\nEn cada semestre simulado, en promedio:\n  · QUI1000: 9 alumnos lo dejan para más adelante (5 porque ya toman FIS1110; 4 porque ya toman MAT2002)\n  · FIS1110: 9 alumnos lo dejan para más adelante (9 porque ya toman QUI1000)\n  · A: 9 alumnos lo dejan para más adelante (9 porque ya toman B)\n  · ABC: 6 alumnos lo dejan para más adelante (6 porque ya toman undefined)\n  · MAT2002: 1 alumnos lo dejan para más adelante (1 porque ya toman FIS1110)\nEsos alumnos toman otro ramo en su lugar.\n\n"
+      },
+      {
+        "caso": "con alumnos, N_SIMULACIONES '4' (texto)",
+        "texto": "Ramos de servicio que no se pueden tomar juntos (chocan con cualquier paralelo): FIS1110 con QUI1000 (Lu 1 - 2, Mi 1 - 2).\nSolo entre ramos de servicio: si uno de servicio choca con un ramo propio, el alumno toma los dos (con choque), para que se vea en el panel y se pueda mover el propio.\nEn cada semestre simulado, en promedio:\n  · QUI1000: 2,3 alumnos lo dejan para más adelante (1,3 porque ya toman FIS1110; 1 porque ya toman MAT2002)\n  · FIS1110: 2,3 alumnos lo dejan para más adelante (2,3 porque ya toman QUI1000)\n  · A: 2,3 alumnos lo dejan para más adelante (2,3 porque ya toman B)\n  · ABC: 1,5 alumnos lo dejan para más adelante (1,5 porque ya toman undefined)\n  · MAT2002: 0,3 alumnos lo dejan para más adelante (0,3 porque ya toman FIS1110)\nEsos alumnos toman otro ramo en su lugar.\n\n"
+      },
+      {
+        "caso": "con alumnos, 40 réplicas",
+        "texto": "Ramos de servicio que no se pueden tomar juntos (chocan con cualquier paralelo): FIS1110 con QUI1000 (Lu 1 - 2, Mi 1 - 2).\nEn cada semestre simulado, en promedio:\n  · FIS1110: 0,1 alumnos lo dejan para más adelante (0,1 porque ya toman QUI1000)\n  · QUI1000: 0 alumnos lo dejan para más adelante (0 porque ya toman FIS1110)\nEsos alumnos toman otro ramo en su lugar.\n\n"
+      }
+    ]
+  }
+}

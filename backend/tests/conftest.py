@@ -132,6 +132,27 @@ def legacy_js() -> Callable[[str], Any]:
     return evaluar
 
 
+CARGAR_TEST_GS = RAIZ / "tools" / "paridad" / "cargar-test-gs.js"
+
+
+@pytest.fixture(scope="session")
+def legacy_test_gs() -> Callable[..., Any]:
+    """``legacy_test_gs("calcularProbAprobacion_", datos, aprob)``: corre una función pura de
+    ``test.gs`` (componente G) en Node con esos argumentos (JSON) y devuelve su resultado.
+    Sesión 13a; solo con datos inventados."""
+    node = _node()
+
+    def correr(funcion: str, *args: Any) -> Any:
+        salida = subprocess.run(
+            [node, str(CARGAR_TEST_GS)],
+            input=json.dumps({"funcion": funcion, "args": list(args)}),
+            capture_output=True, check=True, cwd=RAIZ, encoding="utf-8",
+        )
+        return json.loads(salida.stdout)
+
+    return correr
+
+
 ESPERADOS_PREDICCION = RAIZ / "tools" / "paridad" / "esperados-prediccion.js"
 
 
@@ -181,3 +202,40 @@ def legacy_prediccion_expr() -> Callable[..., Any]:
         return json.loads(salida.stdout)
 
     return evaluar
+
+
+@pytest.fixture(scope="session")
+def legacy_ejecutar_prediccion() -> Callable[..., Any]:
+    """Corre ``ejecutarPrediccion_`` completo sobre hojas falsas (revisión de la 14b).
+
+    ``(mallas, alumnos, grilla, guardados)`` son las filas de MALLAS, ALUMNOS y
+    HorariosYSalas y el texto guardado (o ``None``). PREDICCION es ``hojaEscribible`` de
+    ``tools/paridad/cargar-prediccion.js``, que lanza como Sheets con un rango de 0 filas.
+    Devuelve ``{"texto", "asignaciones", "totales", "matriz", "logger"}`` (lo escrito en
+    A:B, G:K y desde L3, con ``NaN`` como ``null``) o ``{"error": mensaje}``.
+    """
+    node = _node()
+    cargar = RAIZ / "tools" / "paridad" / "cargar-prediccion.js"
+
+    def correr(mallas: Any, alumnos: Any, grilla: Any, guardados: str | None) -> Any:
+        programa = (
+            f"const p = require({json.dumps(str(cargar))});"
+            "let t = ''; process.stdin.on('data', d => t += d).on('end', () => {"
+            "const x = JSON.parse(t); const salida = p.hojaEscribible('PREDICCION');"
+            "const hojas = { MALLAS: p.hojaFalsa('MALLAS', x.mallas), ALUMNOS: p.hojaFalsa('ALUMNOS', x.alumnos),"
+            " HorariosYSalas: p.hojaFalsa('HorariosYSalas', x.grilla), PREDICCION: salida };"
+            "let r; try { const c = p.cargarPrediccion({ guardados: x.guardados, hojas });"
+            " const texto = p.evaluar(c, 'ejecutarPrediccion_()');"
+            " const w = (f, col) => salida.__escrituras.find((x) => x.fila === f && x.columna === col).valores;"
+            " r = { texto, asignaciones: w(2, 1), totales: w(3, 7), matriz: w(3, 12), logger: c.__registroLogger };"
+            "} catch (e) { r = { error: String(e.message) }; }"
+            "process.stdout.write(JSON.stringify(r));});"
+        )
+        entrada = {"mallas": mallas, "alumnos": alumnos, "grilla": grilla, "guardados": guardados}
+        salida = subprocess.run([node, "-e", programa], input=json.dumps(entrada, ensure_ascii=False),
+                                capture_output=True, cwd=RAIZ, encoding="utf-8")
+        if salida.returncode != 0:
+            raise RuntimeError("Node falló:\n" + salida.stderr[-3000:])
+        return json.loads(salida.stdout)
+
+    return correr
