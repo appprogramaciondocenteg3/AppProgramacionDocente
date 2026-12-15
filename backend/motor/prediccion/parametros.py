@@ -8,11 +8,13 @@ cargarParametrosGuardados_ (l. 513-528). El original cambia el objeto global
 from __future__ import annotations
 
 import copy
+import math
 import re
 from collections.abc import Mapping
 from typing import Any
 
-from motor.objeto_js import clave_js, ordenar_claves, pares_for_in
+from motor.formato import numero_js, redondear_js, texto_js
+from motor.objeto_js import clave_js, ordenar_claves, pares_for_in, verdadero
 
 # Valores por defecto de PRED_CONFIG que usa el motor. Las claves de la forma de la
 # hoja PREDICCION (FILA_*, COL_*) y los nombres de hojas son de la escritura (14b) y
@@ -102,3 +104,74 @@ def cargar_parametros(guardados: object) -> dict[str, Any]:
 def editables(parametros: Mapping[str, Any]) -> dict[str, Any]:
     """Los valores de ``EDITABLES``, en su orden (``obtenerParametrosPrediccion``)."""
     return {k: parametros[k] for k in EDITABLES}
+
+
+_FALTA = object()  # la clave no está: undefined en JS
+
+
+def _compuesto(v: object) -> bool:
+    return isinstance(v, (list, tuple, Mapping))
+
+
+def _entero(v: object, minimo: int, maximo: int, nombre: str) -> int:
+    """``Math.round(Number(v))`` en [minimo, maximo]; si no, el error del original."""
+    error = ValueError(f"{nombre}: debe ser un entero entre {minimo} y {maximo}.")
+    if _compuesto(v):
+        raise error  # [PROP] JS lo convertiría con Number (specs/prediccion-salida)
+    n = math.nan if v is _FALTA else redondear_js(numero_js(v))
+    if not math.isfinite(n) or n < minimo or n > maximo:
+        raise error
+    return int(n)  # -0 de JS se guarda como 0 (JSON.stringify(-0) es "0")
+
+
+def _real(v: object, minimo: float, maximo: float, nombre: str) -> float:
+    """``Number(String(v).replace(',', '.'))`` en [minimo, maximo]; si no, el error del original."""
+    error = ValueError(f"{nombre}: debe estar entre {texto_js(minimo)} y {texto_js(maximo)}.")
+    if _compuesto(v):
+        raise error  # [PROP] como en _entero
+    texto = "undefined" if v is _FALTA else texto_js(v)
+    n = numero_js(texto.replace(",", ".", 1))
+    if not math.isfinite(n) or n < minimo or n > maximo:
+        raise error
+    return 0.0 if n == 0 else n
+
+
+def validar_parametros(p: Mapping[str, Any]) -> dict[str, Any]:
+    """Valida los parámetros que llegan de la ventana; devuelve los valores limpios.
+
+    Reproduce ``guardarParametrosPrediccion`` sin guardar (guardar es de la API, 13b):
+    los mismos rangos y mensajes (``ValueError``), en el mismo orden (primero los
+    ingresos de ICI, ICD e INF; los de otra carrera se descartan). Enteros con
+    ``Math.round(Number(v))``; reales con ``Number(String(v).replace(',', '.'))``;
+    ``PROB_DEL_CURSO_REAL`` y ``RESTRINGIR_HOM_ADELANTO`` con la veracidad de JS;
+    ``PERIODO_IMPAR`` es verdadero solo con ``true`` o el texto ``"true"``.
+
+    [PROP] Una lista u objeto en un campo numérico se rechaza con el mensaje del campo
+    (JS lo convertiría con ``Number``); en ``PERIODO_IMPAR`` vale falso.
+
+    Origen: ParametrosPrediccion.gs › guardarParametrosPrediccion
+    """
+    def campo(k: str) -> Any:
+        return p[k] if k in p else _FALTA
+
+    origen = campo("INGRESOS")
+    origen = origen if origen is not _FALTA and verdadero(origen) else {}
+    ingresos: dict[str, int] = {}
+    for c in POR_DEFECTO["INGRESOS"]:
+        v = origen.get(c) if isinstance(origen, Mapping) else None
+        ingresos[c] = _entero(v if verdadero(v) else 0, 0, 1000, f"Ingresos {c}")
+    periodo = campo("PERIODO_IMPAR")
+    return {
+        "N_SIMULACIONES": _entero(campo("N_SIMULACIONES"), 1, 200, "Réplicas"),
+        "SEMILLA": _entero(campo("SEMILLA"), 0, 2147483647, "Semilla"),
+        "MAX_CREDITOS": _real(campo("MAX_CREDITOS"), 1, 60, "Tope de créditos"),
+        "RUIDO_PROB": _real(campo("RUIDO_PROB"), 0, 1, "Ruido de aprobación"),
+        "RUIDO_PRIORIDAD": _real(campo("RUIDO_PRIORIDAD"), 0, 1, "Ruido de prioridad"),
+        "PESO_PRERREQ": _real(campo("PESO_PRERREQ"), 0, 10, "Peso por dependientes"),
+        "PROB_DEL_CURSO_REAL": campo("PROB_DEL_CURSO_REAL") is not _FALTA and verdadero(campo("PROB_DEL_CURSO_REAL")),
+        "PERIODO_IMPAR": periodo is True or periodo == "true",
+        "RESTRINGIR_HOM_ADELANTO": (campo("RESTRINGIR_HOM_ADELANTO") is not _FALTA
+                                    and verdadero(campo("RESTRINGIR_HOM_ADELANTO"))),
+        "N_OPTATIVOS": _entero(campo("N_OPTATIVOS"), 0, 10, "Optativos"),
+        "INGRESOS": ingresos,
+    }
