@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, RC1b, 14a, 14b y 13a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (main con la RC1b, la 14b y la 13a): 1237 pruebas en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`); no hay interfaz todavía.
+Actualizado: 2026-12-15, con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, RC1b, 14a, 14b, 13a y 16a, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (main con la RC1b, la 14b y la 13a): 1237 pruebas en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; la importación del XLSX está hecha (`POST /importar`) y tiene su pantalla en Angular (`/importar`, 20 pruebas; revisada, con PR abierto); el resto de la interfaz falta.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -43,6 +43,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
 | 14b · Predicción: réplicas y salida | `prediccion/salida.py`, `textos.py`, `validar_parametros` | G-18…G-21, de punta a punta hasta la fotografía; revisada (H1 corregido) |
 | 13a · Importación del XLSX | `backend/app/importacion/` y `POST /importar` | API con un XLSX inventado (`fixtures/importacion-a`); componente G en vivo con Node (`test.gs`) |
+| 16a · Angular: esqueleto e importar | `frontend/` y el trabajo `frontend` del CI | Interfaz: `ng test` (200, 422 y 413) y de punta a punta con `fixtures/importacion-a`; revisada (H1 a H9 resueltos) |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
 
@@ -66,20 +67,20 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | RC5 | Profesor por actividad | Regla confirmada | Libre | — | **Lista** |
 | RC6 | Carga del profesor | Regla confirmada | Libre | RC5 | Lista tras RC5 |
 | Rendimiento | Verificación de destinos más rápida | Operación | Libre | — | Espera al equipo (D2) |
-| 16a | Angular: esqueleto e importar | Interfaz | Interfaz | 13a | **Lista** |
+| 16a | Angular: esqueleto e importar | Interfaz | Interfaz | 13a | Hecha (2026-12-15) |
 | 16b | Semana y barra de cifras | Interfaz | Interfaz | 16a, 13b | Espera 13b |
 | 16c | Lista lateral y detalle | Interfaz | Interfaz | 16b | Espera 16b |
 | 16d | Mover una clase | Interfaz | Interfaz | 16c, 13c, RC2 | Espera 13c |
 | 16e | Otras ediciones y agregar clase | Interfaz | Interfaz | 16d | Espera 16d |
 | 16f | Diagnósticos | Interfaz | Interfaz | 16c, RC4 | Espera 16c |
 | 16g | Guardar y exportar | Interfaz | Interfaz | 16d | Espera 16d |
-| 16h | Predicción y sus parámetros | Interfaz | Interfaz | 16a, 13b, 14b | Espera 16a y 13b |
+| 16h | Predicción y sus parámetros | Interfaz | Interfaz | 16a, 13b, 14b | Espera 13b |
 | 16i | Profesores: actividad y carga | Interfaz | Interfaz | 16c, RC6 | Espera RC6 |
 | Despliegue | FastAPI en el servidor | Operación | Operación | 13b | Espera 13b y D5 |
 | 15 | Evaluación de la FO | Paridad | — | — | En duda (V-12, equipo) |
 | Scraping | Horarios reales de profesores | — | — | — | Espera el archivo (V-06) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: 13b (RC1, RC1b, 14a, 14b y 13a ya están hechas), 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: 13b (RC1, RC1b, 14a, 14b, 13a y 16a ya están hechas), 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
 
 **Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
 
@@ -188,20 +189,21 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### 16a a 16i · Interfaz
 - **Tipo:** Interfaz. **Módulo:** `frontend/`. Una pantalla por sesión; toda la lógica de cálculo queda en el backend.
-- **16a:** proyecto de Angular, `ng test` en el CI, pantalla de importar con el informe de validación. Sube el XLSX a `POST /importar` (multipart, campo `archivo`; `siglas_con_guion` opcional) y muestra el informe: 200 con `informe` y `resumen`, 422 con los errores que bloquean, 413 si pasa de 15 MB. El formato del informe (niveles, códigos, hoja y celda, conteos por hoja, hojas no leídas) está en specs/importacion, «Salida»; el XLSX de `fixtures/importacion-a/` sirve para probarla. Los textos del informe vienen del archivo: se muestran como texto, nunca con `innerHTML`. Al cerrar, completar los comandos de `frontend/CLAUDE.md` y del README.
-- **16b:** semana de 7 bloques por 5 días y barra de cifras (R-UI-01).
+- **16a:** hecha (specs/interfaz-importar). Dejó el proyecto de Angular 22 en `frontend/`, el trabajo `frontend` del CI y la pantalla `/importar` con el informe. Las sesiones siguientes reutilizan: `API_URL` (`src/app/api-url.ts`, dirección por entorno), la paleta y la letra de `src/styles.css`, el idioma `es-CL` (coma decimal) y los tipos de `src/app/importar/informe.ts`. Pedidos a la 13b y a Despliegue en el SPEC: `escenarioId`, CORS o mismo origen, el límite del proxy y `texto` vacío en lo que falta. De su revisión, para las pantallas que siguen: un botón que espera usa `aria-disabled` (con `disabled` se pierde el foco del teclado) y el mensaje completo va dentro de `role="status"`.
+- **16b:** semana de 7 bloques por 5 días y barra de cifras (R-UI-01, R-UI-03), en la ruta `/horario`. Es una ruta nueva en `src/app/app.routes.ts`. También conecta la importación: con el `escenarioId` que entregue la 13b, `/importar` debe ofrecer el paso a `/horario` (hoy termina en el informe, porque `POST /importar` no guarda nada). `tono` (color de la asignatura, R-UI-04), `fmt` y `signo` del INVENTARIO entran aquí; los números, con `DecimalPipe` en `es-CL` o con el texto que entregue la API.
 - **16c:** lista lateral (Asignaturas, Profesores, Salas) y detalle.
 - **16d:** mover una clase: sugerencias con los bloqueados al final, verificación, aplicar y deshacer.
 - **16e:** otras ediciones y agregar clase.
 - **16f:** diagnósticos, con las reservas.
 - **16g:** guardar y exportar.
-- **16h:** predicción y sus parámetros: la ventana de `ParametrosPrediccion.gs` (los mismos campos y rangos; los errores vienen de `validar_parametros` vía la API), el texto del resumen tal cual y la matriz con sus totales G:K (`resumen` de `generar_prediccion`, con las etiquetas de fila y columna y su semestre). Sin cálculo en el navegador. Lee specs/prediccion-salida.
+- **16h:** predicción y sus parámetros: la ventana de `ParametrosPrediccion.gs` (los mismos campos y rangos; los errores vienen de `validar_parametros` vía la API), el texto del resumen tal cual y la matriz con sus totales G:K (`resumen` de `generar_prediccion`, con las etiquetas de fila y columna y su semestre). Sin cálculo en el navegador. Lee specs/prediccion-salida. El proyecto, `API_URL` y el formato `es-CL` ya existen (16a): es una ruta nueva. Los textos del resumen se muestran interpolados, con sus saltos de línea por CSS (`white-space: pre-wrap`), nunca con `innerHTML`.
 - **16i:** profesor por actividad y tabla de carga.
 - **Lee antes:** `frontend/CLAUDE.md`; HANDOFF §4.12, §6 y §9.3; el manual App_de_horarios.pdf (fuera del repositorio).
 
 ### Despliegue
 - **Tipo:** Operación. FastAPI en el servidor propio (A5). Los datos de acceso los tiene el equipo y no van al repositorio.
 - **Desde la revisión de la 13a (H4):** el tope de 15 MB de `POST /importar` se mide cuando Starlette ya recibió y guardó el cuerpo entero. Poner el tope antes: en el proxy (por ejemplo, `client_max_body_size 16m`) o con un middleware que corte por `Content-Length` y por bytes leídos; y un tope de memoria y de tiempo por proceso.
+- **Desde la 16a:** la interfaz llama a la API en `/api` (`frontend/src/environments/environment.ts`, provisional). En el mismo servidor, el proxy lleva `/api` a FastAPI sin el prefijo y sirve `index.html` en las rutas de Angular; en otro origen (GitHub Pages), cambiar esa dirección y permitir CORS en el backend, que hoy no lo hace.
 - **Necesita antes (equipo):** D5, dónde se publica la interfaz.
 
 ### 15 · Evaluación de la FO
@@ -246,6 +248,7 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | SPEC importacion P1 | Los encabezados reales de `Asignaturas⟨año⟩-⟨n⟩` no se vieron; la 13a supone `Clave`, `Tipo`, `Nombre`, `Semestre`, `Carreras`, `Audiencias`. Confirmarlos corriendo en local la prueba de la copia real (`IMPORTACION_COPIA_REAL`) | 13b |
 | SPEC importacion R1 a R5 | (Revisión de la 13a, con propuesta) R1: `"1,5"` en las horas de MALLAS pasa la validación pero el motor lo lee como 0, sin aviso; ¿advertencia? R2: un semestre que no es número salta la asignatura entera; ¿hay textos legítimos en la copia real («Optativo»)? R3: con varias columnas «Paralelos ⟨año⟩», ¿la de año mayor? R4: ¿la grilla limpia vacía también Día y Bloque de una fila saltada? R5: ¿`siglas_con_guion` vacío vale «por defecto»? | 13b, 16a |
 | SPEC importacion P2 | ¿Sirven los límites de 15 MB y 2 000 000 de celdas para la planilla real? Desde la revisión (H1), también 256 MiB de XML descomprimido, 5 000 000 de elementos XML y 16 384 celdas por fila: confirmar que la copia local sigue cargándose | 16a, Despliegue |
+| SPEC interfaz-importar 1 | (Revisión de la 16a, con propuesta) Las fechas del valor leído se ven como `2026-02-03T00:00:00`. ¿La API las entrega como `03-02-2026`? Propuesta: sí | 13b |
 | INVENTARIO PF_Io | Tres funciones puras del panel de análisis quedaron sin sesión (`pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfArmarAnalisis_`): ¿se suman a la 13b, a la 16f o no se migran? Y `pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_` (decisión pendiente) | 13b, 16f |
 | SPEC prediccion-salida 2 | Encabezado de PREDICCION: el motor usa `["alumno", "asignaturas"]` (la hoja antigua no lo escribía). La huella de la predicción (`pfHuellaPrediccion_`) se calcula sobre `matriz_prediccion` | 13b |
 | SPEC prediccion-salida 3 | El texto de la predicción termina con «Recuerda regenerar la Fotografía…». Si la API regenera la fotografía sola, ¿se muestra igual? | 13b, 16h |

@@ -1,0 +1,134 @@
+@if (cifras().length) {
+  <dl class="cifras">
+    @for (cifra of cifras(); track cifra.nombre) {
+      <div>
+        <dt>{{ cifra.nombre }}</dt>
+        <dd>{{ cifra.valor | number }}</dd>
+      </div>
+    }
+  </dl>
+}
+
+@if (avisos().length) {
+  @if (niveles().length > 1) {
+    <div class="filtros" role="group" aria-label="Filtrar avisos">
+      <button type="button" [attr.aria-pressed]="filtro() === null" (click)="filtro.set(null)">
+        Todos <b>{{ avisos().length | number }}</b>
+      </button>
+      @for (n of niveles(); track n.nivel) {
+        <button
+          type="button"
+          [attr.aria-pressed]="filtro() === n.nivel"
+          (click)="filtro.set(n.nivel)"
+        >
+          {{ nombreNivel(n.nivel) }} <b>{{ n.cantidad | number }}</b>
+        </button>
+      }
+    </div>
+  }
+
+  @for (grupo of grupos(); track grupo.hoja) {
+    <section class="hoja">
+      @if (grupo.hoja) {
+        <h3>{{ grupo.hoja }}</h3>
+      }
+      <ul>
+        @for (aviso of grupo.avisos; track $index) {
+          <li class="aviso" [class.advertencia]="aviso.nivel === 'advertencia'">
+            <span class="celda" [class.sin-celda]="!aviso.celda">{{
+              aviso.celda || (aviso.hoja ? 'Hoja' : 'Archivo')
+            }}</span>
+            <div class="detalle">
+              <p>{{ aviso.mensaje }}</p>
+              @if (aviso.texto) {
+                <p class="texto">Valor leído: «{{ aviso.texto }}»</p>
+              }
+              <p class="codigo">{{ aviso.codigo }}</p>
+            </div>
+            <span class="nivel">{{ nombreNivel(aviso.nivel) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else {
+  <p>La planilla no tiene nada que corregir.</p>
+}
+
+@if (informe().hojas.length) {
+  <h3 class="titulo">Filas leídas por hoja</h3>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Hoja</th>
+        <th scope="col">Cargadas</th>
+        <th scope="col">No cargadas</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (h of informe().hojas; track h.hoja) {
+        <tr>
+          <th scope="row">{{ h.hoja }}</th>
+          <td>{{ h.filasCargadas | number }}</td>
+          <td [class.saltadas]="h.filasSaltadas">{{ h.filasSaltadas | number }}</td>
+        </tr>
+        @if (h.clasesCargadas !== undefined) {
+          <tr>
+            <th scope="row" class="clases">Clases de {{ h.hoja }}</th>
+            <td>{{ h.clasesCargadas | number }}</td>
+            <td [class.saltadas]="h.clasesSaltadas">{{ h.clasesSaltadas ?? 0 | number }}</td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+}
+
+@if (informe().hojasNoLeidas.length) {
+  <h3 class="titulo">Hojas que la app no usa</h3>
+  <p>{{ informe().hojasNoLeidas.join(', ') }}</p>
+}
+
+@if (informe().aprobacion; as aprobacion) {
+  <h3 class="titulo">Aprobación del semestre anterior</h3>
+  @if (aprobacion.probAprob.cambios.length) {
+    <p>Estos valores de MALLAS cambian solo en la copia importada:</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Asignatura</th>
+          <th scope="col">Antes</th>
+          <th scope="col">Ahora</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of aprobacion.probAprob.cambios; track $index) {
+          <tr>
+            <th scope="row">
+              {{ c.clave }} {{ c.carrera }}
+              @if (c.cursos.length > 1) {
+                <small>Promedio de {{ c.cursos.join(', ') }}</small>
+              }
+            </th>
+            <td>{{ c.antes === '' ? 'sin dato' : (c.antes | number: '1.0-10') }}</td>
+            <td>{{ c.nuevo | number: '1.0-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>La aprobación de MALLAS queda igual.</p>
+  }
+  @if (aprobacion.probAprob.sinDato.length) {
+    <p>Sin dato de aprobación: {{ aprobacion.probAprob.sinDato.join(', ') }}.</p>
+  }
+  @if (aprobacion.paralelos; as p) {
+    <p>
+      {{ p.titulo }}: {{ p.conDato | number }} asignaturas con dato, {{ p.cambios | number }} con
+      cambios.
+      @if (p.sinDato.length) {
+        Sin dato: {{ p.sinDato.join(', ') }}.
+      }
+    </p>
+  }
+}

@@ -1,0 +1,76 @@
+h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 28px 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+p {
+  max-width: 68ch;
+  margin: 0 0 12px;
+}
+
+.ayuda {
+  color: var(--tinta-suave);
+}
+
+.bien {
+  color: var(--mejora);
+}
+
+.mal {
+  color: var(--empeora);
+}
+
+.carga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 16px;
+}
+
+.nombre {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.boton {
+  padding: 8px 14px;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 4px;
+  background: var(--papel);
+  cursor: pointer;
+}
+
+.boton.principal {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.boton[aria-disabled='true'],
+input:disabled + .boton {
+  opacity: 0.55;
+  cursor: default;
+}
+
+input:focus-visible + .boton {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .carga {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}

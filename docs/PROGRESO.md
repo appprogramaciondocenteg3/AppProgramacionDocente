@@ -14,6 +14,33 @@ Formato:
 
 ---
 
+## 2026-12-15 · Sofía · sesion-16a-angular-importar (revisión independiente de la Sesión 16a)
+Solo `frontend/` y documentos. `backend/`, `legacy/`, `tools/` y el CI no cambian en la revisión. Detalle y capturas en specs/interfaz-importar, «Revisión».
+- Hallazgos: 11, ninguno alto.
+  - **Corregidos con prueba previa:** el 413 por exceso de celdas no decía en qué hoja y daba un consejo equivocado (H1); el foco del teclado se perdía al importar (H2); no se mostraban el código del aviso (H3) ni los cursos del promedio de aprobación (H4); el lector de pantalla no recibía el motivo de la falla (H5); se juntaban los espacios del valor leído (H6).
+  - **Otros corregidos:** pruebas para el doble envío y el aviso del resultado (H7), `@angular/forms` sobraba (H8), cifras del README (H9).
+  - **Corregido después:** nada de la 16a estaba en un commit (H10); ya hay commit, rama subida y PR.
+  - **Sin corregir:** `texto` en lo que falta, pedido a la 13b (H11).
+- Verificado (Windows, Node 26): `npm test -- --watch=false`: **20 pruebas pasan**; `npm run build` sin avisos; `npm audit`, 0 vulnerabilidades; backend, 1237 pasan y 1 se salta. Al romper a propósito el 422 falla 1 prueba y al romper el 413, 2. De punta a punta desde una copia limpia: los 28 avisos coinciden con el JSON de la API; HTML y scripts en celdas, hoja y nombre de archivo se ven como texto; 928 avisos en 0,14 s; a 360 px no hay desplazamiento horizontal. Después, desde una copia limpia del commit con Node 22.24: `npm ci`, 20 pruebas y compilación, bien. El trabajo `frontend` del CI corre en GitHub desde que se subió la rama (resultado en el PR).
+- Sigue: fusionar el PR con el CI en verde. Pregunta nueva para el equipo: formato de las fechas en el informe.
+- Bloqueado: nada.
+
+---
+
+## 2026-12-15 · Sofía · sesion-16a-angular-importar (Sesión 16a: Angular, esqueleto e importar)
+Rama creada desde `main` (`1b3ac79`). Solo `frontend/`, el CI y documentos: `backend/`, `legacy/` y `tools/` no cambian.
+- Hecho:
+  - **SPEC** specs/interfaz-importar: qué muestra la pantalla en cada respuesta, criterios y tres pedidos a la 13b y a Despliegue (CORS o mismo origen, `escenarioId`, límite del proxy).
+  - **Proyecto de Angular 22.3** en `frontend/`, con TypeScript y plantillas en modo estricto. La dirección de la API es el token `API_URL`, por entorno; en desarrollo pasa por el proxy de `ng serve`, porque el backend no envía CORS.
+  - **Pantalla `/importar`:** elegir el XLSX, subirlo y ver el informe: cifras, avisos por hoja con su celda y filtro por nivel, filas cargadas, hojas no leídas y cambios de aprobación. Trata 200, 422 y 413, y además las fallas sin informe (422 de FastAPI, 413 de un proxy, 5xx, sin conexión). Los textos del archivo van siempre interpolados.
+  - **CI:** trabajo `frontend` en `pruebas.yml` (Node 22 y 26): instala, corre las pruebas con jsdom, compila y falla si aparece `innerHTML` o `bypassSecurityTrust*`. El trabajo `motor` no cambia.
+  - INVENTARIO (`errorGeneral` portada, `esc` no migrar), HOJA-DE-RUTA (16a hecha; fichas 16b, 16h y Despliegue), comandos en `frontend/CLAUDE.md`, `CLAUDE.md` y README.
+- Verificado (Windows): `npm test -- --watch=false`: **16 pruebas pasan**, y `npm run build` compila sin avisos, con Node 26.15; lo mismo con Node 22.24 y npm 10 desde una copia con `npm ci`. `cd backend && .venv/Scripts/python -m pytest`: 1237 pasan y 1 se salta (la copia local). De punta a punta con el backend real: el XLSX de `fixtures/importacion-a/` da los 28 avisos y las cifras de su README; un archivo que no es XLSX da 422; uno de 16 MB, 413; con el backend apagado se ve la falla. En 375 px la página no se desplaza hacia el lado. El trabajo nuevo del CI todavía no corre en GitHub: falta subir la rama.
+- Sigue: revisión de la 16a en otro chat y PR. La **16b** y la **16h** esperan a la **13b**. Antes de publicar, decidir D5.
+- Bloqueado: nada.
+
+---
+
 ## 2026-12-15 · Samuel · sesion-rc1b-modo-corregido-motor (correcciones de código de la revisión RC1b)
 El equipo aprobó los cambios de código de H1, H2 y H5 de la revisión (entrada de abajo). Solo `backend/motor/recursos.py` y las dos pruebas de la RC1b; `legacy/`, `backend/app/`, `tools/paridad/esperados/` y `normalizacion.py` sin tocar.
 - Hecho:
