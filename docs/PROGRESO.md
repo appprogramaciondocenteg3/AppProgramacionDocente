@@ -14,6 +14,39 @@ Formato:
 
 ---
 
+## 2026-12-14 · revisor (Claude Code) · revision-sesion-14a (revisión independiente de la Sesión 14a)
+- Hecho:
+  - Revisión del diff de la 14a contra `Prediccion.gs`, línea a línea, y en vivo con Node, con escenarios hechos a mano. Detalle en specs/prediccion/SPEC.md, «Revisión».
+  - **H1, corregido.** `simular_alumno` usaba `ruido.get(clave) or 0`. Con un `RUIDO_PROB` guardado no numérico, el ruido es `NaN`: en JS `NaN || 0` da 0, en Python daba `nan`, y el alumno reprobaba siempre lo que cursa. Arreglo: `_o_cero`. Prueba `test_ruido_nan_vale_cero_como_en_js`, que fallaba antes del arreglo.
+  - **H2, documentado.** Un parámetro guardado como lista u objeto hace lanzar a `numero_js` (decisión de motor-base), mientras el original lo convierte con `Number`. La ventana del original nunca lo guarda; la 14b o la 13b validan antes del motor.
+  - **V-20.** La explicación de la sesión es correcta: el sufijo es un índice, nada limita a `_2` y «el resto ≤ 7» es una condición necesaria. Tres precisiones: `_4` existe si `N_OPTATIVOS` es 5; un ramo con semestre vacío o igual a 13 empata con los optativos y uno de semestre mayor que 13 va después; el prerrequisito puede aprobarse en la misma réplica.
+  - HOJA-DE-RUTA: ficha de la 14b con dos avisos (nivel guardado en el alumno, validar parámetros) y 308 líneas.
+- Verificado (Python 3.13.18, Node 22.23.5):
+  - `pytest`: 939 pasan en la rama de la sesión y 940 con la prueba nueva.
+  - `generar-esperados.js` sin cambios en `git status`; `run-tests-pf.js` 292/0; `comparar-handoff.js` 112/112.
+  - `git diff --stat origin/main -- legacy`: vacío.
+  - INVENTARIO: 106 + 188 + 144 + 95 + 4 = 537.
+- Sigue: fusionar la 14a con esta revisión (PR cuando lo pidan) y la 14b.
+- Bloqueado: nada.
+
+## 2026-12-14 · equipo · sesion-14a-prediccion-nucleo (Sesión 14a: predicción, paridad y núcleo)
+- Hecho:
+  - SPEC nuevo `specs/prediccion/SPEC.md` (plan aprobado en modo plan). Módulo nuevo `backend/motor/prediccion/` con `parametros.py` (valores por defecto, `cargar_parametros` sin estado global), `lectura.py` (MALLAS y ALUMNOS desde sus filas, `carrera_de`, `numero_` con `parseFloat` de JS), `incompatibles.py` (pares de servicio que chocan siempre; `Incompatibles` en vez de variables globales) y `simulacion.py` (alumno, ingreso, `cursando_en_malla`, `contar_max_real` y `simular_replica`). `mulberry32_` es idéntica a `pfRandom_`: se usa `azar.mulberry32`.
+  - Datos inventados `fixtures/prediccion-a/` (MALLAS, ALUMNOS y HorariosYSalas con las rarezas de lectura). `tools/paridad/cargar-prediccion.js` carga `Prediccion.gs` sin modificarlo; `esperados-prediccion.js` genera **G-13…G-17** (parámetros guardados y generador; lectura y `carreraDe_`; incompatibles, `max_real` y `cursandoEnMalla_`; una réplica por defecto; dos réplicas seguidas con ingresos, período par, 2 optativos y tope 20).
+  - Pruebas: `test_prediccion.py` (G-13…G-17 con igualdad estricta y orden) y `test_prediccion_vivo.py` (60 escenarios al azar en vivo con Node, `numero_` y `carreraDe_`), con los fixtures `legacy_prediccion` y `legacy_prediccion_expr` y el apoyo `apoyo_prediccion.py`.
+  - **Encargo de Ignacio (V-20), [OBS] confirmado en el código:** el sufijo de `OPT_4CR_n` es un **índice desde 0**, no la cantidad que falta. `leerMallas_` (l. 289-297) crea `OPT_4CR_0 … OPT_4CR_(N_OPTATIVOS−1)` en cada malla (`_0…_3` con 4) y `simularAlumno_` (l. 400-403) agrega `_0 … _(n−1)` a quien le faltan n (recortado a 4, descontando los OII en curso). `_0` es «el primer optativo que falta». El máximo `_2` observado no viene del código: los optativos van al final por prioridad (semestre 13), ocupan 4 créditos cada uno y con el tope de 23 un `_3` solo entra si el resto suma 7 créditos o menos; en G-16, X12 y X13 toman hasta `_3`. No se corrigió: va como pregunta 1 del SPEC y en V-20 (HOJA-DE-RUTA, HANDOFF §13).
+  - Rarezas que se reproducen (SPEC): `opt_faltantes` decimal agrega un optativo más, `%` de JS con semestres negativos o decimales, `numero_` cambia solo la primera coma, nivel calculado en la primera réplica y guardado en el alumno, `null` guardado que se copia, orden de `Object.keys` con carreras numéricas, `sort` de V8 con `NaN` en la prioridad (semestre «Infinity»).
+  - INVENTARIO: 22 filas de `Prediccion.gs` cambian (16 a «con paridad», 6 a «no migrar»); quedan 4 para la 14b. Resumen: 106 / 188 / 144 / 95. ARQUITECTURA (fila `prediccion/`), HANDOFF V-20, HOJA-DE-RUTA (14a hecha, ficha de la 14b, V-20), `tools/paridad/README.md`, `fixtures/prediccion-a/README.md`, `backend/CLAUDE.md` (fixtures nuevos) y README (estado).
+- Verificado (Linux, Python 3.13.18, Node 22.23.5):
+  - `cd backend && .venv/bin/python -m pytest`: 939 pruebas pasan (905 + 34).
+  - `node tools/paridad/generar-esperados.js`: 17 archivos; G-01…G-12 sin cambios en el diff. `run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112.
+  - Una vez, fuera de la suite: 1 000 escenarios al azar en vivo con Node, 0 diferencias (184 con `OPT_4CR_3`, 141 con reemplazos HOM, 57 con el TimSort de V8).
+  - `git diff --stat main -- legacy`: vacío.
+- Sigue: **14b** (bucle de réplicas, salida A:B, totales, matriz y resumen, y predicción → fotografía con R). Revisión independiente de la 14a en otro chat antes de fusionar. RC1, 11b, RC3 y RC5 siguen listas.
+- Bloqueado: nada para la 14b. Para Ignacio: V-20 (preguntas 1 a 3 del SPEC de predicción).
+
+---
+
 ## 2026-12-14 · equipo · revision-sesion-rc1 (revisión independiente de la Sesión RC1)
 Revisión de `git diff origin/main...origin/sesion-rc1-normalizacion-corregida`. `legacy/`, `tools/paridad/esperados/` y `tests/test_catalogo.py` no cambian.
 - Hecho:

@@ -1,0 +1,530 @@
+{
+  "id": "G-17",
+  "caso": "Dos réplicas seguidas (mismo generador) con ingresos, período par, sin prob. del curso real, 2 optativos, semilla 99 y tope 20",
+  "entradas": {
+    "fixture": "fixtures/prediccion-a",
+    "guardados": "{\"INGRESOS\":{\"ICI\":2,\"INF\":1},\"PERIODO_IMPAR\":false,\"PROB_DEL_CURSO_REAL\":false,\"N_OPTATIVOS\":2,\"SEMILLA\":99,\"MAX_CREDITOS\":20}"
+  },
+  "resultado": {
+    "primera": {
+      "filas": [
+        {
+          "siglas": [
+            "MAT2002",
+            "ICI3150",
+            "ICI3170"
+          ],
+          "viaHom": [
+            "MAT2002"
+          ],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI2140",
+            "ICI3150"
+          ],
+          "viaHom": [
+            "ICI2140"
+          ],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "INF1100",
+            "QUI1000",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [
+            "INF1100"
+          ],
+          "reprobados": [
+            "INF1000"
+          ]
+        },
+        {
+          "siglas": [
+            "FIS1110",
+            "MAT2002",
+            "ICD3153"
+          ],
+          "viaHom": [],
+          "reprobados": [
+            "FIS1110"
+          ]
+        },
+        {
+          "siglas": [
+            "QUI1000",
+            "INF4100",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [],
+          "viaHom": null,
+          "reprobados": null
+        },
+        {
+          "siglas": [],
+          "viaHom": null,
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "MAT1001",
+            "ICI2140"
+          ],
+          "viaHom": [],
+          "reprobados": [
+            "MAT1001"
+          ]
+        },
+        {
+          "siglas": [
+            "ICI5100",
+            "OPT_4CR_0"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "MAT1001",
+            "ICI1110",
+            "QUI1000"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI5100",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICD1100",
+            "MAT1001"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "INF4100",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI3150",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "INF4100"
+          ],
+          "viaHom": [
+            "INF4100"
+          ],
+          "reprobados": [
+            "ICI4100"
+          ]
+        },
+        {
+          "siglas": [
+            "MAT2002",
+            "OPT_4CR_0"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "INF4100"
+          ],
+          "viaHom": [
+            "INF4100"
+          ],
+          "reprobados": []
+        },
+        {
+          "siglas": [],
+          "viaHom": null,
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "ICI1110",
+            "MAT1001",
+            "FIS1110"
+          ],
+          "viaHom": [],
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "ICI1110",
+            "MAT1001",
+            "FIS1110"
+          ],
+          "viaHom": [],
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "INF1100",
+            "MAT1001"
+          ],
+          "viaHom": [],
+          "reprobados": null
+        }
+      ],
+      "carrerasFila": [
+        "ICI",
+        "ICI_",
+        "INF_",
+        "ICD",
+        "INF",
+        null,
+        null,
+        "ICI",
+        "ICI",
+        "ICI",
+        "ICI",
+        "ICI",
+        "ICD",
+        "INF",
+        "ICI_",
+        "ICI",
+        "ICD",
+        "ICI",
+        null,
+        "ICI",
+        "ICI",
+        "INF"
+      ],
+      "ausentes": {
+        "$obj": [
+          [
+            "ZZZ9999",
+            1
+          ],
+          [
+            "FIN100-14",
+            1
+          ]
+        ]
+      },
+      "saltados": {
+        "$obj": [
+          [
+            "FIS1110|QUI1000",
+            1
+          ]
+        ]
+      },
+      "niveles": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        null,
+        null,
+        5,
+        6,
+        0,
+        6,
+        6,
+        1,
+        2,
+        3,
+        6,
+        1,
+        5,
+        null
+      ]
+    },
+    "segunda": {
+      "filas": [
+        {
+          "siglas": [
+            "MAT1001",
+            "ICI3170"
+          ],
+          "viaHom": [],
+          "reprobados": [
+            "MAT1001"
+          ]
+        },
+        {
+          "siglas": [
+            "ICI2140",
+            "ICI3150"
+          ],
+          "viaHom": [
+            "ICI2140"
+          ],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "QUI1000",
+            "INF2000",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "MAT2002",
+            "FIS1110",
+            "ICD3153"
+          ],
+          "viaHom": [],
+          "reprobados": [
+            "FIS1110"
+          ]
+        },
+        {
+          "siglas": [
+            "QUI1000",
+            "INF4100",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [],
+          "viaHom": null,
+          "reprobados": null
+        },
+        {
+          "siglas": [],
+          "viaHom": null,
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "ICI2140"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI5100",
+            "OPT_4CR_0"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI1110",
+            "FIS1110",
+            "MAT1001"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI5100",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICD1100",
+            "MAT1001"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "INF4100",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI3150",
+            "OPT_4CR_0",
+            "OPT_4CR_1"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "ICI5100"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "MAT2002",
+            "OPT_4CR_0"
+          ],
+          "viaHom": [],
+          "reprobados": []
+        },
+        {
+          "siglas": [
+            "INF4100"
+          ],
+          "viaHom": [
+            "INF4100"
+          ],
+          "reprobados": []
+        },
+        {
+          "siglas": [],
+          "viaHom": null,
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "ICI1110",
+            "MAT1001",
+            "FIS1110"
+          ],
+          "viaHom": [],
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "ICI1110",
+            "MAT1001",
+            "FIS1110"
+          ],
+          "viaHom": [],
+          "reprobados": null
+        },
+        {
+          "siglas": [
+            "INF1100",
+            "MAT1001"
+          ],
+          "viaHom": [],
+          "reprobados": null
+        }
+      ],
+      "carrerasFila": [
+        "ICI",
+        "ICI_",
+        "INF_",
+        "ICD",
+        "INF",
+        null,
+        null,
+        "ICI",
+        "ICI",
+        "ICI",
+        "ICI",
+        "ICI",
+        "ICD",
+        "INF",
+        "ICI_",
+        "ICI",
+        "ICD",
+        "ICI",
+        null,
+        "ICI",
+        "ICI",
+        "INF"
+      ],
+      "ausentes": {
+        "$obj": [
+          [
+            "ZZZ9999",
+            2
+          ],
+          [
+            "FIN100-14",
+            2
+          ]
+        ]
+      },
+      "saltados": {
+        "$obj": [
+          [
+            "FIS1110|QUI1000",
+            1
+          ],
+          [
+            "QUI1000|FIS1110",
+            1
+          ]
+        ]
+      },
+      "niveles": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        null,
+        null,
+        5,
+        6,
+        0,
+        6,
+        6,
+        1,
+        2,
+        3,
+        6,
+        1,
+        5,
+        null
+      ]
+    }
+  }
+}

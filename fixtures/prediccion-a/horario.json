@@ -1,0 +1,13 @@
+[
+  ["", "", "", "S1", "", "S2", "", "S3"],
+  ["", "", "Bloque", "Curso", "Actividad", "curso ", "Actividad", "Curso"],
+  ["Lu 1 - 2", "", "1 - 2", "FIS1110-XX", "CATEDRA", "QUI1000-XX", "CATEDRA", "ICI1110-1"],
+  ["Lu 3 - 4", "", "3 - 4", "fis 1110-xx", "CATEDRA", "QUI1000-XX", "CATEDRA", "MAT1001-1"],
+  ["Ma 1 - 2", "", "1 - 2", "FIS1110-XX", "CATEDRA", "", "", "MAT1001-2"],
+  ["Mi 1 - 2", "", "1 - 2", "MAT2002-XX", "CATEDRA", "ICI2140-1", "CATEDRA", "RESERVA"],
+  ["Ju 1 - 2", "", "1 - 2", "MAT2002-XX", "CATEDRA", "ICI2140-1", "CATEDRA", "-XX"],
+  ["Ju 3 - 4", "", "3 - 4", "", "", "ICI2140-2", "CATEDRA", "MAT1001-1"],
+  ["Vi 1 - 2", "", "1 - 2", "INF4100-XX", "CATEDRA", "ICI1110-1", "CATEDRA", "MAT1001-2"],
+  ["Sa 1 - 2", "", "1 - 2", "QUI1000-XX", "CATEDRA", "INF4100-XX", "", ""],
+  ["Total", "", "", "", "", "", "", ""]
+]

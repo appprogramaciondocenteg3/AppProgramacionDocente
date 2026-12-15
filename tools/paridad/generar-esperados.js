@@ -1,7 +1,8 @@
 "use strict";
 /**
  * Genera tools/paridad/esperados/G-01.json … G-12.json ejecutando las funciones
- * ORIGINALES de PF_Todo.gs sobre fixtures/escenario-b/ (HANDOFF §11).
+ * ORIGINALES de PF_Todo.gs sobre fixtures/escenario-b/ (HANDOFF §11), y G-13 en
+ * adelante con Prediccion.gs sobre fixtures/prediccion-a/ (esperados-prediccion.js).
  * Estos archivos son la referencia: manda el código, no el texto del HANDOFF.
  *
  * Uso: node tools/paridad/generar-esperados.js
@@ -176,6 +177,9 @@ caso("G-12", "pfCombinaciones_ y pfSalasLibres_ (Ju 7-8, id 24, Est 25)",
     ],
     salasLibres: m.pfSalasLibres_(HORARIO, filaJu78, -1, 25, con.cfg)
   });
+
+// ---------- G-13 en adelante: predicción (Prediccion.gs, Sesión 14a) ----------
+for (const c of require("./esperados-prediccion").casosPrediccion()) casos.push(c);
 
 // ---------- escritura ----------
 fs.mkdirSync(DIR_OUT, { recursive: true });

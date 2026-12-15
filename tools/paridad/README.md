@@ -9,7 +9,7 @@ Requisitos: Node 18 o superior. No usa dependencias externas, solo `fs`, `path` 
 | Comando | Qué hace | Resultado al 2026-12-09 |
 |---|---|---|
 | `node tools/paridad/run-tests-pf.js` | Ejecuta `runTestsPF` tal cual. Con `--detalle`, muestra cada línea. Sale con 0 si da «TODO OK». | «TODO OK (293 comprobaciones)»: 292 afirmaciones, 0 fallas |
-| `node tools/paridad/generar-esperados.js` | Calcula G-01…G-12 sobre `fixtures/escenario-b/` y reescribe `esperados/`. Es determinista. | 12 archivos |
+| `node tools/paridad/generar-esperados.js` | Calcula G-01…G-12 sobre `fixtures/escenario-b/` y, desde la Sesión 14a, G-13…G-17 (predicción) sobre `fixtures/prediccion-a/`, y reescribe `esperados/`. Es determinista. | 17 archivos (2026-12-14) |
 | `node tools/paridad/comparar-handoff.js` | Compara `esperados/` con las cifras de HANDOFF §11 (`handoff-11.js`). Solo informa y sale con 1 si algo difiere. | 112/112 cifras coinciden |
 
 ## Archivos
@@ -17,6 +17,8 @@ Requisitos: Node 18 o superior. No usa dependencias externas, solo `fs`, `path` 
 - `cargar-legacy.js`: `cargarMotor()` lee `PF_Todo.gs` y lo ejecuta en un contexto `vm`. Las APIs de Google (`SpreadsheetApp`, `CacheService`, `PropertiesService`, `Utilities`…) se reemplazan por objetos vacíos y `Logger.log` guarda lo que recibe. Devuelve el contexto, con todas las funciones `pf*` y las constantes `PF_*`. `plano(x)` copia una estructura del contexto vm a objetos normales.
 - `run-tests-pf.js`, `generar-esperados.js`, `comparar-handoff.js`: ver la tabla.
 - `handoff-11.js`: las cifras de §11 transcritas como datos, sin cálculo.
+- `cargar-prediccion.js` (Sesión 14a): carga `Prediccion.gs` sin modificarlo en un `vm`, con `PropertiesService` que devuelve el texto «guardado» que se le pase. Sus `const`/`let` (`PRED_CONFIG`, `PRED_INCOMPAT`, `PRED_INCOMPATIBLES`…) no son propiedades del contexto: se leen con `evaluar(contexto, código)`. Trae hojas y planilla falsas (`getDataRange().getValues()`, `getSheetByName`) y `serializar`, que escribe Map y objetos como `{"$obj": [[clave, valor]…]}` y Set como lista, para comparar con orden.
+- `esperados-prediccion.js` (Sesión 14a): arma G-13…G-17 (lo llama `generar-esperados.js`). Cada caso usa un contexto nuevo, porque `cargarParametrosGuardados_` y `prepararIncompatibles_` cambian estado global. Una réplica es el cuerpo del bucle de `ejecutarPrediccion_` copiado sin cambios (`REPLICA`). `simular(datos, guardados, replicas)` lo usa el fixture `legacy_prediccion` para el diferencial en vivo.
 - `diferencial-resumen/`: comparador diferencial del resumen con casos al azar y el plugin de pytest que simula el `sort` de V8 12.4 (segunda revisión de la Sesión 8; ver su README).
 - `diferencial-movimientos/`: comparador diferencial de los movimientos con grillas inventadas al azar, cadenas de movimientos (invariante incremental == recálculo) y separación de H8 (revisión de la Sesión 10; ver su README).
 - `esperados/G-XX.json`: `{ id, caso, entradas, resultado }`. `resultado` es la salida de la función original sin retocar (por ejemplo, las sugerencias completas, no solo los deltas que cita §11).
@@ -35,4 +37,4 @@ Requisitos: Node 18 o superior. No usa dependencias externas, solo `fs`, `path` 
 
 ## Siguiente paso
 
-Hecho hasta la Sesión 12: los asertos de `runTestsPF` se portaron a pytest junto con cada módulo y las pruebas de `backend/tests/` leen `esperados/`. Lo que sigue es la Sesión 14a (`docs/HOJA-DE-RUTA.md`): cargar también `Prediccion.gs` y generar esperados nuevos (G-13 en adelante) sobre datos inventados de alumnos.
+Hecho hasta la Sesión 12: los asertos de `runTestsPF` se portaron a pytest junto con cada módulo y las pruebas de `backend/tests/` leen `esperados/`. La Sesión 14a cargó `Prediccion.gs` y generó G-13…G-17 sobre datos inventados de alumnos. Lo que sigue es la 14b (`docs/HOJA-DE-RUTA.md`): esperados de la salida (A:B, totales, matriz) con el bucle completo de `ejecutarPrediccion_`.

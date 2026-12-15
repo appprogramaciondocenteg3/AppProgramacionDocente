@@ -130,3 +130,54 @@ def legacy_js() -> Callable[[str], Any]:
         return json.loads(salida.stdout)
 
     return evaluar
+
+
+ESPERADOS_PREDICCION = RAIZ / "tools" / "paridad" / "esperados-prediccion.js"
+
+
+@pytest.fixture(scope="session")
+def legacy_prediccion() -> Callable[[list[dict[str, Any]]], list[Any]]:
+    """Corre la predicción antigua (``Prediccion.gs``) sobre varios escenarios (Sesión 14a).
+
+    Cada escenario es ``{"datos": {"mallas", "alumnos", "horario"}, "guardados": texto|None,
+    "replicas": n}``; devuelve, por escenario, lo que da ``simular`` de
+    ``tools/paridad/esperados-prediccion.js`` (lectura, max_real, pares y réplicas) o
+    ``{"error": mensaje}``. Todos en un solo proceso de Node.
+    """
+    node = _node()
+
+    def correr(escenarios: list[dict[str, Any]]) -> list[Any]:
+        programa = (
+            f"const E = require({json.dumps(str(ESPERADOS_PREDICCION))});"
+            "let t = ''; process.stdin.on('data', d => t += d).on('end', () => {"
+            "const xs = JSON.parse(t);"
+            "process.stdout.write(JSON.stringify(xs.map(x => E.simular(x.datos, x.guardados, x.replicas))));});"
+        )
+        salida = subprocess.run([node, "-e", programa], input=json.dumps(escenarios, ensure_ascii=False),
+                                capture_output=True, cwd=RAIZ, encoding="utf-8")
+        if salida.returncode != 0:
+            raise RuntimeError("Node falló:\n" + salida.stderr[-3000:])
+        return json.loads(salida.stdout)
+
+    return correr
+
+
+@pytest.fixture(scope="session")
+def legacy_prediccion_expr() -> Callable[..., Any]:
+    """Evalúa ``expresion`` en ``Prediccion.gs`` con ``globales`` (JSON) como variables globales."""
+    node = _node()
+    cargar = RAIZ / "tools" / "paridad" / "cargar-prediccion.js"
+
+    def evaluar(expresion: str, **globales: Any) -> Any:
+        programa = (
+            f"const p = require({json.dumps(str(cargar))}); const c = p.cargarPrediccion();"
+            f"Object.assign(c, JSON.parse({json.dumps(json.dumps(globales, ensure_ascii=False))}));"
+            f"const r = p.evaluar(c, {json.dumps(expresion)});"
+            "process.stdout.write(JSON.stringify(r === undefined ? null : r));"
+        )
+        salida = subprocess.run([node, "-"], input=programa, capture_output=True, cwd=RAIZ, encoding="utf-8")
+        if salida.returncode != 0:
+            raise RuntimeError("Node falló:\n" + salida.stderr[-3000:])
+        return json.loads(salida.stdout)
+
+    return evaluar
