@@ -2,7 +2,7 @@
 
 Plan de las sesiones que faltan y preguntas abiertas en un solo lugar. Lo hecho en cada sesión está en `PROGRESO.md`; las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13. Este archivo no las repite: si algo choca, mandan esas fuentes.
 
-Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13) y la Sesión RC1. Estado del código: 948 pruebas en verde; 172 de las 300 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
+Actualizado: 2026-12-14, con las respuestas de Ignacio de ese día (HANDOFF §13) , la Sesión RC1 y su revisión. Estado del código: 951 pruebas en verde; 172 de las 300 funciones del motor y la API con paridad; no hay interfaz ni importación todavía.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
@@ -101,7 +101,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Cierre:** casos a mano; el modo antiguo sin cambios.
 
 ### RC1 · Normalización corregida
-- **Estado:** Hecha (2026-12-14). SPEC: specs/normalizacion-corregida. Modo `"v09"` en `normalizacion.py`; el antiguo sigue por defecto. Quedan las preguntas I1 a I4 (Ignacio) y E1, E2 (equipo) de ese SPEC.
+- **Estado:** Hecha (2026-12-14). SPEC: specs/normalizacion-corregida. Modo `"v09"` en `normalizacion.py`; el antiguo sigue por defecto. Quedan las preguntas I1 a I5 (Ignacio) y E1, E2 (equipo) de ese SPEC. Revisión independiente hecha el 2026-12-14 (H1 a H7 en el SPEC).
 - **Tipo:** Regla confirmada (V-09). **Módulo:** `catalogo/normalizacion.py`.
 - **Alcance:** modo corregido de la normalización. B-01: `FIN100-14` es una asignatura y su paralelo se escribe `FIN100-14-01`; `FIN100-1401` es un error de datos (el motor lo marca; la importación salta esa clase y avisa). B-02: `IER010-100` es la asignatura `IER010`, paralelo 100. B-03: `MAT1002-X` es el paralelo 01 y conserva la marca de servicio.
 - **Decide el SPEC:** los tres puntos [PROP] anotados en specs/catalogo-normalizacion («Decisión de Ignacio del 2026-12-14»). La pregunta del equipo sobre el modo antiguo la respondió el equipo el 2026-12-14 (HANDOFF §13, V-09).
@@ -212,14 +212,14 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | V-20 | ¿Dónde se configura la cantidad de optativos por carrera: parámetro editable (4 por defecto) o tabla de mallas? ¿De qué hoja es la columna P? Y, si la 14a lo confirma, la diferencia entre «cantidad que falta» y el índice que usa el código | 14a, 14b |
 | V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. Se sigue con esa | 13a |
 | V-19 | (Menor) ¿De acuerdo con que la carga no cuente ayudantías ni réplicas y que un laboratorio dividido cuente una vez? | RC6 |
-| I1 a I4 (SPEC normalizacion-corregida) | (Menores, con propuesta) ¿`-x` minúscula vale como `-X`? ¿`FIN100-14` sin paralelo y `FIN100-140` son errores de datos? ¿Un paralelo escrito una vez `MAT1002-X` y otra `MAT1002-01` es de servicio? ¿`ICI1241-` y `-123456` deberían ser errores con aviso (V-03)? | 13a |
+| I1 a I5 (SPEC normalizacion-corregida) | (Menores, con propuesta) ¿`-x` minúscula vale como `-X`? ¿`FIN100-14` sin paralelo y `FIN100-140` son errores de datos? ¿Un paralelo escrito una vez `MAT1002-X` y otra `MAT1002-01` es de servicio? ¿`ICI1241-` y `-123456` deberían ser errores con aviso (V-03)? ¿Espacios y minúsculas en `FIN100-14` (I5, de la revisión)? | 13a |
 
 ### Para el equipo
 
 | Id | Pregunta | Antes de |
 |---|---|---|
 | V-02 | ¿Dónde se guarda la copia anonimizada 2027-1 con su resultado esperado? Sugerencia de Ignacio (2026-12-14): un caso inventado en el repositorio y la copia real solo en local | 13a |
-| E1 (SPEC normalizacion-corregida) | El modo `"v09"` está en `normalizacion.py`, pero `construir_catalogo` y unos 30 llamados del motor (fotografía, diagnósticos, movimientos, resumen, exportar, cambios, recursos) usan el antiguo, y la huella de vigencia no registra el modo. ¿Se propaga dentro de la 13a o en una sesión aparte antes de la 13b? | 13a |
+| E1 (SPEC normalizacion-corregida) | El modo `"v09"` está en `normalizacion.py`, pero `construir_catalogo` y 39 llamados del motor a las cuatro funciones (catálogo, fotografía, diagnósticos, movimientos, resumen, exportar, cambios, recursos; detalle en el SPEC) usan el antiguo, y la huella de vigencia no registra el modo. Los que comparan ids leídos de la grilla deben usar todos el mismo modo, y falta quién captura `ParaleloInvalido` de `normalizar_curso` en la fotografía. ¿Se propaga dentro de la 13a o en una sesión aparte antes de la 13b? | 13a |
 | E2 (SPEC normalizacion-corregida) | ¿Dónde se edita la lista de siglas con guion (hoy `FIN100-14`): configuración del escenario, una hoja de la planilla o una constante del servidor? | 13a |
 | SPEC cambios 1 | La disponibilidad aceptada se escribe hoy en la columna donde la sigla ya aparece y, si no aparece, en «Disponibilidad». ¿Ese lugar, «Disponibilidad Agregados» por defecto, o una tabla aparte con `origen`? | 13c |
 | V-07 | Un choque de profesor que ya viene en la planilla, ¿se avisa al importar y en R-DIA-03, sin bloquear? (propuesta del equipo: sí) | 13a |

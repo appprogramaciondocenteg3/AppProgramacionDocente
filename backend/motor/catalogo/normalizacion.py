@@ -134,11 +134,13 @@ def es_externo(id_paralelo: object, modo: str = "antiguo", servicio: Collection[
 
     Con ``modo="v09"`` también lo es un id que está en ``servicio``: los paralelos que
     ``leer_paralelo`` marcó (``MAT1002-X`` → ``MAT1002-01``, B-03). El modo antiguo ignora
-    ``servicio``.
+    ``servicio``. Un texto en ``servicio`` (en vez de un conjunto de ids) → ``ValueError``.
 
     Origen: PF_Todo.gs › pfEsExterno_
     """
     v09 = _modo(modo) == "v09"
+    if v09 and isinstance(servicio, str):
+        raise ValueError("servicio es un conjunto de ids, no un texto")
     t = texto(id_paralelo)
     if _EXTERNO.search(t) is not None:
         return True
