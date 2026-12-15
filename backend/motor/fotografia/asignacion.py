@@ -21,7 +21,8 @@ from collections.abc import Callable, Mapping, MutableMapping, MutableSequence, 
 from typing import Any
 
 from motor.azar import barajar, mulberry32
-from motor.catalogo import ceros, claves_texto, normalizar_curso, sumar_bloques, sumar_ocupacion, texto
+from motor.catalogo import (ParaleloInvalido, ceros, claves_texto, normalizacion_de, sumar_bloques, sumar_ocupacion,
+                            texto)
 from motor.config import config_por_defecto
 from motor.constantes import TOTAL_BLOQUES
 from motor.formato import largo_js, numero_js
@@ -144,11 +145,16 @@ def cursos_por_alumno(datos_matricula: Sequence[Any], catalogo: Mapping[str, Any
     ``normalizar_curso`` con ``config["corregirSiglasConGuion"]`` y debe estar en
     ``catalogo["setAsignaturas"]``.
 
+    El modo de la normalización es el del catálogo (Sesión RC1b). En ``"v09"``, una sigla con
+    ``ParaleloInvalido`` (``FIN100-1401``) se salta, como una que no está en el catálogo;
+    ``siglas_invalidas`` la informa (V-03) [PROP].
+
     Origen: PF_Todo.gs › pfCursosPorAlumno_
     """
     cfg = config if verdadero(config) else config_por_defecto()
     asignaturas = catalogo["setAsignaturas"]
     corregir = verdadero(cfg.get("corregirSiglasConGuion"))
+    norm = normalizacion_de(catalogo)
     salida: list[list[str]] = []
     # datosMatricula se recorre con length y fila[1] es un acceso directo: un dict sin
     # length también tiene clave "1" (pendiente R2-H4, cerrado el 2026-12-11).
@@ -157,12 +163,36 @@ def cursos_por_alumno(datos_matricula: Sequence[Any], catalogo: Mapping[str, Any
         vistos: dict[str, bool] = {}
         cursos: list[str] = []
         for materia in materias:
-            curso = normalizar_curso(materia, asignaturas, corregir)
+            try:
+                curso = norm.curso_matricula(materia, asignaturas, corregir)
+            except ParaleloInvalido:
+                continue  # solo en "v09": la informa siglas_invalidas
             # vistos[curso] también hereda del prototipo: "constructor" nunca entra.
             if curso and verdadero(leer(asignaturas, curso)) and not en_objeto(curso, vistos):
                 vistos[curso] = True
                 cursos.append(curso)
         salida.append(cursos)
+    return salida
+
+
+def siglas_invalidas(datos_matricula: Sequence[Any], catalogo: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Siglas de la matrícula que ``cursos_por_alumno`` salta por ``ParaleloInvalido``
+    (``FIN100-1401``, B-01), para el aviso (V-03): ``[{fila, texto, motivo}]``, con ``fila`` el
+    índice en ``datos_matricula``. Vacía en modo antiguo. Sesión RC1b [PROP]: la fotografía, que
+    es quien normaliza la matrícula, captura el error; la 13b lo muestra.
+    """
+    norm = normalizacion_de(catalogo)
+    salida: list[dict[str, Any]] = []
+    if norm.es_antigua:
+        return salida
+    filas = recorrer_js(datos_matricula)
+    for i in range(1, len(filas)):
+        fila = filas[i]
+        for materia in texto(indice_js(fila if verdadero(fila) else [], 1)).split(","):
+            try:
+                norm.curso_matricula(materia, None, False)
+            except ParaleloInvalido as e:
+                salida.append({"fila": i, "texto": e.texto, "motivo": e.motivo})
     return salida
 
 

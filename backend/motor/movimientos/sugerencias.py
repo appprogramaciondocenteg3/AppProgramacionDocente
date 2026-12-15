@@ -10,7 +10,7 @@ import numbers
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import es_externo, ids_bloques
+from motor.catalogo import ids_bloques, normalizacion_de
 from motor.constantes import TOTAL_BLOQUES, etiqueta_bloque
 from motor.movimientos.aplicar import aplicar_movimiento
 from motor.movimientos.estado import bloques_de, id_numerico
@@ -133,7 +133,7 @@ def mejor_destino(estado: Mapping[str, Any], contexto: Mapping[str, Any], parale
 
     Origen: PF_Todo.gs › pfMejorDestino_
     """
-    if es_externo(paralelo):
+    if normalizacion_de(contexto.get("catalogo")).externo(paralelo):  # modo del catálogo (Sesión RC1b)
         return None
     mejor: Sugerencia | None = None
     for b in bloques_de(contexto["bloquesPorParalelo"], paralelo):

@@ -11,7 +11,7 @@ import numbers
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import es_externo
+from motor.catalogo import NORMALIZACION_ANTIGUA, Normalizacion
 from motor.constantes import etiqueta_bloque
 from motor.fotografia.asignacion import _es_propia_o_falta
 from motor.formato import numero_js, orden_utf16_js, texto_js
@@ -60,7 +60,8 @@ def _comparar_pares(p: Mapping[str, Any], q: Mapping[str, Any]) -> float:
 
 
 def choques_principales(fotografia: Sequence[Any], bloques_por_paralelo: Mapping[str, Any],
-                        limite: object) -> list[dict[str, Any]]:
+                        limite: object, *,
+                        normalizacion: Normalizacion = NORMALIZACION_ANTIGUA) -> list[dict[str, Any]]:
     """Pares de paralelos que caen en el mismo bloque, por cuántos alumnos los tienen a la vez.
 
     Un alumno con tres cursos en un bloque aporta a los tres pares. Un par que choca en
@@ -73,6 +74,9 @@ def choques_principales(fotografia: Sequence[Any], bloques_por_paralelo: Mapping
     ``split("|")``, así que un paralelo con «|» da otro par y un bloque ``NaN``; los
     bloques de cada alumno se recorren en el orden de ``for…in`` (índices enteros
     primero); un bloque que es clave de ``Object.prototype`` lanza ``TypeError``, como JS.
+
+    ``normalizacion``: la del catálogo (``normalizacion_de``; Sesión RC1b), para saber qué
+    paralelos son de servicio (``MAT1002-01`` en ``"v09"``). Por defecto, el modo antiguo.
 
     Origen: PF_Todo.gs › pfChoquesPrincipales_
     """
@@ -113,7 +117,7 @@ def choques_principales(fotografia: Sequence[Any], bloques_por_paralelo: Mapping
 
     resultado = []
     for g in grupos.values():
-        if es_externo(g["a"]) and es_externo(g["b"]):
+        if normalizacion.externo(g["a"]) and normalizacion.externo(g["b"]):
             continue
         sin_nan = not any(math.isnan(x["idBloque"]) for x in g["bloques"])
         g["bloques"] = ordenar_v8(g["bloques"], lambda x, y: x["idBloque"] - y["idBloque"], total=sin_nan)

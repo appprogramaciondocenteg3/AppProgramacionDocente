@@ -12,7 +12,7 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import curso_desde_paralelo
+from motor.catalogo import normalizacion_de
 from motor.diagnosticos.combinaciones import combinaciones
 from motor.diagnosticos.comun import SIN_CARRERA, carreras_de, semestre_de
 from motor.formato import fmt, numero_js, orden_utf16_js
@@ -44,12 +44,13 @@ def choques_de_malla(entradas: Sequence[Mapping[str, Any]], config: Mapping[str,
 
     Origen: PF_App.html › choquesDeMalla
     """
+    norm = normalizacion_de(catalogo)  # el modo con que se armó el catálogo (Sesión RC1b)
     out = []
     vistos: set[str] = set()
     for i in range(len(entradas)):
         for j in range(i + 1, len(entradas)):
             a, b = entradas[i]["paralelo"], entradas[j]["paralelo"]
-            ca, cb = curso_desde_paralelo(a), curso_desde_paralelo(b)
+            ca, cb = norm.curso(a), norm.curso(b)
             if ca == cb:
                 continue
             sa, sb = semestre_de(config, ca), semestre_de(config, cb)
@@ -125,12 +126,13 @@ def texto_choque_malla(x: Mapping[str, Any], fotografia: Sequence[Any], catalogo
     Origen: PF_App.html › textoChoqueMalla
     """
     r = replicas if verdadero(replicas) else 1
-    ca, cb = curso_desde_paralelo(x["a"]), curso_desde_paralelo(x["b"])
+    norm = normalizacion_de(catalogo)
+    ca, cb = norm.curso(x["a"]), norm.curso(x["b"])
     ambos = en_estos = 0
     for fila in fotografia:
         pa = pb = None
         for p in fila or []:
-            c = curso_desde_paralelo(p)
+            c = norm.curso(p)
             if c == ca:
                 pa = p
             if c == cb:

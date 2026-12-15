@@ -11,7 +11,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import curso_desde_paralelo, es_marca_a3, salas
+from motor.catalogo import NORMALIZACION_ANTIGUA, Normalizacion, es_marca_a3, salas
 from motor.catalogo.grilla import celda
 from motor.cambios.grilla import fila_js
 from motor.formato import cortar_js, largo_js, numero_js, recortar_js, texto_js
@@ -83,12 +83,15 @@ def es_prestacion(config: Mapping[str, Any] | None, asignatura: object) -> bool:
     return _PREST.search(cadena_js(v if verdadero(v) else "")) is not None
 
 
-def texto_paralelo(id_paralelo: str) -> str:
+def texto_paralelo(id_paralelo: str, *, normalizacion: Normalizacion = NORMALIZACION_ANTIGUA) -> str:
     """El paralelo como va en la grilla: «ICI1241-07» → «ICI1241-7».
+
+    ``normalizacion``: la del catálogo (``normalizacion_de``; Sesión RC1b). En ``"v09"``,
+    «IER010-100» queda igual y «MAT1002-01» de servicio da «MAT1002-1» (pregunta I6).
 
     Origen: PF_App.html › textoParalelo
     """
-    c = curso_desde_paralelo(id_paralelo)
+    c = normalizacion.curso(id_paralelo)
     n = cortar_js(id_paralelo, largo_js(c) + 1)
     return c + "-" + (texto_js(numero_js(n)) if _DIGITOS.match(n) else n)
 

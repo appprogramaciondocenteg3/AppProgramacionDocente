@@ -20,7 +20,7 @@
 **Decisión del equipo (2026-12-14, no de Ignacio):** la app usa el modo corregido; el modo antiguo se conserva solo para las pruebas de paridad y para comparar con la app antigua. En el motor el modo antiguo sigue por defecto y la importación (13a) pide `"v09"` de forma explícita. Anotada en HANDOFF §13 (V-09).
 
 **Fuera de esta entrega:**
-- Propagar el modo al resto del motor: `construir_catalogo` y 39 llamados a estas cuatro funciones en `catalogo/construccion.py`, `fotografia/`, `diagnosticos/`, `movimientos/`, `resumen/`, `exportar/`, `cambios/` y `recursos.py` siguen en modo antiguo (cuenta de la revisión, H1). La ficha de la RC1 solo toca `normalizacion.py`. Ver la pregunta E1.
+- Propagar el modo al resto del motor: `construir_catalogo` y 39 llamados a estas cuatro funciones en `catalogo/construccion.py`, `fotografia/`, `diagnosticos/`, `movimientos/`, `resumen/`, `exportar/`, `cambios/` y `recursos.py` siguen en modo antiguo (cuenta de la revisión, H1). La ficha de la RC1 solo toca `normalizacion.py`. Ver la pregunta E1. **Hecho en la Sesión RC1b (2026-12-14)**: specs/modo-corregido-motor.
 - Dónde se edita la lista de siglas con guion: en la configuración del escenario, Sesión 13b (pregunta E2, respondida el 2026-12-15).
 - El aviso al usuario con hoja y celda: lo arma la importación (13a) con la excepción que lanza el motor.
 
@@ -137,7 +137,7 @@ Siglas de matrícula (`normalizar_curso`, catálogo `{FIN100-14}`):
   - `curso_desde_paralelo` (23) y `es_externo` (7): `catalogo/construccion.py`, `recursos.py`, `diagnosticos/` (`horas`, `comun`, `malla`, `salas`, `profesores`, `reparto`), `exportar/tablas.py`, `cambios/nuevo.py`, `resumen/choques.py` y `movimientos/` (`aplicar`, `analisis`, `sugerencias`).
   - Sumar el modo a la huella de vigencia (`huella_config_foto`, que ya incluye `corregirSiglasConGuion`).
 
-  ¿Va dentro de la 13a o en una sesión aparte antes de la 13b? **Respondida (2026-12-15, equipo):** en una sesión aparte, la RC1b «Modo corregido en todo el motor» de la HOJA-DE-RUTA, antes de la 13b. No se hace en paralelo con la RC2, la RC4 ni la RC5, que tocan los mismos archivos.
+  ¿Va dentro de la 13a o en una sesión aparte antes de la 13b? **Respondida (2026-12-15, equipo):** en una sesión aparte, la RC1b «Modo corregido en todo el motor» de la HOJA-DE-RUTA, antes de la 13b. No se hace en paralelo con la RC2, la RC4 ni la RC5, que tocan los mismos archivos. **Hecha (2026-12-14):** specs/modo-corregido-motor; el `ParaleloInvalido` de la matrícula lo captura la fotografía (`siglas_invalidas`).
 - **E2.** ¿Dónde se edita la lista de siglas con guion: configuración del escenario, una hoja de la planilla o una constante del servidor? **Respondida (2026-12-15, equipo):** configuración del escenario (Sesión 13b), con `("FIN100-14",)` por defecto. En el motor sigue siendo un parámetro y no entra en `config_por_defecto()`, que tiene paridad con el código antiguo.
 
 ## Criterios de aceptación
@@ -160,7 +160,7 @@ Siglas de matrícula (`normalizar_curso`, catálogo `{FIN100-14}`):
   - `cd backend && .venv/bin/python -m pytest`: 948 pruebas pasan (905 de antes y 43 nuevas en `tests/test_catalogo_v09.py`). Se cumplen los criterios 1 a 7. `normalizacion.py` queda en 285 líneas (283 en la entrega original: cuenta corregida en la revisión, H6; 287 tras la revisión).
   - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: ningún archivo de `tools/paridad/esperados/` cambia.
   - `git diff --stat main -- legacy tools/paridad/esperados backend/tests/test_catalogo.py`: vacío.
-- Diferencias pendientes: el resto del motor no recibe el modo (E1); preguntas I1 a I5 y E2.
+- Diferencias pendientes: el resto del motor no recibe el modo (E1; hecho después en la Sesión RC1b, 2026-12-14); preguntas I1 a I5 y E2.
 - Revisión independiente: pendiente (HOJA-DE-RUTA, paso 4).
 
 ## Revisión

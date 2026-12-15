@@ -13,7 +13,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-from motor.catalogo import curso_desde_paralelo, texto
+from motor.catalogo import normalizacion_de, texto
 from motor.diagnosticos.comun import entradas_con_profesores
 from motor.formato import numero_js, orden_utf16_js
 from motor.movimientos.detalle import BLANDO, DURO
@@ -37,7 +37,7 @@ def profesores_asig(paralelo: str, tipo: str, catalogo: Mapping[str, Any], recur
 
     Origen: PF_App.html › profesoresAsig
     """
-    curso = curso_desde_paralelo(paralelo) if curso is None else curso
+    curso = normalizacion_de(catalogo).curso(paralelo) if curso is None else curso
     e = next((x for x in catalogo["entradas"] if x["paralelo"] == paralelo and x.get("actividad") != "AYUDANTIA"
               and texto(x.get("profesor"))), None)
     de_cursos = leer(profesores_cursos or {}, clave_js(paralelo))

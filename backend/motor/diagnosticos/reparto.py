@@ -10,7 +10,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-from motor.catalogo import curso_desde_paralelo
+from motor.catalogo import normalizacion_de
 from motor.constantes import etiqueta_bloque
 from motor.formato import cortar_js, fmt, numero_js, orden_utf16_js, redondear_js, texto_js
 from motor.metricas import ventana_cruda
@@ -45,6 +45,7 @@ def por_que_reparto(contexto: Mapping[str, Any], curso: str) -> dict[str, Any] |
 
     Origen: PF_Todo.gs › pfPorQueReparto_
     """
+    norm = normalizacion_de(contexto["catalogo"])  # el modo del catálogo (Sesión RC1b)
     cp = contexto["catalogo"].get("cursoParalelos")
     paralelos = sorted(_lista(cp if verdadero(cp) else {}, curso, "asignatura"), key=orden_utf16_js)
     if len(paralelos) < 2:
@@ -67,7 +68,7 @@ def por_que_reparto(contexto: Mapping[str, Any], curso: str) -> dict[str, Any] |
         bloques_otros: list[Any] = []
         suyos = fotografia[a] if 0 <= a < len(fotografia) and verdadero(fotografia[a]) else []
         for p in suyos:
-            if curso_desde_paralelo(p) == curso:
+            if norm.curso(p) == curso:
                 continue
             relacionados[clave_js(p)] = True
             for b in bloques_de(bpp, p):

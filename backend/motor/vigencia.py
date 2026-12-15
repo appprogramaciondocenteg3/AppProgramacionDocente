@@ -23,6 +23,7 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from motor.catalogo.modo import normalizacion_de_config
 from motor.catalogo.normalizacion import texto
 from motor.formato import base36_js, largo_js, orden_utf16_js, texto_js, unidades_utf16
 from motor.objeto_js import clave_js, igual_estricto, indice_js, largo_valor_js, stringify_js, verdadero
@@ -100,9 +101,17 @@ def huella_config_foto(config: Mapping[str, Any]) -> str:
     usarBusquedaLocal, ventanaIdeal y hojaMatriculas. Una clave ausente se escribe
     «undefined», como en JS. R no entra (las réplicas no piden regenerar).
 
+    Fuera del modo antiguo de la normalización (``modoNormalizacion``; Sesión RC1b), la fila
+    suma el modo y la lista de siglas con guion: cambiarlos pide regenerar. En modo antiguo
+    (clave ausente o ``"antiguo"``) la huella es la del original.
+
     Origen: PF_Todo.gs › pfHuellaConfigFoto_
     """
-    return hash_filas([[texto_js(config[k]) if k in config else "undefined" for k in CLAVES_CONFIG_FOTO]])
+    fila = [texto_js(config[k]) if k in config else "undefined" for k in CLAVES_CONFIG_FOTO]
+    norm = normalizacion_de_config(config)
+    if not norm.es_antigua:
+        fila += [norm.modo, ",".join(norm.siglas_con_guion)]  # String(lista) de JS
+    return hash_filas([fila])
 
 
 def comparar_origen(guardado: Mapping[str, Any], actual: Mapping[str, Any]) -> str:

@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from motor.catalogo import columnas_de_sala, columnas_replica, construir_catalogo, es_marca_a3, ids_bloques
-from motor.catalogo import normalizar_paralelo, texto
+from motor.catalogo import NORMALIZACION_ANTIGUA, Normalizacion, normalizacion_de_config, texto
 from motor.cambios.grilla import (DESPLAZAMIENTOS_MOVIBLES, _numero_de, entero_js, escribir_en_copia, fila_de_bloque,
                                   leer_celda, validar_origen)
 from motor.catalogo.grilla import Grilla
@@ -26,11 +26,15 @@ MODOS = ("antiguo", "v07")
 
 
 def columna_replica(grilla: Grilla, rep: Mapping[str, Mapping[int, int]], fila: int, columna: int,
-                    paralelo: object) -> int:
-    """Columna de la réplica de la clase (``rep.real[columna]``) si tiene el mismo paralelo; si no, −1."""
+                    paralelo: object, *, normalizacion: Normalizacion = NORMALIZACION_ANTIGUA) -> int:
+    """Columna de la réplica de la clase (``rep.real[columna]``) si tiene el mismo paralelo; si no, −1.
+
+    ``normalizacion``: la de la configuración (Sesión RC1b), la misma que dio ``paralelo``."""
     real = rep["real"]
-    if columna in real and igual_estricto(normalizar_paralelo(leer_celda(grilla, fila, real[columna])), paralelo):
-        return real[columna]
+    if columna in real:
+        leido = normalizacion.paralelo_comparable(leer_celda(grilla, fila, real[columna]))
+        if igual_estricto(leido, paralelo):
+            return real[columna]
     return -1
 
 
@@ -51,7 +55,7 @@ def mover_en_grilla(grilla: Grilla, entrada: Mapping[str, Any], fila_destino: in
     nombres = nombres_sala or {}
     rep = columnas_replica(grilla, config)
     ef, ec = entrada["fila"], entrada["columna"]
-    col_replica = columna_replica(grilla, rep, ef, ec, paralelo)
+    col_replica = columna_replica(grilla, rep, ef, ec, paralelo, normalizacion=normalizacion_de_config(config))
     g: list[Any] = list(grilla)
     copiadas: set[int] = set()
 
@@ -105,7 +109,8 @@ def validar_mover(grilla: Grilla, config: Mapping[str, Any] | None, recursos: Ma
     """
     if modo not in MODOS:
         raise ValueError(f"modo desconocido: {modo!r}")
-    v = validar_origen(grilla, p)
+    norm = normalizacion_de_config(config)  # el modo de la configuración (Sesión RC1b)
+    v = validar_origen(grilla, p, normalizacion=norm)
     if "error" in v:
         return v
     destino = entero_js(_numero_de(p, "destino"))
@@ -121,9 +126,9 @@ def validar_mover(grilla: Grilla, config: Mapping[str, Any] | None, recursos: Ma
     columna = v["columna"]
     # Si se eligió la celda de la réplica, se trabaja con la de la sala real.
     if columna in rep["replica"] and igual_estricto(
-            normalizar_paralelo(leer_celda(grilla, v["fila"], rep["replica"][columna])), p["paralelo"]):
+            norm.paralelo_comparable(leer_celda(grilla, v["fila"], rep["replica"][columna])), p["paralelo"]):
         columna = rep["replica"][columna]
-    col_replica = columna_replica(grilla, rep, v["fila"], columna, p["paralelo"])
+    col_replica = columna_replica(grilla, rep, v["fila"], columna, p["paralelo"], normalizacion=norm)
     if texto(leer_celda(grilla, fd, cd)):
         return {"error": "Esa sala se ocupó en " + etiqueta_bloque(destino) + " mientras elegías. Elige otra."}
     catalogo = construir_catalogo(grilla, config)

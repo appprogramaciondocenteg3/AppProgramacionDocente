@@ -17,7 +17,7 @@ from typing import Any
 from motor.cambios.grilla import escribir_celda, escribir_en_copia, fila_de_bloque, fila_js
 from motor.cambios.mover import columna_replica, mover_en_grilla
 from motor.cambios.simulacion import config_de_simulacion, replicas_o_uno, repartir_de_nuevo
-from motor.catalogo import columnas_replica, construir_catalogo, ocupacion_completa, texto
+from motor.catalogo import columnas_replica, construir_catalogo, normalizacion_de_config, ocupacion_completa, texto
 from motor.catalogo.grilla import Grilla
 from motor.constantes import etiqueta_bloque
 from motor.fotografia import codificar_fotografia, construir_fotografia, cursos_por_alumno
@@ -194,7 +194,8 @@ def mover_clase(trabajo: Mapping[str, Any], config: Mapping[str, Any], prediccio
     grilla = trabajo["grilla"]
     ef, ec = entrada["fila"], entrada["columna"]
     fd, cd = fila_de_bloque(grilla, id_destino), columna_sala - 1  # type: ignore[operator]
-    col_replica = columna_replica(grilla, columnas_replica(grilla, config), ef, ec, paralelo)
+    col_replica = columna_replica(grilla, columnas_replica(grilla, config), ef, ec, paralelo,
+                                  normalizacion=normalizacion_de_config(config))
     tocadas = [[ef, ec], [fd, cd]] + ([[ef, col_replica], [fd, col_replica]] if col_replica >= 0 else [])
     undo = {"celdas": celdas_de(grilla, tocadas), "fotografia": trabajo["fotografia"],
             "bloquesFoto": trabajo["bloquesFoto"], "estado": trabajo["estado"]}

@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.cambios.grilla import entero_js, estudiantes_de_celda, salas_libres
-from motor.catalogo import curso_desde_paralelo, normalizar_paralelo, salas, texto
+from motor.catalogo import normalizacion_de, salas, texto
 from motor.catalogo.grilla import Grilla
 from motor.constantes import etiqueta_bloque
 from motor.formato import cortar_js, numero_js
@@ -99,10 +99,11 @@ def paralelos_sin_horario(valores_d: Sequence[Any], clave: str, catalogo: Mappin
     vistos: set[str] = set()
     bpp = catalogo["bloquesPorParalelo"]
     excluidas = catalogo.get("excluidas") or []
+    norm = normalizacion_de(catalogo)  # el modo con que se armó el catálogo (Sesión RC1b)
     for fila in valores_d:
         t = texto(indice_js(fila, 0))
-        pid = normalizar_paralelo(t)
-        if not pid or not igual_estricto(curso_desde_paralelo(pid), clave) or pid in vistos:
+        pid = norm.paralelo_comparable(t)
+        if not pid or not igual_estricto(norm.curso(pid), clave) or pid in vistos:
             continue
         vistos.add(pid)
         if pid in bpp:

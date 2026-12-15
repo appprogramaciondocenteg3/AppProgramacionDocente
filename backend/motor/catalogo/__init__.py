@@ -5,7 +5,7 @@ Subpaquete desde la Sesión 5 (antes ``motor/catalogo.py``). Reexporta todo para
 HANDOFF §4.1; specs/catalogo-normalizacion/ y specs/catalogo-grilla/.
 """
 
-from motor.catalogo.construccion import Catalogo, Entrada, Excluida, construir_catalogo
+from motor.catalogo.construccion import Catalogo, Entrada, Excluida, Invalida, construir_catalogo
 from motor.catalogo.grilla import columnas_de_sala, ids_bloques, letra_columna, numero_columna, validar_columnas
 from motor.catalogo.normalizacion import (
     MODOS_NORMALIZACION,
@@ -21,6 +21,12 @@ from motor.catalogo.normalizacion import (
     normalizar_paralelo,
     texto,
 )
+from motor.catalogo.modo import (
+    NORMALIZACION_ANTIGUA,
+    Normalizacion,
+    normalizacion_de,
+    normalizacion_de_config,
+)
 from motor.catalogo.ocupacion import (
     cambiar_ocupacion,
     ceros,
@@ -33,11 +39,12 @@ from motor.catalogo.ocupacion import (
 from motor.catalogo.salas import Sala, columnas_replica, es_marca_a3, salas
 
 __all__ = [
-    "MODOS_NORMALIZACION", "SIGLAS_CON_GUION",
-    "Catalogo", "Entrada", "Excluida", "LecturaParalelo", "ParaleloInvalido", "Sala",
+    "MODOS_NORMALIZACION", "NORMALIZACION_ANTIGUA", "SIGLAS_CON_GUION",
+    "Catalogo", "Entrada", "Excluida", "Invalida", "LecturaParalelo", "Normalizacion", "ParaleloInvalido", "Sala",
     "cambiar_ocupacion", "ceros", "claves_texto", "columnas_de_sala", "columnas_replica", "construir_catalogo",
     "curso_desde_paralelo", "es_externo", "es_marca_a3", "ids_bloques", "leer_paralelo", "leer_replicas",
-    "letra_columna", "normalizar_curso", "normalizar_dia", "normalizar_paralelo", "numero_columna",
+    "letra_columna", "normalizacion_de", "normalizacion_de_config", "normalizar_curso", "normalizar_dia",
+    "normalizar_paralelo", "numero_columna",
     "ocupacion_completa", "ocupacion_desde_fotografia", "salas", "sumar_bloques", "sumar_ocupacion", "texto",
     "validar_columnas",
 ]

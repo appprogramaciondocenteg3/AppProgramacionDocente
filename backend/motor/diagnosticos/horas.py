@@ -12,7 +12,7 @@ import unicodedata
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import curso_desde_paralelo, es_externo, texto
+from motor.catalogo import normalizacion_de, texto
 from motor.catalogo.grilla import celda
 from motor.formato import numero_js, orden_utf16_js, texto_js
 from motor.movimientos.estado import sin_prototipo
@@ -97,6 +97,7 @@ def revisar_horas(catalogo: Mapping[str, Any], horas_mallas: Mapping[str, Any],
 
     Origen: PF_Todo.gs › pfRevisarHoras_
     """
+    norm = normalizacion_de(catalogo)  # el modo con que se armó el catálogo (Sesión RC1b)
     bpp = catalogo["bloquesPorParalelo"]
     revisar = list(catalogo["paralelos"])
     set_as = catalogo.get("setAsignaturas")
@@ -104,11 +105,11 @@ def revisar_horas(catalogo: Mapping[str, Any], horas_mallas: Mapping[str, Any],
     for p in paralelos_cursos or []:
         if verdadero(leer(bpp, clave_js(p))) or any(x == p for x in revisar):
             continue
-        if verdadero(leer(set_as, clave_js(curso_desde_paralelo(p)))):
+        if verdadero(leer(set_as, clave_js(norm.curso(p)))):
             revisar.append(p)
     salida = []
     for p in revisar:
-        curso = curso_desde_paralelo(p)
+        curso = norm.curso(p)
         sin_prototipo(horas_mallas, clave_js(curso), "asignatura")
         debe = horas_mallas.get(curso)
         if not verdadero(debe):
@@ -187,6 +188,7 @@ def paralelos_sin_clases(config: Mapping[str, Any] | None, catalogo: Mapping[str
     Origen: PF_App.html › paralelosSinHorario
     """
     config = config or {}
+    norm = normalizacion_de(catalogo)
     bpp = catalogo["bloquesPorParalelo"]
     set_as = catalogo.get("setAsignaturas")
     set_as = set_as if verdadero(set_as) else {}
@@ -195,10 +197,10 @@ def paralelos_sin_clases(config: Mapping[str, Any] | None, catalogo: Mapping[str
     cursos = config.get("paralelosCursos")
     lista = []
     for p in (cursos if verdadero(cursos) else []):
-        cur = curso_desde_paralelo(p)
+        cur = norm.curso(p)
         del_semestre = (any(x == cur for x in semestre) if len(semestre)
                         else verdadero(leer(set_as, clave_js(cur))))
-        if verdadero(leer(bpp, clave_js(p))) or not del_semestre or es_externo(p):
+        if verdadero(leer(bpp, clave_js(p))) or not del_semestre or norm.externo(p):
             continue
         lista.append(p)
     return sorted(lista, key=orden_utf16_js)
@@ -211,7 +213,7 @@ def horas_faltantes(config: Mapping[str, Any] | None, catalogo: Mapping[str, Any
     """
     mallas = (config or {}).get("horasMallas")
     mallas = mallas if verdadero(mallas) else {}
-    debe = leer(mallas, clave_js(curso_desde_paralelo(paralelo)))
+    debe = leer(mallas, clave_js(normalizacion_de(catalogo).curso(paralelo)))
     debe = debe if isinstance(debe, Mapping) else {}
     tiene = horas_del_paralelo(catalogo, paralelo)
     f = {}
