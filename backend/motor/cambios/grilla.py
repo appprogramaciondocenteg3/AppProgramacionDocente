@@ -11,7 +11,8 @@ import numbers
 from collections.abc import Mapping, MutableSequence, Sequence
 from typing import Any
 
-from motor.catalogo import columnas_de_sala, columnas_replica, normalizar_dia, normalizar_paralelo, salas, texto
+from motor.catalogo import (NORMALIZACION_ANTIGUA, Normalizacion, columnas_de_sala, columnas_replica,
+                            normalizacion_de_config, normalizar_dia, salas, texto)
 from motor.catalogo.grilla import Grilla, bloque_valido, celda, fila_de, id_bloque
 from motor.constantes import DIAS, etiqueta_bloque
 from motor.formato import numero_js, texto_js
@@ -195,10 +196,13 @@ def _numero_de(p: Mapping[str, Any], clave: str) -> float:
     return numero_js(p[clave]) if clave in p else math.nan
 
 
-def validar_origen(datos: Grilla, p: Mapping[str, Any]) -> dict[str, Any]:
+def validar_origen(datos: Grilla, p: Mapping[str, Any], *,
+                   normalizacion: Normalizacion = NORMALIZACION_ANTIGUA) -> dict[str, Any]:
     """El paralelo sigue donde se lo vio: ``{fila, columna, desde}`` (base 0) o ``{error}``.
 
     ``p`` = ``{paralelo, fila, columna}`` con la fila y la columna de la hoja (base 1).
+    ``normalizacion``: la de la configuración del escenario (Sesión RC1b), para leer la celda
+    con el modo que dio el id de ``p``; una celda inválida en ``"v09"`` no es el paralelo.
 
     Origen: PF_Todo.gs › pfValidarOrigen_
     """
@@ -208,7 +212,7 @@ def validar_origen(datos: Grilla, p: Mapping[str, Any]) -> dict[str, Any]:
         return {"error": "Esa columna no es de una sala."}
     c = int(c)
     fila = fila_js(datos, i)
-    actual = normalizar_paralelo(celda(fila or [], c))
+    actual = normalizacion.paralelo_comparable(celda(fila or [], c))
     if "paralelo" not in p or not igual_estricto(actual, p["paralelo"]):
         return {"error": _SIN_ORIGEN + texto_paralelo(p) + "."}
     desde = id_bloque_de_fila(fila)
@@ -241,7 +245,7 @@ def opciones_sala(datos: Grilla, config: Mapping[str, Any] | None, p: Mapping[st
 
     Origen: PF_Todo.gs › pfOpcionesSala
     """
-    v = validar_origen(datos, p)
+    v = validar_origen(datos, p, normalizacion=normalizacion_de_config(config))
     if "error" in v:
         return v
     destino = entero_js(_numero_de(p, "destino"))

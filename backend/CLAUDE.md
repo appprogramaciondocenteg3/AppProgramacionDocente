@@ -24,6 +24,7 @@
 - La lista de módulos, con lo que hace cada uno y de dónde viene, está en la tabla «Módulos del motor» de `docs/ARQUITECTURA.md` y no se repite aquí. Al cerrar una sesión se actualiza esa tabla; en este archivo solo entra un comando nuevo o una trampa nueva.
 - Cada subpaquete se importa desde su raíz (`from motor.catalogo import …`; igual `metricas`, `fotografia`, `resumen`, `movimientos`, `cambios`, `diagnosticos`, `exportar` y `prediccion`), salvo `diagnosticos.fuera.es_bloqueo` y `diagnosticos.comun.cadena_js`, que se importan de su módulo.
 - Las cifras de `motor.resumen` **ya** están divididas por R. `recursos.conflictos_con_codigo` da los conflictos con su código (`no_disponible`/`ocupado`).
+- El modo de normalización (Sesión RC1b): quien tiene el catálogo lo lee con `catalogo.normalizacion_de(catalogo)`; quien solo tiene la configuración, con `normalizacion_de_config(config)`; si no tiene ninguno, lo recibe como `normalizacion=` (por defecto `NORMALIZACION_ANTIGUA`). Una función nueva con `normalizacion=` va en `CON_NORMALIZACION` de `tests/test_llamados_con_modo.py`, que exige que todos sus llamados lo pasen. Compara celdas con ids guardados con `paralelo_comparable` (una celda inválida da `None`).
 - Para sumar a una ocupación sin reordenarla, `catalogo.sumar_ocupacion`; para normalizar las claves de una que llega de fuera, `catalogo.claves_texto`.
 
 ## Al portar código de JS

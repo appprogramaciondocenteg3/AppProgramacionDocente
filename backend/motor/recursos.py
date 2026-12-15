@@ -29,7 +29,8 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.catalogo.grilla import bloque_valido, celda, fila_de, id_bloque
-from motor.catalogo.normalizacion import curso_desde_paralelo, normalizar_dia, texto
+from motor.catalogo.modo import NORMALIZACION_ANTIGUA, Normalizacion, normalizacion_de
+from motor.catalogo.normalizacion import normalizar_dia, texto
 from motor.constantes import DIAS
 from motor.formato import colapsar_espacios_js, numero_js, orden_utf16_js, texto_js
 from motor.objeto_js import PROTOTIPO, clave_js, igual_estricto, leer, ordenar_claves, recorrer_js, verdadero
@@ -102,9 +103,11 @@ def profesores_de_clase(texto_profesores: object, actividad: object, con_taller:
 
 
 def paralelos_con_taller(entradas: Sequence[Mapping[str, Any]] | None,
-                         horas_mallas: Mapping[str, Any] | None) -> dict[str, bool]:
+                         horas_mallas: Mapping[str, Any] | None, *,
+                         normalizacion: Normalizacion = NORMALIZACION_ANTIGUA) -> dict[str, bool]:
     """Paralelos de asignaturas con taller: una clase TALLER no réplica en la grilla, o
-    MALLAS con horas de taller (> 0) para su asignatura.
+    MALLAS con horas de taller (> 0) para su asignatura. ``normalizacion``: la del
+    catálogo (Sesión RC1b), para sacar la asignatura de cada paralelo.
 
     Origen: PF_Todo.gs › pfParalelosConTaller_
     """
@@ -113,10 +116,10 @@ def paralelos_con_taller(entradas: Sequence[Mapping[str, Any]] | None,
     con: dict[str, bool] = {}
     for e in lista:
         if e.get("actividad") == "TALLER" and not verdadero(e.get("replica")):
-            asig[clave_js(curso_desde_paralelo(e.get("paralelo")))] = True
+            asig[clave_js(normalizacion.curso(e.get("paralelo")))] = True
     horas = horas_mallas if verdadero(horas_mallas) else {}
     for e in lista:
-        c = clave_js(curso_desde_paralelo(e.get("paralelo")))
+        c = clave_js(normalizacion.curso(e.get("paralelo")))
         de_curso = leer(horas, c) if isinstance(horas, Mapping) else None
         if not verdadero(de_curso):
             de_curso = {}
@@ -202,7 +205,7 @@ def construir_recursos(datos: Sequence[Any], catalogo: Mapping[str, Any],
     profesor_en_bloque: dict[str, list[str]] = {}
     entradas_por_paralelo: dict[str, list[dict[str, Any]]] = {}
     entradas = catalogo.get("entradas") or []
-    con_taller = paralelos_con_taller(entradas, horas_mallas)
+    con_taller = paralelos_con_taller(entradas, horas_mallas, normalizacion=normalizacion_de(catalogo))
     for it in entradas:
         paralelo = clave_js(it["paralelo"])
         lista = _propia(entradas_por_paralelo, paralelo)
@@ -237,12 +240,17 @@ def profesor_del_paralelo(recursos: Recursos | None, paralelo: str) -> dict[str,
     ``sinProfesor`` es verdadero si alguna de esas clases no tiene profesor: entonces
     ``conflictos`` no puede objetar nada y la interfaz debe decirlo.
 
+    No recibe el modo de la normalización (revisión de la Sesión RC1b, H5): sin ``conTaller``,
+    ``paralelos_con_taller`` ve solo las entradas de este paralelo, cuya asignatura es la misma
+    en cualquier modo, así que el resultado no cambia.
+
     Origen: PF_Todo.gs › pfProfesorDelParalelo_
     """
     entradas = (_propia(recursos["entradasPorParalelo"], paralelo) if verdadero(recursos) else None) or []
     con_taller = recursos.get("conTaller") if verdadero(recursos) else None
     if not verdadero(con_taller):
-        con_taller = paralelos_con_taller(entradas, None)
+        # Un solo paralelo: el modo no cambia nada (H5); se pasa explícito para la prueba de llamados.
+        con_taller = paralelos_con_taller(entradas, None, normalizacion=NORMALIZACION_ANTIGUA)
     profesores: list[str] = []
     por_actividad: dict[str, list[str]] = {}
     sin_profesor = con_actividad = False

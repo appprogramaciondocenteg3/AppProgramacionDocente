@@ -12,7 +12,7 @@ import numbers
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import claves_texto, normalizar_paralelo
+from motor.catalogo import NORMALIZACION_ANTIGUA, Normalizacion, claves_texto
 from motor.formato import numero_js, redondear_js
 from motor.metricas.numeros import _dividir
 from motor.objeto_js import leer, ordenar_claves, recorrer_js, verdadero
@@ -29,7 +29,7 @@ def _orden_utf16(s: str) -> bytes:
 
 
 def estimaciones_por_fila(paralelos_en_hoja: Sequence[object], ocupacion: Mapping[Any, Any],
-                          replicas: object) -> dict[str, Any]:
+                          replicas: object, *, normalizacion: Normalizacion = NORMALIZACION_ANTIGUA) -> dict[str, Any]:
     """Valor de la columna de estimación por fila de la hoja de cursos (sin el encabezado).
 
     ``[Math.round(ocupación / R)]`` si el paralelo normalizado de la fila es clave propia
@@ -37,6 +37,10 @@ def estimaciones_por_fila(paralelos_en_hoja: Sequence[object], ocupacion: Mappin
     lista, ordenados como ``sort()`` de JS, los paralelos con ocupación > 0 que no
     aparecen en la hoja. ``replicas`` falso vale 1. Si ``ocupacion`` tiene la clave propia
     ``hasOwnProperty``, la primera fila con paralelo lanza ``TypeError``, como en JS.
+
+    ``normalizacion``: la del catálogo (``normalizacion_de``; Sesión RC1b), para leer los
+    paralelos de la hoja con el modo que dio las claves de ``ocupacion``; una celda inválida
+    en ``"v09"`` no es ningún paralelo. Por defecto, el modo antiguo.
 
     Ejemplo (runTestsPF): ``ICD1341-1`` con 580 alumnos simulados y R = 20 → ``[29]``.
 
@@ -50,7 +54,7 @@ def estimaciones_por_fila(paralelos_en_hoja: Sequence[object], ocupacion: Mappin
     valores: list[list[Any]] = []
     con_dato = 0
     for celda in recorrer_js(paralelos_en_hoja):  # con length: también un dict «array-like»
-        p = normalizar_paralelo(celda)
+        p = normalizacion.paralelo_comparable(celda)
         if p and "hasOwnProperty" in ocupacion:  # una clave propia tapa el método (revisión, H5)
             raise TypeError("ocupacion.hasOwnProperty is not a function")
         if p and p in ocupacion:  # hasOwnProperty: sin el prototipo

@@ -8,7 +8,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-from motor.catalogo import es_externo
+from motor.catalogo import normalizacion_de
 from motor.constantes import etiqueta_bloque
 from motor.formato import cortar_js, numero_js, orden_utf16_js, texto_js
 from motor.metricas import bloques_de_alumno
@@ -100,10 +100,11 @@ def conflictos_del_paralelo(contexto: Mapping[str, Any], paralelo: str, limite: 
 
     total_orden = not any(math.isnan(f["idBloque"]) for f in filas)
     filas = cortar_lista_js(ordenar_v8(filas, comparar, total=total_orden), limite if verdadero(limite) else 8)
+    norm = normalizacion_de(contexto.get("catalogo"))  # el modo del catálogo (Sesión RC1b)
     for f in filas:
         f["idBloque"] = _entero(f["idBloque"])
         f["bloque"] = etiqueta_bloque(f["idBloque"])
-        f["externo"] = es_externo(f["con"])
+        f["externo"] = norm.externo(f["con"])
     return {"filas": filas, "total": total}
 
 

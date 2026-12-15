@@ -11,7 +11,7 @@ import numbers
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import claves_texto
+from motor.catalogo import claves_texto, normalizacion_de
 from motor.formato import cortar_js, numero_js, orden_utf16_js
 from motor.metricas import desbalance_asignatura, desbalance_promedio
 from motor.metricas.numeros import _dividir, _es_numero, _numero
@@ -120,7 +120,8 @@ def armar_resumen(catalogo: Mapping[str, Any], ocupacion: Mapping[Any, Any], est
 
     choques_top = []
     if verdadero(fotografia):
-        for p in choques_principales(fotografia, catalogo["bloquesPorParalelo"], 10):
+        for p in choques_principales(fotografia, catalogo["bloquesPorParalelo"], 10,
+                                     normalizacion=normalizacion_de(catalogo)):
             choques_top.append({
                 "a": p["a"], "b": p["b"], "alumnos": _dividir(p["alumnos"], rn), "servicio": p["servicio"],
                 "bloques": [{"idBloque": x["idBloque"], "bloque": x["bloque"], "alumnos": _dividir(x["alumnos"], rn)}

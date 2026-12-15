@@ -11,7 +11,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import columnas_replica, curso_desde_paralelo, texto
+from motor.catalogo import NORMALIZACION_ANTIGUA, Normalizacion, columnas_replica, normalizacion_de, texto
 from motor.catalogo.grilla import celda
 from motor.cambios.grilla import fila_js
 from motor.constantes import BLOQUES_TEXTO, etiqueta_bloque
@@ -61,12 +61,14 @@ def _nombre(mapa: Mapping[str, str], c: object) -> Any:
     return mapa.get(k) or c
 
 
-def codigo_tabla(id_paralelo: str) -> str:
+def codigo_tabla(id_paralelo: str, *, normalizacion: Normalizacion = NORMALIZACION_ANTIGUA) -> str:
     """«IER010-32» → «IER 010-32»; «ICI1241-01» → «ICI 1241-1».
+
+    ``normalizacion``: la del catálogo (Sesión RC1b), que pasa a ``texto_paralelo``.
 
     Origen: PF_App.html › codigoTabla
     """
-    t = texto_paralelo(id_paralelo)
+    t = texto_paralelo(id_paralelo, normalizacion=normalizacion)
     m = _CODIGO.match(t)
     return m.group(1) + " " + m.group(2) if m else t
 
@@ -169,6 +171,7 @@ def tabla_horarios(grilla: Sequence[Any], catalogo: Mapping[str, Any], recursos:
     Origen: PF_App.html › tablaHorarios
     """
     s = _seleccion(seleccion)
+    norm = normalizacion_de(catalogo)  # el modo con que se armó el catálogo (Sesión RC1b)
     campos_m = s["campos"]
     usar_as = verdadero(s["fuentes"].get("AS")) and len(s["asignaturas"]) > 0
     usar_prof = verdadero(s["fuentes"].get("PROF")) and len(profesores_elegidos(s)) > 0
@@ -181,7 +184,7 @@ def tabla_horarios(grilla: Sequence[Any], catalogo: Mapping[str, Any], recursos:
             continue
         if ((usar_prof and profesores_de_la_clase(e, s)) or (usar_sala and es_de_sala_marcada(grilla, e, s))):
             por_clases[e["paralelo"]] = True
-            set_as[curso_desde_paralelo(e["paralelo"])] = True
+            set_as[norm.curso(e["paralelo"])] = True
 
     def sem(a: str) -> float:
         n = numero_js(semestre_de(config, a))
@@ -236,9 +239,9 @@ def tabla_horarios(grilla: Sequence[Any], catalogo: Mapping[str, Any], recursos:
 
     grupos = []
     for cur in asigs:
-        ps = [p for p in ordenar_claves(clases) if curso_desde_paralelo(p) == cur]
+        ps = [p for p in ordenar_claves(clases) if norm.curso(p) == cur]
         for p in sin_h:
-            if curso_desde_paralelo(p) == cur and p not in ps:
+            if norm.curso(p) == cur and p not in ps:
                 ps.append(p)
         completa = usar_as and verdadero(s["asignaturas"].get(cur))
         if not completa:
@@ -275,7 +278,7 @@ def tabla_horarios(grilla: Sequence[Any], catalogo: Mapping[str, Any], recursos:
             valor = {"NOM": nombre_de(config, cur), "AUD": audiencias_tabla(config, cur), "CAT1": cat[0] if cat else "",
                      "CAT2": " / ".join(cat[1:]), "TAL": " / ".join(de("TALLER")), "AYU": " / ".join(de("AYUDANTIA")),
                      "LAB": " / ".join(de("LABORATORIO")), "PROF": prof, "MAIL": ", ".join(cadena_js(x) for x in mails)}
-            filas.append([codigo_tabla(p)] + [valor[k] for k, _ in campos])
+            filas.append([codigo_tabla(p, normalizacion=norm)] + [valor[k] for k, _ in campos])
         grupos.append({"asignatura": cur, "encabezado": encabezado, "filas": filas})
     return grupos
 
@@ -305,8 +308,9 @@ def clases_visibles(grilla: Sequence[Any], catalogo: Mapping[str, Any], recursos
     asig = s.get("paralelo_asignado")
     comb = s.get("combinacion")
     por: dict[str, list[Any]] = {}
+    norm = normalizacion_de(catalogo)
     for e in entradas_con_profesores(catalogo, recursos):
-        cur = curso_desde_paralelo(e["paralelo"])
+        cur = norm.curso(e["paralelo"])
         del_prof = bool(profesores_de_la_clase(e, s))
         mostrar = (verdadero(s["asignaturas"].get(cur)) or del_prof or es_de_sala_marcada(grilla, e, s)
                    or (mov is not None and e["paralelo"] == mov) or (asig is not None and e["paralelo"] == asig))

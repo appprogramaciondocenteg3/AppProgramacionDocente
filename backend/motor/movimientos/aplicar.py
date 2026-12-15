@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from motor.azar import mulberry32
-from motor.catalogo import (claves_texto, curso_desde_paralelo, ocupacion_completa, ocupacion_desde_fotografia,
+from motor.catalogo import (claves_texto, normalizacion_de, ocupacion_completa, ocupacion_desde_fotografia,
                             sumar_ocupacion)
 from motor.constantes import etiqueta_bloque
 from motor.fotografia import asignar_alumno
@@ -95,6 +95,7 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
         rnd = mulberry32(cfg.get("semilla"))
         curso_paralelos = contexto["catalogo"]["cursoParalelos"]
     memo: dict[str, dict[str, Any]] = {}
+    norm = normalizacion_de(contexto.get("catalogo"))  # el modo del catálogo (Sesión RC1b)
 
     for i, idx in enumerate(afectados):
         paralelos = indice_js(fotografia, idx)
@@ -107,7 +108,7 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
 
         final = despues
         if reubicar and (despues["choques"] > antes["choques"] or despues["ventana"] > antes["ventana"]):
-            cursos = [curso_desde_paralelo(p) for p in paralelos]
+            cursos = [norm.curso(p) for p in paralelos]
             _cambiar(ocupacion, paralelos, -1)
             firma = ",".join(sorted(cursos, key=orden_utf16_js))
             sin_prototipo(memo, firma, "combinación de asignaturas")

@@ -7,10 +7,11 @@ del prototipo de JS (SPEC catalogo-grilla, P-01).
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from motor.catalogo.grilla import Grilla, bloque_valido, celda, columnas_de_sala, id_bloque
-from motor.catalogo.normalizacion import curso_desde_paralelo, normalizar_dia, normalizar_paralelo, texto
+from motor.catalogo.modo import Normalizacion, normalizacion_de_config
+from motor.catalogo.normalizacion import ParaleloInvalido, leer_paralelo, normalizar_dia, texto
 from motor.catalogo.salas import columnas_replica
 from motor.config import config_por_defecto
 from motor.constantes import DIAS
@@ -41,6 +42,16 @@ class Excluida(TypedDict):
     motivo: str  # "asignatura" o "paralelo"
 
 
+class Invalida(TypedDict):
+    """Celda de sala con ``ParaleloInvalido`` en modo ``"v09"`` (``FIN100-1401``; Sesión RC1b)."""
+
+    texto: str
+    motivo: str  # el de ParaleloInvalido, para el aviso (V-03)
+    bloque: Bloque
+    fila: int
+    columna: int
+
+
 class Catalogo(TypedDict):
     """Lo que devuelve ``construir_catalogo``. Claves de los dicts: siempre texto (``clave_js``)."""
 
@@ -53,6 +64,9 @@ class Catalogo(TypedDict):
     entradas: list[Entrada]  # una por celda de curso leída, réplicas incluidas
     excluidas: list[Excluida]  # celdas que no pasaron los filtros de la configuración
     columnasDeSala: list[int]  # columna (0-based) de la celda Curso de cada sala
+    # Solo fuera del modo antiguo (Sesión RC1b): {modo, siglasConGuion, servicio} y las inválidas.
+    normalizacion: NotRequired[dict[str, Any]]
+    invalidas: NotRequired[list[Invalida]]
 
 
 def _conjunto(lista: Any) -> dict[str, bool] | None:
@@ -67,12 +81,25 @@ def _numero_de_clave(b: Bloque) -> int | float:
     return b if isinstance(b, int) else numero_js(b)
 
 
+def _leer(norm: Normalizacion, valor: object) -> tuple[str | None, bool]:
+    """Id del paralelo de una celda y si es de servicio (``MAT1002-X``; solo en ``"v09"``)."""
+    if norm.es_antigua:
+        return norm.paralelo(valor), False
+    lectura = leer_paralelo(valor, norm.siglas_con_guion)
+    return (None, False) if lectura is None else (lectura.id, lectura.servicio)
+
+
 def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -> Catalogo:
     """Lee la matriz bloque × sala: asignaturas, paralelos, bloques, entradas y excluidas.
 
     R-CAT-01 (lectura), R-CAT-02 (filtros ``asignaturasSemestre`` y, con
     ``exigirParaleloEnCursos``, ``paralelosCursos``), R-CAT-03 (orden de lectura; bloques
     ascendentes) y R-CAT-04 (``replica``). Sin ``config`` usa ``config_por_defecto()``.
+
+    Modo de la normalización: ``config["modoNormalizacion"]`` (Sesión RC1b; ausente o
+    ``"antiguo"``, la referencia de paridad). Con ``"v09"`` el catálogo suma ``normalizacion``
+    (modo, siglas con guion y paralelos de servicio, que leen las demás funciones con
+    ``normalizacion_de``) e ``invalidas`` (celdas con ``ParaleloInvalido``, que no se cargan).
 
     Lanza ``TypeError`` como el original si una asignatura es una clave del prototipo
     (``constructor-01``), y ``NotImplementedError`` con el paralelo ``__proto__``, que en
@@ -81,6 +108,9 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
     Origen: PF_Todo.gs › pfConstruirCatalogo_
     """
     cfg = config if config is not None else config_por_defecto()
+    norm = normalizacion_de_config(cfg)
+    servicio: dict[str, bool] = {}
+    invalidas: list[Invalida] = []
     asignaturas: list[str] = []
     paralelos: list[str] = []
     entradas: list[Entrada] = []
@@ -103,10 +133,16 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
         bloque = id_bloque(dia, bloque_texto)
 
         for c in columnas:
-            id_paralelo = normalizar_paralelo(celda(fila, c))
+            try:
+                id_paralelo, de_servicio = _leer(norm, celda(fila, c))
+            except ParaleloInvalido as e:
+                invalidas.append({"texto": e.texto, "motivo": e.motivo, "bloque": bloque, "fila": i, "columna": c})
+                continue
             if not id_paralelo:
                 continue
-            curso = curso_desde_paralelo(id_paralelo)
+            if de_servicio:
+                servicio[id_paralelo] = True
+            curso = norm.curso(id_paralelo)
             if not curso:
                 continue
             for conjunto, motivo in ((permitidas, "asignatura"), (paralelos_ok, "paralelo")):
@@ -138,7 +174,7 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
                     )
                 # Otro paralelo del prototipo (``constructor``): JS escribe en la función
                 # heredada y el catálogo no cambia.
-                es_replica = c in replicas and normalizar_paralelo(celda(fila, replicas[c])) == id_paralelo
+                es_replica = c in replicas and norm.paralelo_comparable(celda(fila, replicas[c])) == id_paralelo
                 entradas.append({
                     "paralelo": id_paralelo,
                     "bloque": bloque,
@@ -153,7 +189,7 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
     bloques_por_paralelo: dict[str, list[int | float]] = {}
     for p, bloques in ordenar_claves(bloques_set).items():
         bloques_por_paralelo[p] = ordenar_numeros(_numero_de_clave(b) for b in ordenar_claves(bloques))
-    return {
+    catalogo: Catalogo = {
         "asignaturas": asignaturas,
         "paralelos": paralelos,
         "bloquesPorParalelo": bloques_por_paralelo,
@@ -163,3 +199,8 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
         "excluidas": excluidas,
         "columnasDeSala": columnas,
     }
+    if not norm.es_antigua:
+        catalogo["normalizacion"] = {"modo": norm.modo, "siglasConGuion": list(norm.siglas_con_guion),
+                                     "servicio": list(servicio)}
+        catalogo["invalidas"] = invalidas
+    return catalogo

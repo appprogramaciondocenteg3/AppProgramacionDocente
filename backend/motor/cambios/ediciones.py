@@ -19,7 +19,7 @@ from motor.cambios.grilla import escribir_en_copia, estudiantes_de_celda, fila_j
 from motor.cambios.mover import columna_replica, mover_en_grilla
 from motor.cambios.pendientes import Trabajo, aplicar_cambio, celdas_de
 from motor.cambios.simulacion import repartir_de_nuevo, replicas_o_uno
-from motor.catalogo import columnas_replica, construir_catalogo, texto
+from motor.catalogo import columnas_replica, construir_catalogo, normalizacion_de_config, texto
 from motor.catalogo.grilla import Grilla
 from motor.constantes import etiqueta_bloque
 from motor.formato import recortar_js, texto_js
@@ -40,7 +40,8 @@ def _nombre(nombres_sala: Mapping[int, str] | None, columna: int, respaldo: obje
 def _columnas_con_replica(grilla: Grilla, config: Mapping[str, Any], entrada: Mapping[str, Any],
                           paralelo: object) -> tuple[list[int], int]:
     """``[e.columna]`` y la columna de su réplica si tiene el mismo paralelo; y esa columna (o −1)."""
-    rep = columna_replica(grilla, columnas_replica(grilla, config), entrada["fila"], entrada["columna"], paralelo)
+    rep = columna_replica(grilla, columnas_replica(grilla, config), entrada["fila"], entrada["columna"], paralelo,
+                          normalizacion=normalizacion_de_config(config))
     return [entrada["columna"]] + ([rep] if rep >= 0 else []), rep
 
 
@@ -272,7 +273,8 @@ def invertir_profesores(trabajo: Mapping[str, Any], config: Mapping[str, Any], p
     undo = {"celdas": celdas_de(grilla, [[e["fila"], e["columna"]] for e in es]), "estado": trabajo["estado"]}
     g = _escribir(grilla, [(e["fila"], e["columna"] + 2, "(" + nuevo + ")" if e["actividad"] == "AYUDANTIA" else nuevo)
                            for e in es])
-    cambio = {"tipo": "profesores", "paralelo": texto_paralelo(paralelo), "texto": nuevo, "verificado": 0,
+    texto_p = texto_paralelo(paralelo, normalizacion=normalizacion_de_config(config))
+    cambio = {"tipo": "profesores", "paralelo": texto_p, "texto": nuevo, "verificado": 0,
               "descripcion": paralelo + ": profesores «" + texto_js(e0["profesor"]) + "» → «" + nuevo + "» (cátedra "
               + nombres[1] + ", taller " + nombres[0] + ")"}
     return aplicar_cambio(trabajo, [cambio], undo, grilla=g)

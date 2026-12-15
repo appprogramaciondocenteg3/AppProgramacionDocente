@@ -39,6 +39,7 @@ Tipos de sesión y cómo se cierra cada uno:
 | 12 · Diagnósticos y exportar | `diagnosticos/`, `exportar/` | G-12 |
 | 11b · Otras ediciones | `cambios/ediciones.py` | En vivo con Node (cadenas de ediciones y deshacer); revisada (2026-12-14) |
 | RC1 · Normalización corregida | `catalogo/normalizacion.py`, modo `"v09"` | Regla confirmada: casos a mano; G-03 y runTestsPF sin cambios |
+| RC1b · Modo corregido en todo el motor | `catalogo/modo.py` y los 39 llamados del motor | Regla confirmada: casos a mano de punta a punta; paridad sin cambios |
 | 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
@@ -49,18 +50,18 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 | Id | Sesión | Tipo | Carril | Depende de | Estado |
 |---|---|---|---|---|---|
-| RC2 | Movimientos con las reglas confirmadas | Regla confirmada | Edición | 11b | Lista; mejor tras RC1b (mismos archivos) |
-| RC4 | Reservas como bloqueo de sala | Regla confirmada | Edición | 11b | Lista; mejor tras RC1b (mismos archivos) |
+| RC2 | Movimientos con las reglas confirmadas | Regla confirmada | Edición | 11b | **Lista** |
+| RC4 | Reservas como bloqueo de sala | Regla confirmada | Edición | 11b | **Lista** |
 | RC1 | Normalización corregida | Regla confirmada | Datos | — | Hecha (2026-12-14) |
-| RC1b | Modo corregido en todo el motor | Regla confirmada | Datos | RC1 | **Lista** |
+| RC1b | Modo corregido en todo el motor | Regla confirmada | Datos | RC1 | Hecha (2026-12-14) |
 | 13a | Importación del XLSX | API | Datos | RC1 | **Lista** |
-| 13b | Escenario y consultas | API | Datos | 13a, 14b, RC1b | Espera 13a, 14b y RC1b |
+| 13b | Escenario y consultas | API | Datos | 13a, 14b, RC1b | Espera 13a y 14b |
 | 13c | Edición, guardar y exportar | API | Datos | 13b, 11b | Espera 13b |
 | 13d | Ingreso y roles | API | Datos | 13b | Espera 13b |
 | 14a | Predicción: paridad y núcleo | Paridad | Predicción | — | Hecha (2026-12-14) |
 | 14b | Predicción: optativos, réplicas y salida | Paridad | Predicción | 14a | **Lista** |
 | RC3 | Ventanas corregidas | Regla confirmada | Libre | — | **Lista** |
-| RC5 | Profesor por actividad | Regla confirmada | Libre | — | Lista; mejor tras RC1b (`recursos.py`) |
+| RC5 | Profesor por actividad | Regla confirmada | Libre | — | **Lista** |
 | RC6 | Carga del profesor | Regla confirmada | Libre | RC5 | Lista tras RC5 |
 | Rendimiento | Verificación de destinos más rápida | Operación | Libre | — | Espera al equipo (D2) |
 | 16a | Angular: esqueleto e importar | Interfaz | Interfaz | 13a | Espera 13a |
@@ -76,11 +77,13 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | 15 | Evaluación de la FO | Paridad | — | — | En duda (V-12, equipo) |
 | Scraping | Horarios reales de profesores | — | — | — | Espera el archivo (V-06) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: 13a y RC1b (RC1 ya está hecha), 14b (14a ya está hecha), 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: 13a (RC1 y RC1b ya están hechas), 14b (14a ya está hecha), 13b, 16a, 16b y el despliegue. (2) *Mover una clase*: RC2, 13c, Rendimiento y 16d (la 11b ya está hecha). (3) El resto.
 
 **Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
 
 **Qué cambió el 2026-12-15.** El equipo decidió E1: llevar el modo corregido de la normalización al resto del motor es una sesión aparte, la RC1b, que va antes de la 13b. La 13a ya no espera ninguna decisión.
+
+**Qué cambió con la RC1b (2026-12-14).** El modo `"v09"` llega a todo el motor: viaja en la configuración del escenario (`modoNormalizacion`, `siglasConGuion`) y el catálogo registra con qué se armó. La 13b ya no la espera, y la RC2, la RC4 y la RC5 ya no tienen que ir después.
 
 ## Fichas
 
@@ -89,6 +92,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Alcance:** completar el modo `"v07"`: la clave protegida bloquea, salvo confirmación del rol de coordinación, y la excepción queda registrada en el Cambio; `sugerencias_detalladas` deja los destinos bloqueados al final, con `bloqueado` y `motivo`; un laboratorio en dos salas del mismo bloque se mueve con las dos salas juntas, en las dos formas de A8.
 - **Decide el SPEC:** qué guarda el registro de la excepción (quién, cuándo, motivo); si al reubicar se conserva la elección guardada por combinación (specs/movimientos, pregunta 2).
 - **Lee antes:** HANDOFF R-MOV-04, 05, 09 y 11; specs/vigencia-recursos («respondido el 2026-12-14»); specs/movimientos (Parte B) y specs/cambios (Parte D y pregunta 3); specs/otras-ediciones (Datos e interfaces).
+- **Ojo (RC1b):** el motor ya lee el modo de normalización del catálogo (`normalizacion_de(catalogo)`) o de la configuración (`normalizacion_de_config(config)`); `columna_replica` y `validar_origen` lo reciben como `normalizacion=`. Todo llamado nuevo a `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` o `normalizar_curso` pasa por `Normalizacion` o lleva el modo: `tests/test_llamados_con_modo.py` falla si no.
 - **Ojo (11b):** el cambio de sala en el mismo bloque (`ediciones.aplicar_cambio_sala`, también desde las sugerencias de distribución y de salas propias) y `eliminar_clase` usan `mover_en_grilla` y `columna_replica`: el laboratorio en dos salas (V-24) también los afecta. Decide el SPEC si entran en el modo nuevo.
 - **Cierre:** casos a mano; G-09, G-10 y G-11 sin cambios.
 
@@ -96,10 +100,11 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Tipo:** Regla confirmada (V-21). **Módulos:** `diagnosticos/fuera.py`, `exportar/`, `cambios/`.
 - **Alcance:** el modo `"v21"` ya bloquea con todo texto que empieza por «RESERV». Falta: que el bloqueo salga como «Reservada» en la ocupación de salas exportada y que se pueda borrar en lote: `cambios.eliminar_varios(trabajo, grupos, marcados)` (11b) recibe los grupos ya calculados, así que basta con pasarle los bloqueos agrupados como `fuera_de_planilla` (cambio `eliminarVarios` con su deshacer), calculados con la grilla del mismo trabajo (revisión 11b, H3).
 - **Lee antes:** HANDOFF R-DIA-07 y B-05; specs/diagnosticos-exportar (preguntas 1 y 2); specs/otras-ediciones (`eliminar_varios`).
+- **Ojo (RC1b):** el motor ya lee el modo de normalización del catálogo (`normalizacion_de(catalogo)`) o de la configuración (`normalizacion_de_config(config)`); `columna_replica` y `validar_origen` lo reciben como `normalizacion=`. Todo llamado nuevo a `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` o `normalizar_curso` pasa por `Normalizacion` o lleva el modo: `tests/test_llamados_con_modo.py` falla si no.
 - **Cierre:** casos a mano; el modo antiguo sin cambios.
 
 ### RC1 · Normalización corregida
-- **Estado:** Hecha (2026-12-14). SPEC: specs/normalizacion-corregida. Modo `"v09"` en `normalizacion.py`; el antiguo sigue por defecto. Quedan las preguntas I1 a I5 (Ignacio) de ese SPEC; E1 y E2 las respondió el equipo el 2026-12-15 (E1 es la Sesión RC1b). Revisión independiente hecha el 2026-12-14 (H1 a H7 en el SPEC).
+- **Estado:** Hecha (2026-12-14). SPEC: specs/normalizacion-corregida. Modo `"v09"` en `normalizacion.py`; el antiguo sigue por defecto. Quedan las preguntas I1 a I5 (Ignacio) de ese SPEC; E1 y E2 las respondió el equipo el 2026-12-15 (E1 es la Sesión RC1b, hecha el 2026-12-14). Revisión independiente hecha el 2026-12-14 (H1 a H7 en el SPEC).
 - **Tipo:** Regla confirmada (V-09). **Módulo:** `catalogo/normalizacion.py`.
 - **Alcance:** modo corregido de la normalización. B-01: `FIN100-14` es una asignatura y su paralelo se escribe `FIN100-14-01`; `FIN100-1401` es un error de datos (el motor lo marca; la importación salta esa clase y avisa). B-02: `IER010-100` es la asignatura `IER010`, paralelo 100. B-03: `MAT1002-X` es el paralelo 01 y conserva la marca de servicio.
 - **Decide el SPEC:** los tres puntos [PROP] anotados en specs/catalogo-normalizacion («Decisión de Ignacio del 2026-12-14»). La pregunta del equipo sobre el modo antiguo la respondió el equipo el 2026-12-14 (HANDOFF §13, V-09).
@@ -107,18 +112,18 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Cierre:** casos a mano; G-03 y runTestsPF sin cambios en el modo antiguo. Al cerrar, actualizar «Trampas conocidas» de `CLAUDE.md`.
 
 ### RC1b · Modo corregido en todo el motor
+- **Estado:** Hecha (2026-12-14). SPEC: specs/modo-corregido-motor. El modo viaja en la configuración del escenario (`modoNormalizacion`, `siglasConGuion`; ausentes = antiguo) y el catálogo registra con qué se armó (`catalogo["normalizacion"]`, con el conjunto `servicio`); las celdas `FIN100-1401` de la grilla van a `catalogo["invalidas"]` y las de la matrícula, a `fotografia.siglas_invalidas`. La huella de vigencia suma el modo. Preguntas nuevas: I6 (Ignacio), E3 y E4 (equipo). Revisión independiente hecha el 2026-12-14 (H1 a H6 en el SPEC): sin fallas de paridad ni de coherencia; pregunta nueva E5; los cambios de código de H1, H2 y H5 (tres pruebas que faltaban, el detector de llamados sin modo ampliado, un parámetro sin efecto quitado) ya están aplicados.
 - **Tipo:** Regla confirmada (V-09; decisión del equipo sobre E1, 2026-12-15). **Módulos:** `catalogo/construccion.py`, `fotografia/`, `diagnosticos/`, `movimientos/`, `resumen/`, `exportar/`, `cambios/`, `recursos.py` y `vigencia.py`.
 - **Alcance:** que el modo `"v09"` de la RC1 llegue de punta a punta. Pasar el modo, el conjunto `servicio` y la lista `siglas_con_guion` a `construir_catalogo` y a los 39 llamados de `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso` fuera de `normalizacion.py` (la lista, archivo por archivo, está en la pregunta E1 de specs/normalizacion-corregida). Los que comparan un id leído de la grilla con un id guardado usan todos el mismo modo. Sumar el modo a la huella de vigencia (`huella_config_foto`). El modo antiguo sigue por defecto en cada función (A10).
 - **No incluye:** cambiar lo que hace el modo `"v09"` (eso fue la RC1), las preguntas I1 a I5 (esperan a Ignacio) ni nada de `backend/app/`.
 - **Decide el SPEC:** cómo viaja el modo (un parámetro en cada función o un dato del catálogo que las demás leen); quién captura `ParaleloInvalido` cuando lo lanza `normalizar_curso` con un token de la matrícula en `fotografia/asignacion.py` (la predicción o la fotografía) y cómo se informa (V-03: nada se ignora en silencio).
 - **Lee antes:** specs/normalizacion-corregida (regla 1, pregunta E1 y hallazgo H1 de la revisión); HANDOFF R-NOR-01 a 03, B-01 a B-03 y V-09; ARQUITECTURA A10; «Trampas conocidas» de `CLAUDE.md`.
-- **Ojo:** toca los mismos archivos que la RC2, la RC4 y la RC5. No se hace en paralelo con ellas; conviene hacerla antes.
 - **Cierre:** casos a mano de punta a punta sobre una grilla inventada con `FIN100-14-01`, `IER010-100` y `MAT1002-X`: catálogo, fotografía, diagnósticos, movimientos y exportar dan en `"v09"` los mismos ids y asignaturas. Una prueba que falle si queda un llamado a las cuatro funciones sin modo fuera de `normalizacion.py`. Todas las pruebas de paridad y `tools/paridad/esperados/` sin cambios. Al cerrar, actualizar «Trampas conocidas» de `CLAUDE.md`.
 
 ### 13a · Importación del XLSX
 - **Tipo:** API. **Módulo:** `backend/app/`.
 - **Alcance:** leer la planilla descargada como XLSX, por encabezado (A3). Informe de validación con hoja y celda. Regla mixta de V-03: error en el bloque horario, se salta la fila completa; error en una celda, solo esa clase. No se leen PREDICCION (V-04), «Tabla horarios» ni las otras hojas de V-18. Hoja opcional «ProfesoresPorActividad» (V-10). Fechas y tipos de celda (paso 0 de specs/catalogo-grilla; validar tipos, H9 de la revisión 12). Datos de entrada de la predicción y componente G (`test.gs`: aprobación por sigla y paralelos del semestre anterior). Asignar destino a las 37 funciones de PF_Io «(revisar destino)».
-- **Normalización:** la importación pide el modo corregido de forma explícita (decisión del equipo, V-09): `leer_paralelo(celda)` de `motor.catalogo` (o `modo="v09"` en `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso`), nunca el modo por defecto. `ParaleloInvalido` (`FIN100-1401`) se captura: se salta esa clase y se avisa con hoja, celda y `motivo` (V-03). Los ids con `servicio=True` (`MAT1002-X` → `MAT1002-01`) forman el conjunto que recibe `es_externo(…, "v09", servicio)`. La 13a no construye el catálogo ni toca el motor: `construir_catalogo` y el resto del motor reciben el modo en la Sesión RC1b (decisión del equipo sobre E1, 2026-12-15).
+- **Normalización:** la importación pide el modo corregido de forma explícita (decisión del equipo, V-09): `leer_paralelo(celda)` de `motor.catalogo` (o `modo="v09"` en `normalizar_paralelo`, `curso_desde_paralelo`, `es_externo` y `normalizar_curso`), nunca el modo por defecto. `ParaleloInvalido` (`FIN100-1401`) se captura: se salta esa clase y se avisa con hoja, celda y `motivo` (V-03). El conjunto de servicio (`MAT1002-X` → `MAT1002-01`) ya no lo arma la 13a: lo arma `construir_catalogo` en `"v09"` (RC1b). La 13a no construye el catálogo ni toca el motor. Si además valida las siglas de MALLAS es la pregunta E3 (specs/modo-corregido-motor).
 - **Decidido por el equipo (2026-12-15):** V-02: el caso de prueba del repositorio es un XLSX inventado con la forma de la planilla (`fixtures/`); la copia real queda solo en local, fuera del repositorio, y su prueba se activa con una ruta local y no corre en el CI [PROP: el nombre de la variable lo fija el SPEC]. V-07: un choque de profesor que ya viene en la planilla se avisa en el informe de importación y no bloquea la carga. E2: la lista de siglas con guion es configuración del escenario (13b), con `("FIN100-14",)` por defecto; la 13a la recibe como parámetro.
 - **Lee antes:** HANDOFF §7.1, §9.1 y §10 (B-01 a B-03, B-22); specs/normalizacion-corregida; ARQUITECTURA A3; specs/catalogo-grilla y catalogo-normalizacion (decisiones sobre fechas).
 - **Cierre:** pruebas con un XLSX inventado con la forma de la planilla, que incluya cada error de la tabla de §9.1.
@@ -126,9 +131,9 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 ### 13b · Escenario y consultas
 - **Tipo:** API. **Módulo:** `backend/app/`.
 - **Alcance:** escenario en memoria por id. Flujo importar → generar la predicción → fotografía con su resumen (reemplaza a `pfResumenFotografia` y `pfResumenDeContexto_`, sin la caché de Sheets). R sale de la predicción generada (V-11) y `usarBusquedaLocal` es configuración del escenario (reemplazan a `pfSugerenciaReplicas_` y `pfFijarMejoraLocal_`). Vigencia con la huella de la predicción (`pfHuellaPrediccion_`). Diagnósticos y sugerencias. Ids de bloque desde HTTP: convertir con `int` y validar 0…34 antes del motor (también −1). `nombres_sala` de la grilla cargada (H5 de la revisión 11).
-- **Normalización:** el catálogo, la fotografía y las consultas se arman en el modo `"v09"`, que la RC1b lleva a todo el motor. La lista de siglas con guion (`siglas_con_guion`, por defecto `("FIN100-14",)`) se guarda en la configuración del escenario (decisión del equipo sobre E2, 2026-12-15).
+- **Normalización:** el escenario guarda en su configuración `modoNormalizacion: "v09"` y `siglasConGuion` (por defecto `["FIN100-14"]`; decisión del equipo sobre E2, 2026-12-15) y con eso se arman el catálogo, la fotografía y las consultas; el motor lee el modo del catálogo (RC1b, specs/modo-corregido-motor). Las celdas de `catalogo["invalidas"]` y las siglas de `fotografia.siglas_invalidas(matricula, catalogo)` salen como avisos (V-03). Cambiar el modo o la lista deja la fotografía «no al día» (la huella los incluye).
 - **Necesita antes (equipo):** D3/V-14 (persistencia), SPEC resumen 2, SPEC fotografia 2 y 4.
-- **Lee antes:** HANDOFF §9.2 y §9.4; specs/fotografia, resumen y vigencia-recursos.
+- **Lee antes:** HANDOFF §9.2 y §9.4; specs/fotografia, resumen y vigencia-recursos; specs/modo-corregido-motor (Datos e interfaces).
 - **Cierre:** pruebas de la API sobre el escenario B: las cifras son las de G-06/G-07.
 
 ### 13c · Edición, guardar y exportar
@@ -166,9 +171,10 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 - **Cierre:** casos a mano; G-02 y G-08 sin cambios.
 
 ### RC5 · Profesor por actividad
-- **Tipo:** Regla confirmada (V-10). **Módulo:** `recursos.py` (o un módulo nuevo: `recursos.py` ya tiene 364 líneas).
+- **Tipo:** Regla confirmada (V-10). **Módulo:** `recursos.py` (o un módulo nuevo: `recursos.py` ya tiene 386 líneas tras la RC1b).
 - **Alcance:** `profesores_por_actividad`: la regla antigua «A, B» da un valor deducido y corregible; una tabla (la de la hoja «ProfesoresPorActividad») manda si viene. Corregir el profesor de una actividad como Cambio con deshacer. Lista de casos dudosos para el informe de importación.
 - **Lee antes:** HANDOFF R-PRO-02 y V-10; specs/vigencia-recursos, punto 2.
+- **Ojo (RC1b):** `paralelos_con_taller` recibe el modo como `normalizacion=` (`construir_recursos` lo lee del catálogo con `normalizacion_de`); `profesor_del_paralelo` no lo necesita (revisión RC1b, H5). Lo nuevo de la RC5 que compare ids de paralelo usa el mismo modo. `tests/test_llamados_con_modo.py` falla si queda un llamado a las cuatro funciones sin modo o uno a una función con `normalizacion=` sin ese argumento.
 - **Cierre:** casos a mano; `construir_recursos` sin la tabla sigue igual a Node.
 
 ### RC6 · Carga del profesor
@@ -221,6 +227,7 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | V-03 | (Menor) Confirmar que «su tabla» es la del informe de importación de HANDOFF §9.1. Se sigue con esa | 13a |
 | V-19 | (Menor) ¿De acuerdo con que la carga no cuente ayudantías ni réplicas y que un laboratorio dividido cuente una vez? | RC6 |
 | I1 a I5 (SPEC normalizacion-corregida) | (Menores, con propuesta) ¿`-x` minúscula vale como `-X`? ¿`FIN100-14` sin paralelo y `FIN100-140` son errores de datos? ¿Un paralelo escrito una vez `MAT1002-X` y otra `MAT1002-01` es de servicio? ¿`ICI1241-` y `-123456` deberían ser errores con aviso (V-03)? ¿Espacios y minúsculas en `FIN100-14` (I5, de la revisión)? | 13a |
+| I6 (SPEC modo-corregido-motor) | (Menor, con propuesta) En el modo corregido, el paralelo de servicio `MAT1002-01` (escrito `MAT1002-X`) se muestra como `MAT1002-1` en los diagnósticos y `MAT 1002-1` en la tabla de horarios. Se propone así, porque es el paralelo 01 | 13b, 16b |
 | SPEC otras-ediciones 1 | Invertir cátedra ↔ taller: el botón exige cátedra y taller con profesores distintos, pero la función invierte cualquier lista de 2 o más nombres; con 3 («A, B, C» → «B, A, C») solo mueve los dos primeros. ¿Es lo correcto? | 13c, 16e |
 | SPEC otras-ediciones 2 | Pedir A3 no marca la réplica de la clase (cambiar el tipo y eliminar sí la tocan). ¿La réplica debería pedir A3 junto con su clase? | 16e |
 
@@ -239,4 +246,7 @@ Las respondidas el 2026-12-14 (V-03, V-04, V-07, V-09, V-10, V-12, V-18, V-19, V
 | SPEC resumen 1 | `numero` toma los 2 últimos caracteres del paralelo (`IER010-100` → «0»): ¿la pantalla muestra el sufijo real? | 16b |
 | SPEC resumen 2 | `servicio` en `choquesTop` siempre es `false`: ¿la API lo conserva o lo quita? | 13b |
 | V-15 | ¿Se anota el nombre o el dominio del rol de coordinación? | 13d |
+| E3 (SPEC modo-corregido-motor) | La fotografía informa las siglas mal escritas de la matrícula (`siglas_invalidas`). ¿Se validan además las de MALLAS al importar (13a) o en la predicción (14b)? Propuesta: en la 13a, con la regla de V-03 | 13a |
+| E4 (SPEC modo-corregido-motor) | Lecturas del número de paralelo que no pasan por la normalización: `cambios/nuevo._numero_final` y `paralelos_sin_horario`, `diagnosticos/fuera.tipo_fuera`, `resumen/cifras._numero_paralelo` (SPEC resumen 1), `diagnosticos/reparto._numero`, el orden de `exportar/tablas.tabla_horarios` y `prediccion/incompatibles` (`-XX`). En `"v09"` se ven: `IER010-100` sale como paralelo «0» y se ordena antes que `IER010-01` (revisión RC1b, H3). ¿Se revisan en la RC2 o en una sesión propia? No cambian ids ni asignaturas | RC2 |
+| E5 (SPEC modo-corregido-motor) | Una celda inválida (`FIN100-1401`) que queda en la grilla ocupa la sala para `salas_libres` y `validar_mover`, pero no se ve en la semana ni en «fuera de planilla» ni se puede borrar. ¿La 13a la deja vacía en la grilla del escenario? Propuesta: sí, y la informa con hoja y celda (revisión RC1b, H4) | 13a |
 | SPEC otras-ediciones 3 | ¿La versión web ofrece «Aplicar los n cambios» de distribución y de salas propias (bucles de la interfaz, hasta 300 y 500)? | 13c |

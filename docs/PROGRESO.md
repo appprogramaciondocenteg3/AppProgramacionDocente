@@ -14,6 +14,51 @@ Formato:
 
 ---
 
+## 2026-12-15 · Samuel · sesion-rc1b-modo-corregido-motor (correcciones de código de la revisión RC1b)
+El equipo aprobó los cambios de código de H1, H2 y H5 de la revisión (entrada de abajo). Solo `backend/motor/recursos.py` y las dos pruebas de la RC1b; `legacy/`, `backend/app/`, `tools/paridad/esperados/` y `normalizacion.py` sin tocar.
+- Hecho:
+  - **H1:** tres pruebas nuevas en `tests/test_modo_corregido_motor.py` (39): `revisar_horas` con paralelos de CursosYProfes y `tabla_horarios` con paralelos sin horario y por profesor, en `"v09"` y en antiguo.
+  - **H2:** `tests/test_llamados_con_modo.py` (68) resuelve los alias de import, marca `getattr` y revisa las 7 funciones con `normalizacion=` (`CON_NORMALIZACION`, que debe coincidir con las firmas del motor). No confunde un parámetro con la función (`texto_paralelo` de texto en `cambios/pendientes.py` y `simulacion.py`) y exceptúa `cambios/grilla.texto_paralelo`, que es otra función.
+  - **H5:** `recursos.profesor_del_paralelo` ya no recibe `normalizacion=` (no cambiaba el resultado); pasa `NORMALIZACION_ANTIGUA` explícito, con el porqué en el docstring. `recursos.py`: 388 líneas.
+  - Docs: SPEC (hallazgos «Aplicado», tabla de parámetros, criterio 7, entrega), HOJA-DE-RUTA (estado RC1b y nota de la RC5), `CLAUDE.md` y `backend/CLAUDE.md`.
+- Verificado: `python -m pytest` (motor del worktree): **1123 pruebas pasan** (1115 + 3 de H1 + 5 del detector). Mutaciones en una copia aparte: las tres de H1 ahora hacen fallar una prueba, y quitar un `normalizacion=` del motor (`codigo_tabla` en `tabla_horarios`, `choques_principales` en `armar_resumen`) hace fallar la prueba de llamados.
+- Sigue: commit de la RC1b (con la revisión) y PR. E5 va a la 13a.
+- Bloqueado: nada.
+
+---
+
+## 2026-12-14 · Samuel · sesion-rc1b-modo-corregido-motor (revisión independiente de la Sesión RC1b)
+Revisión sobre el worktree sin commit (`main` + `bd298cb`). Solo se cambió documentación: código, pruebas, `legacy/`, `backend/app/` y `tools/paridad/esperados/` sin tocar.
+- Hecho:
+  - Sección «Revisión independiente» en specs/modo-corregido-motor con H1 a H6. Sin fallas de paridad (modo antiguo idéntico, también en el orden de las claves y en la huella) ni llamados que lean el modo de otro lugar que el que corresponde.
+  - **Esperan aprobación (código):** H1, faltan pruebas para tres lecturas del modo que, vueltas a la antigua, no hacen fallar nada (`diagnosticos/horas.py:108`, `exportar/tablas.py:187` y `:244`; casos concretos en el SPEC). H2, el detector de `test_llamados_con_modo.py` no ve un alias de import ni `getattr`, ni las 8 funciones con `normalizacion=` (un `texto_paralelo(p)` nuevo usaría el modo antiguo sin que nada falle). H5, `normalizacion=` de `profesor_del_paralelo` no tiene efecto.
+  - **Documentación corregida:** E4 ampliada con las lecturas del número de paralelo que se ven en `"v09"` (`IER010-100` sale como «0» en el resumen y en el reparto, y se ordena antes que `IER010-01` en la tabla de horarios; H3). Pregunta nueva **E5** (H4): una celda inválida que queda en la grilla ocupa la sala, pero no se ve ni se puede borrar. Criterio 6 y fecha del SPEC precisados (H6). La afirmación de la entrega sobre las mutaciones, corregida. HOJA-DE-RUTA: estado de la RC1b con la revisión, filas E4 y E5.
+- Verificado (Windows, Python 3.13 del entorno de `backend/.venv` de la carpeta principal, importando el motor del worktree con `-m`; Node 26):
+  - `python -m pytest`: 1115 pruebas pasan.
+  - `run-tests-pf.js` 292/0; `comparar-handoff.js` 112/112; `generar-esperados.js` cambia solo los fines de línea de G-01 a G-17 (restaurados con `git checkout`).
+  - `git diff HEAD -- legacy backend/app tools backend/motor/catalogo/normalizacion.py`: vacío. Módulos de `motor/` de menos de 400 líneas, sin E/S.
+  - Mutaciones en una copia aparte (fuera del repositorio): 12 lecturas del modo vueltas a la antigua; 6 sobreviven (3 con efecto, H1; 3 equivalentes).
+- Sigue: que el equipo decida si se aplican H1, H2 y H5 antes del commit de la RC1b; E5 va a la 13a.
+- Bloqueado: nada.
+
+---
+
+## 2026-12-14 · Samuel · sesion-rc1b-modo-corregido-motor (Sesión RC1b: modo corregido en todo el motor)
+Regla confirmada (V-09; decisión del equipo sobre E1), no de paridad: `legacy/`, `backend/app/`, `tools/paridad/esperados/` y las pruebas de paridad no cambian. La ficha venía del commit `bd298cb` (sin fusionar): la rama es `main` + ese commit.
+- Hecho:
+  - SPEC `specs/modo-corregido-motor/SPEC.md`. Decide [PROP]: (1) el modo viaja en la **configuración del escenario** (`modoNormalizacion`, `siglasConGuion`; ausentes = antiguo, fuera de `config_por_defecto()`) y el catálogo registra con qué se armó (`catalogo["normalizacion"]`, con el conjunto `servicio`); cada función lo lee del catálogo, de la configuración o de un parámetro `normalizacion=`. (2) El `ParaleloInvalido` de la matrícula lo captura la **fotografía**: `cursos_por_alumno` salta el token y `siglas_invalidas` lo informa (V-03). Además: celdas inválidas de la grilla en `catalogo["invalidas"]`, huella con el modo y `"antiguo"` explícito = ausente.
+  - `motor/catalogo/modo.py` (nuevo, 108 líneas): `Normalizacion`, `NORMALIZACION_ANTIGUA`, `normalizacion_de`, `normalizacion_de_config`. `construir_catalogo` con la rama `"v09"`; los 39 llamados de la pregunta E1 pasan por `Normalizacion` (21 módulos); `huella_config_foto` suma el modo solo fuera del antiguo. Ningún módulo pasa de 400 líneas.
+  - Pruebas nuevas: `tests/test_modo_corregido_motor.py` (36: casos a mano de punta a punta con `FIN100-14-01`, `IER010-100`, `MAT1002-X`, `MAT1003-X` y `FIN100-1401`) y `tests/test_llamados_con_modo.py` (63: falla si queda un llamado a las cuatro funciones sin modo fuera de `normalizacion.py`).
+  - Docs: INVENTARIO (nota «Sesión RC1b» en las 4 funciones y `pfConstruirCatalogo_`; estados sin cambio), ARQUITECTURA (`catalogo/modo.py`, fotografía, vigencia y A10), `CLAUDE.md` («Trampas conocidas»), `backend/CLAUDE.md`, specs/normalizacion-corregida (E1 hecha) y HOJA-DE-RUTA (RC1b «Hecha»; fichas 13a, 13b, RC2, RC4 y RC5 ajustadas; sin la nota «mejor tras RC1b»; preguntas nuevas).
+- Verificado (Windows, Python 3.13.14, Node 26.13):
+  - `cd backend && .venv/Scripts/python -m pytest`: 1115 pruebas pasan.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112/112. `generar-esperados.js`: sin cambios de contenido (solo fines de línea de Windows, restaurados).
+  - Mutaciones a mano (cada lectura del modo vuelta a la antigua): las pruebas nuevas las detectan todas salvo una equivalente con estos datos (`movimientos/aplicar.py`, clave de memo `firma`). *(Corregido en la revisión, H1: sobreviven además tres que cambian el resultado y tres equivalentes; ver la entrada de arriba.)*
+- Sigue: **13b** ya no espera a la RC1b (espera 13a y 14b): guarda `modoNormalizacion: "v09"` y `siglasConGuion` en la configuración del escenario y muestra `catalogo["invalidas"]` y `siglas_invalidas` como avisos. RC2, RC4 y RC5 pueden empezar. Preguntas nuevas: I6 (Ignacio: `MAT1002-01` se muestra `MAT1002-1`), E3 (¿se validan las siglas de MALLAS en la 13a?) y E4 (`_numero_final` y `tipo_fuera`). Falta la revisión independiente de esta sesión.
+- Bloqueado: nada.
+
+---
+
 ## 2026-12-15 · equipo · claude/dreamy-babbage-yohuox (decisiones del equipo y ficha RC1b)
 Solo documentación: no se cambió código, pruebas, `legacy/` ni `tools/paridad/esperados/`.
 - Hecho:

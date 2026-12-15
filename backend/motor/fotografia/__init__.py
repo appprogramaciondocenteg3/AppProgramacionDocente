@@ -15,6 +15,7 @@ from motor.fotografia.asignacion import (
     busqueda_local,
     construir_fotografia,
     cursos_por_alumno,
+    siglas_invalidas,
 )
 from motor.fotografia.codificacion import codificar_fotografia, decodificar_fotografia
 from motor.fotografia.estimacion import estimaciones_por_fila
@@ -22,4 +23,5 @@ from motor.fotografia.estimacion import estimaciones_por_fila
 __all__ = [
     "Fotografia", "asignar_alumno", "backtrack", "busqueda_local", "codificar_fotografia",
     "construir_fotografia", "cursos_por_alumno", "decodificar_fotografia", "estimaciones_por_fila",
+    "siglas_invalidas",
 ]

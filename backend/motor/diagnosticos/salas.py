@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import columnas_replica, curso_desde_paralelo, es_externo, normalizar_paralelo
+from motor.catalogo import columnas_replica, normalizacion_de
 from motor.catalogo.grilla import celda
 from motor.cambios.grilla import estudiantes_de_celda, fila_de_bloque, fila_js, salas_libres
 from motor.diagnosticos.comun import (SALAS_PROPIAS, entradas_con_profesores, es_a3, es_prestacion, grupo_sala,
@@ -58,11 +58,12 @@ def sugerencias_salas_propias(grilla: Sequence[Any], catalogo: Mapping[str, Any]
 
     Origen: PF_App.html › sugerenciasSalasPropias
     """
+    norm = normalizacion_de(catalogo)  # el modo con que se armó el catálogo (Sesión RC1b)
     cands = []
     for e in entradas_con_profesores(catalogo, recursos):
         info = _info(salas_info, e["columna"])
-        cur = curso_desde_paralelo(e["paralelo"])
-        if (not verdadero(e.get("replica")) and verdadero(info.get("pool")) and not es_externo(e["paralelo"])
+        cur = norm.curso(e["paralelo"])
+        if (not verdadero(e.get("replica")) and verdadero(info.get("pool")) and not norm.externo(e["paralelo"])
                 and not es_prestacion(config, cur) and not es_a3(grilla, e)):
             cands.append({"e": e, "est": _estudiantes(grilla, e)})
     cands = ordenar_v8(cands, lambda a, b: (prioridad_act(a["e"].get("actividad"))
@@ -109,18 +110,19 @@ def clases_movibles_de_sala(fila: int, grilla: Sequence[Any], catalogo: Mapping[
     Origen: PF_App.html › clasesMoviblesDeSala
     """
     rep = columnas_replica(grilla, config)
+    norm = normalizacion_de(catalogo)
     salida = []
     for e in entradas_con_profesores(catalogo, recursos):
         if not igual_estricto(e["fila"], fila) or verdadero(e.get("replica")):
             continue
         info = _info(salas_info, e["columna"])
-        cur = curso_desde_paralelo(e["paralelo"])
-        if (not verdadero(info.get("capacidad")) or es_externo(e["paralelo"]) or es_prestacion(config, cur)
+        cur = norm.curso(e["paralelo"])
+        if (not verdadero(info.get("capacidad")) or norm.externo(e["paralelo"]) or es_prestacion(config, cur)
                 or es_a3(grilla, e)):
             continue
         if e["columna"] in rep["real"]:
             fila_g = fila_js(grilla, e["fila"])
-            if normalizar_paralelo(celda(fila_g, rep["real"][e["columna"]])) == e["paralelo"]:
+            if norm.paralelo_comparable(celda(fila_g, rep["real"][e["columna"]])) == e["paralelo"]:
                 continue  # con réplica
         salida.append(e)
     return salida
