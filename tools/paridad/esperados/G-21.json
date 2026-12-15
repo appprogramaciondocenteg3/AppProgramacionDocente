@@ -1,0 +1,797 @@
+{
+  "id": "G-21",
+  "caso": "guardarParametrosPrediccion (validación, sin guardar) con entradas válidas, en el borde y erróneas",
+  "entradas": {
+    "fixture": "fixtures/prediccion-a",
+    "grilla": "grilla.json",
+    "parametros": [
+      {},
+      {
+        "N_SIMULACIONES": "5",
+        "SEMILLA": -0.4,
+        "MAX_CREDITOS": "20,5",
+        "RUIDO_PROB": 0,
+        "RUIDO_PRIORIDAD": "1",
+        "PESO_PRERREQ": " 3 ",
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": "true",
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 2.5,
+        "INGRESOS": {
+          "ICI": "2",
+          "XYZ": 3
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": -1
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICD": "abc"
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": "x"
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": null
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "INF": 1000.4,
+          "ICI": true,
+          "ICD": ""
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "INF": 1000.5
+        }
+      },
+      {
+        "N_SIMULACIONES": 0.5,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 0.49,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 200.5,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": "0x10",
+        "SEMILLA": "1e3",
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 2147483647,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 2147483648,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": "",
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": null,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": true,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": -0.4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 11,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": null,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": "1,5,2",
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": " 2,5 ",
+        "RUIDO_PROB": "-0",
+        "RUIDO_PRIORIDAD": "0,1",
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 60.0001,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": "Infinity",
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 10.0001,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": true,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": "",
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": "false",
+        "PERIODO_IMPAR": true,
+        "RESTRINGIR_HOM_ADELANTO": 0,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": "",
+        "PERIODO_IMPAR": "TRUE",
+        "RESTRINGIR_HOM_ADELANTO": [],
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": 0,
+        "PERIODO_IMPAR": 1,
+        "RESTRINGIR_HOM_ADELANTO": "0",
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "PERIODO_IMPAR": null,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4,
+        "INGRESOS": {
+          "ICI": 0,
+          "ICD": 0,
+          "INF": 0
+        }
+      },
+      {
+        "N_SIMULACIONES": 20,
+        "SEMILLA": 12345,
+        "MAX_CREDITOS": 23,
+        "RUIDO_PROB": 0.1,
+        "RUIDO_PRIORIDAD": 0.1,
+        "PESO_PRERREQ": 0.1,
+        "PROB_DEL_CURSO_REAL": true,
+        "RESTRINGIR_HOM_ADELANTO": true,
+        "N_OPTATIVOS": 4
+      }
+    ]
+  },
+  "resultado": {
+    "resultados": [
+      {
+        "error": "Réplicas: debe ser un entero entre 1 y 200."
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 5,
+          "SEMILLA": 0,
+          "MAX_CREDITOS": 20.5,
+          "RUIDO_PROB": 0,
+          "RUIDO_PRIORIDAD": 1,
+          "PESO_PRERREQ": 3,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 3,
+          "INGRESOS": {
+            "ICI": 2,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "error": "Ingresos ICI: debe ser un entero entre 0 y 1000."
+      },
+      {
+        "error": "Ingresos ICD: debe ser un entero entre 0 y 1000."
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 1,
+            "ICD": 0,
+            "INF": 1000
+          }
+        }
+      },
+      {
+        "error": "Ingresos INF: debe ser un entero entre 0 y 1000."
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 1,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "error": "Réplicas: debe ser un entero entre 1 y 200."
+      },
+      {
+        "error": "Réplicas: debe ser un entero entre 1 y 200."
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 16,
+          "SEMILLA": 1000,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 2147483647,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "error": "Semilla: debe ser un entero entre 0 y 2147483647."
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 0,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 0,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 1,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 0,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "error": "Optativos: debe ser un entero entre 0 y 10."
+      },
+      {
+        "error": "Tope de créditos: debe estar entre 1 y 60."
+      },
+      {
+        "error": "Tope de créditos: debe estar entre 1 y 60."
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 2.5,
+          "RUIDO_PROB": 0,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "error": "Tope de créditos: debe estar entre 1 y 60."
+      },
+      {
+        "error": "Ruido de aprobación: debe estar entre 0 y 1."
+      },
+      {
+        "error": "Peso por dependientes: debe estar entre 0 y 10."
+      },
+      {
+        "error": "Ruido de aprobación: debe estar entre 0 y 1."
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": true,
+          "RESTRINGIR_HOM_ADELANTO": false,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": false,
+          "PERIODO_IMPAR": false,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": false,
+          "PERIODO_IMPAR": false,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": false,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      },
+      {
+        "valor": {
+          "N_SIMULACIONES": 20,
+          "SEMILLA": 12345,
+          "MAX_CREDITOS": 23,
+          "RUIDO_PROB": 0.1,
+          "RUIDO_PRIORIDAD": 0.1,
+          "PESO_PRERREQ": 0.1,
+          "PROB_DEL_CURSO_REAL": true,
+          "PERIODO_IMPAR": false,
+          "RESTRINGIR_HOM_ADELANTO": true,
+          "N_OPTATIVOS": 4,
+          "INGRESOS": {
+            "ICI": 0,
+            "ICD": 0,
+            "INF": 0
+          }
+        }
+      }
+    ]
+  }
+}
