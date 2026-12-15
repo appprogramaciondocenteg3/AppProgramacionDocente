@@ -1,0 +1,142 @@
+:host {
+  display: block;
+}
+
+.dias {
+  display: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+th {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--tinta-suave);
+}
+
+/* Con muchas clases la semana es larga: los días quedan a la vista al bajar. */
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 4px;
+  background: var(--tablero);
+}
+
+th.hora {
+  width: 96px;
+}
+
+tbody th {
+  padding: 4px;
+  vertical-align: top;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+tbody th b {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+td {
+  height: 76px;
+  padding: 4px;
+  vertical-align: top;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--papel);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 3px 6px;
+  border-left: 3px solid rgb(0 0 0 / 25%);
+  border-radius: 3px;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+li + li {
+  margin-top: 3px;
+}
+
+li b {
+  font-family: 'IBM Plex Sans Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+li.replica {
+  border-left-style: dashed;
+}
+
+abbr {
+  text-decoration: none;
+}
+
+.sala {
+  color: rgb(29 43 69 / 80%);
+}
+
+@media (max-width: 700px) {
+  .dias {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 4px 0;
+    background: var(--tablero);
+  }
+
+  /* Quedan bajo los botones de día: 44px más su margen. */
+  thead th {
+    top: 52px;
+  }
+
+  .dias button {
+    min-height: 44px;
+    border: 1px solid var(--linea);
+    border-radius: 4px;
+    background: var(--papel);
+  }
+
+  .dias button[aria-pressed='true'] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  .otro-dia {
+    display: none;
+  }
+
+  td {
+    height: 48px;
+  }
+
+  li {
+    font-size: 15px;
+  }
+
+  li b {
+    font-size: 16px;
+  }
+}

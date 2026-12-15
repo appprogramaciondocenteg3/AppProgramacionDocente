@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ImportarService } from './importar.service';
 import { Resultado } from './informe';
 import { InformeVista } from './informe-vista';
@@ -6,7 +7,7 @@ import { InformeVista } from './informe-vista';
 /** Pantalla `/importar`: elegir el XLSX, subirlo y mostrar el informe (specs/interfaz-importar). */
 @Component({
   selector: 'app-importar',
-  imports: [InformeVista],
+  imports: [InformeVista, RouterLink],
   templateUrl: './importar.html',
   styleUrl: './importar.css',
 })

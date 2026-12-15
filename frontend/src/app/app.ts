@@ -16,8 +16,6 @@ import { RouterOutlet } from '@angular/router';
       border-bottom: 1px solid var(--linea);
     }
     main {
-      max-width: 1000px;
-      margin: 0 auto;
       padding: 28px 20px 64px;
     }
     @media (max-width: 600px) {

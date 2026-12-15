@@ -71,6 +71,15 @@
 @if (resultado(); as r) {
   @switch (r.tipo) {
     @case ('cargada') {
+      <p>
+        <a
+          class="boton principal"
+          routerLink="/horario"
+          [queryParams]="{ escenario: r.escenarioId }"
+        >
+          Ver la semana
+        </a>
+      </p>
       <app-informe-vista [informe]="r.informe" [resumen]="r.resumen" />
     }
     @case ('detenida') {

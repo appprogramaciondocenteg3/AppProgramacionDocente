@@ -4,13 +4,15 @@ Herramienta para programar los horarios de la Escuela de Ingeniería Informátic
 
 Reemplaza a la app que hoy funciona dentro de Google Sheets con Apps Script (copia de referencia en `legacy/`).
 
-**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-15 el motor de cálculo en Python reproduce 204 de las 304 funciones del motor y la API antiguos, con 1330 pruebas (la predicción completa, desde la Sesión 14b); la importación de la planilla ya funciona, con su pantalla (2026-12-15); faltan el resto de la API y de la interfaz (plan en `docs/HOJA-DE-RUTA.md`). **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
+**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-15 el motor de cálculo en Python reproduce 204 de las 304 funciones del motor y la API antiguos, con 1330 pruebas (la predicción completa, desde la Sesión 14b); la importación de la planilla ya funciona, y la semana se ve con sus cifras (2026-12-15); faltan el resto de la API y de la interfaz (plan en `docs/HOJA-DE-RUTA.md`). **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
 
 **Equipo:** Felipe Aguilera, Sofía Mena y Samuel Astudillo, con el profesor Ignacio Araya.
 
 ## Cómo usarla
 
-Por ahora solo se puede importar la planilla y revisar su informe (ver «Cómo actualizar los datos»). [Completar cuando exista la semana: qué se ve y cómo mover una clase. Con capturas.]
+Por ahora se puede importar la planilla, revisar su informe (ver «Cómo actualizar los datos») y ver la semana: cada clase en su día y bloque, con su sala. «Generar predicción» simula las inscripciones y muestra los alumnos con choque, las ventanas y el desbalance. La dirección de la pantalla guarda qué horario es: sirve para volver a él. [Completar con cómo mover una clase.]
+
+![La semana con sus cifras (datos inventados)](specs/interfaz-semana/capturas/escritorio-1280-con-prediccion.jpg)
 
 ## Cómo correrla en local
 
@@ -23,8 +25,11 @@ cd backend
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"   # en Windows: .venv\Scripts\python
 .venv/bin/python -m pytest                    # compara el motor nuevo con el antiguo
+export ESCENARIOS_DIR=~/escenarios-pucv       # dónde guardar lo importado, fuera del repositorio
 .venv/bin/python -m uvicorn app.main:app --reload   # http://127.0.0.1:8000
 ```
+
+En PowerShell, la carpeta se define con `$env:ESCENARIOS_DIR = "$HOME\escenarios-pucv"`. Sin ella, la pantalla de importar responde que falta configurarla.
 
 Interfaz, en otra terminal y con el backend levantado:
 
@@ -39,13 +44,15 @@ Más detalle en `backend/CLAUDE.md`, `frontend/CLAUDE.md` y `tools/paridad/READM
 
 ## Cómo actualizar los datos
 
-Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). Desde la Sesión 13a el backend la recibe en `POST /importar` (specs/importacion) y responde con el informe de validación; la pantalla `/importar` la sube y lo muestra.
+Decidido con Ignacio: la coordinación carga la planilla actual descargada como XLSX. La app lee las columnas por su encabezado, entrega un informe de validación y genera ella misma la predicción de inscripciones (docs/ARQUITECTURA.md, A3 y A9; docs/HANDOFF.md §9.1). Desde la Sesión 13a el backend la recibe en `POST /importar` (specs/importacion) y responde con el informe de validación. La pantalla `/importar` la sube a `POST /escenarios/importar`, que además la guarda, y muestra el informe.
 
 1. En Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx).
 2. En la app, «Elegir archivo» y luego «Importar planilla».
 3. Revisar el informe: cada aviso dice la hoja, la celda y qué quedó sin cargar. Si hay algo que corregir, se corrige en la planilla y se importa de nuevo.
 
-La pantalla todavía no guarda lo importado (Sesión 16b). El backend sí: `POST /escenarios/importar` crea un escenario, genera su predicción y su fotografía y lo guarda en `ESCENARIOS_DIR`, una carpeta fuera del repositorio (`backend/CLAUDE.md`). Para probar hay una planilla inventada en `fixtures/importacion-a/planilla.xlsx`.
+4. Con «Ver la semana» se abre el horario importado.
+
+Cada importación crea un escenario nuevo, que se guarda en `ESCENARIOS_DIR`, una carpeta fuera del repositorio (`backend/CLAUDE.md`). Para probar hay una planilla inventada en `fixtures/importacion-a/planilla.xlsx`.
 
 ## Estructura del repositorio
 

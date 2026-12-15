@@ -28,12 +28,14 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Pendiente (motor o API) | 65 |
 | Con paridad | 204 |
 | Probada, sin paridad en vivo (API) | 12 |
-| Pendiente (interfaz) | 132 |
-| Portada (interfaz) | 1 |
+| Pendiente (interfaz) | 128 |
+| Portada (interfaz) | 5 |
 | No migrar | 119 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 0 |
+
+Sesión 16b (2026-12-15): 4 filas de `PF_App.html` pasan a «portada (UI)»: `fmt`, `signo`, `tono` y `arrancar`. `cargar`, `pintarCifras` y `pintarGrilla` siguen pendientes, con lo que ya está hecho y lo que falta en su fila.
 
 Sesión 13b, primera parte (2026-12-15): 5 filas de PF_Io cambian de estado. 4 pasan de «pendiente» a «probada» (`pfHuellaPrediccion_`, `pfFijarMejoraLocal_`, `pfResumenDeContexto_`, `pfResumenFotografia`, en `backend/app/escenarios/`) y `pfSugerenciaReplicas_`, a «no migrar» (equipo). Las de vigencia, análisis, vista previa y lista de profesores pasan a la 13b2. Las 2 de «decisión pendiente» (`pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_`) pasan a pendiente: el equipo las asignó a la 13b2.
 
@@ -369,12 +371,12 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 |---|---|---|---|---|---|
 | `$` | PF_App.html:224 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `R` | PF_App.html:225 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `fmt` | PF_App.html:226 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `signo` | PF_App.html:227 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `fmt` | PF_App.html:226 | PF_App.html (cliente) | frontend/src/app/comun/cifra.pipe.ts | §4.12, §6 | portada (UI) (Sesión 16b: `\| cifra`; comparada con valores del código antiguo, comun.spec.ts) |
+| `signo` | PF_App.html:227 | PF_App.html (cliente) | frontend/src/app/comun/cifra.pipe.ts | §4.12, §6 | portada (UI) (Sesión 16b: `\| cifra: 'signo'`; comparada con valores del código antiguo, comun.spec.ts. La usará la 16d) |
 | `signo2` | PF_App.html:229 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `esc` | PF_App.html:230 | PF_App.html (cliente) | — | §4.12, §6 | no migrar (Sesión 16a: Angular escapa al interpolar, igual que `pfEscaparHtml_`) |
-| `tono` | PF_App.html:231 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `arrancar` | PF_App.html:240 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
+| `tono` | PF_App.html:231 | PF_App.html (cliente) | frontend/src/app/comun/tono.ts | §4.12, §6 | portada (UI) (Sesión 16b: comparada con valores del código antiguo, comun.spec.ts) |
+| `arrancar` | PF_App.html:240 | PF_App.html (cliente) | frontend/src/app/escenario/escenario.service.ts y horario/horario.ts | §4.12, §6 | portada (UI) (Sesión 16b: lee `GET /escenarios/{id}`; horario.spec.ts) |
 | `difPlanilla` | PF_App.html:250 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `htmlListaCambios` | PF_App.html:288 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `grillaDesdeFoto` | PF_App.html:296 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -382,7 +384,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pedirCerrar` | PF_App.html:311 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `recargar` | PF_App.html:326 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `errorGeneral` | PF_App.html:339 | PF_App.html (cliente) | frontend/src/app/importar/ (importar.html e importar.service.ts) | §4.12, §6 | portada (UI) (Sesión 16a: mensajes de falla de la pantalla de importar, como texto; importar.spec.ts) |
-| `cargar` | PF_App.html:343 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `cargar` | PF_App.html:343 | PF_App.html (cliente) | frontend/src/app/horario/horario.ts | §4.12, §6 | pendiente (UI; Sesión 16b: muestra el escenario. Faltan el primer semestre marcado, 16c, y los cambios desde la última vez) |
 | `usarFotografia` | PF_App.html:391 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `filasPrediccion` | PF_App.html:403 | PF_App.html (cliente) | backend/app/ (decodificar `D.prediccion` es transporte, Sesión 13) | §4.12, §6 | pendiente (Sesión 11: el motor recibe las filas ya decodificadas, `prediccion`) |
 | `generarFotografia` | PF_App.html:418 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -465,7 +467,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `profesoresDeLaClase` | PF_App.html:1019 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
 | `siglasDeLaClase` | PF_App.html:1025 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: fusionada en `clases_visibles`/`semana_como_tabla`; pasa de interfaz al motor, specs/diagnosticos-exportar) |
 | `pintarTodo` | PF_App.html:1030 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `pintarCifras` | PF_App.html:1032 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `pintarCifras` | PF_App.html:1032 | PF_App.html (cliente) | frontend/src/app/horario/barra-cifras.* | §4.12, §6 | pendiente (UI; Sesión 16b: las cifras. Faltan las diferencias con cambios pendientes, 16d, y los botones, 16d y 16g) |
 | `pintarLateral` | PF_App.html:1055 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `choquesDeMalla` | PF_App.html:1190 | PF_App.html (cliente) | backend/motor/diagnosticos/malla.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; `textoChoqueMalla` sin HTML) |
 | `fueraDePlanilla` | PF_App.html:1213 | PF_App.html (cliente) | backend/motor/diagnosticos/fuera.py | §4.12, §6 | con paridad (Sesión 12: modo "antiguo" en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; modo "v21" aparte) · Decisión 2026-12-10: V-21, «RESERVADO …» se muestra como bloqueo de sala, no como excluida · Decisión 2026-12-14: V-21, bloquea todo texto que empiece por «RESERV», sin importar mayúsculas; sale como «Reservada» en la ocupación exportada y se puede borrar en lote (Sesión RC4) |
@@ -484,7 +486,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `semanaComoTabla` | PF_App.html:1404 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `copiarSemana` | PF_App.html:1419 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `semanaAPlanilla` | PF_App.html:1436 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
-| `pintarGrilla` | PF_App.html:1446 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `pintarGrilla` | PF_App.html:1446 | PF_App.html (cliente) | frontend/src/app/horario/semana.* | §4.12, §6 | pendiente (UI; Sesión 16b: la semana en modo normal. Faltan filtros y clics, 16c; marcas de choque, malla, A3 y clave protegida, tras la 13b2; y los modos mover y asignar, 16d y 16e) |
 | `elegirClase` | PF_App.html:1622 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `lineaReubicacion` | PF_App.html:1666 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `etiquetaConflicto` | PF_App.html:1675 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |

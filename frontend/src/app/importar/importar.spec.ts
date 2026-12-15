@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import localeEsCl from '@angular/common/locales/es-CL';
 import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { API_URL } from '../api-url';
 import { Importar } from './importar';
 import { Aviso, Informe, Resumen } from './informe';
@@ -110,6 +111,7 @@ describe('Importar', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: API_URL, useValue: 'https://api.ejemplo.test' },
         { provide: LOCALE_ID, useValue: 'es-CL' },
       ],
@@ -142,7 +144,7 @@ describe('Importar', () => {
     elegir();
     boton('Importar planilla')!.click();
     fixture.detectChanges();
-    return http.expectOne('https://api.ejemplo.test/importar');
+    return http.expectOne('https://api.ejemplo.test/escenarios/importar');
   }
 
   function responder(cuerpo: object | string, status = 200) {
@@ -160,7 +162,7 @@ describe('Importar', () => {
     const formulario = peticion.request.body as FormData;
     expect([...formulario.keys()]).toEqual(['archivo']);
     expect((formulario.get('archivo') as File).name).toBe('planilla.xlsx');
-    peticion.flush({ cargada: true, informe: INFORME, resumen: RESUMEN });
+    peticion.flush({ cargada: true, informe: INFORME, resumen: RESUMEN, escenarioId: 'abc123' });
   });
 
   it('mientras sube no se envía dos veces y el botón conserva el foco', () => {
@@ -171,19 +173,21 @@ describe('Importar', () => {
     importar.click(); // antes de redibujar
     fixture.detectChanges();
     importar.click();
-    const peticion = http.expectOne('https://api.ejemplo.test/importar');
+    const peticion = http.expectOne('https://api.ejemplo.test/escenarios/importar');
     // Con `disabled`, el navegador le quita el foco al botón y quien usa teclado lo pierde.
     expect(importar.disabled).toBe(false);
     expect(importar.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(importar);
-    peticion.flush({ cargada: true, informe: INFORME, resumen: RESUMEN });
+    peticion.flush({ cargada: true, informe: INFORME, resumen: RESUMEN, escenarioId: 'abc123' });
     fixture.detectChanges();
     expect(importar.getAttribute('aria-disabled')).toBeNull();
     expect(anuncio()).toBe('Planilla cargada');
   });
 
   describe('200', () => {
-    beforeEach(() => responder({ cargada: true, informe: INFORME, resumen: RESUMEN }));
+    beforeEach(() =>
+      responder({ cargada: true, informe: INFORME, resumen: RESUMEN, escenarioId: 'abc123' }),
+    );
 
     it('muestra el resumen con formato chileno', () => {
       expect(pagina.querySelector('h2')!.textContent).toBe('Planilla cargada');
@@ -193,6 +197,13 @@ describe('Importar', () => {
       ]);
       expect(cifras).toContainEqual(['Clases', '18']);
       expect(cifras).toContainEqual(['Filas de ALUMNOS', '1.234']);
+    });
+
+    it('ofrece ver la semana del escenario que se creó', () => {
+      const enlace = [...pagina.querySelectorAll('a')].find((a) =>
+        a.textContent!.includes('Ver la semana'),
+      )!;
+      expect(enlace.getAttribute('href')).toBe('/horario?escenario=abc123');
     });
 
     it('agrupa los avisos por hoja, con celda, mensaje y valor leído', () => {
@@ -253,7 +264,12 @@ describe('Importar', () => {
   });
 
   it('200 sin avisos: dice que no hay nada que corregir', () => {
-    responder({ cargada: true, informe: { ...INFORME, avisos: [] }, resumen: RESUMEN });
+    responder({
+      cargada: true,
+      informe: { ...INFORME, avisos: [] },
+      resumen: RESUMEN,
+      escenarioId: 'abc123',
+    });
     expect(texto()).toContain('La planilla no tiene nada que corregir.');
   });
 
@@ -264,6 +280,7 @@ describe('Importar', () => {
       cargada: true,
       informe: { ...INFORME, avisos, hojasNoLeidas: [malicioso] },
       resumen: RESUMEN,
+      escenarioId: 'abc123',
     });
     expect(pagina.querySelector('img')).toBeNull();
     expect(texto()).toContain(`Valor leído: «${malicioso}»`);
@@ -315,6 +332,18 @@ describe('Importar', () => {
   it.each([
     ['422 propio de FastAPI', { detail: [{ type: 'missing' }] }, 422, 'no reconoce'],
     ['200 sin informe', { otra: 'cosa' }, 200, 'no reconoce'],
+    [
+      '200 sin escenarioId',
+      { cargada: true, informe: INFORME, resumen: RESUMEN },
+      200,
+      'no reconoce',
+    ],
+    [
+      '503 de la API',
+      { codigo: 'sin_carpeta', mensaje: 'Falta configurar ESCENARIOS_DIR.' },
+      503,
+      'ESCENARIOS_DIR',
+    ],
     ['500', 'Internal Server Error', 500, 'error 500'],
   ])('%s: muestra una falla', (_, cuerpo, estado, esperado) => {
     responder(cuerpo, estado);
@@ -328,8 +357,8 @@ describe('Importar', () => {
     expect(texto()).toContain('Revisa la conexión');
     boton('Importar planilla')!.click();
     http
-      .expectOne('https://api.ejemplo.test/importar')
-      .flush({ cargada: true, informe: INFORME, resumen: RESUMEN });
+      .expectOne('https://api.ejemplo.test/escenarios/importar')
+      .flush({ cargada: true, informe: INFORME, resumen: RESUMEN, escenarioId: 'abc123' });
     fixture.detectChanges();
     expect(texto()).toContain('Planilla cargada');
   });

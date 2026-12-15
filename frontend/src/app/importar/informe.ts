@@ -1,4 +1,4 @@
-/** Contrato de `POST /importar` (specs/importacion/SPEC.md, «Salida» y «API»). */
+/** El informe y el resumen de `POST /escenarios/importar` (specs/importacion/SPEC.md, «Salida» y «API»). */
 
 export type Nivel = 'error' | 'salto_fila' | 'salto_clase' | 'advertencia';
 
@@ -59,7 +59,7 @@ export interface Resumen {
 
 /** Lo que la pantalla sabe después de subir un archivo. */
 export type Resultado =
-  | { tipo: 'cargada'; informe: Informe; resumen: Resumen }
+  | { tipo: 'cargada'; informe: Informe; resumen: Resumen; escenarioId: string }
   | { tipo: 'detenida'; informe: Informe }
   | { tipo: 'muy-grande'; errores: Pick<Aviso, 'hoja' | 'mensaje'>[] }
   | { tipo: 'falla'; mensaje: string };

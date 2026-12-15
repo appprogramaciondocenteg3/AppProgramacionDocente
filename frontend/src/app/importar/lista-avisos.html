@@ -1,0 +1,41 @@
+@if (niveles().length > 1) {
+  <div class="filtros" role="group" aria-label="Filtrar avisos">
+    <button type="button" [attr.aria-pressed]="filtro() === null" (click)="filtro.set(null)">
+      Todos <b>{{ avisos().length | number }}</b>
+    </button>
+    @for (n of niveles(); track n.nivel) {
+      <button
+        type="button"
+        [attr.aria-pressed]="filtro() === n.nivel"
+        (click)="filtro.set(n.nivel)"
+      >
+        {{ nombreNivel(n.nivel) }} <b>{{ n.cantidad | number }}</b>
+      </button>
+    }
+  </div>
+}
+
+@for (grupo of grupos(); track grupo.hoja) {
+  <section class="hoja">
+    @if (grupo.hoja) {
+      <h3>{{ grupo.hoja }}</h3>
+    }
+    <ul>
+      @for (aviso of grupo.avisos; track $index) {
+        <li class="aviso" [class.advertencia]="aviso.nivel === 'advertencia'">
+          <span class="celda" [class.sin-celda]="!aviso.celda">{{
+            aviso.celda || (aviso.hoja ? 'Hoja' : 'Archivo')
+          }}</span>
+          <div class="detalle">
+            <p>{{ aviso.mensaje }}</p>
+            @if (aviso.texto) {
+              <p class="texto">Valor leído: «{{ aviso.texto }}»</p>
+            }
+            <p class="codigo">{{ aviso.codigo }}</p>
+          </div>
+          <span class="nivel">{{ nombreNivel(aviso.nivel) }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

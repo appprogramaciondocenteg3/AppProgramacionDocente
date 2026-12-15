@@ -1,0 +1,30 @@
+@let r = fotografia().resumen;
+<dl>
+  <div>
+    <dt>alumnos con choque</dt>
+    <dd>
+      {{ r.alumnosConChoque | cifra }} <small>({{ r.porcentajeConChoque | cifra }}%)</small>
+    </dd>
+  </div>
+  <div>
+    <dt>choques</dt>
+    <dd>{{ r.choques | cifra }}</dd>
+  </div>
+  <div>
+    <dt>ventanas por alumno</dt>
+    <dd>{{ r.ventanasPorAlumno | cifra }}</dd>
+  </div>
+  <div>
+    <dt>desbalance entre paralelos</dt>
+    <dd>{{ r.desbalance | cifra }}</dd>
+  </div>
+  <div>
+    <dt>alumnos</dt>
+    <dd>{{ r.alumnos | cifra }}</dd>
+  </div>
+</dl>
+<p>
+  Promedio de {{ fotografia().replicas | cifra }}
+  {{ fotografia().replicas === 1 ? 'réplica' : 'réplicas' }},
+  {{ fotografia().busquedaLocal ? 'con' : 'sin' }} mejora local
+</p>

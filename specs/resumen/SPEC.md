@@ -123,7 +123,7 @@ Subpaquete `motor/resumen/` (en un solo archivo pasaba de 400 líneas); todo se 
 - **Textos**: `fmt` (coma decimal, «≈0») y los rótulos letra por letra. `texto_modo` usa `R = info.replicas || 1`.
 
 ### Preguntas para el equipo
-1. `numero` toma los 2 últimos caracteres del paralelo: `IER010-100` da «0» y `FIN100-14-06` da «6». El diálogo antiguo lo mostraba como «-0» y «-6». ¿La pantalla nueva muestra el sufijo real del paralelo (lo que va tras el último guion) o se conserva `numero` tal cual? El motor lo conserva por paridad.
+1. `numero` toma los 2 últimos caracteres del paralelo: `IER010-100` da «0» y `FIN100-14-06` da «6». El diálogo antiguo lo mostraba como «-0» y «-6». ¿La pantalla nueva muestra el sufijo real del paralelo (lo que va tras el último guion) o se conserva `numero` tal cual? El motor lo conserva por paridad. **Respondida (2026-12-15, equipo):** la pantalla muestra el número real del paralelo (`IER010-100` se ve como paralelo 100). No se calcula en la pantalla: la semana (16b) muestra el id completo que entrega la API, y `numero` se corrige en la API en la 13b2 (specs/interfaz-semana, pedido 1). El motor no cambia.
 2. `servicio` en `choquesTop` siempre es `false` (el original filtra esos pares antes). ¿La API lo conserva por compatibilidad o lo quita? **Respondida (2026-12-15, equipo):** la API lo quita; el motor no cambia. Sesión 13b.
 
 No hay preguntas nuevas para Ignacio: ninguna regla del resumen choca con el HANDOFF salvo la redacción del % (arriba).
