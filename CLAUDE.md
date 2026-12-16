@@ -25,6 +25,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 - `backend/motor/` es lógica pura: sin E/S, sin FastAPI, sin leer archivos. Recibe y devuelve estructuras de datos. Módulos de menos de 400 líneas.
 - `backend/app/` (API) solo traduce HTTP ⇄ motor e importa archivos.
 - Las cifras de alumnos se guardan en alumnos simulados; la interfaz divide por las réplicas (R) para mostrarlas.
+- `frontend/` se organiza por funcionalidad (decisión del equipo, ARQUITECTURA A12); las convenciones que debe seguir cada sesión están en `frontend/CLAUDE.md`.
 - Decisiones de arquitectura y las que siguen abiertas: `docs/ARQUITECTURA.md`.
 
 ## Trampas conocidas

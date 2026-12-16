@@ -38,6 +38,62 @@ Además, la importación de backend/app/ incluye la carga de la aprobación por 
 
 El escenario (**Sesión 13b**, 2026-12-15; specs/escenario) está en `backend/app/escenarios/`: `modelo.py` (`Escenario`, inmutable; su JSON; la configuración del motor con las listas del semestre; catálogo, trabajo y contexto calculados una vez), `almacen.py` (carpeta, escritura atómica, memoria con tope, versión y un candado por escenario), `servicio.py` (importar, configurar, predecir y fotografiar sobre el motor; avisos y vistas) y `rutas.py` (HTTP). `app/main.py › crear_app(carpeta)` arma la aplicación. Las consultas (**Sesión 13b2**, 2026-12-15; specs/escenario-consultas) no guardan nada, no usan el candado y trabajan sobre copias: `vistas.py` (los campos para la interfaz y el número real del paralelo, que el motor no da), `consultas.py` (vigencia exigida, choques por bloque, análisis, sugerencias, simulación y salas libres), `diagnosticos.py` y `rutas_consultas.py` (HTTP; aquí se validan los ids de bloque). La vigencia se calcula una vez por versión, en `Escenario.vigencia`.
 
+## Organización del frontend (A12)
+
+Decisión del equipo (2026-12-16), no de Ignacio. Sigue la organización por funcionalidad del curso «Angular: de cero a experto» de Fernando Herrera, que el equipo conoce, adaptada a este proyecto. El resumen que deben seguir las sesiones está en `frontend/CLAUDE.md`; aquí va la decisión y su porqué.
+
+```
+src/app/
+├── app.ts · app.html · app.css · app.routes.ts · app.config.ts
+├── shared/                        lo que usan dos funcionalidades o más
+│   ├── api-url.ts
+│   ├── components/lista-avisos/
+│   ├── pipes/cifra.pipe.ts
+│   └── utils/tono.ts
+├── escenario/                     datos comunes del escenario, sin pantallas
+│   ├── interfaces/                los tipos de lo que entrega la API
+│   ├── services/escenario.service.ts
+│   └── utils/falla.ts
+├── importar/
+│   ├── pages/importar-page/       .ts · .html · .css · .spec.ts
+│   ├── components/informe-vista/
+│   ├── services/importar.service.ts
+│   └── interfaces/
+├── horario/
+│   ├── pages/horario-page/
+│   ├── components/                barra-cifras/ · semana/ · (16c) lista-lateral/ · detalle-clase/ · (16d) panel-mover/
+│   ├── services/                  (16c) el estado de la pantalla
+│   └── utils/bloques.ts
+├── prediccion/                    (16h)
+├── diagnosticos/                  (16f)
+└── profesores/                    (16i)
+```
+
+Lo marcado con una sesión se crea en esa sesión, no antes. Los nombres de componentes futuros son un ejemplo: los fija el SPEC de cada sesión. Los archivos anteriores a esta decisión los ordena la Sesión 16b2 (HOJA-DE-RUTA).
+
+Reglas:
+
+1. **Una carpeta por funcionalidad**, con `pages/`, `components/`, `services/`, `interfaces/` y `utils/`. Una subcarpeta existe desde que tiene su primer archivo: nada de carpetas vacías ni de archivos creados «por si acaso».
+2. **Página, componente y servicio no se mezclan.** La página tiene ruta, lee la dirección, pide los datos y arma los componentes. El componente recibe `input()` y avisa con `output()`: no llama a HTTP ni al router. El servicio hace HTTP o guarda estado, sin HTML.
+3. **Cada componente en su carpeta**, con la plantilla y los estilos en archivos aparte, y su prueba si tiene comportamiento propio.
+4. **Una funcionalidad no importa de otra**: solo de `shared/` y de `escenario/`. Algo sube a `shared/` cuando aparece su segundo uso, no antes; mientras lo use una sola funcionalidad, vive en ella.
+5. **`escenario/` es la única fuente de los datos del escenario.** Horario, predicción, diagnósticos y profesores leen y cambian el mismo escenario, que tiene versión (A11): si cada funcionalidad guardara su copia, se desincronizarían. Los servicios propios de una funcionalidad son para el estado de su pantalla (filtros, selección, modo) o para rutas de la API que solo ella usa.
+6. **El estado va en señales.** Lo que comparten varios componentes de una pantalla va en un servicio provisto en esa página. Sin bibliotecas de estado (NgRx y similares).
+7. **Sin cálculo ni reglas de negocio** (viven en el motor, A4, y se piden por la API): filtrar, ordenar para mostrar y dar formato, sí; toda cifra nueva se pide a la API. Los tipos de `interfaces/` reflejan lo que entrega la API, sin una capa de traducción (*mappers*): la API es propia y ya se diseña para la pantalla. Si una pantalla necesita otra forma, es una función pura con su prueba.
+8. **Rutas** en `app.routes.ts`, una página por ruta con carga diferida (`loadComponent`). Un archivo `<funcionalidad>.routes.ts` se crea cuando una funcionalidad tiene dos rutas o más.
+9. **Nombres.** Las carpetas de estructura van en inglés, como en Angular y en el curso (`pages`, `components`, `services`, `interfaces`, `utils`, `shared`); el dominio, en español (`horario`, `importar`, `prediccion`). Las páginas terminan en `-page`. Los archivos de componentes no llevan `.component`, que es lo que genera Angular 22.
+
+Qué se adaptó del curso y por qué: no hay *mappers* por defecto (regla 7), los datos del escenario no se reparten en servicios por funcionalidad (regla 5), no hay archivo de rutas por funcionalidad mientras cada una tenga una sola ruta (regla 8) y no hay carpeta `layouts/`, porque el marco es uno solo y vive en `app.ts`.
+
+Cuándo volver a discutir esta decisión, en vez de torcerla en una sesión:
+
+- `horario/components/` pasa de unos diez componentes: se agrupan en subcarpetas por tarea (por ejemplo `mover/`).
+- `EscenarioService` pasa de unas 200 líneas o mezcla consultas con ediciones: se divide por área de la API, dentro de `escenario/services/`.
+- Dos pantallas abiertas a la vez necesitan el mismo escenario cargado: hoy cada página lo pide; ahí haría falta un estado del escenario compartido.
+- Una pantalla necesita datos en una forma muy distinta de la que entrega la API: primero se pide el cambio a la API; un *mapper* es la segunda opción.
+- Se decide D2 a favor de duplicar la estimación en TypeScript: sería la única excepción a la regla 7 y necesita su propia decisión.
+- Una sesión necesita saltarse una regla: lo anota como pregunta para el equipo en su SPEC y no lo resuelve sola.
+
 ## Decisiones tomadas
 
 | # | Decisión | Quién | Fuente |
@@ -53,6 +109,7 @@ El escenario (**Sesión 13b**, 2026-12-15; specs/escenario) está en `backend/ap
 | A9 | La predicción la genera siempre la herramienta: la hoja PREDICCION no se importa. La app guarda R junto con la predicción que genera. Consecuencia: el flujo de punta a punta es importar → predicción (D) → fotografía, y la Sesión 13b depende de la 14b | Ignacio | Respuesta del 2026-12-14 (HANDOFF V-04, V-11) |
 | A10 | Una regla confirmada que cambia el comportamiento antiguo entra como **modo aparte**: el motor conserva el modo antiguo por defecto, las pruebas de paridad y los esperados no cambian, y la API usa el modo nuevo. Ya se hizo con los modos `"v07"`, `"v21"` y `"v09"` (normalización, Sesión RC1, llevado a todo el motor en la RC1b: viaja en la configuración, `modoNormalizacion`, y el catálogo registra con qué se armó); sigue en las Sesiones RC2 a RC6. Para la normalización lo confirmó el equipo el 2026-12-14 (V-09): el modo antiguo queda solo para la paridad y para comparar con la app antigua, y la importación pide `"v09"` | Práctica del equipo desde la Sesión 10; V-09 (equipo, 2026-12-14) | specs/movimientos, cambios y diagnosticos-exportar; HOJA-DE-RUTA |
 | A11 | (Antes D3.) El escenario se guarda en el servidor: un archivo JSON por escenario, con autoguardado y número de versión. La carpeta va fuera del repositorio y su ruta es configuración del servidor (`ESCENARIOS_DIR`): tiene datos reales y nunca se sube. Control por versión en lugar del lock: 409 si alguien lo cambió antes. [PROP, Sesión 13b] Sin la variable, `/escenarios` responde 503; dentro del repositorio, el servidor no arranca. Supone un solo proceso del servidor | Equipo | Decisión del 2026-12-15 (HANDOFF V-14); specs/escenario |
+| A12 | El frontend se organiza por funcionalidad (`pages/`, `components/`, `services/`, `interfaces/` y `shared/`), con `escenario/` como capa común de datos, estado en señales y sin cálculo en el navegador. Detalle y criterios para revisarla en «Organización del frontend (A12)», más arriba. Los archivos anteriores los ordena la Sesión 16b2 | Equipo | Decisión del equipo, 2026-12-16; convenciones en `frontend/CLAUDE.md` |
 
 ## Decisiones abiertas
 

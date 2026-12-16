@@ -15,8 +15,24 @@ Angular 22, con Node 22.22.3 o superior de la serie 22, 24.15 o superior de la s
 - Formato: `npx prettier --write src`
 - `ng` no está instalado de forma global: usa `npx ng …`.
 
+## Organización (decisión del equipo, ARQUITECTURA A12)
+El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQUITECTURA.md`, «Organización del frontend (A12)». Lo nuevo sigue estas convenciones. Los archivos anteriores (`importar/`, `horario/`, `escenario/`, `comun/`, sueltos) los ordena la Sesión 16b2: hasta que esté hecha, no los muevas en otra sesión.
+- **Carpetas:** `src/app/<funcionalidad>/` con `pages/`, `components/`, `services/`, `interfaces/` y `utils/`. Crea una subcarpeta con su primer archivo, no antes: nada de carpetas vacías ni de archivos «por si acaso».
+- **Página** (`pages/<nombre>-page/`): tiene ruta, lee la dirección, pide los datos y arma los componentes. **Componente** (`components/<nombre>/`): recibe `input()` y avisa con `output()`; no llama a HTTP ni al router. **Servicio:** HTTP o estado, sin HTML.
+- **Archivos:** cada componente en su carpeta, con `.ts`, `.html` y `.css` aparte. Sin `.component` en el nombre. Créalo con `npx ng generate component <funcionalidad>/components/<nombre>`.
+- **Dependencias:** una funcionalidad no importa de otra, solo de `shared/` y de `escenario/`. Algo sube a `shared/` cuando aparece su segundo uso; si lo usa una sola funcionalidad, se queda en ella.
+- **Datos del escenario:** solo por `escenario/` (tipos y `EscenarioService`). No guardes otra copia del escenario en el servicio de una funcionalidad. Un servicio propio es para el estado de la pantalla (filtros, selección, modo) o para rutas de la API que solo esa funcionalidad usa, y solo si hace falta.
+- **Estado:** señales. Lo que comparten varios componentes de una pantalla va en un servicio provisto en esa página (`providers` del componente de la página). Sin NgRx ni parecidos.
+- **Sin cálculo:** filtrar, ordenar para mostrar y dar formato, sí. Toda cifra nueva se pide a la API. La conversión de unidades (dividir por las réplicas) va en un solo lugar, no repartida por las plantillas.
+- **Tipos:** `interfaces/` refleja lo que entrega la API. Sin *mappers*; si una pantalla necesita otra forma, es una función pura con su prueba.
+- **Rutas:** en `app.routes.ts`, con `loadComponent`. Un `<funcionalidad>.routes.ts` solo cuando la funcionalidad tenga dos rutas o más.
+- **Angular 22:** componentes standalone, `input()`, `output()`, `model()`, `computed`, `@if` y `@for`, `inject()`. Nada de `NgModule`, `@Input`, `@Output` ni `*ngIf`.
+- **Pruebas:** la página se prueba como la usa una persona, con sus componentes reales. Un componente tiene prueba propia cuando tiene comportamiento propio.
+- **Nombres:** las carpetas de estructura, en inglés; el dominio, en español (`horario`, `prediccion`).
+- Si una sesión necesita saltarse una de estas reglas, no lo decide sola: lo anota como pregunta para el equipo en su SPEC.
+
 ## Cómo está armado
-- Una carpeta por pantalla en `src/app/` (`importar/`, `horario/`) y su ruta en `src/app/app.routes.ts`. Componentes standalone con señales, sin zone.js.
+- Hoy, antes de la Sesión 16b2: una carpeta por pantalla en `src/app/` (`importar/`, `horario/`), con los archivos sueltos, y su ruta en `src/app/app.routes.ts`. Las rutas de archivo de esta sección son las de hoy; la 16b2 las actualiza. Componentes standalone con señales, sin zone.js.
 - La dirección de la API sale del token `API_URL` (`src/app/api-url.ts`), que lee `src/environments/`. Nunca la escribas en un componente. En desarrollo, `/api` pasa por `proxy.conf.json` hacia el backend: por eso no hace falta CORS.
 - Colores y letra: variables de `src/styles.css`, tomadas de la app de Sheets. La letra viene en el proyecto, no se pide a Google.
 - `src/app/escenario/`: tipos de `/escenarios` y `EscenarioService`. Sus métodos nunca lanzan: devuelven `{ok, valor}` o `{ok: false, falla}`, con el `mensaje` de la API. El id del escenario va en la dirección (`/horario?escenario=<id>`) y llega al componente como `input`.
