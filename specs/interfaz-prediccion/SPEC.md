@@ -4,7 +4,7 @@
 - Funcionalidad y responsable: pantalla `/prediccion`. Samuel, con Claude Code.
 - Sesión: **16h** (ficha en `docs/sesiones/16h.md`), tipo interfaz. Se siguió la ficha ampliada del commit `44a9bf2` (rama `claude/dreamy-babbage-yohuox`), que al empezar no estaba en `main`; no contradice a la de `main`, la detalla.
 - Usuario, situación y decisión: la coordinación ya importó la planilla. Antes de mirar los choques, dice cuántos alumnos nuevos espera y qué semestre se predice, genera la predicción y revisa la demanda de cada asignatura. Si algo no calza, cambia un parámetro y la genera otra vez.
-- Estado: acordada (plan aprobado por Samuel el 2026-12-16). Lo marcado [PROP] es propuesta. Falta la revisión independiente.
+- Estado: acordada (plan aprobado por Samuel el 2026-12-16). Lo marcado [PROP] es propuesta. Con revisión independiente (abajo, «Revisión»).
 - Fecha: 2026-12-16.
 
 ## Comportamiento actual y cambio solicitado
@@ -40,7 +40,7 @@ Ejemplo inventado de lo que se envía: los números van como texto, tal como se 
 ```
 
 ### Unidades
-**Nada de esta pantalla se divide por R.** Los totales ya vienen por réplica (salvo `max_real`, que son alumnos) y la matriz es una proporción de 0 a 1: de los alumnos de la malla que toman la asignatura de la fila, qué parte toma también la de la columna (`motor/prediccion/salida.py › resumen_matriz`). Solo se les da formato: totales con `| cifra` (R-MET-07); matriz con hasta dos decimales y «≈0» si no es cero.
+**Nada de esta pantalla se divide por R.** Los totales ya vienen por réplica (salvo `max_real`, que son alumnos) y la matriz es una proporción de 0 a 1: de los alumnos de la malla que toman la asignatura de la fila, qué parte toma también la de la columna (`motor/prediccion/salida.py › resumen_matriz`). Solo se les da formato: totales con `| cifra` (R-MET-07); matriz con hasta dos decimales, «≈0» si redondea a 0 sin serlo y «≈1» si redondea a 1 sin serlo (la leyenda dice que 1 son todos).
 
 ## Funciones antiguas que cubre
 De `ParametrosPrediccion.gs`: `abrirPrediccion` (la ruta), el formulario `PARAMETROS_HTML` (`llenar`, `leer`, `ejecutar`, `bloquear`, `estado`), `obtenerParametrosPrediccion` y `ejecutarPrediccionDesdeVentana` (vía la API). De `escribirResumen_`, lo que se ve: etiquetas, totales y matriz. No cubre `porDefecto` ni `soloGuardar` (abajo).
@@ -99,3 +99,22 @@ Decisiones de esta sesión, del equipo [PROP]:
 - **Diferencias con el V4:** los colores y la cabecera, que son de la 16b3; tres carreras en vez de dos; más opciones avanzadas (las de la ventana antigua) y sin «mejora local»; el resultado es el texto completo de la API; y la tabla de demanda, que el V4 no muestra.
 - `git diff origin/main -- backend legacy`: vacío.
 - **Sin comprobar:** la planilla real, una espera larga de verdad (en las pruebas se simuló), un lector de pantalla y un celular reales.
+
+## Revisión
+2026-12-16, revisión independiente en otro chat, sobre `b1ac179` (`git diff origin/main...`, base `bd2019f`). Se verificó contra el código y `ParametrosPrediccion.gs`, sin dar por bueno este SPEC. Windows, Node 26, Chrome.
+
+- **Sin cálculo ni reglas en el navegador.** Los números salen como texto, tal como se escribieron; no hay rangos, `min`/`max` ni mensajes propios. `campoDelError` solo decide dónde se muestra el mensaje. Las cifras solo reciben formato. Los 11 campos son los de la ventana antigua.
+- **Igual al JSON de la API.** Recorrido propio con `fixtures/importacion-a` y otros parámetros, tres predicciones (7, 3 y 200 réplicas; una de segundo semestre): el texto es idéntico y las 72 celdas de cada tabla coinciden con un formato escrito aparte. De vuelta en `/horario`, las cifras son las de `fotografia.resumen`.
+- **Errores.** Once valores malos contra el servidor real, en los 10 campos numéricos: cada mensaje queda en su campo, con el foco, y ninguno cambia la `version`. También el 409, un escenario que no existe, y una respuesta lenta: el segundo clic y el Intro no envían otro pedido.
+- **XSS.** Sin `innerHTML` ni parecidos. Con etiquetas HTML en el texto, en la tabla y en un error de la API se ven como texto y nada se ejecuta.
+- **Alcance.** Fuera de `prediccion/` cambia lo que dice «Datos e interfaces»; `backend/`, `legacy/`, `tools/` y `fixtures/` no cambian. `prediccion/` importa solo de `shared/` y `escenario/`.
+- **Pruebas con errores a propósito** (21): 12 detectados al empezar y 18 al terminar. Quedan tres sin efecto visible o solo de estilo: las dos protecciones contra el doble envío, que se cubren entre sí, y el color de «Ver el horario».
+
+| # | Gravedad | Hallazgo | Resultado |
+|---|---|---|---|
+| H1 | Media | La 16b3 no está en `main`. Al fusionar las dos hay dos conflictos y, con las pruebas en verde, `/prediccion` pierde fondos, bordes y margen, y «Horario» de la cabecera pierde el escenario | **Anotado** en la ficha, con los pasos: lo adapta la que se fusione segunda |
+| H2 | Baja | Una proporción como 0,997 se veía «1», y la leyenda dice «1 son todos» | **Corregido:** «≈1» [PROP] |
+| H3 | Baja | Las pruebas no detectaban un semestre equivocado en la tabla (en sus datos, el semestre era la posición), un segundo semestre guardado que se mostrara como primero, la ruta, el enlace desde `/horario` ni una respuesta sin `prediccion` | **Corregido:** 4 pruebas nuevas y datos distintos. Ahora usan las rutas reales |
+| H4 | Baja | «12.345» en un campo entero se lee 12,345 y se guarda 12, sin aviso | Como la app antigua [OBS]; el formulario muestra el 12 al terminar. Sin cambio |
+
+Después de corregir: 235 pruebas, compilación, Prettier y `tools/revisar_documentos.py`, bien. Sin comprobar: lo que ya decía «Entrega».

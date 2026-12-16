@@ -25,9 +25,13 @@ export class MatrizDemanda {
     this.resumen().matriz.map((fila) => fila.map((parte) => this.proporcion(parte))),
   );
 
-  /** De 0 a 1, con dos decimales. «≈0» si redondea a 0 sin serlo, como las demás cifras. */
+  /**
+   * De 0 a 1, con dos decimales. «≈0» si redondea a 0 sin serlo, como las demás cifras, y «≈1» si
+   * redondea a 1 sin serlo: la leyenda dice que 1 son todos.
+   */
   private proporcion(parte: number): string {
     const texto = formatNumber(parte, this.idioma, '1.0-2');
-    return texto === '0' && parte > 0 ? '≈0' : texto;
+    const redondeada = (texto === '0' && parte > 0) || (texto === '1' && parte < 1);
+    return redondeada ? `≈${texto}` : texto;
   }
 }

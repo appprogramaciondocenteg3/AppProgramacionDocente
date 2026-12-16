@@ -7,8 +7,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Parametros, PrediccionGuardada } from '../../../escenario/interfaces/escenario';
+import { routes } from '../../../app.routes';
 import { API_URL } from '../../../shared/api-url';
-import { PrediccionPage } from './prediccion-page';
 
 registerLocaleData(localeEsCl);
 
@@ -42,8 +42,9 @@ const CON_PREDICCION: PrediccionGuardada = {
   prediccion: {
     replicas: 20,
     etiquetas: [
-      { clave: 'AAA1001', carrera: 'ICI', sem: 1 },
-      { clave: 'AAA1001', carrera: 'INF', sem: 2 },
+      // Semestres distintos de la posición: si la tabla numerara las filas, se notaría.
+      { clave: 'AAA1001', carrera: 'ICI', sem: 3 },
+      { clave: 'AAA1001', carrera: 'INF', sem: 5 },
     ],
     resumen: {
       encabezado: [
@@ -56,7 +57,7 @@ const CON_PREDICCION: PrediccionGuardada = {
       ],
       matriz: [
         [1, 0.125],
-        [0.004, 0],
+        [0.004, 0.996],
       ],
     },
     texto: 'Predicción lista en 8 s (semilla 12345).\n\n63 alumnos × 20 réplicas.',
@@ -73,10 +74,7 @@ describe('Predicción', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter(
-          [{ path: 'prediccion', component: PrediccionPage }],
-          withComponentInputBinding(),
-        ),
+        provideRouter(routes, withComponentInputBinding()),
         { provide: LOCALE_ID, useValue: 'es-CL' },
         { provide: API_URL, useValue: '/api' },
       ],
@@ -154,6 +152,14 @@ describe('Predicción', () => {
     expect(pagina.querySelector('app-matriz-demanda')).toBeNull();
   });
 
+  it('con un segundo semestre guardado, lo muestra y lo envía', async () => {
+    await abrirCon({ ...SIN_PREDICCION, parametros: { ...PARAMETROS, PERIODO_IMPAR: false } });
+    expect(pagina.querySelector('select')!.value).toBe('false');
+    const pedido = generar();
+    expect(pedido.request.body.parametros.PERIODO_IMPAR).toBe(false);
+    pedido.flush(CON_PREDICCION);
+  });
+
   it('cada campo tiene su etiqueta', async () => {
     await abrirCon(SIN_PREDICCION);
     for (const c of pagina.querySelectorAll<HTMLInputElement>('input, select')) {
@@ -177,13 +183,13 @@ describe('Predicción', () => {
         'HOM prom.',
         'max_real alumnos',
         'Reprueban prom.',
-        'AAA1001 sem. 1',
-        'AAA1001 sem. 2',
+        'AAA1001 sem. 3',
+        'AAA1001 sem. 5',
       ],
     ]);
     expect(filas('tbody')).toEqual([
-      ['AAA1001 ICI', '1', '60,4', '1.234,5', '0', '61', '≈0', '1', '0,13'],
-      ['AAA1001 INF', '2', '0', '1.234,5', '0', '61', '≈0', '≈0', '0'],
+      ['AAA1001 ICI', '3', '60,4', '1.234,5', '0', '61', '≈0', '1', '0,13'],
+      ['AAA1001 INF', '5', '0', '1.234,5', '0', '61', '≈0', '≈0', '≈1'],
     ]);
     expect(boton('Generar predicción')).toBeDefined();
     const enlace = [...pagina.querySelectorAll('a')].find((a) => limpio(a) === 'Ver el horario')!;
@@ -363,6 +369,7 @@ describe('Predicción', () => {
     [502, '<html>Bad Gateway</html>', 'error 502'],
     [200, { otra: 'cosa' }, 'no reconoce'],
     [200, null, 'no reconoce'],
+    [200, { escenarioId: 'abc123', version: 3, parametros: PARAMETROS }, 'no reconoce'],
   ])('si falla la lectura (%s) lo dice y permite cargar de nuevo', async (status, cuerpo, dice) => {
     await abrir();
     expect(texto()).toContain('Cargando los parámetros…');
