@@ -34,6 +34,12 @@ export function nombreSala(salas: Sala[], columna: number): string {
   return salas.find((s) => s.columna === columna + 1)?.nombreVisible ?? '';
 }
 
+/** La capacidad de la sala de una clase. `null` si la planilla no la trae o si la clase pide A3. */
+export function capacidadSala(salas: Sala[], clase: Entrada): number | null {
+  if (clase.pideA3) return null;
+  return salas.find((s) => s.columna === clase.columna + 1)?.capacidad ?? null;
+}
+
 /**
  * La sala de una clase y, si la tiene, su réplica: «IBC 2-C (+2-B)».
  * Origen: PF_App.html › pintarGrilla y salaVisible

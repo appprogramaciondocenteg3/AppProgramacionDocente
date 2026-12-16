@@ -49,6 +49,7 @@ El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQ
 - jsdom mide 1024 px y aplica el CSS: la lista está plegada y sus controles no reciben el foco hasta abrirla. Para probar otro ancho, un `iframe` con ese `width` (`horario/pages/horario-page/lista-detalle.spec.ts`).
 - Una prueba que falla con un pedido sin responder hace caer en cascada (0 ms) a las que siguen: mira la primera.
 - Al mostrar una sala usa `salaVisible` y `nombreVisible`; `sala` y `nombre` son los de la grilla, sin numerar.
+- **Cómo se ve la semana** (Compacta o Detallada, paneles plegados, «Ampliar»): `VistaService`, provisto en `HorarioPage`. Quien abra algo en el panel derecho llama a `mostrarPanel()`. Esc sale primero de «Ampliar», con `preventDefault()`: otro uso de Esc revisa `defaultPrevented`.
 - Bajo 1280 px la lista se pliega tras «Elegir qué se ve» y el detalle es una hoja fija abajo. El `title` no sirve para un dato necesario: no sale con teclado ni en pantalla táctil.
 - `app-semana` muestra un día a la vez hasta 700 px, y los días quedan fijos arriba al bajar. `app-lista-avisos` (`shared/components/`) sirve para cualquier lista de avisos de la API. Días, bloques y nombres de bloque, actividad y sala: `horario/utils/bloques.ts`.
 - Angular quita los espacios entre elementos que van en líneas distintas: donde el espacio importa, usa `&ngsp;`.

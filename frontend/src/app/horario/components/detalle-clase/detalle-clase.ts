@@ -21,7 +21,13 @@ import {
 } from '../../../escenario/interfaces/escenario';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
 import { asignaturasPorParalelo, carrerasDe } from '../../utils/filtros';
-import { nombreActividad, nombreBloque, nombreSala, salaConReplica } from '../../utils/bloques';
+import {
+  capacidadSala,
+  nombreActividad,
+  nombreBloque,
+  nombreSala,
+  salaConReplica,
+} from '../../utils/bloques';
 
 /** La pantalla solo pregunta por clases que tiene: si la API no las encuentra, el horario cambió. */
 const CLASE_QUE_YA_NO_ESTA = new Set([
@@ -88,9 +94,7 @@ export class DetalleClase {
       actividad: nombreActividad(clase.actividad),
       sala: salaConReplica(catalogo.entradas, clase),
       salaDeLaGrilla: clase.pideA3 ? nombreSala(salas, clase.columna) : '',
-      capacidad: clase.pideA3
-        ? null
-        : salas.find((s) => s.columna === clase.columna + 1)?.capacidad,
+      capacidad: capacidadSala(salas, clase),
       profesores: this.profesoresDelParalelo(catalogo.entradas, clase.paralelo),
     };
   });
@@ -165,8 +169,12 @@ export class DetalleClase {
     };
   }
 
-  /** Esc lo cierra desde cualquier parte, menos desde la caja de buscar: ahí borra lo escrito. */
+  /**
+   * Esc lo cierra desde cualquier parte, menos desde la caja de buscar: ahí borra lo escrito. Si la
+   * página ya usó ese Esc para salir de «Ampliar», tampoco.
+   */
   protected alEscapar(evento: Event): void {
+    if (evento.defaultPrevented) return;
     if (!(evento.target as Element).matches?.('input[type=search]')) this.cerrar.emit();
   }
 

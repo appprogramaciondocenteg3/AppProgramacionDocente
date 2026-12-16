@@ -16,6 +16,7 @@ import { Subscription } from 'rxjs';
 import { Choques, Entrada, Escenario, Falla } from '../../../escenario/interfaces/escenario';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
 import { ListaAvisos } from '../../../shared/components/lista-avisos/lista-avisos';
+import { BarraSemana } from '../../components/barra-semana/barra-semana';
 import { BarraCifras } from '../../components/barra-cifras/barra-cifras';
 import { DetalleClase } from '../../components/detalle-clase/detalle-clase';
 import {
@@ -31,6 +32,7 @@ import {
 } from '../../utils/filtros';
 import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
 import { Semana } from '../../components/semana/semana';
+import { VistaService } from '../../services/vista.service';
 import { nombreBloque, nombreSala } from '../../utils/bloques';
 
 /** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
@@ -42,13 +44,17 @@ export const ESPERA_CHOQUES = 300;
  */
 @Component({
   selector: 'app-horario',
-  imports: [BarraCifras, DetalleClase, ListaAvisos, ListaLateral, RouterLink, Semana],
+  imports: [BarraCifras, BarraSemana, DetalleClase, ListaAvisos, ListaLateral, RouterLink, Semana],
+  providers: [VistaService],
   templateUrl: './horario-page.html',
   styleUrl: './horario-page.css',
+  // Se registra antes que el del detalle, que está dentro: por eso este Esc va primero.
+  host: { '(document:keydown.escape)': 'salirDeAmpliada($event)' },
 })
 export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
   private readonly inyector = inject(Injector);
+  protected readonly vista = inject(VistaService);
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
   readonly escenario = input<string>();
@@ -228,8 +234,19 @@ export class HorarioPage {
   }
 
   protected elegir(clase: Entrada): void {
-    if (clase === this.elegida()) this.detalle()?.enfocar();
+    this.vista.mostrarPanel();
+    if (clase === this.elegida()) {
+      // Al detalle, cuando ya esté a la vista: el panel pudo estar plegado.
+      afterNextRender(() => this.detalle()?.enfocar(), { injector: this.inyector });
+    }
     this.elegida.set(clase);
+  }
+
+  /** Esc sale primero de «Ampliar». El detalle, que también lo escucha, no se cierra con el mismo. */
+  protected salirDeAmpliada(evento: Event): void {
+    if (!this.vista.ampliada()) return;
+    this.vista.ampliada.set(false);
+    evento.preventDefault();
   }
 
   /** El foco vuelve a la clase, salvo que esté en otra parte de la página (al cerrar con Esc). */
