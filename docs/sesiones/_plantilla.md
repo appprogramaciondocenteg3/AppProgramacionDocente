@@ -14,7 +14,7 @@ Qué hace, qué queda fuera de alcance y cómo se cierra. Lo escribe la planific
 
 ## Para las siguientes
 
-(Al cerrar.) Una viñeta por sesión que tenga que saber algo, con este comienzo exacto, porque se busca con `grep`:
+(Al cerrar.) Una viñeta por sesión que tenga que saber algo, con este comienzo, porque se busca con `grep` (si la nota vale para varias, se nombran todas antes de los dos puntos: «Para la <id>, la <id> y la <id>:»):
 
 - **Para la <id>:** …
 
