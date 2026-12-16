@@ -98,6 +98,15 @@ def test_a_una_fila_sin_bloque_valido_no_cuenta():
     assert len(bloqueos_de_sala(cat, h, info_salas(h, cat))) == 4
 
 
+def test_a_los_espacios_de_los_extremos_no_cuentan():
+    """Revisión RC4, H1: el texto es el de ``texto`` (sin espacios en los extremos), también en la ocupación."""
+    h = _grilla()
+    h[LU_1][S2], h[MA_1][S1] = "  RESERVADO DECANATO ", " CLAVE PROTEGIDA "
+    grupos = grupos_de_bloqueos(h)
+    assert list(grupos) == [DECANATO, "reserva taller", "RESERV"] and len(grupos[DECANATO]["celdas"]) == 2
+    assert _ocupacion(h, _cfg())["filas"] == TABLA
+
+
 def test_a_grupos_por_texto_exacto():
     h = _grilla()
     h[LU_1][S3] = "reservado decanato"
@@ -155,6 +164,18 @@ def test_b_excluidas_invalidas_y_clase_sin_tipo_no_se_pierden():
     t = _ocupacion(h, _cfg("v09"))["filas"]
     assert t[0] == ["Lu 1 - 2", "AAA1001-01", "Reservada", "ZZZ9999-1"]
     assert t[2][2] == "FIN100-1401"
+
+
+def test_b_una_actividad_desconocida_sale_con_su_nombre():
+    h = _grilla()
+    h[LU_1][S1 + 1] = "Seminario"
+    assert _ocupacion(h, _cfg())["filas"][0][1] == "AAA1001-01 seminario"
+
+
+def test_b_una_fila_con_bloque_del_prototipo_no_rompe_la_tabla():
+    """P-01: «Lu constructor» da un id de texto, que no se puede ordenar con los demás ni es un bloque."""
+    h = _grilla() + [_fila("Lu", "constructor", _clase(DECANATO), _clase(), _clase())]
+    assert _ocupacion(h, _cfg())["filas"] == TABLA
 
 
 @pytest.mark.parametrize("semilla", [1, 2, 3, 4, 5, 6])

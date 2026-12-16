@@ -59,7 +59,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 |---|---|---|---|---|
 | [11b](sesiones/11b.md) | Otras ediciones | Paridad | — | Hecha y revisada (2026-12-14) |
 | [RC2](sesiones/RC2.md) | Movimientos con las reglas confirmadas | Regla confirmada | 11b | Hecha (2026-12-16) |
-| [RC4](sesiones/RC4.md) | Reservas como bloqueo de sala | Regla confirmada | 11b | Hecha (2026-12-16) |
+| [RC4](sesiones/RC4.md) | Reservas como bloqueo de sala | Regla confirmada | 11b | Hecha y revisada (2026-12-16) |
 
 ### Carril Predicción
 

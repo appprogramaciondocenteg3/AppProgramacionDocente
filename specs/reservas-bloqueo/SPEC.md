@@ -5,7 +5,7 @@
 - Sesión y tipo: **RC4** (`docs/sesiones/RC4.md`), regla confirmada (V-21). Modo aparte (ARQUITECTURA A10).
 - Usuario, situación y decisión: la coordinación mira qué salas están ocupadas en cada bloque. Una sala reservada por otra unidad no se puede usar, y al terminar la reserva hay que poder liberarla sin borrar celda por celda.
 - Estado: acordada en el plan de la sesión (modo plan, 2026-12-16). La regla es [CONF Ignacio 2026-12-14]; el formato de la ocupación es [PROP] (pregunta 1).
-- Fecha y resultado de la revisión: pendiente (otro chat).
+- Fecha y resultado de la revisión: 2026-12-16, revisión independiente en otro chat; 3 hallazgos, todos de gravedad baja: 1 corregido, 1 resuelto por el CI y 1 que queda como pregunta 6 (ver «Revisión»).
 
 ## Comportamiento actual y cambio solicitado
 **Antes [OBS]** (`PF_App.html › fueraDePlanilla`, `tipoFuera`, `eliminarFuera`): «RESERVADO DECANATO» sale entre los cursos que no están en la planilla, en el grupo «Reservas y textos sueltos», y se borra marcándolo ahí. No hay exportación de la ocupación de salas.
@@ -69,6 +69,7 @@ Ninguna nueva. Agrega comportamiento a `fueraDePlanilla`, `tipoFuera` y `elimina
 3. (Ignacio, menor) Borrar «RESERVADO DECANATO» libera todas las celdas con ese texto, como los cursos fuera de la planilla. ¿Se necesita también liberar una sola sala en un solo bloque? Propuesta: no por ahora.
 4. (Equipo) Sin hoja de asignaturas, una reserva sigue además como clase en el catálogo («RESERVADO DECANA-TO»), y así sale en la semana, en la tabla de horarios y entre los paralelos. specs/escenario e interfaz-semana lo esperaban de esta sesión, pero su ficha no incluye `catalogo/`, y el arreglo necesita que la API pida el modo al construir el catálogo. ¿En qué sesión va? Propuesta: en la 13c, con una clave de configuración como `modoNormalizacion`.
 5. (Equipo) specs/importacion, H9: una reserva y una clase en la misma sala y bloque, en dos filas, se cargan las dos sin aviso. La revisión lo dejó para la RC4, pero está en `backend/app/importacion/horarios.py`. ¿Va en la 13c? Mientras tanto, la ocupación exportada muestra las dos líneas.
+6. (Ignacio, menor; de la revisión, H2) Si la reserva está escrita solo en la columna de la sala **réplica**, ¿bloquea también su sala real? Hoy no [OBS]: `salas_libres` mira solo la celda de la sala real. Propuesta: sí, porque son la misma sala física; iría en un modo aparte.
 
 ## Criterios de aceptación
 Grilla inventada, calculada a mano. Semestre: AAA1001 y BBB2002. Salas S1 (D), S2 (I) y S3 (N).
@@ -112,4 +113,21 @@ Sin interfaz todavía: `cd backend && pytest tests/test_reservas.py`. La paridad
 - **Paridad:** runTestsPF 292/0, HANDOFF §11 112/112, y `tools/paridad/esperados/` se regenera sin cambios de contenido.
 - **Errores a propósito:** 30. 28 detectados. Uno mostró un hueco (un bloque en dos filas con una celda vacía), que ahora tiene prueba. El otro había caído en la función antigua, que cubre la paridad en vivo; repetido en la nueva, se detecta.
 - **De punta a punta:** con `fixtures/importacion-a/planilla.xlsx` importada por la API, la reserva de LAB 1 (Ma 5 - 6) sale en `fuera.reservas` y como «Reservada» en la ocupación; se borra y al deshacer vuelve todo.
-- **Pendiente:** la revisión independiente, las 5 preguntas, la planilla real, Linux y el CI.
+- **Pendiente:** las 6 preguntas y la planilla real.
+
+## Revisión
+2026-12-16, revisión independiente en otro chat, sobre `09cee4d` (`git diff origin/main...`, base `13a1b95`). Se verificó contra el código y `PF_App.html` (`fueraDePlanilla`, `tipoFuera`, `eliminarFuera`), sin dar por bueno este SPEC. Windows, Python 3.13, Node 26.
+
+- **El modo antiguo no cambió.** `fuera_de_planilla`, `tipo_fuera`, `eliminar_fuera` y `eliminar_varios` de `main` y de la rama, sobre 300 grillas inventadas con reservas, pedidas y textos sueltos (con listas, sin listas, por paralelo y en `"v09"`): la salida es idéntica byte a byte. `"antiguo"` sigue por defecto.
+- **Esperados y pruebas.** Ningún archivo de `tools/`, `legacy/`, `fixtures/`, `backend/app/` ni `frontend/` cambia, ni ninguna prueba existente. Los 21 archivos de `tools/paridad/esperados/`, regenerados en una copia, tienen el mismo contenido que en `main`; runTestsPF 292/0 y HANDOFF §11 112/112.
+- **Lo nuevo, contra un cálculo escrito aparte** desde las reglas de este SPEC: en 400 grillas inventadas (dos pasadas, la segunda con filas en desorden y réplicas que solo repiten) coinciden los bloqueos, los grupos, la ocupación completa y el texto del Cambio. Borrar no muta el trabajo, deshacer lo devuelve igual, y después se puede rearmar el contexto y el resumen, también sin hoja de asignaturas.
+- **API.** `fixtures/importacion-a` importada por `/escenarios/importar`: `fuera` de `GET …/diagnosticos` es igual en `main` y en la rama.
+- **Errores a propósito** (50): 40 detectados al empezar y 44 al terminar. Los 6 que quedan no tienen efecto con una grilla real (valores de respaldo que nunca se usan y la fila de encabezados).
+
+| # | Gravedad | Hallazgo | Resultado |
+|---|---|---|---|
+| H1 | Baja | Ninguna prueba nueva detectaba que se dejaran de quitar los espacios de los extremos («  RESERVADO DECANATO » sería otro grupo, o no bloquearía), que una actividad desconocida perdiera su nombre en la ocupación, ni que una etiqueta de bloque como «constructor» (P-01) rompiera la tabla | **Corregido:** 3 pruebas nuevas. El código ya lo hacía bien |
+| H2 | Baja | Con S2 réplica de S1 y la reserva escrita solo en S2, `salas_libres` ofrece S1 y la clase se puede mover ahí: la ocupación exportada queda con la clase en S1 y «Reservada» en S2. La reserva no se pierde. Es anterior a esta sesión [OBS] | **Abierto:** pregunta 6. Sin cambio |
+| H3 | Baja | «Entrega» dejaba Linux y el CI sin comprobar | **Resuelto:** el CI pasó en `09cee4d` (Python 3.12 y 3.13, Node 22 y 26) |
+
+Después de corregir: `pytest`, 1593 pasan y 1 se salta; `tools/revisar_documentos.py`, bien. Sin comprobar: la planilla real.
