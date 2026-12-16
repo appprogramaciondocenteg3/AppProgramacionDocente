@@ -6,7 +6,7 @@
 - Tarjeta del tablero: [completar].
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación tiene el semestre cargado y fotografiado. Quiere saber qué clase conviene mover, a qué bloque y con qué efecto, y qué problemas tiene el horario, antes de cambiar nada.
 - Estado: acordada (plan aprobado el 2026-12-15). Lo marcado [PROP] es propuesta.
-- Fecha y resultado de la revisión: pendiente.
+- Fecha y resultado de la revisión: 2026-12-15, revisión independiente (sección «Revisión» al final): 7 hallazgos, ninguno alto; H1, H2, H5, H6 y H7 corregidos, H3 y H4 esperan al equipo.
 
 ## Comportamiento actual y cambio solicitado
 
@@ -38,17 +38,28 @@ También en la respuesta de `POST /escenarios/importar`. Ningún campo anterior 
 | `fotografia.resumen.peores[].paralelos[].numero` | **Corregido:** el número real. `IER010-100` → «100» (antes «0»), `FIN100-14-06` → «6» |
 
 ### Rutas
-Las cifras de alumnos van en **alumnos simulados** (se dividen por `replicas`), salvo `antes`, `despues` y `resumenFoto`, que ya vienen divididos. Todas las respuestas traen `escenarioId` y `version`.
+Todas las respuestas traen `escenarioId` y `version`.
+
+**Unidades** (corregido en la revisión, H1). Solo se divide por `replicas` lo de la primera fila:
+
+| Unidad | Dónde |
+|---|---|
+| **Alumnos simulados: la interfaz divide por `replicas`** | `/sugerencias`: `alumnos…`, `delta…`, `reubicados`, `salenDelParalelo` y `choquesNuevos`. `/choques`: `alumnosConChoque`. `/analisis`: todas las cifras de alumnos, choques y ventanas, salvo las de las otras filas. `/diagnosticos/reparto`: `total` y, en `filas`, `alumnos`, `chocarian`, `leConviene` y `causas[].alumnos`. `filtro.sinParalelo[].pedidos` |
+| **Ya dividido por R: no se divide otra vez** | `/simular`: `antes`, `despues`, `delta` y `reubicados`. `/analisis`: `resumenFoto`. Las frases: `diagnosticoReparto`, `diagnosticos` de `/reparto` y `texto` de `/malla` |
+| **No depende de R** | Promedios por alumno y porcentajes (`deltaVentanas`, `reparto.filas[].ventanas`, `distribucion…[].porcentaje`) y `deltaDesbalance` |
+| **Matrícula de la planilla (Est.), no simulada** | `distribucion.sobrecupo.alumnos` y los `est` de `salasPropias` y `distribucion` |
+
+Ejemplo (escenario B, R = 10, `CCC3003-01` a Ma 5-6, solo los afectados): la sugerencia dice `deltaAlumnosConChoque: -9` y la simulación, `delta: -0.9`.
 
 | Ruta | Entrada | Respuesta |
 |---|---|---|
 | `GET …/vigencia` | — | `{alDia, motivo, marca, cambiosDesdeFoto}` |
 | `POST …/choques` | `{clases?: [{fila, columna}]}` (índices de `entradas`; sin `clases`, todas) | `{replicas, bloques: [{bloque, alumnosConChoque, malla}]}`, solo los bloques con algo que mostrar. Sin una fotografía al día, `replicas` y `alumnosConChoque` son `null` y quedan los de malla |
 | `GET …/diagnosticos` | `carreras` (repetible, opcional: filtra la malla) | `{replicas, malla, profesores, a3, salasPropias, distribucion, fuera, horas, paralelosSinClases, filtro, avisosForma}` |
-| `GET …/diagnosticos/combinaciones` | `asignaturas` (repetible, 2 o más) | `{combinaciones}` (R-DIA-01) |
+| `GET …/diagnosticos/combinaciones` | `asignaturas` (repetible, 2 o más) | `{combinaciones}` (R-DIA-01). Una asignatura desconocida no es un error: va a `combinaciones.sinParalelos` y no cuenta, también si es una palabra de JS |
 | `GET …/diagnosticos/malla` | `a`, `b` (paralelos) | `{choque, texto, resaltados}` |
 | `GET …/diagnosticos/reparto` | `asignatura` | `{replicas, reparto, diagnosticos: {paralelo: frase}}`; `reparto: null` con un solo paralelo |
-| `POST …/sugerencias` | `{paralelo, bloqueDesde, reubicar?, profesorSupuesto?}` | `{replicas, externo, sugerencias}`, hasta 35 |
+| `POST …/sugerencias` | `{paralelo, bloqueDesde, reubicar?, profesorSupuesto?}` | `{replicas, externo, sugerencias}`, hasta 34: los bloques donde el paralelo no está |
 | `POST …/analisis` | `{paralelo, bloque?, fila?, columna?, reubicar?, profesorSupuesto?}` | `{replicas, analisis}` (`pfArmarAnalisis_` con `origen`) |
 | `POST …/simular` | `{paralelo, bloqueDesde, columna?, destino, salaDestino?, forma?, reubicar?}` | `{forma, antes, despues, delta, deltaVentanas, deltaDesbalance, reubicados, salaDestino, segundos}` |
 | `GET …/salas-libres` | `bloque`, `estudiantes?`, `columna?` | `{bloque, salas}` (R-MOV-07) |
@@ -70,7 +81,7 @@ Ejemplo (escenario B, G-09): `{"paralelo": "CCC3003-01", "bloqueDesde": 1, "reub
 **`diagnosticos.fuera`:** `{grupos: [{tipo, texto, motivo, curso, celdas}], reservas: [{fila, columna, bloque, sala, texto}]}`.
 
 ### Errores
-Además de los de specs/escenario. Un id de bloque fuera de 0…34 da el 422 de FastAPI, `{"detail": […]}`.
+Además de los de specs/escenario. Un id de bloque fuera de 0…34, o una fila, columna o Est. mayor que 1 000 000, da el 422 de FastAPI, `{"detail": […]}`. Un cuerpo que no se puede leer (JSON muy anidado o un entero de miles de cifras) da su 400, `{"detail": "There was an error parsing the body"}`.
 
 | Estado | `codigo` | Cuándo |
 |---|---|---|
@@ -86,7 +97,7 @@ Además de los de specs/escenario. Un id de bloque fuera de 0…34 da el 422 de 
 | 422 | `fila_sin_bloque` | La fila indicada no es un bloque |
 | 422 | `sin_sala_libre` | No hay sala libre en el destino |
 | 422 | `movimiento_invalido` | Una validación dura de R-MOV-10, con su mensaje (también si el bloque no está en la grilla) |
-| 422 | `dato_no_admitido` | Un nombre de la planilla que el motor no reproduce (una sala llamada «constructor») |
+| 422 | `dato_no_admitido` | Un nombre de la planilla que el motor no reproduce (una sala llamada «constructor»). También en `POST /escenarios/importar`, si es un paralelo: el mensaje dice la celda y no se guarda nada |
 
 ### Módulos
 `backend/app/escenarios/`: `vistas.py` (campos nuevos y número real), `consultas.py` (vigencia, choques, sugerencias, análisis, simular, salas libres), `diagnosticos.py` y `rutas_consultas.py`. Produce la API; consumen la 16c, la 16d y la 16f.
@@ -124,6 +135,10 @@ Además de los de specs/escenario. Un id de bloque fuera de 0…34 da el 422 de 
 
 ### Preguntas para el equipo
 1. Un laboratorio en dos salas del mismo bloque da resultados distintos en las dos formas de simular, hasta la RC2 (V-24; specs/cambios, pregunta 3). ¿La 16d lo avisa mientras tanto? Propuesta: sí.
+2. (Revisión, H3) Con un bloque en dos filas de la grilla, `salas-libres` y `simular` miran solo la primera, como el original: una sala ocupada en la segunda sale libre. ¿Se miran todas las filas, se impide mover a ese bloque o solo se avisa? Hay que decidirlo antes de que la 13c aplique movimientos.
+3. (Revisión, H4) ¿Se pone un tope de asignaturas o de tiempo a las combinaciones? Con muchas y sin ninguna combinación libre tardan más de 10 s.
+4. (Revisión) `/simular` acepta como destino el mismo bloque (equivale a cambiar de sala). ¿Se permite?
+5. (Revisión) `/simular` acepta un curso de servicio, que no tiene sugerencias. ¿Se permite?
 
 Para Ignacio no hay preguntas nuevas.
 
@@ -147,4 +162,22 @@ Hecha el 2026-12-15, completa (sin 13b3).
 - **API:** 72 pruebas nuevas (`tests/test_consultas.py` y `tests/test_consultas_diagnosticos.py`); criterios 1 a 3 iguales a G-09, G-10, G-11 y G-12; un caso por motivo de vigencia; ids de bloque inválidos sin llamar al motor; ninguna consulta cambia el archivo, la versión ni los datos compartidos, y responden con el candado tomado.
 - **Tiempos:** en `docs/PROGRESO.md`.
 - **Limitación:** las pruebas de la API usan datos inventados y pequeños. No se probó con la planilla real ni con la interfaz, que todavía no usa estas rutas.
-- **Pendiente:** revisión independiente en un chat nuevo.
+- **Revisión:** abajo. Suma 45 pruebas.
+
+## Revisión
+
+**2026-12-15, revisión independiente (otro chat, sin memoria de la sesión),** del commit `e485df7` contra `main`.
+
+| # | Gravedad | Hallazgo | Estado |
+|---|---|---|---|
+| H1 | Media | Este SPEC decía que solo `antes`, `despues` y `resumenFoto` venían divididos por R. También vienen divididos `delta` y `reubicados` de `/simular`, y las frases; el sobrecupo es matrícula. La 16d habría dividido dos veces | **Corregido** aquí (tabla «Unidades») y en la ficha 16d, con una prueba con R = 10. El código estaba bien |
+| H2 | Media | De 143 errores puestos a propósito en el código nuevo, 57 no los detectaba ninguna prueba; entre ellos, la sala por defecto de `/simular`, `deltaDesbalance`, la frase del reparto y el modo `"v09"` de `ubicar_paralelo` | **Corregido:** `tests/test_consultas_revision.py` y más casos en `tests/test_filtro_analisis.py`. Quedan 24, que no cambian ningún resultado o exigen datos que no llegan al código |
+| H3 | Media | Con el mismo bloque en dos filas, una sala ocupada en la segunda sale libre (`fixtures/importacion-a`, bloque 8, «Sala grande»). Viene del original (`pfFilaDeBloque_`) | **Abierto:** pregunta 2 |
+| H4 | Media | Tiempos sin documentar: con 25 740 alumnos simulados, sugerencias 11,8 s y simular 11,1 s; combinaciones sin ninguna libre, 34,8 s con 10 asignaturas de 10 paralelos (en el motor) y 13,6 s con 12 de 4 (por HTTP) | **Abierto:** pregunta 3 y D2. Anotados aquí y en las fichas 16d y 16f; no se optimizó nada |
+| H5 | Baja | `combinaciones?asignaturas=constructor` culpaba a la planilla por una palabra del pedido | **Corregido** con prueba: va a `sinParalelos`, como cualquier desconocida |
+| H6 | Baja | (Anterior a esta sesión) Importar una celda `constructor-01` daba un 500 y dejaba guardado un archivo que nadie podía abrir | **Corregido** con prueba: 422 `dato_no_admitido` con la celda, antes de guardar (`servicio.crear`) |
+| H7 | Baja | Detalles de documentos: «hasta 35» sugerencias, el 400 de un cuerpo ilegible, `recursos` en HANDOFF §9.2, `pfContextoDesdeHorario_` en specs/escenario y una coma en ARQUITECTURA | **Corregido** |
+
+**Comprobado sin problemas:** paridad de las 5 funciones con casos propios en Node (480 de filtro, 28 800 de ubicación, unos 9 200 de análisis); la única diferencia exige una asignatura llamada «undefined». Simular da lo mismo que mover la clase en la planilla e importarla de nuevo (87 de 87). Unos 4 400 pedidos sobre 12 planillas inventadas, sin ningún 500 y sin cambiar el archivo, la versión ni los datos compartidos. `GET /escenarios/{id}` solo suma campos. Consultas durante una predicción: cada una responde con la versión anterior o con la nueva, completas. Ningún dato de alumnos en las respuestas, los errores ni el registro.
+
+**Sin comprobar:** la planilla real, la interfaz usando estas rutas, Linux y el CI.

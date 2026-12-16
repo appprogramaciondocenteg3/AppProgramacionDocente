@@ -72,11 +72,14 @@ def generales(e: Escenario, carreras: Sequence[str]) -> dict[str, Any]:
 
 @admitido
 def combinaciones(e: Escenario, asignaturas: Sequence[str]) -> dict[str, Any]:
-    """Combinaciones de un paralelo por asignatura (R-DIA-01). Una repetida cuenta una vez."""
+    """Combinaciones de un paralelo por asignatura (R-DIA-01). Una repetida cuenta una vez y una
+    desconocida va a ``sinParalelos``, también una palabra de JS, que el motor no reproduce."""
     distintas = [utf8(a) for a in dict.fromkeys(asignaturas)]
     if len(distintas) < 2:
         raise ErrorEscenario(422, "pocas_asignaturas", "Elige dos o más asignaturas distintas.")
-    return {"combinaciones": motor.combinaciones(e.catalogo, distintas)}
+    conocidas = [a for a in distintas if a in e.catalogo["cursoParalelos"]]
+    return {"combinaciones": {**motor.combinaciones(e.catalogo, conocidas),
+                              "sinParalelos": [a for a in distintas if a not in conocidas]}}
 
 
 @admitido

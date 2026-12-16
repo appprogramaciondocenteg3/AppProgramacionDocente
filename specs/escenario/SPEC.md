@@ -60,6 +60,7 @@ Ejemplo (escenario B, mejora local):
 | 409 | `escenario_ocupado` | Ya hay un cambio en curso en ese escenario |
 | 422 | `parametros_invalidos` | Falta o sobra un parámetro («Faltan parámetros: PERIODO_IMPAR.»), o el mensaje de `validar_parametros` («Réplicas: debe ser un entero entre 1 y 200.») |
 | 422 | `prediccion_imposible` | El `ValueError` de `generar_prediccion` (sin alumnos simulados) |
+| 422 | `dato_no_admitido` | Al importar, una clase con un nombre que el motor no puede leer (`constructor-01`): el mensaje dice la celda y no se guarda nada (revisión de la 13b2, H6) |
 | 500 | `escenario_ilegible` | El archivo guardado está dañado o es de otro formato |
 | 500 | `no_se_pudo_guardar` | El disco no aceptó la escritura; el escenario queda como estaba |
 | 503 | `sin_carpeta` | El servidor no tiene `ESCENARIOS_DIR` |
@@ -87,7 +88,7 @@ Quién produce y quién consume: la 16a puede pasar a `POST /escenarios/importar
 | `pfResumenFotografia`, `pfResumenDeContexto_` | `servicio.py › vista_fotografia` (sin la caché de Sheets) | probada (G-06 y G-07 por HTTP) |
 | `pfFijarMejoraLocal_` | `PATCH …/configuracion` | probada |
 | `pfHuellaPrediccion_` | `servicio.py`, `vigencia.hash_filas` sobre `matriz_prediccion` | probada; la revisión de vigencia es de la 13b2 |
-| `pfContextoDesdeHorario_` | `servicio.py` arma el contexto con `cambios.contexto_de_trabajo`; faltan la vigencia y `avisosForma` | sigue pendiente (13b2) |
+| `pfContextoDesdeHorario_` | `servicio.py` arma el contexto con `cambios.contexto_de_trabajo`; la vigencia y `avisosForma`, en `consultas.py › contexto_vigente` | probada (Sesión 13b2) |
 | `pfSugerenciaReplicas_` | — | no migrar (equipo) |
 
 ## Reglas y decisiones abiertas

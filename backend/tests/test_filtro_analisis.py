@@ -127,6 +127,23 @@ def test_demanda_en_v09_salta_la_sigla_invalida() -> None:
         {"curso": "ZZZ0001", "pedidos": 1, "paralelosFuera": []}]
 
 
+def test_demanda_encabezado_siglas_con_guion_y_orden(legacy_js) -> None:
+    """Revisión 13b2: el encabezado no es un alumno; ``corregirSiglasConGuion``; los números de ``dudosos`` en orden."""
+    pred = [["id", "ZZZ0001"], [1, "FIN100-14, ZZZ0001"]]
+    for corregir in (False, True):
+        cfg = _cfg(asignaturasSemestre=["ICI1111", "ZZZ0001", "FIN100-14"], corregirSiglasConGuion=corregir,
+                   hojaAsignaturasUsada="A")
+        sin, _ = _comparar_filtro(legacy_js, pf_fixture(), pred, cfg)
+        assert {x["curso"]: x["pedidos"] for x in sin} == {"ZZZ0001": 1, "FIN100-14": int(corregir)}
+    h = pf_fixture()
+    h[2][3], h[3][3], h[4][3], h[5][3] = "ICI7777-3", "ICI7777-10", "ICI7777-2", "ICI7777-1"
+    cfg = _cfg(asignaturasSemestre=["ICI7777", "ICI2222"], paralelosCursos=["ICI2222-02"], hojaAsignaturasUsada="A")
+    _comparar_filtro(legacy_js, h, pred, cfg)
+    (d,) = datos_filtro_asignaturas(cfg, construir_catalogo(h, cfg), [])["dudosos"]
+    assert d == {"curso": "ICI7777", "numeros": ["1", "10", "2", "3"],
+                 "paralelos": ["ICI7777-01", "ICI7777-02", "ICI7777-03", "ICI7777-10"]}
+
+
 # --- ubicar_paralelo ---
 
 
@@ -153,6 +170,35 @@ def test_ubicar_inventados(legacy_js, semilla) -> None:
     js = legacy_js(f"(function () {{ var H = {a_js(h)}, c = {a_js(cfg)}; return {a_js(ps)}.map(function (p) {{ "
                    "return m.pfUbicarParalelo_(H, c, p); }); })()")
     assert json_js([ubicar_paralelo(h, cfg, p) for p in ps]) == json_js(js)
+
+
+def test_ubicar_no_mira_replicas_ni_toma_el_vacio_por_el_bloque_0(legacy_js) -> None:
+    """Revisión 13b2. La réplica queda a la izquierda de la sala real; ``bloque: ""`` no es ``Number("")``."""
+    h = pf_fixture()
+    h[0][3], h[0][8] = "S2", "S1"
+    h[2][3:8] = h[2][8:13] = ["ICI1111-1", "CATEDRA", "ANA", "S1", 30]
+    h[6][8:13] = ["ICI3333-1", "CATEDRA", "CARLA", "S1", 30]  # primero en la grilla, Lu 9-10; luego Ma 1-2
+    h[5][3:8] = ["ICI1111-1", "CATEDRA", "ANA", "S2", 30]
+    h[2], h[5] = [*h[5][:3], *h[2][3:]], [*h[2][:3], *h[5][3:]]  # el bloque 0 va después
+    cfg = _cfg(salasReplica={"S2": "S1"})
+    ps = [{"paralelo": "ICI1111-01", **x} for x in ({}, {"bloque": ""}, {"bloque": 0}, {"bloque": 34})]
+    js = legacy_js(f"""{a_js(ps)}.map(function (p) {{ var c = Object.assign(m.pfConfigPorDefecto(), {{salasReplica: {{"S2": "S1"}}}});
+      return m.pfUbicarParalelo_({a_js(h)}, c, p); }})""")
+    py = [ubicar_paralelo(h, cfg, p) for p in ps]
+    assert json_js(py) == json_js(js)
+    assert py[0] == py[1] == {"fila": 3, "columna": 9} and py[2] == {"fila": 6, "columna": 4}
+
+
+def test_ubicar_en_v09() -> None:
+    """El modo de la configuración; una celda inválida no es el paralelo."""
+    h = pf_fixture()
+    h[2][3], h[3][3] = "FIN100-14-7", "FIN100-1401"
+    cfg = _cfg(modoNormalizacion="v09", siglasConGuion=["FIN100-14"])
+    ahi = {"fila": 3, "columna": 4}
+    for pedido in ({}, ahi, {"fila": 4, "columna": 4}):
+        assert ubicar_paralelo(h, cfg, {"paralelo": "FIN100-14-07", **pedido}) == ahi
+    h[4][3] = h[6][8] = "MAT1002-X"  # el antiguo lee MAT1002-0X; la celda indicada gana a la primera
+    assert ubicar_paralelo(h, cfg, {"paralelo": "MAT1002-01", "fila": 7, "columna": 9}) == {"fila": 7, "columna": 9}
 
 
 # --- armar_analisis ---
@@ -234,3 +280,67 @@ def test_analisis_taller_y_laboratorio(legacy_js) -> None:
     e = escenario_py(h, pred, extra)
     _comparar_analisis(legacy_js, e["ctx"], escenario_js(h, pred, extra),
                        _casos(e["ctx"]["bloquesPorParalelo"], [None]), 1, True)
+
+
+# --- Revisión de la 13b2: ramas del análisis que ninguna prueba distinguía ---
+
+
+def test_analisis_supuesto_con_taller(legacy_js) -> None:
+    """«CARLA, ANA» supuesto en una clase TALLER es ANA; en la cátedra, CARLA."""
+    h = pf_fixture()
+    h[2][5] = ""
+    h[6][3:8] = ["ICI1111-1", "TALLER", "", "S1", 30]  # Ma 1-2: solo puede BETO
+    pred = [["id", "a"], [1, "ICI1111, ICI2222"], [2, "ICI1111"]]
+    e = escenario_py(h, pred, {})
+    casos = [["ICI1111-01", b, {"profesorSupuesto": "CARLA, ANA"}] for b in (0, 7)]
+    catedra, taller = _comparar_analisis(legacy_js, e["ctx"], escenario_js(h, pred, {}), casos, 1, True)
+    no_puede = [[t.split(" no está")[0] for t in a["advertencias"] if "donde está hoy" in t] for a in (catedra, taller)]
+    assert no_puede == [["CARLA"], ["ANA"]] and taller["conTaller"] is True
+
+
+def test_analisis_servicio_protegido_y_profesores_sin_sigla(legacy_js) -> None:
+    h, pred, extra = escenario_b()
+    h[26][3:8] = ["MAT1000-XX", "CATEDRA", "", "S1", 20]  # Ju 7-8, clave protegida
+    h[3][15] = h[30][15] = "FELI, GINA"
+    e = escenario_py(h, pred, extra)
+    servicio, dos = _comparar_analisis(legacy_js, e["ctx"], escenario_js(h, pred, extra),
+                                       [["MAT1000-XX", 24, None], ["CCC3003-01", 1, None]], 1, True)
+    assert not any("clave protegida" in t for t in servicio["advertencias"])
+    assert dos["notaProfesor"].startswith("FELI, GINA no tienen sigla")
+
+
+def test_analisis_sin_columnas_de_disponibilidad(legacy_js) -> None:
+    """No se sabe si el profesor puede: ni se dice que no, ni se comenta la sigla."""
+    h = [f[:13] for f in pf_fixture()]
+    pred = [["id", "a"], [1, "ICI1111, ICI2222"]]
+    e = escenario_py(h, pred, {})
+    (a,) = _comparar_analisis(legacy_js, e["ctx"], escenario_js(h, pred, {}), [["ICI1111-01", 0, None]], 1, True)
+    assert a["advertencias"] == ["No encontré las columnas de disponibilidad: no se validó si el profesor puede venir."]
+    assert a["notaProfesor"] == ""
+
+
+def test_analisis_limita_las_distribuciones(legacy_js) -> None:
+    """12 valores de ventanas y 6 de choques, aunque haya más."""
+    h, pred = grilla_inventada(2, salas=6, asignaturas=0, alumnos=0, externo=False)
+    siglas = []
+    for b in (0, 2, 5, 7, 10, 13, 15):  # 6 asignaturas de un paralelo en cada uno de estos bloques
+        for s in range(6):
+            siglas.append(f"ZZZ{b:02}0{s}")
+            h[2 + b][3 + 5 * s:8 + 5 * s] = [siglas[-1] + "-1", "CATEDRA", "ANA", f"S{s + 1}", 20]
+    pred += [[i + 1, ", ".join(siglas[(i * 5 + j * (i % 7 + 1)) % 42] for j in range(i % 13 + 1))] for i in range(150)]
+    e = escenario_py(h, pred, {"semilla": 2})
+    ctx = e["ctx"]
+    estado = estado_desde_fotografia(ctx["fotografia"], ctx["bloquesPorParalelo"], ctx["config"]["ventanaIdeal"])
+    assert len(estado["histVentanaCruda"]) > 12 and len(estado["histChoques"]) > 6
+    (a,) = _comparar_analisis(legacy_js, ctx, escenario_js(h, pred, {"semilla": 2}),
+                              [[next(iter(ctx["bloquesPorParalelo"])), 0, None]], 1, True)
+    assert (len(a["distribucionVentanas"]), len(a["distribucionChoques"])) == (12, 6)
+
+
+def test_analisis_sin_los_bloques_de_la_fotografia() -> None:
+    """Sin ``bloquesFoto`` no se sabe cuántos cambiaron: ``None``, no 0."""
+    h, pred, extra = escenario_b()
+    ctx = escenario_py(h, pred, extra)["ctx"]
+    ctx = {**ctx, "estado": estado_desde_fotografia(ctx["fotografia"], ctx["bloquesPorParalelo"], ctx["config"]["ventanaIdeal"]),
+           "replicas": 1, "busquedaLocal": True}
+    assert armar_analisis(ctx, "CCC3003-01", 1)["cambiosDesdeFoto"] is None

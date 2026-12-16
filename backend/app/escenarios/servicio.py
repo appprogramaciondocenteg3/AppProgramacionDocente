@@ -7,7 +7,7 @@ fotografía con su resumen. specs/escenario/SPEC.md.
 from __future__ import annotations
 
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from typing import Any
@@ -23,6 +23,7 @@ from motor.catalogo import normalizacion_de
 from motor.config import config_por_defecto
 from motor.formato import redondear_js
 from motor.fotografia import siglas_invalidas
+from motor.objeto_js import PROTOTIPO
 from motor.prediccion import (
     EDITABLES, cargar_parametros, editables, generar_prediccion, matriz_prediccion, validar_parametros,
 )
@@ -46,16 +47,35 @@ def _guardar_cambio(almacen: Almacen, escenario: Escenario, **cambios: Any) -> E
     return almacen.guardar(replace(escenario, version=escenario.version + 1, actualizado=_ahora(), **cambios))
 
 
+def _celda_con_palabra_de_js(grilla: Sequence[Sequence[Any]]) -> tuple[str, str] | None:
+    """``(referencia, texto)`` de la primera celda con una palabra de ``Object.prototype`` («constructor-01»)."""
+    return next(((referencia(i, c), v) for i, fila in enumerate(grilla) for c, v in enumerate(fila)
+                 if isinstance(v, str) and any(p in v for p in PROTOTIPO)), None)
+
+
 def crear(almacen: Almacen, resultado: ResultadoImportacion) -> Escenario:
-    """Escenario nuevo con lo importado (``resultado.datos`` no es ``None``), en modo ``"v09"``."""
+    """Escenario nuevo con lo importado (``resultado.datos`` no es ``None``), en modo ``"v09"``.
+
+    Antes de guardarlo se comprueba que se pueda leer: si no, quedaría en la carpeta un archivo con
+    datos reales que nadie puede abrir. Un paralelo llamado como una palabra de JS es un 422.
+    """
     assert resultado.datos is not None
     datos = asdict(resultado.datos)
     ahora = _ahora()
-    return almacen.guardar(Escenario(
+    nuevo = Escenario(
         id=uuid4().hex, version=1, creado=ahora, actualizado=ahora,
         configuracion={"modoNormalizacion": "v09", "siglasConGuion": list(datos["siglas_con_guion"]),
                        "usarBusquedaLocal": config_por_defecto()["usarBusquedaLocal"]},
-        importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos}))
+        importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos})
+    try:
+        vista_escenario(nuevo)
+    except (NotImplementedError, TypeError) as e:
+        mala = _celda_con_palabra_de_js(datos["horarios"])
+        if mala is None:
+            raise  # no es por un nombre de la planilla: que se vea el error
+        raise ErrorEscenario(422, "dato_no_admitido", f"La celda {mala[0]} de HorariosYSalas dice «{utf8(mala[1])}», un "
+                             "nombre que no se puede analizar. Corrígela e importa de nuevo.") from e
+    return almacen.guardar(nuevo)
 
 
 def _fotografiar(escenario: Escenario, prediccion: Mapping[str, Any]) -> dict[str, Any]:
