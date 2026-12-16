@@ -18,7 +18,7 @@ th {
   font-size: 13px;
   font-weight: 500;
   text-align: left;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 /* Con muchas clases la semana es larga: los días quedan a la vista al bajar. */
@@ -27,7 +27,7 @@ thead th {
   top: 0;
   z-index: 1;
   padding-block: 4px;
-  background: var(--tablero);
+  background: var(--fondo);
 }
 
 th.hora {
@@ -54,7 +54,7 @@ td {
   vertical-align: top;
   border: 1px solid var(--linea);
   border-radius: 4px;
-  background: var(--papel);
+  background: var(--panel);
 }
 
 ul {
@@ -90,11 +90,11 @@ li + li {
 }
 
 .clase:hover {
-  box-shadow: inset 0 0 0 1px var(--tinta-suave);
+  box-shadow: inset 0 0 0 1px var(--suave);
 }
 
 .clase.de-malla {
-  box-shadow: inset 0 0 0 1.5px var(--clave);
+  box-shadow: inset 0 0 0 1.5px var(--ocre);
 }
 
 .clase.del-profesor {
@@ -102,7 +102,7 @@ li + li {
 }
 
 .clase[aria-current] {
-  outline: 3px solid var(--foco);
+  outline: 3px solid var(--verde);
   outline-offset: 0;
 }
 
@@ -125,7 +125,7 @@ li + li {
   padding: 4px 8px;
   border-radius: 3px;
   background: var(--tinta);
-  color: var(--papel);
+  color: var(--panel);
   clip-path: none;
   pointer-events: none; /* que no tape la clase de arriba al mover el puntero */
 }
@@ -149,7 +149,7 @@ td:nth-last-child(-n + 2) .clase:is(:hover, :focus-visible) .nombre {
 }
 
 td.protegido {
-  border-color: var(--clave);
+  border-color: var(--ocre);
 }
 
 td p,
@@ -161,17 +161,17 @@ td p,
 
 .clave,
 .malla.grave summary {
-  color: var(--clave-texto);
+  color: var(--ocre-t);
 }
 
 .choque {
   font-weight: 600;
-  color: var(--empeora);
+  color: var(--rojo-t);
 }
 
 .malla {
   overflow-wrap: anywhere;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 .malla summary {
@@ -217,7 +217,7 @@ abbr {
     top: 0;
     z-index: 2;
     padding: 4px 0;
-    background: var(--tablero);
+    background: var(--fondo);
   }
 
   /* Quedan bajo los botones de día: 44px más su margen. */
@@ -229,13 +229,13 @@ abbr {
     min-height: 44px;
     border: 1px solid var(--linea);
     border-radius: 4px;
-    background: var(--papel);
+    background: var(--panel);
   }
 
   .dias button[aria-pressed='true'] {
     border-color: var(--tinta);
     background: var(--tinta);
-    color: var(--papel);
+    color: var(--panel);
   }
 
   .otro-dia {

@@ -2,20 +2,37 @@
 @import '@fontsource/ibm-plex-sans/latin-400.css';
 @import '@fontsource/ibm-plex-sans/latin-500.css';
 @import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
 @import '@fontsource/ibm-plex-sans-condensed/latin-600.css';
 
-/* Paleta de la app de Sheets (legacy, PF_App.html), para que las pantallas se reconozcan. */
+/* Colores y medidas del diseño de referencia (docs/mockup/index.html, specs/estilo-referencia).
+   Los «-t» son el mismo tono, más oscuro, para texto: cumplen el contraste de 4,5 sobre su «-f». */
 :root {
-  --tinta: #1d2b45;
-  --tinta-suave: #5a6680;
-  --tablero: #eef1f4;
-  --papel: #ffffff;
-  --linea: #d6dbe3;
-  --mejora: #2f7d51;
-  --empeora: #b4402f;
-  --clave: #b7801b;
-  --clave-texto: #85590b; /* --clave no alcanza el contraste mínimo como texto */
-  --foco: #2f5fb3;
+  --tinta: #18343a;
+  --suave: #526970;
+  --verde: #096459;
+  --verde2: #3e8e7e;
+  --verde-f: #edf7f5;
+  --cabecera: #103d3e;
+  --fondo: #eef3f4;
+  --panel: #ffffff;
+  --linea: #dae4e5;
+  --borde: #b9c7c3; /* de los controles */
+  --rojo: #c8384b;
+  --rojo-t: #b02a3d;
+  --rojo-f: #fbe7ea;
+  --ocre: #c98a12;
+  --ocre-t: #8a5c00;
+  --ocre-f: #fdf3dc;
+  --bien-t: #15703e;
+  --bien-f: #e3f4ea;
+  --gris-f: #eceff0;
+  --bloq-t: #5c6665;
+  --azul-f: #e9f2ff;
+  --azul-t: #1d4f91;
+  --alto-cabecera: 46px; /* en una línea */
+  --izq: 244px;
+  --der: 300px;
 }
 
 * {
@@ -25,10 +42,10 @@
 body {
   margin: 0;
   font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--tinta);
-  background: var(--tablero);
+  background: var(--fondo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -39,7 +56,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--foco);
+  outline: 3px solid var(--verde2);
   outline-offset: 2px;
 }
 
@@ -54,35 +71,47 @@ button {
 
 /* Textos y botones que usan todas las pantallas. */
 .ayuda {
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 .bien {
-  color: var(--mejora);
+  color: var(--bien-t);
 }
 
 .mal {
-  color: var(--empeora);
+  color: var(--rojo-t);
 }
 
 .boton {
   display: inline-block;
-  padding: 8px 14px;
-  border: 1px solid var(--tinta-suave);
-  border-radius: 4px;
-  background: var(--papel);
-  color: var(--tinta);
+  padding: 7px 13px;
+  border: 1px solid var(--verde);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--verde);
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
 
+.boton:hover {
+  background: var(--verde-f);
+}
+
 .boton.principal {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--papel);
+  background: var(--verde);
+  color: var(--panel);
+}
+
+.boton.principal:hover {
+  filter: brightness(1.12);
 }
 
 .boton[aria-disabled='true'] {
-  opacity: 0.55;
+  border-color: #c9cfce;
+  background: #dfe5e3;
+  color: var(--bloq-t);
+  filter: none;
   cursor: default;
 }

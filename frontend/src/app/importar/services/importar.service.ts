@@ -1,9 +1,10 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { API_URL } from '../../shared/api-url';
 import { RESPUESTA_INESPERADA, errorDeLaApi } from '../../escenario/utils/falla';
 import { Informe } from '../../escenario/interfaces/informe';
+import { EscenarioService } from '../../escenario/services/escenario.service';
 import { Resultado, Resumen } from '../interfaces/importacion';
 
 /** Sube la planilla a `POST /escenarios/importar`, que la guarda, y traduce cada respuesta HTTP a un `Resultado`. */
@@ -11,12 +12,14 @@ import { Resultado, Resumen } from '../interfaces/importacion';
 export class ImportarService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(API_URL);
+  private readonly escenario = inject(EscenarioService);
 
   importar(archivo: File): Observable<Resultado> {
     const formulario = new FormData();
     formulario.append('archivo', archivo);
     return this.http.post<unknown>(`${this.apiUrl}/escenarios/importar`, formulario).pipe(
       map(leerCarga),
+      tap((r) => r.tipo === 'cargada' && this.escenario.ultimo.set(r.escenarioId)),
       catchError((e: HttpErrorResponse) => of(leerError(e))),
     );
   }

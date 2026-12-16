@@ -2,6 +2,7 @@
   display: block;
   max-width: 1600px;
   margin: 0 auto;
+  padding: 20px 16px 48px;
 }
 
 .titulo {
@@ -32,7 +33,7 @@ p {
 }
 
 .titulo a {
-  color: var(--foco);
+  color: var(--verde);
 }
 
 .cifras {
@@ -41,7 +42,7 @@ p {
   padding: 14px 16px;
   border: 1px solid var(--linea);
   border-radius: 4px;
-  background: var(--papel);
+  background: var(--panel);
 }
 
 .cifras [role='status'] p {
@@ -88,7 +89,7 @@ details ul {
   padding: 10px 14px;
   border: 1px solid currentColor;
   border-radius: 4px;
-  background: var(--papel);
+  background: var(--panel);
 }
 
 .cambio p {
@@ -119,7 +120,7 @@ details ul {
   overflow: auto;
   border: 1px solid var(--linea);
   border-radius: 4px;
-  background: var(--papel);
+  background: var(--panel);
 }
 
 .centro {

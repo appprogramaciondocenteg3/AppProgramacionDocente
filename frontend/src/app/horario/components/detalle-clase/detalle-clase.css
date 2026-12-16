@@ -47,7 +47,7 @@ dl div {
 }
 
 dt {
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 dd {
@@ -90,14 +90,14 @@ dl.cifras dd {
 
 .advertencia {
   padding: 6px 10px;
-  border-left: 3px solid var(--clave);
+  border-left: 3px solid var(--ocre);
   background: #fbf3e2;
 }
 
 .frase {
   margin: 0 0 8px;
   padding: 6px 10px;
-  border-left: 3px solid var(--foco);
+  border-left: 3px solid var(--verde);
   background: #f2f5fb;
 }
 
@@ -112,7 +112,7 @@ th {
   font-weight: 400;
   text-align: left;
   vertical-align: bottom;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 td {
@@ -137,13 +137,13 @@ tr.causas td {
   padding-top: 0;
   border-top: 0;
   font-size: 12px;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 small {
   display: block;
   font-size: 12px;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 .enlace {
@@ -153,7 +153,7 @@ small {
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 2px;
-  color: var(--foco);
+  color: var(--verde);
 }
 
 @media (hover: none), (max-width: 700px) {

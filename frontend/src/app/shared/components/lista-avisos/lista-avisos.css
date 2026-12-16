@@ -10,44 +10,38 @@ p {
 .filtros {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0 20px;
+  gap: 6px;
+  margin: 16px 0;
 }
 
 .filtros button {
-  padding: 6px 12px;
-  border: 1px solid var(--linea);
-  border-radius: 4px;
-  background: var(--papel);
+  padding: 4px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 13px;
 }
 
 .filtros button[aria-pressed='true'] {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--papel);
+  border-color: var(--verde);
+  background: var(--verde);
+  color: var(--panel);
+  font-weight: 600;
 }
 
 .filtros b {
   margin-left: 4px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* Cada hoja lleva su nombre como la pestaña de la planilla, sobre sus celdas. */
 .hoja {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .hoja h3 {
-  display: inline-block;
-  max-width: 100%;
-  margin: 0;
-  padding: 5px 14px;
-  border: 1px solid var(--linea);
-  border-bottom: 0;
-  border-radius: 4px 4px 0 0;
-  background: var(--papel);
-  font-size: 15px;
-  font-weight: 600;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -55,90 +49,86 @@ ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--linea);
-  background: var(--papel);
-}
-
-.aviso {
-  --color: var(--empeora);
-  --color-texto: var(--empeora);
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) 130px;
-}
-
-.aviso.advertencia {
-  --color: var(--clave);
-  --color-texto: var(--clave-texto);
-}
-
-.aviso + .aviso {
   border-top: 1px solid var(--linea);
 }
 
-/* La referencia se ve como el encabezado de fila de la planilla. */
+/* El color del nivel: fila no cargada, clase no cargada o para revisar. */
+.aviso {
+  --color: var(--rojo-t);
+  --color-fondo: var(--rojo-f);
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.aviso.de-clase {
+  --color: #8a2a63;
+  --color-fondo: #f6e4ef;
+}
+
+.aviso.advertencia {
+  --color: var(--ocre-t);
+  --color-fondo: var(--ocre-f);
+}
+
 .celda {
-  padding: 10px 8px;
-  border-right: 2px solid var(--color);
-  background: var(--tablero);
-  font-family: 'IBM Plex Sans Condensed', sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.25;
-  text-align: center;
+  justify-self: start;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--gris-f);
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 13px;
 }
 
 .sin-celda {
-  font-size: 14px;
-  color: var(--tinta-suave);
-}
-
-.detalle {
-  padding: 10px 14px;
-}
-
-.detalle p {
-  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--suave);
 }
 
 .detalle .texto {
-  font-size: 14px;
-  color: var(--tinta-suave);
+  font-size: 13px;
+  color: var(--suave);
   white-space: pre-wrap; /* un espacio de más puede ser el error */
 }
 
 .detalle .codigo {
   font-size: 12px;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 .nivel {
-  padding: 11px 14px 10px 0;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: right;
-  color: var(--color-texto);
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--color-fondo);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color);
 }
 
 @media (max-width: 600px) {
   .aviso {
     grid-template-columns: 60px minmax(0, 1fr);
-  }
-
-  .celda {
-    grid-row: 1 / 3;
-    padding-inline: 4px;
-    font-size: 16px;
+    row-gap: 4px;
+    padding-inline: 0;
   }
 
   .nivel {
-    grid-column: 2;
     grid-row: 1;
-    padding: 9px 12px 0;
-    text-align: left;
+    grid-column: 2;
+    justify-self: start;
   }
 
   .detalle {
     grid-column: 2;
-    padding: 2px 12px 10px;
+  }
+
+  .filtros button {
+    min-height: 40px;
+    border-radius: 20px;
   }
 }

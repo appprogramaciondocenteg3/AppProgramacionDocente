@@ -1,0 +1,65 @@
+# Estilo de referencia: la app con el diseño del mockup V4
+
+## Encargo
+- Funcionalidad y responsable: llevar `/importar` y `/horario` al diseño del V4. Samuel Astudillo, con Claude.
+- Sesión: 16b3 (`docs/sesiones/16b3.md`). Tipo: interfaz.
+- Usuario y situación: quien programa el semestre abre la app y la ve como el diseño que eligió el equipo, con la semana entera a la vista. No hay ninguna decisión nueva que pueda tomar: la app hace lo mismo.
+- Estado: plan aprobado por el equipo (2026-12-16). No necesita a Ignacio: no cambia ninguna regla.
+
+## Comportamiento actual y cambio solicitado
+- **Se conserva:** rutas, datos, textos, orden de lectura, foco, teclado, lector de pantalla y las 202 pruebas, sin tocar ninguna.
+- **Cambia:** colores, letra, medidas y disposición, según `docs/mockup/index.html` (decisión del equipo, ARQUITECTURA A13). Se agrega la navegación de la cabecera, que pide la ficha.
+- **Fuera:** todo lo que el V4 muestra y la app no hace. La lista, con la sesión que lo trae, está en la ficha.
+
+## Datos e interfaces
+Solo `frontend/`. No cambia la API ni hay cifras nuevas.
+
+| Pieza del V4 | Archivo |
+|---|---|
+| `:root`, letra, botones | `src/styles.css` |
+| Cabecera con marca y navegación | `app.html`, `app.css`, `app.ts` |
+| «Importar»: tarjeta, zona de carga | `importar/pages/importar-page/` |
+| «Importar»: cifras del informe y tablas | `importar/components/informe-vista/` |
+| Etiquetas de los avisos | `shared/components/lista-avisos/` |
+| Franja de cifras, columnas y sus paneles | `horario/pages/horario-page/`, `horario/components/barra-cifras/` |
+| Semana: clases, marcas, reparto del alto | `horario/components/semana/` |
+| Columna «Filtros» | `horario/components/lista-lateral/` |
+| Ficha de la clase | `horario/components/detalle-clase/` |
+
+### Enlace «Horario» de la cabecera
+Abre el último escenario importado o abierto en la pestaña (decisión del equipo, 2026-12-16). Sin eso, quien va de Horario a Importar y vuelve por la cabecera vería la página vacía. `EscenarioService.ultimo` guarda solo el id, en memoria: al recargar en `/importar` se olvida, y el enlace lleva a `/horario`, que pide importar la planilla. Es la única lógica nueva de la sesión.
+
+## Funciones antiguas que cubre
+Ninguna.
+
+## Reglas y decisiones abiertas
+**Obligatorias** (de la ficha): contraste de texto de 4,5 o más; el color de una asignatura sale de `tono` (R-UI-04) y se aclara con CSS; `.boton`, `.ayuda` y `.mal` conservan su nombre; ningún control que no haga nada.
+
+**Donde el V4 y la app difieren, manda la app:**
+
+| Punto | V4 | App |
+|---|---|---|
+| Rótulo del bloque | Solo las horas | «1 - 2» y sus horas |
+| Paneles plegados | Bajo 1100 px | Bajo 1280 px |
+| Desplazamiento | Marco fijo, cada columna baja por su cuenta | La página baja entera, con los días y los paneles fijos: los avisos del escenario van debajo de la semana |
+| Nombre del escenario en la franja | «Escenario 2027 · 1» | La API no lo entrega: van el título «Horario» y «Importar otra planilla» |
+| Textos | Con mayúscula inicial, otros nombres | Los de la app, sin cambios |
+| Sin predicción | Las cinco cifras en gris, con «—» | La frase que explica para qué generarla |
+| Zona de carga | «Arrastra aquí la planilla» | Solo elegir el archivo: arrastrar no existe |
+
+**Pedido a la API:** un nombre del escenario (por ejemplo, el semestre) para la franja. No frena a ninguna sesión.
+
+## Criterios de aceptación
+1. Dado el código de la sesión, cuando corre `npm test -- --watch=false`, entonces pasan las mismas 202 pruebas y ningún `.spec.ts` cambió.
+2. Dada `fixtures/importacion-a`, cuando se hace el recorrido completo antes y después, entonces el texto de cada página es idéntico.
+3. Dado un semestre elegido, con o sin predicción, cuando la ventana mide 1440×900 o 1366×768, entonces los siete bloques se ven sin desplazarse.
+4. Caso límite: dadas todas las asignaturas marcadas, cuando la semana no cabe, entonces crece, la página baja y los días quedan fijos arriba.
+5. Dado cualquier ancho entre 360 y 1440 px, entonces no hay desplazamiento lateral.
+6. Dada cualquier pantalla del recorrido, entonces todo texto visible tiene un contraste de 4,5 o más.
+7. Dado un escenario abierto, cuando se pulsa «Importar» y después «Horario» en la cabecera, entonces vuelve el mismo escenario, y la pantalla actual está marcada con `aria-current`.
+
+## Verificación de punta a punta
+Chrome sin ventana, manejado desde Node por el protocolo de DevTools, con el backend real y `ESCENARIOS_DIR` en una carpeta temporal. A 1440×900, 1366×768 y 390×844: `/importar` → elegir `fixtures/importacion-a/planilla.xlsx` → «Importar planilla» → «Ver la semana» → «Generar predicción» → elegir la primera clase → «Importar» → «Horario». En cada paso se guardan la captura, el texto de la página, el desborde lateral, dónde termina la semana y el contraste mínimo.
+
+## Entrega
+(Se completa al cerrar.)

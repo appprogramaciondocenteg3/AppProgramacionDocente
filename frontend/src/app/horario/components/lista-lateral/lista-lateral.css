@@ -15,7 +15,7 @@
   border-bottom: 3px solid transparent;
   background: none;
   font-size: 14px;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 .pestanas button[aria-pressed='true'] {
@@ -28,11 +28,11 @@ input[type='search'] {
   width: 100%;
   margin-bottom: 10px;
   padding: 7px 10px;
-  border: 1px solid var(--tinta-suave);
+  border: 1px solid var(--suave);
   border-radius: 4px;
   font: inherit;
   color: inherit;
-  background: var(--papel);
+  background: var(--panel);
 }
 
 .fichas {
@@ -55,7 +55,7 @@ input[type='search'] {
   padding: 2px 8px;
   border: 1px solid var(--linea);
   border-radius: 4px;
-  background: var(--papel);
+  background: var(--panel);
 }
 
 .fichas button[aria-disabled='true'] {
@@ -66,13 +66,13 @@ input[type='search'] {
 .fichas button[aria-pressed='true'] {
   border-color: var(--tinta);
   background: var(--tinta);
-  color: var(--papel);
+  color: var(--panel);
 }
 
 summary {
   padding: 4px 0;
   font-size: 13px;
-  color: var(--tinta-suave);
+  color: var(--suave);
   cursor: pointer;
 }
 
@@ -94,7 +94,7 @@ label {
 }
 
 label:hover {
-  background: var(--tablero);
+  background: var(--fondo);
 }
 
 label input {
@@ -108,7 +108,7 @@ label input {
 label small {
   display: block;
   font-size: 12px;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 .muestra {
