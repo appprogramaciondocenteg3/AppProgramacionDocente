@@ -61,15 +61,15 @@ src/app/
 │   └── interfaces/
 ├── horario/
 │   ├── pages/horario-page/
-│   ├── components/                barra-cifras/ · semana/ · (16c) lista-lateral/ · detalle-clase/ · (16d) panel-mover/
-│   ├── services/                  (16c) el estado de la pantalla
-│   └── utils/bloques.ts
+│   ├── components/                barra-cifras/ · semana/ · lista-lateral/ · detalle-clase/ · (16c2) panel-diagnostico/ · (16d) panel-mover/
+│   ├── services/                  el estado de la pantalla, cuando una sesión lo necesite (hoy vive en la página)
+│   └── utils/                     bloques.ts · filtros.ts
 ├── prediccion/                    (16h)
 ├── diagnosticos/                  (16f)
 └── profesores/                    (16i)
 ```
 
-Lo marcado con una sesión se crea en esa sesión, no antes. Los nombres de componentes futuros son un ejemplo: los fija el SPEC de cada sesión. Los archivos anteriores a esta decisión los ordena la Sesión 16b2 (HOJA-DE-RUTA).
+Lo marcado con una sesión se crea en esa sesión, no antes. Los nombres de componentes futuros son un ejemplo: los fija el SPEC de cada sesión. Los archivos anteriores a esta decisión, incluidos los de la Sesión 16c, los ordena la Sesión 16b2 (`docs/sesiones/16b2.md`).
 
 Reglas:
 
@@ -117,6 +117,6 @@ Cuándo volver a discutir esta decisión, en vez de torcerla en una sesión:
 | # | Pregunta | Opciones | Quién decide |
 |---|---|---|---|
 | D5 | ¿Dónde se publica el frontend? | GitHub Pages (y llama al servidor de A5) / el mismo servidor de A5 | Equipo; ya tiene los datos del servidor (2026-12-14) |
-| D2 | ¿La estimación de movimientos se duplica en TypeScript para que sea inmediata? | Ya se midió (HOJA-DE-RUTA, D2/V-13): Python es de 7 a 9 veces más lento que Node. Sugerencia de Ignacio (2026-12-14): mantener todo en Python y optimizar antes de duplicar código | Equipo |
+| D2 | ¿La estimación de movimientos se duplica en TypeScript para que sea inmediata? | Ya se midió (`docs/PREGUNTAS.md`, D2/V-13): Python es de 7 a 9 veces más lento que Node. Sugerencia de Ignacio (2026-12-14): mantener todo en Python y optimizar antes de duplicar código | Equipo |
 
 Más decisiones pendientes de negocio: HANDOFF §13.

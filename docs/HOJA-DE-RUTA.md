@@ -1,28 +1,29 @@
 # HOJA DE RUTA
 
-Qué sesiones faltan, en qué orden y en qué estado está cada una. El detalle de cada sesión está en su ficha, `docs/sesiones/<id>.md`. Lo hecho en cada sesión, en `docs/progreso/`. Las preguntas abiertas, en `docs/PREGUNTAS.md`. Las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13: si algo choca, mandan esas fuentes.
+Qué sesiones faltan, en qué orden y en qué estado está cada una. El detalle de cada sesión está en su ficha, `docs/sesiones/<id>.md` (las Sesiones 0 a 12, anteriores a las fichas, están en `docs/sesiones/HISTORIAL.md`). Lo hecho en cada sesión, en `docs/progreso/`. Las preguntas abiertas, en `docs/PREGUNTAS.md`. Las decisiones, en `ARQUITECTURA.md` y en HANDOFF §13: si algo choca, mandan esas fuentes.
 
 ## Cómo se usa: una sesión es un chat nuevo
 
 Cada sesión se hace en un chat distinto de Claude, que no recuerda nada de los anteriores. Todo lo que la sesión necesita saber tiene que estar en su ficha y en los archivos que la ficha cita.
 
-1. **Elegir.** Una sesión está lista cuando su estado es «Pendiente» y todo lo de «Depende de» está «Hecha». Dos personas no toman a la vez dos sesiones del mismo carril: tocan los mismos archivos.
-2. **Empezar.** `git fetch` y rama `sesion-<id>-<nombre>` desde `main` al día. Antes de escribir nada, mira las ramas `sesion-*` y los PR abiertos: si alguno ya hace esta sesión o toca sus archivos, para y avisa. Después lee:
+1. **Elegir.** Los estados del tablero son «Pendiente», «Hecha (fecha)» o «Hecha y revisada (fecha)», y «Espera decisión: <id>», donde el id es una fila de `PREGUNTAS.md`. Una sesión está lista cuando su estado es «Pendiente» y todo lo de «Depende de» está hecho. Dos personas no toman a la vez dos sesiones del mismo carril: tocan los mismos archivos.
+2. **Empezar.** `git fetch` y rama `sesion-<id>-<nombre>` desde `main` al día. Antes de escribir nada, mira los PR abiertos y las ramas sin fusionar (`git branch -r --no-merged origin/main`): si alguno ya hace esta sesión o toca sus archivos, para y avisa. Después lee:
    - la ficha, `docs/sesiones/<id>.md`, y lo que indica en «Lee antes»;
    - lo que otras sesiones le dejaron: `grep -rn "Para la <id>" docs/sesiones/`;
    - «Qué dejó» de las fichas de las que depende.
 
    Mensaje de inicio sugerido: «Sesión `<id>`. Lee `docs/sesiones/<id>.md` y sigue "Cómo se usa" de `docs/HOJA-DE-RUTA.md`. Usa el modo plan y escribe primero el SPEC.»
-3. **Cerrar.** Pruebas en verde y **solo estos documentos**:
+3. **Cerrar.** Pruebas en verde, tu SPEC al día, `python3 tools/revisar_documentos.py` sin nada por corregir y, de los documentos comunes, **solo estos**:
    - tu ficha: «Qué dejó», «Para las siguientes» y «Preguntas que deja» (formato en `docs/sesiones/_plantilla.md`);
    - tu fila del tablero de abajo: el estado pasa a «Hecha (fecha)»;
    - un archivo nuevo en `docs/progreso/` (formato en `docs/progreso/README.md`);
    - el estado de tus filas en `INVENTARIO.md`;
+   - la fila de tu módulo en «Módulos del motor» de `ARQUITECTURA.md`, si creaste o cambiaste un módulo del motor;
    - el `CLAUDE.md` de tu carpeta, solo si aprendiste algo que le sirve a cualquier sesión que trabaje ahí.
 
-   No edites la ficha de otra sesión, `PREGUNTAS.md`, «Qué sigue» ni el resumen del inventario: son de la planificación.
-4. **Revisar.** Cada sesión de código tiene una revisión en otro chat, que mira solo el cambio, el original y el criterio de cierre. Sin esa revisión no se fusiona el PR. La revisión va en su propio commit y en su propio archivo de `docs/progreso/`.
-5. **Planificar.** Cuando se fusiona una sesión o cambia el plan, una persona a la vez y en un PR corto que se fusiona el mismo día: actualiza «Qué sigue»; pasa a `PREGUNTAS.md` las preguntas nuevas de las fichas y quita las respondidas; crea o ajusta fichas; pone al día el resumen del inventario (`python3 tools/resumen_inventario.py`) y recorta los `CLAUDE.md` que hayan crecido. **Un cambio de orden o de dependencias no vale hasta que está en `main`.**
+   No edites la ficha de otra sesión, `PREGUNTAS.md`, «Qué sigue», el resumen del inventario ni el `README.md`: son de la planificación.
+4. **Revisar.** Cada sesión de código tiene una revisión en otro chat, que mira solo el cambio, el original y el criterio de cierre. Sin esa revisión no se fusiona el PR. La revisión va en su propio commit y en su propio archivo de `docs/progreso/`. Al terminar, la revisión anota sus hallazgos en el SPEC («Revisión»), cambia el estado de esa fila a «Hecha y revisada (fecha)» y, si corrigió algo que las sesiones siguientes deben saber, lo agrega a «Qué dejó» de esa ficha: es la única ficha ajena que toca.
+5. **Planificar.** Cuando se fusiona una sesión o cambia el plan, una persona a la vez y en un PR corto que se fusiona el mismo día: actualiza «Qué sigue»; pasa a `PREGUNTAS.md` las preguntas nuevas de las fichas y quita las respondidas; crea o ajusta fichas; pone al día el resumen del inventario (`python3 tools/resumen_inventario.py`) y el `README.md`, y recorta los `CLAUDE.md` que hayan crecido. La lista completa y lo que queda pendiente de este rol están en `docs/sesiones/planificacion.md`. **Un cambio de orden o de dependencias no vale hasta que está en `main`.**
 
 Por qué está armado así: hasta el 2026-12-16 las fichas, el progreso y las preguntas vivían en dos archivos que todas las sesiones editaban en los mismos párrafos, y tres ramas en paralelo dieron doce conflictos. Ahora cada sesión escribe en archivos propios y en una sola fila de este.
 
@@ -50,12 +51,13 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13b](sesiones/13b.md) | Escenario: importar, predicción, fotografía y persistencia | API | 13a, 14b, RC1b | Hecha (2026-12-15) |
 | [13b2](sesiones/13b2.md) | Vigencia, diagnósticos y sugerencias | API | 13b | Hecha (2026-12-15) |
 | [13c](sesiones/13c.md) | Edición, guardar y exportar | API | 13b, 11b | Espera decisión: SPEC cambios 1, escenario-consultas 2 y movimientos-confirmados 5 y 6 |
-| [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente (ver «Necesita antes» en su ficha) |
+| [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente (antes, lo de «Necesita antes» de su ficha) |
 
 ### Carril Edición
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
+| [11b](sesiones/11b.md) | Otras ediciones | Paridad | — | Hecha y revisada (2026-12-14) |
 | [RC2](sesiones/RC2.md) | Movimientos con las reglas confirmadas | Regla confirmada | 11b | Hecha (2026-12-16) |
 | [RC4](sesiones/RC4.md) | Reservas como bloqueo de sala | Regla confirmada | 11b | Pendiente |
 
@@ -105,8 +107,8 @@ La 16b2 va sola: mueve todos los archivos de `frontend/`. Después, la 16c2, la 
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
-| [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | En duda (V-12, equipo) |
-| [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera el archivo (V-06) |
+| [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
+| [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
 **Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan 16b2, 16b3, 13c y 16d, en ese orden (la 11b, la 13b2, la RC2 y la 16c ya están hechas). La 13c espera tres decisiones; Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
 

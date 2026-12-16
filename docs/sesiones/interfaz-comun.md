@@ -1,6 +1,0 @@
-# Sesiones de interfaz: lo común
-
-Lo que valía para todas las fichas 16a a 16i cuando estaban en una sola sección de la hoja de ruta. Hoy lo esencial está en `frontend/CLAUDE.md`.
-
-- **Tipo:** Interfaz. **Módulo:** `frontend/`. Una pantalla por sesión; toda la lógica de cálculo queda en el backend. Desde el 2026-12-16 el frontend se organiza según ARQUITECTURA A12 y se ve y se usa como el mockup V4, `docs/mockup/index.html` (ARQUITECTURA A13; las dos son decisiones del equipo). **Del mockup se toma el diseño, no el código ni los cálculos:** su JavaScript es una simplificación con datos inventados; las cifras, los choques, las sugerencias y la verificación se piden a la API. Si el V4 muestra algo que la API no entrega, se anota como pedido en el SPEC; no se calcula en el navegador. Las rutas de archivo que citan estas fichas son las de antes de la 16b2: la tabla de equivalencias queda en su ficha, «Qué dejó».
-- **Lee antes:** `frontend/CLAUDE.md` (con su sección «Organización») y ARQUITECTURA «Organización del frontend (A12)»; `docs/mockup/README.md` y la pantalla del V4 que le toca a la sesión (se abre `docs/mockup/index.html` en el navegador; no hace falta leer su código); HANDOFF §4.12, §6 y §9.3; el manual App_de_horarios.pdf (fuera del repositorio).
