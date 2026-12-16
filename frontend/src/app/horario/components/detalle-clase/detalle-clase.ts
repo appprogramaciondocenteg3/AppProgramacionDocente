@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
+import { tono } from '../../../shared/utils/tono';
 import {
   Entrada,
   Escenario,
@@ -74,6 +75,7 @@ export class DetalleClase {
     const sigla = asignaturasPorParalelo(catalogo).get(clase.paralelo);
     const asignatura = asignaturas.find((a) => a.asignatura === sigla);
     return {
+      color: tono(sigla ?? clase.paralelo), // el mismo que en la semana
       asignatura: asignatura && {
         nombre: asignatura.nombre,
         resto: [

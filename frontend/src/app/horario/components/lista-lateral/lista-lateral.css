@@ -4,32 +4,32 @@
 
 .pestanas {
   display: flex;
-  margin-bottom: 12px;
+  gap: 2px;
+  margin: -4px 0 10px;
   border-bottom: 1px solid var(--linea);
 }
 
 .pestanas button {
-  flex: auto;
-  padding: 8px 2px;
+  padding: 6px;
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--suave);
 }
 
 .pestanas button[aria-pressed='true'] {
-  border-bottom-color: var(--tinta);
-  font-weight: 600;
-  color: var(--tinta);
+  border-bottom-color: var(--verde);
+  color: var(--verde);
 }
 
 input[type='search'] {
   width: 100%;
   margin-bottom: 10px;
-  padding: 7px 10px;
-  border: 1px solid var(--suave);
-  border-radius: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
   font: inherit;
   color: inherit;
   background: var(--panel);
@@ -39,70 +39,79 @@ input[type='search'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 8px;
-  font-size: 13px;
+  gap: 5px;
+  margin-bottom: 10px;
+  font-size: 12px;
 }
 
 .fichas .ayuda {
   width: 100%;
+  font-weight: 600;
   line-height: 1.2;
 }
 
 .fichas button {
-  min-width: 28px;
-  min-height: 28px;
-  padding: 2px 8px;
-  border: 1px solid var(--linea);
-  border-radius: 4px;
+  min-width: 30px;
+  min-height: 26px;
+  padding: 3px 9px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
   background: var(--panel);
 }
 
+.fichas button:hover {
+  background: var(--verde-f);
+}
+
 .fichas button[aria-disabled='true'] {
-  opacity: 0.55;
+  border-color: #c9cfce;
+  background: #dfe5e3;
+  color: var(--bloq-t);
   cursor: default;
 }
 
 .fichas button[aria-pressed='true'] {
-  border-color: var(--tinta);
-  background: var(--tinta);
+  border-color: var(--verde);
+  background: var(--verde);
   color: var(--panel);
+  font-weight: 600;
 }
 
 summary {
-  padding: 4px 0;
-  font-size: 13px;
+  padding: 6px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--suave);
   cursor: pointer;
 }
 
 p {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 label {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 4px 2px;
-  border-radius: 3px;
-  font-size: 14px;
+  gap: 7px;
+  padding: 5px 2px;
+  border-bottom: 1px solid #eef2f1;
+  font-size: 13px;
   line-height: 1.35;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 label:hover {
-  background: var(--fondo);
+  background: var(--verde-f);
 }
 
 label input {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   margin: 2px 0 0;
-  accent-color: var(--tinta);
+  accent-color: var(--verde);
 }
 
 label small {
@@ -113,17 +122,22 @@ label small {
 
 .muestra {
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   margin-top: 4px;
-  border: 1px solid rgb(29 43 69 / 25%);
-  border-radius: 2px;
+  border: 1px solid rgb(0 0 0 / 22%);
+  border-radius: 3px;
 }
 
 @media (hover: none), (max-width: 700px) {
   .fichas button {
     min-width: 44px;
     min-height: 40px;
+    border-radius: 20px;
+  }
+
+  .pestanas button {
+    padding-block: 10px;
   }
 
   label {
