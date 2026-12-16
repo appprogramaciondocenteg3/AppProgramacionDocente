@@ -32,6 +32,8 @@
       </p>
     } @else if (!bloques().length) {
       <p class="ayuda">Sin choques en esta predicción.</p>
+    } @else {
+      <p class="ayuda">Solo hay choques entre cursos de servicio: míralos por bloque.</p>
     }
   } @else if (cambiado()) {
     <p class="mal">
@@ -68,7 +70,10 @@
 @if (bloques().length; as n) {
   <details class="por-bloque">
     <summary>Todos los bloques con choque · {{ n }}</summary>
-    <p class="ayuda">Alumnos con dos o más clases a la vez. Pincha un bloque para ver sus salas.</p>
+    <p class="ayuda">
+      Alumnos con dos o más clases a la vez, también entre dos cursos de servicio, que no salen en
+      la lista de pares. Pincha un bloque para ver sus salas.
+    </p>
     @for (b of bloques(); track b.bloque) {
       <button type="button" class="linea" (click)="verBloque.emit(b.bloque)">
         {{ nombreBloque(b.bloque) }} · {{ b.alumnos | cifra }} con choque

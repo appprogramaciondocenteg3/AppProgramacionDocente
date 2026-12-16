@@ -86,3 +86,13 @@ Hecha el 2026-12-16. Solo cambian `frontend/` y documentos.
 - **Solo con pruebas automáticas, no en el navegador:** predicción vencida, fallas de la API, otra versión, sobrecupo, profesor no disponible y clases en clave protegida con casos (el fixture da 0), y el par que choca en varios bloques.
 - **Pantalla táctil** (emulada): «Salas» se ve siempre. Desde 701 px ocupa su propia línea en el bloque, y con un semestre los siete bloques igual caben a 1366×768.
 - **Sin comprobar:** Firefox, Safari, un celular real, un lector de pantalla real y la planilla real.
+
+## Revisión
+Independiente, 2026-12-16, en otro chat. Cumple el cierre de la ficha.
+
+- **Cálculo en el navegador (A12): no hay.** Los pares y su orden vienen de `choquesTop`; los alumnos por bloque, de `POST …/choques`, y aquí solo se dividen por `replicas`; el sobrecupo, el profesor no disponible, las horas y las salas libres, de la API. En el navegador solo se filtra, se ordena y se cuentan filas de listas de la API: «Clases en clave protegida» es el catálogo filtrado por `bloquesProtegidos`, y «sin capacidad», las salas sin ese dato. El ancho de la barra de cada par es dibujo, no una cifra.
+- **R1, corregido.** Con las salas de un bloque a la vista, volver a abrir el panel con «Panel» o salir de «Ampliar» llevaba el foco al título de las salas. Ahora lo mueve la página solo al elegir un bloque.
+- **R2, corregido.** `choquesTop` omite los pares de dos cursos de servicio (pedido 1) y el panel no lo decía: con solo esos choques, la lista de pares quedaba vacía sin explicación. Ahora lo dice, ahí y en «Todos los bloques con choque».
+- **R3, sin cambios.** Esc cierra a la vez la ficha rápida de una clase y las salas del bloque, como ya pasaba con el detalle.
+- **Comprobado:** 280 pruebas (278 antes), que detectan 9 de 9 errores puestos a propósito; `npm run build`, Prettier y control de `innerHTML`. En el navegador, con el backend, `fixtures/importacion-a` y una variante con sobrecupo, profesor no disponible y una clase en clave protegida (casos que el fixture no trae): las cifras son las del JSON de la API, con y sin predicción. También el aviso de otra versión, el salto, las salas, la hoja a 390 px y R1. Las capturas se compararon con las del V4: las diferencias son las de «Propuestas».
+- **Sin comprobar:** en el navegador, la predicción vencida, las fallas de la API y el texto de R2 con solo cursos de servicio (con pruebas automáticas, sí).

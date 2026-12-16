@@ -195,6 +195,7 @@ export class HorarioPage {
   private readonly semana = viewChild(Semana);
   private readonly detalle = viewChild(DetalleClase);
   private readonly diagnostico = viewChild(PanelDiagnostico);
+  private readonly salas = viewChild(SalasBloque);
   private readonly botonDiagnostico = viewChild<ElementRef<HTMLElement>>('botonDiagnostico');
   private readonly cifras = viewChild<ElementRef<HTMLElement>>('cifras');
   private readonly botonGenerar = viewChild<ElementRef<HTMLElement>>('botonGenerar');
@@ -288,6 +289,7 @@ export class HorarioPage {
     this.elegida.set(null);
     this.panel.hoja.set(false);
     this.panel.bloque.set(bloque);
+    afterNextRender(() => this.salas()?.enfocar(), { injector: this.inyector });
   }
 
   protected cerrarSalas(): void {

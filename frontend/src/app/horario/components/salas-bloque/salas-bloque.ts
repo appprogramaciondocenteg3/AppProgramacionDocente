@@ -1,12 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  afterRenderEffect,
-  computed,
-  input,
-  output,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import {
   Diagnosticos,
   Entrada,
@@ -63,12 +55,12 @@ export class SalasBloque {
     this.salas().some((s) => s.libre === false),
   );
 
-  constructor() {
-    // Quien usa el teclado o un lector de pantalla llega a las salas sin recorrer la semana.
-    afterRenderEffect(() => {
-      this.bloque();
-      this.titulo().nativeElement.focus();
-    });
+  /**
+   * Quien usa el teclado o un lector de pantalla llega a las salas sin recorrer la semana. Lo pide la
+   * página al elegir un bloque: si las salas vuelven con «Panel» o «Ampliar», el foco no se mueve.
+   */
+  enfocar(): void {
+    this.titulo().nativeElement.focus();
   }
 
   protected corta(clase: Entrada): string {
@@ -76,7 +68,7 @@ export class SalasBloque {
   }
 
   protected alReintentar(): void {
-    this.titulo().nativeElement.focus(); // el botón desaparece
+    this.enfocar(); // el botón desaparece
     this.reintentar.emit();
   }
 }

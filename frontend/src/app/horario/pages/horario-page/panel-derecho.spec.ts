@@ -347,6 +347,14 @@ describe('El panel derecho sin una clase elegida', () => {
       expect(texto('app-panel-diagnostico')).toContain('Sin choques en esta predicción');
     });
 
+    it('si solo chocan cursos de servicio, que no vienen por par, lo dice', async () => {
+      await abrir({ version: 2, fotografia: fotografia([]) });
+      responderDiagnosticos();
+      responderChoques();
+      expect(texto('app-panel-diagnostico')).toContain('Solo hay choques entre cursos de servicio');
+      expect(textos('.por-bloque .linea').length).toBe(2);
+    });
+
     it('si algo falla, dice el motivo y se reintenta solo eso', async () => {
       await abrir(CON_PREDICCION);
       responderDiagnosticos();
@@ -492,6 +500,26 @@ describe('El panel derecho sin una clase elegida', () => {
       analisis();
       expect(pagina.querySelector('app-salas-bloque')).toBeNull();
       expect(boton(MARTES).getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('si vuelven con «Panel» o al salir de «Ampliar», no se llevan el foco', async () => {
+      await abrirListo();
+      pulsar(boton(MARTES));
+      responderLibres(8, []);
+      const titulo = () => pagina.querySelector('app-salas-bloque h2');
+      expect(document.activeElement).toBe(titulo());
+
+      pulsar(boton('Panel'));
+      expect(titulo()).toBeNull();
+      pulsar(boton('Panel'));
+      expect(titulo()).not.toBeNull();
+      expect(document.activeElement).not.toBe(titulo());
+
+      pulsar(boton('Ampliar la semana'));
+      expect(titulo()).toBeNull();
+      esc();
+      expect(titulo()).not.toBeNull();
+      expect(document.activeElement).not.toBe(titulo());
     });
 
     it('con el panel plegado o la semana ampliada, se ven igual', async () => {
