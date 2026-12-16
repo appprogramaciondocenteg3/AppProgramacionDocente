@@ -81,7 +81,7 @@ Obligatorias:
 Propuestas [PROP]:
 - El id del escenario va en la dirección. No se guarda en el navegador.
 - Se ven todas las clases: los filtros son de la 16c.
-- Una réplica se ve como una clase más, con la etiqueta «réplica» (pedido 3).
+- Una réplica se ve como una clase más, con la etiqueta «réplica» (pedido 3). **Desde la 16c** se anota junto a su sala real: «IBC 2-C (+2-B)» (specs/interfaz-lista-detalle).
 - Las celdas excluidas (fuera de las listas del semestre, y las reservas hasta la RC4) van en una lista plegada bajo la semana, para que no desaparezcan sin decirlo.
 
 Preguntas nuevas: ninguna para Ignacio.

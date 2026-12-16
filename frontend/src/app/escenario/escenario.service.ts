@@ -2,10 +2,10 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 import { API_URL } from '../api-url';
-import { Escenario, Prediccion, Respuesta } from './escenario';
+import { Choques, Entrada, Escenario, Prediccion, Respuesta, RespuestaAnalisis } from './escenario';
 import { RESPUESTA_INESPERADA, leerFalla } from './falla';
 
-/** Lee un escenario guardado y genera su predicción. Nunca lanza: los errores son un resultado. */
+/** Lee y consulta un escenario guardado. Nunca lanza: los errores son un resultado. */
 @Injectable({ providedIn: 'root' })
 export class EscenarioService {
   private readonly http = inject(HttpClient);
@@ -20,6 +20,21 @@ export class EscenarioService {
     return responder(
       this.http.post<unknown>(`${this.url(id)}/prediccion`, { version }),
       esPrediccion,
+    );
+  }
+
+  /** Los choques por bloque entre esas clases. Sin predicción, solo los de malla. */
+  choques(id: string, visibles: Entrada[]): Observable<Respuesta<Choques>> {
+    const clases = visibles.map(({ fila, columna }) => ({ fila, columna }));
+    return responder(this.http.post<unknown>(`${this.url(id)}/choques`, { clases }), sonChoques);
+  }
+
+  /** El análisis de una clase. Necesita la predicción. */
+  analizar(id: string, clase: Entrada): Observable<Respuesta<RespuestaAnalisis>> {
+    const { paralelo, bloque, fila, columna } = clase;
+    return responder(
+      this.http.post<unknown>(`${this.url(id)}/analisis`, { paralelo, bloque, fila, columna }),
+      esAnalisis,
     );
   }
 
@@ -50,6 +65,9 @@ function esEscenario(cuerpo: unknown): cuerpo is Escenario {
       e.catalogo?.entradas,
       e.catalogo?.excluidas,
       e.salas,
+      e.asignaturas,
+      e.profesores,
+      e.bloquesProtegidos,
       e.avisos,
       e.informe?.errores,
       e.informe?.avisos,
@@ -62,4 +80,30 @@ function esEscenario(cuerpo: unknown): cuerpo is Escenario {
 function esPrediccion(cuerpo: unknown): cuerpo is Prediccion {
   const p = cuerpo as Partial<Prediccion> | null;
   return typeof p?.version === 'number' && Array.isArray(p.avisos) && !!p.fotografia?.resumen;
+}
+
+function sonChoques(cuerpo: unknown): cuerpo is Choques {
+  const c = cuerpo as Partial<Choques> | null;
+  return (
+    typeof c?.version === 'number' &&
+    esCifraONull(c.replicas) &&
+    Array.isArray(c.bloques) &&
+    c.bloques.every((b) => esCifraONull(b?.alumnosConChoque) && Array.isArray(b.malla))
+  );
+}
+
+function esCifraONull(valor: unknown): boolean {
+  return valor === null || typeof valor === 'number';
+}
+
+function esAnalisis(cuerpo: unknown): cuerpo is RespuestaAnalisis {
+  const c = cuerpo as Partial<RespuestaAnalisis> | null;
+  const a = c?.analisis;
+  return (
+    typeof c?.version === 'number' &&
+    typeof c.replicas === 'number' &&
+    typeof a?.inscritos === 'number' &&
+    [a.advertencias, a.bloquesParalelo, a.conflictos?.filas].every(Array.isArray) &&
+    (a.reparto === null || Array.isArray(a.reparto?.filas))
+  );
 }

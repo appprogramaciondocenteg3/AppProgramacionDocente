@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.pestanas {
+  display: flex;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.pestanas button {
+  flex: auto;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.pestanas button[aria-pressed='true'] {
+  border-bottom-color: var(--tinta);
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+input[type='search'] {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  background: var(--papel);
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.fichas .ayuda {
+  width: 100%;
+  line-height: 1.2;
+}
+
+.fichas button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--papel);
+}
+
+.fichas button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fichas button[aria-pressed='true'] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+summary {
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+
+p {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 2px;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+label:hover {
+  background: var(--tablero);
+}
+
+label input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--tinta);
+}
+
+label small {
+  display: block;
+  font-size: 12px;
+  color: var(--tinta-suave);
+}
+
+.muestra {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  border: 1px solid rgb(29 43 69 / 25%);
+  border-radius: 2px;
+}
+
+@media (hover: none), (max-width: 700px) {
+  .fichas button {
+    min-width: 44px;
+    min-height: 40px;
+  }
+
+  label {
+    padding-block: 9px;
+  }
+}
