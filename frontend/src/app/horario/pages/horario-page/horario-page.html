@@ -104,19 +104,31 @@
 
     <div
       class="tablero"
-      [class.con-detalle]="elegida()"
+      [class.con-detalle]="elegida() || panel.muestra()"
       [class.sin-lista]="vista.ampliada() || !vista.lista()"
       [class.sin-panel]="vista.ampliada() || !vista.panel()"
     >
-      <button
-        type="button"
-        class="boton abrir-lista"
-        aria-controls="lista-lateral"
-        [attr.aria-expanded]="listaAbierta()"
-        (click)="listaAbierta.set(!listaAbierta())"
-      >
-        {{ listaAbierta() ? 'Ocultar la lista' : 'Elegir qué se ve' }}
-      </button>
+      <div class="abrir">
+        <button
+          type="button"
+          class="boton abrir-lista"
+          aria-controls="lista-lateral"
+          [attr.aria-expanded]="listaAbierta()"
+          (click)="listaAbierta.set(!listaAbierta())"
+        >
+          {{ listaAbierta() ? 'Ocultar la lista' : 'Elegir qué se ve' }}
+        </button>
+        <button
+          #botonDiagnostico
+          type="button"
+          class="boton"
+          aria-controls="panel-derecho"
+          [attr.aria-expanded]="panel.muestra() === 'diagnostico'"
+          (click)="alternarDiagnostico()"
+        >
+          Diagnóstico
+        </button>
+      </div>
       <section
         id="lista-lateral"
         class="panel lista"
@@ -168,7 +180,9 @@
           [profesores]="profesores()"
           [elegida]="elegida()"
           [detallada]="vista.detallada()"
+          [bloqueElegido]="panel.bloque()"
           (elegir)="elegir($event)"
+          (verSalas)="verSalas($event)"
         />
 
         @if (d.catalogo.excluidas.length; as n) {
@@ -189,7 +203,17 @@
         }
       </section>
 
-      <section id="panel-derecho" class="panel detalle" aria-label="Detalle de la clase">
+      <section
+        id="panel-derecho"
+        class="panel detalle"
+        [attr.aria-label]="
+          elegida()
+            ? 'Detalle de la clase'
+            : panel.bloque() !== null
+              ? 'Salas del bloque'
+              : 'Diagnóstico'
+        "
+      >
         @if (elegida(); as clase) {
           <app-detalle-clase
             [escenario]="d"
@@ -199,8 +223,30 @@
             (ir)="irA($event)"
             (cambio)="cambiado.set(true)"
           />
-        } @else {
-          <p class="ayuda">Elige una clase de la semana para ver su detalle.</p>
+        } @else if (panel.muestra() === 'salas') {
+          <app-salas-bloque
+            [escenario]="d"
+            [bloque]="panel.bloque()!"
+            [libres]="panel.libres()"
+            [diagnosticos]="panel.diagnosticos()"
+            [cambiado]="avisarCambio"
+            (elegir)="irAClase($event)"
+            (reintentar)="panel.reintentar()"
+            (cerrar)="cerrarSalas()"
+          />
+        } @else if (panel.muestra() === 'diagnostico') {
+          <app-panel-diagnostico
+            [escenario]="d"
+            [choques]="panel.choques()"
+            [diagnosticos]="panel.diagnosticos()"
+            [cambiado]="avisarCambio"
+            [enHoja]="!vista.ancha()"
+            (ir)="irA($event)"
+            (elegir)="irAClase($event)"
+            (verBloque)="verSalas($event)"
+            (reintentar)="panel.reintentar()"
+            (cerrar)="cerrarDiagnostico()"
+          />
         }
       </section>
     </div>

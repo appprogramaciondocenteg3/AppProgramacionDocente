@@ -30,8 +30,11 @@ import {
   filtrosIniciales,
   profesoresConClases,
 } from '../../utils/filtros';
+import { PanelDiagnostico } from '../../components/panel-diagnostico/panel-diagnostico';
+import { SalasBloque } from '../../components/salas-bloque/salas-bloque';
 import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
 import { Semana } from '../../components/semana/semana';
+import { PanelService } from '../../services/panel.service';
 import { VistaService } from '../../services/vista.service';
 import { nombreBloque, nombreSala } from '../../utils/bloques';
 
@@ -39,27 +42,39 @@ import { nombreBloque, nombreSala } from '../../utils/bloques';
 export const ESPERA_CHOQUES = 300;
 
 /**
- * Pantalla `/horario?escenario=<id>`: las cifras, la lista para elegir qué se ve, la semana y el
- * detalle de una clase (specs/interfaz-semana y specs/interfaz-lista-detalle).
+ * Pantalla `/horario?escenario=<id>`: las cifras, la lista para elegir qué se ve, la semana y, a la
+ * derecha, el detalle de una clase, el diagnóstico del escenario o las salas de un bloque
+ * (specs/interfaz-semana, specs/interfaz-lista-detalle y specs/interfaz-panel-diagnostico).
  */
 @Component({
   selector: 'app-horario',
-  imports: [BarraCifras, BarraSemana, DetalleClase, ListaAvisos, ListaLateral, RouterLink, Semana],
-  providers: [VistaService],
+  imports: [
+    BarraCifras,
+    BarraSemana,
+    DetalleClase,
+    ListaAvisos,
+    ListaLateral,
+    PanelDiagnostico,
+    RouterLink,
+    SalasBloque,
+    Semana,
+  ],
+  providers: [PanelService, VistaService],
   templateUrl: './horario-page.html',
   styleUrl: './horario-page.css',
   // Se registra antes que el del detalle, que está dentro: por eso este Esc va primero.
-  host: { '(document:keydown.escape)': 'salirDeAmpliada($event)' },
+  host: { '(document:keydown.escape)': 'alEscapar($event)' },
 })
 export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
   private readonly inyector = inject(Injector);
   protected readonly vista = inject(VistaService);
+  protected readonly panel = inject(PanelService);
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
   readonly escenario = input<string>();
 
-  protected readonly datos = signal<Escenario | null>(null);
+  protected readonly datos = this.panel.escenario;
   protected readonly fallaAlLeer = signal<Falla | null>(null);
   protected readonly generando = signal(false);
   protected readonly fallaAlGenerar = signal<Falla | null>(null);
@@ -70,7 +85,7 @@ export class HorarioPage {
   /** Con poco ancho, la lista parte plegada. */
   protected readonly listaAbierta = signal(false);
 
-  protected readonly elegida = signal<Entrada | null>(null);
+  protected readonly elegida = this.panel.elegida;
   /** Las clases de lo marcado en la lista. */
   private readonly marcadas = computed(() => {
     const datos = this.datos();
@@ -179,6 +194,9 @@ export class HorarioPage {
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly semana = viewChild(Semana);
   private readonly detalle = viewChild(DetalleClase);
+  private readonly diagnostico = viewChild(PanelDiagnostico);
+  private readonly salas = viewChild(SalasBloque);
+  private readonly botonDiagnostico = viewChild<ElementRef<HTMLElement>>('botonDiagnostico');
   private readonly cifras = viewChild<ElementRef<HTMLElement>>('cifras');
   private readonly botonGenerar = viewChild<ElementRef<HTMLElement>>('botonGenerar');
 
@@ -221,6 +239,13 @@ export class HorarioPage {
         consulta?.unsubscribe();
       });
     });
+
+    // Lo que el panel derecho supo del horario vale también para el resto de la página.
+    effect(() => {
+      if (this.panel.cambiado()) this.cambiado.set(true);
+      const choques = this.panel.choques().valor;
+      if (choques) this.prediccionVencida.set(choques.replicas === null);
+    });
   }
 
   protected cargarDeNuevo(): void {
@@ -235,6 +260,8 @@ export class HorarioPage {
 
   protected elegir(clase: Entrada): void {
     this.vista.mostrarPanel();
+    this.panel.bloque.set(null);
+    this.panel.hoja.set(false);
     if (clase === this.elegida()) {
       // Al detalle, cuando ya esté a la vista: el panel pudo estar plegado.
       afterNextRender(() => this.detalle()?.enfocar(), { injector: this.inyector });
@@ -242,42 +269,88 @@ export class HorarioPage {
     this.elegida.set(clase);
   }
 
-  /** Esc sale primero de «Ampliar». El detalle, que también lo escucha, no se cierra con el mismo. */
-  protected salirDeAmpliada(evento: Event): void {
-    if (!this.vista.ampliada()) return;
-    this.vista.ampliada.set(false);
-    evento.preventDefault();
+  /**
+   * Esc sale primero de «Ampliar»; el detalle, que también lo escucha, no se cierra con el mismo. Sin
+   * una clase elegida, cierra las salas del bloque o el diagnóstico, salvo en la caja de buscar.
+   */
+  protected alEscapar(evento: Event): void {
+    if (this.vista.ampliada()) {
+      this.vista.ampliada.set(false);
+      evento.preventDefault();
+      return;
+    }
+    if (this.elegida() || (evento.target as Element).matches?.('input[type=search]')) return;
+    if (this.panel.bloque() !== null) this.cerrarSalas();
+    else if (this.panel.hoja()) this.cerrarDiagnostico();
+  }
+
+  protected verSalas(bloque: number): void {
+    this.vista.mostrarPanel();
+    this.elegida.set(null);
+    this.panel.hoja.set(false);
+    this.panel.bloque.set(bloque);
+    afterNextRender(() => this.salas()?.enfocar(), { injector: this.inyector });
+  }
+
+  protected cerrarSalas(): void {
+    const bloque = this.panel.bloque();
+    this.panel.bloque.set(null);
+    if (bloque !== null) this.devolverFoco(() => this.semana()?.enfocarSalas(bloque));
+  }
+
+  /** Con poco ancho: abre el diagnóstico en la hoja de abajo, o la cierra. */
+  protected alternarDiagnostico(): void {
+    if (this.panel.hoja()) return this.cerrarDiagnostico();
+    this.elegida.set(null);
+    this.panel.bloque.set(null);
+    this.panel.hoja.set(true);
+    afterNextRender(() => this.diagnostico()?.enfocar(), { injector: this.inyector });
+  }
+
+  protected cerrarDiagnostico(): void {
+    this.panel.hoja.set(false);
+    this.devolverFoco(() => this.botonDiagnostico()?.nativeElement.focus());
   }
 
   /** El foco vuelve a la clase, salvo que esté en otra parte de la página (al cerrar con Esc). */
   protected cerrarDetalle(): void {
     const clase = this.elegida();
     this.elegida.set(null);
-    if (!clase) return;
+    if (clase) this.devolverFoco(() => this.semana()?.enfocar(clase));
+  }
+
+  /** Tras cerrar el panel: si el foco se perdió con él, va a `destino` o, si no está, al título. */
+  private devolverFoco(destino: () => void): void {
     afterNextRender(
       () => {
         if (document.activeElement !== document.body) return;
-        if (!this.semana()?.enfocar(clase)) this.titulo().nativeElement.focus();
+        destino();
+        if (document.activeElement === document.body) this.titulo().nativeElement.focus();
       },
       { injector: this.inyector },
     );
   }
 
   /**
-   * Elige la clase de ese paralelo en ese bloque (o la primera de la semana). Si no estaba a la
-   * vista, marca su asignatura. Origen: PF_App.html › irAClase y primerBloque
+   * Elige la clase de ese paralelo en ese bloque (o la primera de la semana).
+   * Origen: PF_App.html › irAClase y primerBloque
    */
   protected irA({ paralelo, bloque }: { paralelo: string; bloque?: number }): void {
-    const catalogo = this.datos()?.catalogo;
-    const clase = catalogo?.entradas
-      .filter((e) => e.paralelo === paralelo && !e.replica && (bloque ?? e.bloque) === e.bloque)
+    const clase = this.datos()
+      ?.catalogo.entradas.filter(
+        (e) => e.paralelo === paralelo && !e.replica && (bloque ?? e.bloque) === e.bloque,
+      )
       .sort((a, b) => a.bloque - b.bloque)[0];
-    if (!catalogo || !clase) return;
+    if (clase) this.irAClase(clase);
+  }
+
+  /** Elige esa clase y, si no estaba a la vista, marca su asignatura. */
+  protected irAClase(clase: Entrada): void {
     if (!this.marcadas().includes(clase)) {
-      const asignatura = asignaturasPorParalelo(catalogo).get(paralelo)!;
+      const asignatura = asignaturasPorParalelo(this.datos()!.catalogo).get(clase.paralelo)!;
       this.filtros.update((f) => ({ ...f, asignaturas: alternar(f.asignaturas, asignatura) }));
     }
-    this.elegida.set(clase);
+    this.elegir(clase);
   }
 
   protected generar(): void {
@@ -309,6 +382,7 @@ export class HorarioPage {
     this.fallaAlGenerar.set(null);
     this.generando.set(false);
     this.elegida.set(null);
+    this.panel.bloque.set(null);
     this.cambiado.set(false);
     this.prediccionVencida.set(false);
     if (!id) return undefined;

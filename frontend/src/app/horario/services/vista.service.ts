@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 /**
  * Cómo se ve la semana: cuánto muestra cada clase y qué hay a su alrededor. Lo provee la página del
@@ -14,6 +14,18 @@ export class VistaService {
   readonly panel = signal(true);
   /** Solo la semana y sus cifras: sin la cabecera ni los paneles. */
   readonly ampliada = signal(false);
+
+  /** Hay ancho para los paneles a los lados. Si no, el derecho es una hoja que sube desde abajo. */
+  readonly ancha = signal(false);
+
+  constructor() {
+    const ancho = globalThis.matchMedia?.('(min-width: 1280px)');
+    if (!ancho) return; // jsdom no lo tiene
+    const leer = () => this.ancha.set(ancho.matches);
+    leer();
+    ancho.addEventListener('change', leer);
+    inject(DestroyRef).onDestroy(() => ancho.removeEventListener('change', leer));
+  }
 
   /** Para quien abre algo en el panel derecho: que no quede oculto. */
   mostrarPanel(): void {

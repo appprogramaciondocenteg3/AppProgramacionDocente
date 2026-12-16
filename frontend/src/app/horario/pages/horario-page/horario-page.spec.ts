@@ -142,6 +142,7 @@ const FOTOGRAFIA: Fotografia = {
     choques: 301.2,
     ventanasPorAlumno: 4.666666666666667,
     desbalance: 0.275,
+    choquesTop: [],
   },
   replicas: 20,
   busquedaLocal: true,
