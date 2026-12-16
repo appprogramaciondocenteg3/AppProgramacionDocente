@@ -5,7 +5,7 @@ Copia este archivo a specs/<funcionalidad>/SPEC.md. Completa cada sección con e
 ## Encargo
 - Funcionalidad y responsable:
 - Sesión (id; su ficha está en `docs/sesiones/<id>.md`) y tipo (paridad, regla confirmada, API, interfaz u operación):
-- Tarjeta del tablero:
+- Tarjeta de GitHub Projects (si el equipo la usa; no es el tablero de `docs/HOJA-DE-RUTA.md`):
 - Usuario, situación concreta y decisión que necesita tomar:
 - Estado: borrador / en revisión con Ignacio / acordada.
 - Fecha y resultado de la revisión:

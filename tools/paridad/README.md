@@ -39,4 +39,4 @@ Requisitos: Node 18 o superior. No usa dependencias externas, solo `fs`, `path` 
 
 ## Siguiente paso
 
-Hecho hasta la Sesión 12: los asertos de `runTestsPF` se portaron a pytest junto con cada módulo y las pruebas de `backend/tests/` leen `esperados/`. La Sesión 14a cargó `Prediccion.gs` y generó G-13…G-17 sobre datos inventados de alumnos. La 14b generó G-18…G-21 con `ejecutarPrediccion_` completo y la fotografía sobre su salida. Lo que sigue es la 13b (API), que usa esta salida; en paridad solo queda la 15, si entra (`docs/HOJA-DE-RUTA.md`).
+Hecho hasta la Sesión 12: los asertos de `runTestsPF` se portaron a pytest junto con cada módulo y las pruebas de `backend/tests/` leen `esperados/`. La Sesión 14a cargó `Prediccion.gs` y generó G-13…G-17 sobre datos inventados de alumnos. La 14b generó G-18…G-21 con `ejecutarPrediccion_` completo y la fotografía sobre su salida. La API ya usa esta salida (Sesión 13b); en paridad solo queda la 15, si entra (`docs/HOJA-DE-RUTA.md`).

@@ -4,13 +4,13 @@ Herramienta para programar los horarios de la Escuela de Ingeniería Informátic
 
 Reemplaza a la app que hoy funciona dentro de Google Sheets con Apps Script (copia de referencia en `legacy/`).
 
-**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-15 el motor de cálculo en Python reproduce 204 de las 304 funciones del motor y la API antiguos, con 1330 pruebas (la predicción completa, desde la Sesión 14b); la importación de la planilla ya funciona, y la semana se ve con sus cifras (2026-12-15); faltan el resto de la API y de la interfaz (plan en `docs/HOJA-DE-RUTA.md`). **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
+**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-16 se puede importar la planilla, ver la semana con sus cifras, elegir qué se ve por asignatura, profesor o sala, y abrir el detalle de una clase con sus choques. Todavía no se puede mover una clase ni guardar. El motor en Python reproduce con paridad 209 funciones del código antiguo. El plan y el estado de cada sesión están en `docs/HOJA-DE-RUTA.md`. **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
 
 **Equipo:** Felipe Aguilera, Sofía Mena y Samuel Astudillo, con el profesor Ignacio Araya.
 
 ## Cómo usarla
 
-Por ahora se puede importar la planilla, revisar su informe (ver «Cómo actualizar los datos») y ver la semana: cada clase en su día y bloque, con su sala. «Generar predicción» simula las inscripciones y muestra los alumnos con choque, las ventanas y el desbalance. La dirección de la pantalla guarda qué horario es: sirve para volver a él. [Completar con cómo mover una clase.]
+Por ahora se puede importar la planilla, revisar su informe (ver «Cómo actualizar los datos») y ver la semana: cada clase en su día y bloque, con su sala. «Generar predicción» simula las inscripciones y muestra los alumnos con choque, las ventanas y el desbalance. La lista de la izquierda elige qué se ve (asignaturas, profesores o salas, con filtros por semestre, carrera y tipo), y al elegir una clase se abre su detalle, solo de lectura. La dirección de la pantalla guarda qué horario es: sirve para volver a él. [Completar con cómo mover una clase.]
 
 ![La semana con sus cifras (datos inventados)](specs/interfaz-semana/capturas/escritorio-1280-con-prediccion.jpg)
 

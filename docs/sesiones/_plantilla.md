@@ -16,7 +16,7 @@ Qué hace, qué queda fuera de alcance y cómo se cierra. Lo escribe la planific
 
 (Al cerrar.) Una viñeta por sesión que tenga que saber algo, con este comienzo exacto, porque se busca con `grep`:
 
-- **Para la 13c:** …
+- **Para la <id>:** …
 
 No se escribe en la ficha de la otra sesión.
 

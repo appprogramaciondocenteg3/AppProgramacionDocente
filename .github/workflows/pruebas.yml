@@ -46,6 +46,9 @@ jobs:
         working-directory: backend
         run: python -m pytest -rs
 
+      - name: El tablero, las fichas y las preguntas calzan
+        run: python tools/revisar_documentos.py
+
       - name: runTestsPF del código antiguo
         run: node tools/paridad/run-tests-pf.js
 
