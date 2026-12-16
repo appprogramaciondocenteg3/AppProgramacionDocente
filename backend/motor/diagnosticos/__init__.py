@@ -31,7 +31,14 @@ from motor.diagnosticos.comun import (
     sobra,
     texto_paralelo,
 )
-from motor.diagnosticos.fuera import BLOQUEOS_DE_SALA, MODOS_FUERA, bloqueos_de_sala, fuera_de_planilla, tipo_fuera
+from motor.diagnosticos.fuera import (
+    BLOQUEOS_DE_SALA,
+    MODOS_FUERA,
+    bloqueos_de_sala,
+    fuera_de_planilla,
+    grupos_de_bloqueos,
+    tipo_fuera,
+)
 from motor.diagnosticos.horas import (
     TIPOS_HORAS,
     compara_horas,
@@ -64,7 +71,8 @@ __all__ = [
     "armar_analisis", "bloqueos_de_sala", "carreras_de", "chocan_entre", "choques_de_malla", "choques_de_malla_todos",
     "clases_movibles_de_sala", "combinaciones", "compara_horas", "conflictos_de_profesores",
     "conflictos_profesor_asig", "diagnostico_reparto", "entradas_con_profesores", "es_a3", "es_a3_celda",
-    "es_prestacion", "fuera_de_planilla", "grupo_sala", "horas_de_mallas", "horas_del_paralelo", "horas_faltantes",
+    "es_prestacion", "fuera_de_planilla", "grupo_sala", "grupos_de_bloqueos", "horas_de_mallas",
+    "horas_del_paralelo", "horas_faltantes",
     "info_salas", "nombre_de", "paralelos_sin_clases", "por_que_reparto", "prioridad_act", "profesores_asig",
     "revisar_horas", "sala_para_texto", "semestre_de", "severidad", "sobra", "sobrecupo_total", "solicitudes_a3",
     "sugerencias_distribucion", "sugerencias_salas_propias", "texto_choque_malla", "texto_horas", "texto_paralelo",
