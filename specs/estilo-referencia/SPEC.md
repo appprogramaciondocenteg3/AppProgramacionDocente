@@ -47,7 +47,7 @@ Ninguna.
 | Sin predicción | Las cinco cifras en gris, con «—» | La frase que explica para qué generarla |
 | Zona de carga | «Arrastra aquí la planilla» | Solo elegir el archivo: arrastrar no existe |
 
-**Pedido a la API:** un nombre del escenario (por ejemplo, el semestre) para la franja. No frena a ninguna sesión.
+**Pedido a la API (P-16b3-1, para el equipo):** un nombre del escenario (por ejemplo, el semestre) para la franja. No frena a ninguna sesión.
 
 ## Criterios de aceptación
 1. Dado el código de la sesión, cuando corre `npm test -- --watch=false`, entonces pasan las mismas 202 pruebas y ningún `.spec.ts` cambió.
@@ -62,4 +62,26 @@ Ninguna.
 Chrome sin ventana, manejado desde Node por el protocolo de DevTools, con el backend real y `ESCENARIOS_DIR` en una carpeta temporal. A 1440×900, 1366×768 y 390×844: `/importar` → elegir `fixtures/importacion-a/planilla.xlsx` → «Importar planilla» → «Ver la semana» → «Generar predicción» → elegir la primera clase → «Importar» → «Horario». En cada paso se guardan la captura, el texto de la página, el desborde lateral, dónde termina la semana y el contraste mínimo.
 
 ## Entrega
-(Se completa al cerrar.)
+2026-12-16, rama `sesion-16b3-estilo-referencia`, sobre `main` en `bd2019f`. Windows 11, Chrome.
+
+- **Antes de cambiar nada:** 202 pruebas en verde (5 archivos) y `npm run build` bien. A 1366×768 la semana terminaba en y=917: no cabía. Un texto bajo 4,5 de contraste: «Planilla cargada» (4,44).
+- **Parte 1** (commit propio): 202 en verde, compila y los textos son idénticos.
+- **Parte 2** (commit propio): 202 en verde, sin cambiar ningún `.spec.ts`; `npm run build` (`horario-page` 61,98 kB, `importar-page` 12,88 kB); Prettier bien con `--end-of-line auto`; el control de `innerHTML` del CI no encuentra nada.
+
+| Criterio | Resultado |
+|---|---|
+| 1. Pruebas | 202 de 202, ninguna cambiada |
+| 2. Textos | 31 de 31 idénticos a los de antes, sin contar la cabecera |
+| 3. Siete bloques a la vista | Terminan en 849 de 900 px (1440×900) y en 717 de 768 (1366×768), con y sin predicción y con una clase elegida |
+| 4. Todas las asignaturas | Caben a 1440×900; a 1366×768 terminan en 788 y la página baja, con los días fijos |
+| 5. Desborde lateral | Ninguno a 1920, 1440, 1366, 1280, 1279, 1000, 701, 700, 390 y 360 px |
+| 6. Contraste | Mínimo 5,03 en el recorrido y 4,64 en los demás estados |
+| 7. Cabecera | Vuelve al mismo escenario en los tres anchos, con `aria-current` en la pantalla actual |
+
+**Otros estados revisados:** `/horario` sin escenario, escenario que no existe, planilla detenida, choque en rojo, Profesores, Salas, generando la predicción, cifras no al día, conflicto de versión y «Cargar de nuevo». Algunos se provocaron con respuestas falsas de la API.
+
+**Capturas,** la app a la izquierda y el V4 a la derecha, en `capturas/`: `<ancho>-importar-informe`, `<ancho>-horario-sin`, `<ancho>-horario-con` y `<ancho>-horario-clase`, a 1440, 1366 y 390. El V4 tiene sus propios datos inventados: se compara el diseño, no las cifras.
+
+**Además de la ficha:** se quitó la dependencia `@fontsource/ibm-plex-sans-condensed`, que solo usaba el estilo anterior.
+
+**Sin comprobar:** Firefox, Safari, un celular real, un lector de pantalla real y la planilla real. `EscenarioService.ultimo` no tiene prueba propia, porque la ficha pide la misma cantidad de pruebas; se comprobó en el recorrido. Revisión independiente: pendiente.
