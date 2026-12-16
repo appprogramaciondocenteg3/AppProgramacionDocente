@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Falla } from './escenario';
+import { Falla } from '../interfaces/escenario';
 
 export const RESPUESTA_INESPERADA =
   'El servidor respondió algo que esta pantalla no reconoce. Avisa al equipo de la app.';

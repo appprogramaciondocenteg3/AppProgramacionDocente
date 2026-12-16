@@ -2,7 +2,7 @@
  * Contrato de `/escenarios` (specs/escenario y specs/escenario-consultas). Solo lo que usan las
  * pantallas.
  */
-import { Aviso, Informe } from '../importar/informe';
+import { Aviso, Informe } from './informe';
 
 export interface Entrada {
   /** Id completo, por ejemplo `IER010-100`. Se muestra así: no se recorta ni se interpreta. */

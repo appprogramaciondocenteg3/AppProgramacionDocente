@@ -6,10 +6,10 @@ import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { API_URL } from '../api-url';
-import { appConfig } from '../app.config';
-import { routes } from '../app.routes';
-import { Entrada, Escenario, Fotografia } from '../escenario/escenario';
+import { API_URL } from '../../../shared/api-url';
+import { appConfig } from '../../../app.config';
+import { routes } from '../../../app.routes';
+import { Entrada, Escenario, Fotografia } from '../../../escenario/interfaces/escenario';
 
 registerLocaleData(localeEsCl);
 

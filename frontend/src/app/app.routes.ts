@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { Horario } from './horario/horario';
-import { Importar } from './importar/importar';
+import { HorarioPage } from './horario/pages/horario-page/horario-page';
+import { ImportarPage } from './importar/pages/importar-page/importar-page';
 
 export const routes: Routes = [
-  { path: 'importar', component: Importar, title: 'Importar planilla · Programación docente' },
-  { path: 'horario', component: Horario, title: 'Horario · Programación docente' },
+  { path: 'importar', component: ImportarPage, title: 'Importar planilla · Programación docente' },
+  { path: 'horario', component: HorarioPage, title: 'Horario · Programación docente' },
   { path: '**', redirectTo: 'importar' },
 ];

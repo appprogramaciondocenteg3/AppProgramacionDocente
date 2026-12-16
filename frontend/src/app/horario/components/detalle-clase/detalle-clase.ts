@@ -11,11 +11,16 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { CifraPipe } from '../comun/cifra.pipe';
-import { Entrada, Escenario, Falla, RespuestaAnalisis } from '../escenario/escenario';
-import { EscenarioService } from '../escenario/escenario.service';
-import { asignaturasPorParalelo, carrerasDe } from './filtros';
-import { nombreActividad, nombreBloque, nombreSala, salaConReplica } from './semana';
+import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
+import {
+  Entrada,
+  Escenario,
+  Falla,
+  RespuestaAnalisis,
+} from '../../../escenario/interfaces/escenario';
+import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { asignaturasPorParalelo, carrerasDe } from '../../utils/filtros';
+import { nombreActividad, nombreBloque, nombreSala, salaConReplica } from '../../utils/bloques';
 
 /** La pantalla solo pregunta por clases que tiene: si la API no las encuentra, el horario cambió. */
 const CLASE_QUE_YA_NO_ESTA = new Set([

@@ -13,11 +13,11 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Choques, Entrada, Escenario, Falla } from '../escenario/escenario';
-import { EscenarioService } from '../escenario/escenario.service';
-import { ListaAvisos } from '../importar/lista-avisos';
-import { BarraCifras } from './barra-cifras';
-import { DetalleClase } from './detalle-clase';
+import { Choques, Entrada, Escenario, Falla } from '../../../escenario/interfaces/escenario';
+import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { ListaAvisos } from '../../../shared/components/lista-avisos/lista-avisos';
+import { BarraCifras } from '../../components/barra-cifras/barra-cifras';
+import { DetalleClase } from '../../components/detalle-clase/detalle-clase';
 import {
   Filtros,
   SIN_FILTROS,
@@ -28,9 +28,10 @@ import {
   compararSemestres,
   filtrosIniciales,
   profesoresConClases,
-} from './filtros';
-import { ListaLateral } from './lista-lateral';
-import { Semana, nombreBloque, nombreSala } from './semana';
+} from '../../utils/filtros';
+import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
+import { Semana } from '../../components/semana/semana';
+import { nombreBloque, nombreSala } from '../../utils/bloques';
 
 /** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
 export const ESPERA_CHOQUES = 300;
@@ -42,10 +43,10 @@ export const ESPERA_CHOQUES = 300;
 @Component({
   selector: 'app-horario',
   imports: [BarraCifras, DetalleClase, ListaAvisos, ListaLateral, RouterLink, Semana],
-  templateUrl: './horario.html',
-  styleUrl: './horario.css',
+  templateUrl: './horario-page.html',
+  styleUrl: './horario-page.css',
 })
-export class Horario {
+export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
   private readonly inyector = inject(Injector);
 

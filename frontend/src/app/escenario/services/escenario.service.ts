@@ -1,9 +1,16 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
-import { API_URL } from '../api-url';
-import { Choques, Entrada, Escenario, Prediccion, Respuesta, RespuestaAnalisis } from './escenario';
-import { RESPUESTA_INESPERADA, leerFalla } from './falla';
+import { API_URL } from '../../shared/api-url';
+import {
+  Choques,
+  Entrada,
+  Escenario,
+  Prediccion,
+  Respuesta,
+  RespuestaAnalisis,
+} from '../interfaces/escenario';
+import { RESPUESTA_INESPERADA, leerFalla } from '../utils/falla';
 
 /** Lee y consulta un escenario guardado. Nunca lanza: los errores son un resultado. */
 @Injectable({ providedIn: 'root' })
