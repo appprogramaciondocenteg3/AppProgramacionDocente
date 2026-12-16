@@ -1,17 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ImportarService } from './importar.service';
-import { Resultado } from './informe';
-import { InformeVista } from './informe-vista';
+import { ImportarService } from '../../services/importar.service';
+import { Resultado } from '../../interfaces/importacion';
+import { InformeVista } from '../../components/informe-vista/informe-vista';
 
 /** Pantalla `/importar`: elegir el XLSX, subirlo y mostrar el informe (specs/interfaz-importar). */
 @Component({
   selector: 'app-importar',
   imports: [InformeVista, RouterLink],
-  templateUrl: './importar.html',
-  styleUrl: './importar.css',
+  templateUrl: './importar-page.html',
+  styleUrl: './importar-page.css',
 })
-export class Importar {
+export class ImportarPage {
   private readonly servicio = inject(ImportarService);
 
   protected readonly archivo = signal<File | null>(null);

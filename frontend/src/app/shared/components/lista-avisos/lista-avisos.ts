@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { Aviso } from './informe';
+import { Aviso } from '../../../escenario/interfaces/informe';
 
 const NOMBRES_NIVEL: Record<string, string> = {
   error: 'Impide cargar',

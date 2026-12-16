@@ -5,9 +5,10 @@ import localeEsCl from '@angular/common/locales/es-CL';
 import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { API_URL } from '../api-url';
-import { Importar } from './importar';
-import { Aviso, Informe, Resumen } from './informe';
+import { API_URL } from '../../../shared/api-url';
+import { Aviso, Informe } from '../../../escenario/interfaces/informe';
+import { Resumen } from '../../interfaces/importacion';
+import { ImportarPage } from './importar-page';
 
 registerLocaleData(localeEsCl);
 
@@ -101,13 +102,13 @@ const detenida = (...errores: Partial<Aviso>[]) => ({
 });
 
 describe('Importar', () => {
-  let fixture: ComponentFixture<Importar>;
+  let fixture: ComponentFixture<ImportarPage>;
   let http: HttpTestingController;
   let pagina: HTMLElement;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [Importar],
+      imports: [ImportarPage],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -116,7 +117,7 @@ describe('Importar', () => {
         { provide: LOCALE_ID, useValue: 'es-CL' },
       ],
     });
-    fixture = TestBed.createComponent(Importar);
+    fixture = TestBed.createComponent(ImportarPage);
     http = TestBed.inject(HttpTestingController);
     pagina = fixture.nativeElement;
     fixture.detectChanges();

@@ -1,4 +1,7 @@
-/** El informe y el resumen de `POST /escenarios/importar` (specs/importacion/SPEC.md, «Salida» y «API»). */
+/**
+ * El informe de `POST /escenarios/importar` (specs/importacion/SPEC.md, «Salida» y «API»). Lo guarda
+ * también el escenario; el resumen de la importación está en `importar/interfaces/importacion.ts`.
+ */
 
 export type Nivel = 'error' | 'salto_fila' | 'salto_clase' | 'advertencia';
 
@@ -44,22 +47,3 @@ export interface Informe {
   hojasNoLeidas: string[];
   aprobacion: Aprobacion | null;
 }
-
-export interface Resumen {
-  bloques: number;
-  salas: number;
-  clases: number;
-  paralelos: number;
-  asignaturas: number;
-  servicio: number;
-  reservas: number;
-  filasMallas: number;
-  filasAlumnos: number;
-}
-
-/** Lo que la pantalla sabe después de subir un archivo. */
-export type Resultado =
-  | { tipo: 'cargada'; informe: Informe; resumen: Resumen; escenarioId: string }
-  | { tipo: 'detenida'; informe: Informe }
-  | { tipo: 'muy-grande'; errores: Pick<Aviso, 'hoja' | 'mensaje'>[] }
-  | { tipo: 'falla'; mensaje: string };

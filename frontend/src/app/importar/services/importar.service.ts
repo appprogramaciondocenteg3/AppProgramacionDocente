@@ -1,9 +1,10 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
-import { API_URL } from '../api-url';
-import { RESPUESTA_INESPERADA, errorDeLaApi } from '../escenario/falla';
-import { Informe, Resultado, Resumen } from './informe';
+import { API_URL } from '../../shared/api-url';
+import { RESPUESTA_INESPERADA, errorDeLaApi } from '../../escenario/utils/falla';
+import { Informe } from '../../escenario/interfaces/informe';
+import { Resultado, Resumen } from '../interfaces/importacion';
 
 /** Sube la planilla a `POST /escenarios/importar`, que la guarda, y traduce cada respuesta HTTP a un `Resultado`. */
 @Injectable({ providedIn: 'root' })

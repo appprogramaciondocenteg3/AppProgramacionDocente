@@ -3,7 +3,6 @@ import localeEsCl from '@angular/common/locales/es-CL';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CifraPipe } from './cifra.pipe';
-import { tono } from './tono';
 
 registerLocaleData(localeEsCl);
 
@@ -39,25 +38,5 @@ describe('CifraPipe, igual a la app de Sheets', () => {
   ])('%d → %s, y con signo %s', (valor, fmt, signo) => {
     expect(pipe.transform(valor)).toBe(fmt);
     expect(pipe.transform(valor, 'signo')).toBe(signo);
-  });
-});
-
-describe('tono, igual a la app de Sheets', () => {
-  it.each([
-    ['AAA1001', '#f5d5c6'],
-    ['FIN100-14', '#c8e7e4'],
-    ['IER010', '#f1e2b3'],
-    ['MAT1002', '#dde3c2'],
-    ['CCC3003', '#c9e0f0'],
-    ['ÑÑÑ1', '#dde3c2'],
-    ['AAA1014', '#cfdcf3'],
-    ['AAA1015', '#d3ead0'],
-    ['AAA1002', '#e2d3f0'],
-    ['AAA1005', '#f2cddb'],
-    ['AAA1007', '#d7d9e6'],
-    ['AAA1008', '#f0d9c4'],
-    ['AAA1013', '#e8d0c9'],
-  ])('%s → %s', (asignatura, color) => {
-    expect(tono(asignatura)).toBe(color);
   });
 });

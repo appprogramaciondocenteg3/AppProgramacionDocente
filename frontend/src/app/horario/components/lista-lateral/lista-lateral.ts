@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, input, model, signal, viewChild } from '@angular/core';
-import { tono } from '../comun/tono';
-import { Escenario } from '../escenario/escenario';
+import { tono } from '../../../shared/utils/tono';
+import { Escenario } from '../../../escenario/interfaces/escenario';
 import {
   Filtros,
   SIN_CARRERA,
@@ -16,7 +16,7 @@ import {
   pasaCarreraYTipo,
   profesoresConClases,
   semestresDisponibles,
-} from './filtros';
+} from '../../utils/filtros';
 
 const PESTANAS = ['Asignaturas', 'Profesores', 'Salas'] as const;
 const TIPOS: { tipo: Tipo; nombre: string }[] = [

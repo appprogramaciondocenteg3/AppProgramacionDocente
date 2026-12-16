@@ -1,4 +1,4 @@
-import { Asignatura, Catalogo, Entrada, Escenario } from '../escenario/escenario';
+import { Asignatura, Catalogo, Entrada, Escenario } from '../../escenario/interfaces/escenario';
 
 /**
  * Qué se ve en la semana (R-UI-02). Solo elige y cuenta clases: los alumnos y los choques los

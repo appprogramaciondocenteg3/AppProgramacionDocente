@@ -17,7 +17,7 @@ Angular 22, con Node 22.22.3 o superior de la serie 22, 24.15 o superior de la s
 - `ng` no está instalado de forma global: usa `npx ng …`.
 
 ## Organización (decisión del equipo, ARQUITECTURA A12)
-El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQUITECTURA.md`, «Organización del frontend (A12)». Lo nuevo sigue estas convenciones. Los archivos anteriores (`importar/`, `horario/`, `escenario/`, `comun/`, sueltos) los ordena la Sesión 16b2: hasta que esté hecha, no los muevas en otra sesión.
+El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQUITECTURA.md`, «Organización del frontend (A12)». Todo `src/app/` las sigue desde la Sesión 16b2 (equivalencias con las rutas anteriores, que citan las fichas viejas: `docs/sesiones/16b2.md`).
 - **Carpetas:** `src/app/<funcionalidad>/` con `pages/`, `components/`, `services/`, `interfaces/` y `utils/`. Crea una subcarpeta con su primer archivo, no antes: nada de carpetas vacías ni de archivos «por si acaso».
 - **Página** (`pages/<nombre>-page/`): tiene ruta, lee la dirección, pide los datos y arma los componentes. **Componente** (`components/<nombre>/`): recibe `input()` y avisa con `output()`; no llama a HTTP ni al router. **Servicio:** HTTP o estado, sin HTML.
 - **Archivos:** cada componente en su carpeta, con `.ts`, `.html` y `.css` aparte. Sin `.component` en el nombre. Créalo con `npx ng generate component <funcionalidad>/components/<nombre>`.
@@ -33,23 +33,23 @@ El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQ
 - Si una sesión necesita saltarse una de estas reglas, no lo decide sola: lo anota como pregunta para el equipo en su SPEC.
 
 ## Cómo está armado
-- Hoy, antes de la Sesión 16b2: una carpeta por pantalla en `src/app/` (`importar/`, `horario/`), con los archivos sueltos, y su ruta en `src/app/app.routes.ts`. Las rutas de archivo de esta sección son las de hoy; la 16b2 las actualiza. Componentes standalone con señales, sin zone.js.
-- La dirección de la API sale del token `API_URL` (`src/app/api-url.ts`), que lee `src/environments/`. Nunca la escribas en un componente. En desarrollo, `/api` pasa por `proxy.conf.json` hacia el backend: por eso no hace falta CORS.
+- Dos páginas, `importar/pages/importar-page/` (`ImportarPage`) y `horario/pages/horario-page/` (`HorarioPage`), con carga diferida en `src/app/app.routes.ts`. Componentes standalone con señales, sin zone.js. El marco (cabecera y `<router-outlet>`) está en `app.html`.
+- La dirección de la API sale del token `API_URL` (`src/app/shared/api-url.ts`), que lee `src/environments/`. Nunca la escribas en un componente. En desarrollo, `/api` pasa por `proxy.conf.json` hacia el backend: por eso no hace falta CORS.
 - Colores y letra: variables de `src/styles.css`. Hoy, antes de la Sesión 16b3, son las de la app de Sheets; la 16b3 las cambia por las del diseño de referencia. La letra (IBM Plex Sans) viene en el proyecto, no se pide a Google.
 - **Diseño de referencia (decisión del equipo, ARQUITECTURA A13):** el mockup V4, `docs/mockup/index.html`. Antes de armar una pantalla, ábrelo en el navegador y sigue la pantalla que le toca a tu sesión: orden, textos, estados y comportamiento. Toma el diseño, **no el código**: su JavaScript calcula con datos inventados y arma la página a mano; aquí las cifras vienen de la API y la página se arma con plantillas de Angular. Si el V4 muestra algo que la API no entrega, anótalo como pedido en el SPEC. Qué quedó fuera del V4 y por qué: `docs/mockup/README.md`.
-- `src/app/escenario/`: tipos de `/escenarios` y `EscenarioService`. Sus métodos nunca lanzan: devuelven `{ok, valor}` o `{ok: false, falla}`, con el `mensaje` de la API. El id del escenario va en la dirección (`/horario?escenario=<id>`) y llega al componente como `input`.
-- Las cifras de `fotografia.resumen` ya vienen divididas por R: se muestran con `| cifra` (`src/app/comun/`, el `fmt` de la app antigua), sin otra cuenta. El id del paralelo se muestra completo, sin recortarlo.
-- Si un botón desaparece al usarlo, mueve antes el foco a algo que quede en la página (`horario.ts › generar` y `cargarDeNuevo`).
+- `src/app/escenario/`: tipos de `/escenarios` y del informe de importación (`interfaces/`), `EscenarioService` (`services/`) y la lectura de fallas (`utils/falla.ts`). Sus métodos nunca lanzan: devuelven `{ok, valor}` o `{ok: false, falla}`, con el `mensaje` de la API. El id del escenario va en la dirección (`/horario?escenario=<id>`) y llega al componente como `input`.
+- Las cifras de `fotografia.resumen` ya vienen divididas por R: se muestran con `| cifra` (`shared/pipes/cifra.pipe.ts`, el `fmt` de la app antigua), sin otra cuenta. El id del paralelo se muestra completo, sin recortarlo.
+- Si un botón desaparece al usarlo, mueve antes el foco a algo que quede en la página (`horario-page.ts › generar` y `cargarDeNuevo`).
 - **Réplicas en otras rutas:** `POST …/choques` y `…/analisis` sí vienen en alumnos simulados: divide por `replicas` al mostrarlas, una sola vez. No todo se divide (las ventanas del reparto, las horas y las frases, no): tabla «Unidades» de specs/interfaz-lista-detalle.
-- **Qué se ve:** `horario/filtros.ts`, funciones puras sobre `Filtros` (inmutable). Se ve una clase si está marcada su asignatura, su profesor o su sala, o si es del paralelo elegido; las réplicas no son clases aparte, se anotan junto a su sala real. `Horario` guarda los filtros y la clase elegida; `app-lista-lateral` los cambia con `[(filtros)]`.
+- **Qué se ve:** `horario/utils/filtros.ts`, funciones puras sobre `Filtros` (inmutable). Se ve una clase si está marcada su asignatura, su profesor o su sala, o si es del paralelo elegido; las réplicas no son clases aparte, se anotan junto a su sala real. `HorarioPage` guarda los filtros y la clase elegida; `app-lista-lateral` los cambia con `[(filtros)]`.
 - **Pedidos que dependen de lo visible:** en un `effect` con `alCambiar(() => pedido.unsubscribe())`, con `ESPERA_CHOQUES` (300 ms) antes de salir. En las pruebas, `vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })`. Cambia `replicas` en alguna prueba: con un solo valor no se nota un número fijo.
 - **El horario cambió en otra ventana:** si una respuesta trae otra `version`, o un 422 porque la clase ya no está, no se muestra: `cambiado` ofrece «Cargar de nuevo», fijo arriba.
 - Para ordenar semestres usa `compararSemestres`: en CursosYProfes pueden venir como texto.
-- jsdom mide 1024 px y aplica el CSS: la lista está plegada y sus controles no reciben el foco hasta abrirla. Para probar otro ancho, un `iframe` con ese `width` (`lista-detalle.spec.ts`).
+- jsdom mide 1024 px y aplica el CSS: la lista está plegada y sus controles no reciben el foco hasta abrirla. Para probar otro ancho, un `iframe` con ese `width` (`horario/pages/horario-page/lista-detalle.spec.ts`).
 - Una prueba que falla con un pedido sin responder hace caer en cascada (0 ms) a las que siguen: mira la primera.
 - Al mostrar una sala usa `salaVisible` y `nombreVisible`; `sala` y `nombre` son los de la grilla, sin numerar.
 - Bajo 1280 px la lista se pliega tras «Elegir qué se ve» y el detalle es una hoja fija abajo. El `title` no sirve para un dato necesario: no sale con teclado ni en pantalla táctil.
-- `app-semana` muestra un día a la vez hasta 700 px, y los días quedan fijos arriba al bajar. `app-lista-avisos` sirve para cualquier lista de avisos de la API.
+- `app-semana` muestra un día a la vez hasta 700 px, y los días quedan fijos arriba al bajar. `app-lista-avisos` (`shared/components/`) sirve para cualquier lista de avisos de la API. Días, bloques y nombres de bloque, actividad y sala: `horario/utils/bloques.ts`.
 - Angular quita los espacios entre elementos que van en líneas distintas: donde el espacio importa, usa `&ngsp;`.
-- Idioma `es-CL` en `app.config.ts`: `| number` ya escribe la coma decimal. Las pruebas que muestren números registran ese idioma (ver `importar.spec.ts`).
+- Idioma `es-CL` en `app.config.ts`: `| number` ya escribe la coma decimal. Las pruebas que muestren números registran ese idioma (ver `importar-page.spec.ts`).
 - El CI (`.github/workflows/pruebas.yml`, trabajo `frontend`) corre las pruebas y la compilación, y falla si el código usa `innerHTML`, `outerHTML`, `insertAdjacentHTML` o `bypassSecurityTrust*`.

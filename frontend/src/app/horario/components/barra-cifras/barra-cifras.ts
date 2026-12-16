@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
-import { CifraPipe } from '../comun/cifra.pipe';
-import { Fotografia } from '../escenario/escenario';
+import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
+import { Fotografia } from '../../../escenario/interfaces/escenario';
 
 /** Las cifras del semestre (R-UI-03), tal como las entrega la API: ya divididas por réplicas. */
 @Component({
