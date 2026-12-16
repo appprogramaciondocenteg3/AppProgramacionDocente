@@ -41,7 +41,7 @@ Todo va en un PR corto que se fusiona el mismo día. **Un cambio de orden o de d
 - Corto: el id, la ficha y «Cómo se usa» de la hoja de ruta. El detalle vive en la ficha; si al mensaje le falta algo, se agrega a la ficha, no al mensaje.
 - Antes de entregarlo, comprueba que la ficha esté al día con `main` y que sus dependencias estén hechas.
 - Sesiones de interfaz: nombra la pantalla del V4 que le toca y pide capturas a 1440×900, 1366×768 y 390 px.
-- La revisión es otro mensaje, para otro chat: «Revisión independiente de la Sesión `<id>`, rama `<rama del PR>`. Mira solo el cambio, el original y el criterio de cierre de su ficha. Al terminar, sube tu commit a esa rama: tienes mi permiso (`git push origin HEAD:<rama del PR>`, sin forzar).»
+- La revisión es otro mensaje, para otro chat: «Revisión independiente de la Sesión `<id>`, rama `<rama del PR>`. Mira solo el cambio, el original y el criterio de cierre de su ficha. En tu entrada de progreso, quien la hizo soy yo, `<nombre>`. Al terminar, sube tu commit a esa rama: tienes mi permiso (`git push origin HEAD:<rama del PR>`, sin forzar).»
 
 ## Criterios ya fijados
 

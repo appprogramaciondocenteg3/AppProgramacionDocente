@@ -79,7 +79,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### Carril Interfaz
 
-La 16b2 va sola: mueve todos los archivos de `frontend/`. Después, la 16c2, la 16c3 y la 16d tocan la misma página y van de a una; la 16h puede ir en paralelo con la 16b3.
+La 16c2, la 16c3 y la 16d tocan la misma página y van de a una.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
@@ -110,13 +110,13 @@ La 16b2 va sola: mueve todos los archivos de `frontend/`. Después, la 16c2, la 
 | [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
 | [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan 16b3, 13c y 16d, en ese orden (la 11b, la 13b2, la RC2, la 16c y la 16b2 ya están hechas). La 13c espera tres decisiones; Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan la 13c y la 16d, en ese orden (la 11b, la 13b2, la RC2, la 16c, la 16b2 y la 16b3 ya están hechas). La 13c espera tres decisiones; Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
 
 ## Qué sigue
 
 (Lo mantiene la planificación. Al 2026-12-16.)
 
-- **Interfaz:** la 16b2 está hecha. Listas: **16b3** y, si hay otra persona, **16h** en paralelo. Después, 16c3 y 16c2, de a una. La 16d entra cuando estén la 16b3 y la 13c.
+- **Interfaz:** la 16b2, la 16b3 y la 16h están hechas. Listas, de a una porque tocan la misma página: **16c3** primero (define cómo se pliegan y se abren los paneles) y después **16c2** (lo que va en el panel derecho). La 16d entra cuando esté la 13c.
 - **Backend, listas y en paralelo con la interfaz:** RC4 (carril Edición); RC3 o RC5 (carril Libre, de a una; la RC6 sigue a la RC5); 13d, si ya se sabe lo de «Necesita antes» de su ficha.
 - **Frenadas por una decisión:** la 13c (tres preguntas de `PREGUNTAS.md`; frena la 16d, la 16e y la 16g), Rendimiento (D2), Despliegue (D5) y la 16g (MOCKUP 5).
 - **Lo más útil que puede hacer el equipo ahora:** responder las tres preguntas que frenan la 13c. Es lo único que separa al proyecto del hito 2.
