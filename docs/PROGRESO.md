@@ -38,6 +38,31 @@ Rama creada desde `main` (`8792a49`, con la 13b2). Solo `frontend/` y documentos
 - Sigue: PR de la 16c, cuando lo pida el equipo. Después, la **16h**, la **RC4** (para la 16f) o la **RC5** y la **RC6** (para la 16i).
 - Bloqueado: nada. Sin comprobar: la planilla real, un lector de pantalla real, un celular real y el CI.
 
+## 2026-12-16 · Samuel · sesion-rc2-movimientos-confirmados (revisión independiente de la Sesión RC2)
+Detalle en specs/movimientos-confirmados, «Revisión». `frontend/`, `legacy/`, `fixtures/` y `tools/` no cambian.
+- Hallazgos: 5, ninguno alto.
+  - **Corregidos:** una excepción mal formada (`autorizadoPor: false`) levantaba la clave protegida y quedaba registrada (H1); 11 errores a propósito con efecto que nada detectaba, sobre todo réplicas y deshacer (H2); documentos (H5).
+  - **Abiertos:** el profesor supuesto bloquea en `/sugerencias` y no en `/simular` (H3); el motor mueve una clase excluida de la simulación sin las reglas nuevas (H4; la API de hoy no lo permite).
+- Verificado (Windows, Python 3.13): `pytest`, **1549 pasan y 1 se salta** (19 nuevas). Casos del SPEC recalculados sin el motor. Barrido de 59 430 pedidos en 60 grillas inventadas (11 608 movimientos con clases en varias salas), sin fallos. Con uvicorn y `fixtures/importacion-a`, las dos formas coinciden y ningún pedido da 500. De 72 errores a propósito quedan 2 sin detectar, sin efecto observado.
+- Sin comprobar: la planilla real, Linux, el CI y la interfaz con estas rutas.
+- Sigue: commit y PR de la RC2 cuando el equipo lo pida. Después, la **RC4**.
+- Bloqueado: la 13c espera además las preguntas 5 y 6 de specs/movimientos-confirmados.
+
+## 2026-12-16 · Samuel · sesion-rc2-movimientos-confirmados (Sesión RC2: movimientos con las reglas confirmadas)
+SPEC: specs/movimientos-confirmados. `frontend/`, `legacy/`, `fixtures/` y `tools/` no cambian.
+- Hecho:
+  - **Motor, modo `"v07"` (el antiguo sigue por defecto):** la clave protegida bloquea, salvo una excepción que queda en el Cambio (regla, bloque, quién, cuándo y motivo); los destinos bloqueados van al final; un laboratorio en dos salas se mueve con las dos, en un solo Cambio. `mover_clase` valida por su cuenta en ese modo: quien aplica no puede saltarse el bloqueo.
+  - **API:** `/sugerencias` y `/simular` piden el modo nuevo. `/simular` suma `bloqueado`, `motivo` y `salasDestino`; ningún campo se quita. Un destino bloqueado se puede simular.
+  - **Decisión del equipo:** al reubicar se conserva la elección guardada por combinación (specs/movimientos, pregunta 2).
+- Verificado (Windows, Python 3.13):
+  - `pytest`: **1530 pasan y 1 se salta** (la copia real); 38 nuevas, con los casos a mano del SPEC y todas las clases de 8 grillas inventadas. G-09 a G-11 y `test_llamados_con_modo.py` en verde.
+  - Una afirmación cambió: `test_validar_mover_v07_bloquea_dos_clases_a_la_vez` decía que la clave protegida era un aviso en `"v07"`. No es de paridad.
+  - 23 errores puestos a propósito: 19 detectados al principio y los 23 tras agregar 4 pruebas.
+  - Con uvicorn y `fixtures/importacion-a`: Ju 7-8 sale al final con su motivo, se puede simular, y el laboratorio de `CCC3003-01` da lo mismo en las dos formas.
+  - No se probó con la planilla real. La interfaz todavía no usa estas rutas.
+- Sigue: revisión independiente de esta sesión en un chat nuevo y su PR. Después, la **RC4** (mismo carril).
+- Bloqueado: nada en esta sesión. Para Ignacio, 4 preguntas menores con propuesta (motivo obligatorio, eliminar en dos salas, otros tipos en dos salas, agregar en clave protegida). La E4 sigue abierta para el equipo: no estaba en la ficha.
+
 ## 2026-12-15 · Sofía · sesion-13b2-consultas (revisión independiente de la Sesión 13b2)
 Detalle en specs/escenario-consultas, «Revisión». `frontend/`, `legacy/`, `fixtures/`, `tools/` y `backend/motor/` no cambian.
 - Hallazgos: 7, ninguno alto.

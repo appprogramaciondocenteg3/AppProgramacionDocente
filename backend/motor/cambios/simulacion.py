@@ -13,7 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.cambios.grilla import copiar_grilla, escribir_celda, fila_de_bloque, salas_libres
-from motor.cambios.mover import mover_en_grilla
+from motor.cambios.mover import mover_en_grilla, mover_juntas
 from motor.catalogo import construir_catalogo, ocupacion_completa
 from motor.catalogo.grilla import Grilla
 from motor.fotografia import construir_fotografia, cursos_por_alumno
@@ -107,7 +107,8 @@ def _comparar(antes: Mapping[str, Any], despues: Mapping[str, Any]) -> dict[str,
 def simular_destino(grilla: Grilla, entrada: Mapping[str, Any], paralelo: object, id_destino: object,
                     prediccion: Sequence[Any], config: Mapping[str, Any], busqueda_local: object, replicas: object,
                     columna_sala: int | None = None, nombres_sala: Mapping[int, str] | None = None,
-                    antes: Mapping[str, Any] | None = None) -> dict[str, Any] | None:
+                    antes: Mapping[str, Any] | None = None,
+                    clases: Sequence[Mapping[str, Any]] | None = None) -> dict[str, Any] | None:
     """Verificación completa de mover la clase de ``entrada`` al bloque ``id_destino`` (R-MOV-06):
     ``{antes, despues, delta, deltaVentanas, deltaDesbalance}`` o ``None`` si no hay sala libre.
 
@@ -115,12 +116,18 @@ def simular_destino(grilla: Grilla, entrada: Mapping[str, Any], paralelo: object
     primera de ``salas_libres``. ``antes`` es la simulación de ``grilla`` si quien llama ya la
     tiene (la caché ``simBase`` de la app); si no, se calcula.
 
+    ``clases`` (Sesión RC2, V-24): las de ``validar_mover`` en el modo ``"v07"``, con su sala de
+    destino; se mueven todas y no se usan ``entrada`` ni ``columna_sala``. Sin ellas, el modo antiguo.
+
     Origen: PF_App.html › simularDestino
     """
     if antes is None:
         antes = simular_completo(grilla, prediccion, config, busqueda_local, replicas)
     copia = copiar_grilla(grilla)
     fd = fila_de_bloque(copia, id_destino)
+    if clases is not None:
+        movida, _, _ = mover_juntas(copia, clases, fd, paralelo, config, nombres_sala)
+        return _comparar(antes, simular_completo(movida, prediccion, config, busqueda_local, replicas))
     col = columna_sala - 1 if verdadero(columna_sala) else -1  # type: ignore[operator]
     if col < 0:
         libres = salas_libres(copia, fd, -1, None, config)

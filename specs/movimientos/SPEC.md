@@ -93,13 +93,14 @@ Quedan fuera: `pfPorQueReparto_` y `pfDiagnosticoReparto_` (diagnósticos, Sesi�
 6. `pfResumenTrasMovimiento_` entra en esta sesión.
 
 ### Parte B: lo confirmado de V-07 [CONF Ignacio 2026-12-10]
+Desde la Sesión RC2 (2026-12-16) esto describe el modo `"antiguo"`, el de por defecto; el modo `"v07"` completo está en specs/movimientos-confirmados.
 - «{P} ya hace clases ahí (…)» → `ocupado`, **duro**; «{P} no está disponible en ese bloque» → `no_disponible`, blando; la clave protegida → `clave_protegida`, blando (sigue abierta en V-07: no se implementa ningún modo nuevo).
 - `sugerencias_detalladas` no quita ni reordena destinos: el orden antiguo ya deja al final todo lo que tiene conflictos. `sugerencias` (modo antiguo) no cambia.
 - No se implementa lo que espera a Ignacio: modos de la clave protegida, destino deshabilitado al final (propuesta del equipo), disponibilidad modificada como Cambio (Sesión 11).
 
 ### Preguntas para Ignacio o el equipo
-1. (Ignacio, V-07, ya enviada como propuesta) Un destino **bloqueado** (dos clases a la vez), ¿va después de los que solo tienen avisos, o basta con el orden actual (todo lo que tiene conflictos al final)? Hoy `sugerencias_detalladas` conserva el orden antiguo. **Respondida (2026-12-14, HANDOFF V-07):** los destinos bloqueados van al final de la lista, deshabilitados y con su motivo; y la clave protegida deja de ser blanda: bloquea, salvo que el administrador lo confirme, y el cambio queda registrado [CONF Ignacio 2026-12-14]. Se implementa en la Sesión RC2; `sugerencias` (modo antiguo, G-09 y G-10) no cambia.
-2. (Equipo) Reubicando, la rama `guardado` reutiliza la elección de un alumno anterior con la misma combinación aunque la ocupación ya haya cambiado. Es una aproximación del original para ir rápido. ¿La versión nueva la conserva fuera del modo antiguo, o vuelve a elegir para cada alumno (más lento, ver «Entrega»)?
+1. (Ignacio, V-07, ya enviada como propuesta) Un destino **bloqueado** (dos clases a la vez), ¿va después de los que solo tienen avisos, o basta con el orden actual (todo lo que tiene conflictos al final)? Hoy `sugerencias_detalladas` conserva el orden antiguo. **Respondida (2026-12-14, HANDOFF V-07):** los destinos bloqueados van al final de la lista, deshabilitados y con su motivo; y la clave protegida deja de ser blanda: bloquea, salvo que el administrador lo confirme, y el cambio queda registrado [CONF Ignacio 2026-12-14]. Hecho en la Sesión RC2 (specs/movimientos-confirmados); `sugerencias` (modo antiguo, G-09 y G-10) no cambia.
+2. (Equipo) Reubicando, la rama `guardado` reutiliza la elección de un alumno anterior con la misma combinación aunque la ocupación ya haya cambiado. Es una aproximación del original para ir rápido. ¿La versión nueva la conserva fuera del modo antiguo, o vuelve a elegir para cada alumno (más lento, ver «Entrega»)? **Respondida (2026-12-16, equipo):** se conserva la elección guardada por combinación, igual que en el código antiguo. Ignacio no pidió cambiarla y volver a elegir por alumno es más lento.
 3. (Equipo, D2/V-13) Con las mediciones de abajo, ¿se duplica la estimación en TypeScript o basta Python en el servidor? **Sugerencia de Ignacio (2026-12-14), no es una decisión** [PROP]: mantener todo en Python y optimizar antes de duplicar código. Decide el equipo (sesión «Rendimiento»).
 
 ## Criterios de aceptación
