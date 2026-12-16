@@ -89,7 +89,7 @@ La 16c2, la 16c3 y la 16d tocan la misma página y van de a una.
 | [16b3](sesiones/16b3.md) | Estilo de referencia (mockup V4) | Interfaz | 16b2 | Hecha y revisada (2026-12-16) |
 | [16c](sesiones/16c.md) | Lista lateral y detalle | Interfaz | 16b, 13b2 | Hecha y revisada (2026-12-16) |
 | [16c2](sesiones/16c2.md) | Panel de diagnóstico y salas del bloque | Interfaz | 16b3 | Pendiente |
-| [16c3](sesiones/16c3.md) | Vistas de la semana y paneles plegables | Interfaz | 16b3 | Hecha (2026-12-16) |
+| [16c3](sesiones/16c3.md) | Vistas de la semana y paneles plegables | Interfaz | 16b3 | Hecha y revisada (2026-12-16) |
 | [16d](sesiones/16d.md) | Mover una clase | Interfaz | 16c, 13b2, RC2, 13c, 16b3 | Pendiente |
 | [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d | Pendiente |
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Pendiente |

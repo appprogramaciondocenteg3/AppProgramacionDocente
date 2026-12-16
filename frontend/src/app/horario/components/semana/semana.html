@@ -92,6 +92,7 @@
                 <button
                   type="button"
                   class="mas"
+                  [attr.data-bloque]="celda.id"
                   [attr.aria-expanded]="celda.abierto"
                   (click)="alternarBloque(celda.id)"
                 >

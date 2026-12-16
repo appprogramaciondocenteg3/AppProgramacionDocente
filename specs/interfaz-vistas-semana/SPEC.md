@@ -82,4 +82,19 @@ Preguntas nuevas: ninguna.
 
 **Diferencias con el V4 que quedan:** el nombre se ve en el celular también en Compacta; Detallada no corta los textos; la ficha no trae la matrícula estimada («Est.»), que la API no entrega por clase; «Filtros» y «Panel» no salen mientras está ampliada, porque ahí no harían nada.
 
-**Sin comprobar:** Firefox, Safari, un celular real, un lector de pantalla real y la planilla real. Si la ventana se achica bajo 1280 px mientras está ampliada, la cabecera vuelve, pero el primer Esc solo sale de «Ampliar». Falta la revisión independiente.
+**Sin comprobar:** Firefox, Safari, un celular real, un lector de pantalla real y la planilla real. Si la ventana se achica bajo 1280 px mientras está ampliada, la cabecera vuelve, pero el primer Esc solo sale de «Ampliar».
+
+## Revisión
+2026-12-16, Samuel Astudillo, con Claude, en otro chat. Se miró el cambio, el V4 y el criterio de cierre de la ficha. Cumple el cierre, con una corrección.
+
+| Id | Hallazgo | Qué se hizo |
+|---|---|---|
+| R1 | Con la clase elegida tras «Ver menos», al cerrar su detalle el foco saltaba al título de la página, lejos de donde se estaba | Corregido: va al «+N más» de ese bloque (`Semana.enfocar`), con una prueba nueva |
+| R2 | Ninguna prueba nota si `styles.css` deja de ocultar la cabecera en «Ampliar»: las pruebas solo miran la clase `ampliada` | Sin cambios: se comprobó en el navegador. Quien toque esa regla tiene que mirarla ahí |
+| R3 | Si la ventana baja de 1280 px mientras está ampliada, el primer Esc parece no hacer nada | Sin cambios: ya estaba en «Sin comprobar» |
+
+- **Pruebas:** 256 en verde (255 y la de R1), `npm run build` sin avisos, Prettier y `tools/revisar_documentos.py`. De 10 errores puestos a propósito por la revisión, las pruebas detectan 9; el otro es R2.
+- **Navegador** (el integrado de la app de Claude, con el backend): con un semestre, los siete bloques terminan en 853 de 900 px y en 721 de 768, como dice «Entrega». Plegar, «Ampliar», Esc y «+N más» funcionan, también con el teclado. Sin desborde lateral a 375, 1000, 1366 y 1440 px.
+- **Ficha rápida:** con una planilla inventada y temporal, con cuatro clases en el último bloque del viernes y un profesor de nombre muy largo, ninguna ficha sale de la ventana a 1366×768.
+- **V4:** las capturas de la ficha rápida y de Detallada calzan; las diferencias son las que dice «Entrega», y que Detallada no tiene «+N más», como pide la ficha de la sesión.
+- **Sin comprobar:** R1 se probó con pruebas, no en el navegador. El contraste no se volvió a medir. Siguen pendientes Firefox, Safari, un celular real, un lector de pantalla real y la planilla real.

@@ -290,6 +290,17 @@ describe('Las vistas de la semana y los paneles', () => {
       expect(document.activeElement).toBe(clase(2, 5));
     });
 
+    it('si la clase elegida quedó tras «Ver menos», al cerrar el detalle el foco va a «+N más»', async () => {
+      await abrirConTodas();
+      pulsar(mas());
+      pulsar(clase(2, 5));
+      pulsar(mas());
+      expect(enElBloque()).not.toContain('EEE5005-01');
+      boton('Cerrar').focus();
+      pulsar(boton('Cerrar'));
+      expect(document.activeElement).toBe(mas());
+    });
+
     it('elegir una de las que se ven no abre su bloque', async () => {
       await abrirConTodas();
       pulsar(clase(2, 1));

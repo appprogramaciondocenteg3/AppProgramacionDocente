@@ -182,9 +182,11 @@ export class Semana {
     }
   }
 
-  /** Pone el foco en una clase. `false` si no está a la vista. */
+  /** Pone el foco en una clase o, si está escondida, en el «+N más» de su bloque. `false` si no hay dónde. */
   enfocar(clase: Entrada): boolean {
-    const boton = this.boton(clase);
+    const boton =
+      this.boton(clase) ??
+      this.elemento.nativeElement.querySelector<HTMLElement>(`[data-bloque="${clase.bloque}"]`);
     boton?.focus();
     return !!boton && document.activeElement === boton;
   }
