@@ -38,6 +38,15 @@ No sirve como especificación de reglas ni como código:
 | Cifras con punto decimal («−0.12») | Un decimal, coma decimal y «≈0» | R-MET-07, lo que ya hace `cifra` en el frontend |
 | Elegido casi igual al no elegido en los filtros | Relleno verde oscuro | Contraste |
 
+## Dónde la app manda sobre el V4
+
+El V4 se hizo antes de que existieran la lista lateral y el detalle (Sesión 16c) y las reglas de la RC2. En estos puntos vale lo que ya está en la app, y el mockup no se corrige por ahora:
+
+- **Rótulos de bloque:** la app muestra «1 - 2» con sus horas; el V4, solo las horas.
+- **Ancho en que se pliegan los paneles:** 1280 px en la app; 1100 en el V4.
+- **Motivo de la clave protegida:** el V4 lo pide como obligatorio; en la API es opcional y está preguntado a Ignacio (`docs/PREGUNTAS.md`, SPEC movimientos-confirmados 1).
+- **Avisos de la importación y celdas excluidas:** la app los muestra en la página del horario; el V4 no los trae.
+
 ## Qué quedó fuera
 
 No están en el V4 ni en ninguna sesión de la hoja de ruta. Si el equipo los quiere, cada uno es una sesión nueva después de «Mover una clase» (16d):
