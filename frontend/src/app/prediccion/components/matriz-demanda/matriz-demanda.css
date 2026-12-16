@@ -4,14 +4,13 @@
 
 h2 {
   margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 p {
-  max-width: 80ch;
+  max-width: 90ch;
   margin: 0 0 12px;
-  font-size: 14px;
 }
 
 /* La tabla se desplaza dentro de su marco: con la malla real es más ancha y alta que la pantalla. */
@@ -21,7 +20,7 @@ p {
   max-height: 75dvh;
   overflow: auto;
   border: 1px solid var(--linea);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 table {
@@ -36,7 +35,7 @@ td {
   border-bottom: 1px solid var(--linea);
   text-align: right;
   white-space: nowrap;
-  background: var(--papel);
+  background: var(--panel);
 }
 
 th {
@@ -48,7 +47,7 @@ thead th {
   top: 0;
   z-index: 1;
   vertical-align: bottom;
-  background: var(--tablero);
+  background: var(--fondo);
 }
 
 tbody tr:last-child > * {
@@ -69,7 +68,7 @@ thead th:first-child {
 small {
   font-size: 12px;
   font-weight: 400;
-  color: var(--tinta-suave);
+  color: var(--suave);
 }
 
 thead small {
@@ -81,9 +80,9 @@ thead small {
 }
 
 .primera {
-  border-left: 1px solid var(--tinta-suave);
+  border-left: 1px solid var(--suave);
 }
 
 .cero {
-  color: var(--tinta-suave);
+  color: var(--suave);
 }

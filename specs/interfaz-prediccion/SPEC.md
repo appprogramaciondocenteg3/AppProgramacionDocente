@@ -96,7 +96,7 @@ Decisiones de esta sesión, del equipo [PROP]:
 - **Errores:** con el servidor real se provocó el de cada uno de los 10 campos numéricos: todos quedan en su campo.
 - **Tabla grande:** con 130 × 130 asignaturas inventadas, cargar la página y la tabla tarda unos 0,2 s y escribir en un campo, menos de 10 ms.
 - **Capturas** junto al V4, en sus tres estados: `capturas/comparacion-1440.jpg`, `-1366.jpg` y `-390.jpg`.
-- **Diferencias con el V4:** los colores y la cabecera, que son de la 16b3; tres carreras en vez de dos; más opciones avanzadas (las de la ventana antigua) y sin «mejora local»; el resultado es el texto completo de la API; y la tabla de demanda, que el V4 no muestra.
+- **Diferencias con el V4:** tres carreras en vez de dos; más opciones avanzadas (las de la ventana antigua) y sin «mejora local»; el resultado es el texto completo de la API; y la tabla de demanda, que el V4 no muestra.
 - `git diff origin/main -- backend legacy`: vacío.
 - **Sin comprobar:** la planilla real, una espera larga de verdad (en las pruebas se simuló), un lector de pantalla y un celular reales.
 
@@ -112,9 +112,20 @@ Decisiones de esta sesión, del equipo [PROP]:
 
 | # | Gravedad | Hallazgo | Resultado |
 |---|---|---|---|
-| H1 | Media | La 16b3 no está en `main`. Al fusionar las dos hay dos conflictos y, con las pruebas en verde, `/prediccion` pierde fondos, bordes y margen, y «Horario» de la cabecera pierde el escenario | **Anotado** en la ficha, con los pasos: lo adapta la que se fusione segunda |
+| H1 | Media | La 16b3 no está en `main`. Al fusionar las dos hay dos conflictos y, con las pruebas en verde, `/prediccion` pierde fondos, bordes y margen, y «Horario» de la cabecera pierde el escenario | **Anotado** en la ficha, con los pasos: lo adapta la que se fusione segunda. **Hecho** al traer la 16b3 (abajo) |
 | H2 | Baja | Una proporción como 0,997 se veía «1», y la leyenda dice «1 son todos» | **Corregido:** «≈1» [PROP] |
 | H3 | Baja | Las pruebas no detectaban un semestre equivocado en la tabla (en sus datos, el semestre era la posición), un segundo semestre guardado que se mostrara como primero, la ruta, el enlace desde `/horario` ni una respuesta sin `prediccion` | **Corregido:** 4 pruebas nuevas y datos distintos. Ahora usan las rutas reales |
 | H4 | Baja | «12.345» en un campo entero se lee 12,345 y se guarda 12, sin aviso | Como la app antigua [OBS]; el formulario muestra el 12 al terminar. Sin cambio |
 
 Después de corregir: 235 pruebas, compilación, Prettier y `tools/revisar_documentos.py`, bien. Sin comprobar: lo que ya decía «Entrega».
+
+## Al día con la 16b3
+2026-12-16. La 16b3 entró antes a `main` (`4976a01`); se unió a esta rama después de la revisión y se adaptó la pantalla (H1). No cambia lo que hace.
+
+- **Conflictos:** `horario-page.html` queda como en la 16b3, con el enlace «Parámetros de la predicción» al final de `section.cifras`, dentro de la franja; `frontend/CLAUDE.md` une los dos textos.
+- **Estilos de `prediccion/`:** las variables nuevas, con `--borde` en los campos, y la tarjeta, los títulos y los márgenes de Importar. El resultado va en el verde de aviso del V4.
+- **Cabecera:** «Predicción» entre Importar y Horario, en el orden del V4, con el último escenario. `leerPrediccion` también fija `ultimo`: al recargar `/prediccion`, «Horario» conserva el escenario.
+- **Comprobado:** 236 pruebas (una nueva, de la cabecera), compilación y Prettier, bien. El recorrido de «Entrega» se repitió en los tres anchos y además recarga la página y pasa de una pantalla a otra por la cabecera.
+- **Contraste,** medido en el navegador en los textos a la vista de `/prediccion` (al abrir, con errores, generando y con resultado) y de `/horario` (sin predicción y con ella), en los tres anchos: el mínimo es 4,64, el botón «Generando…»; ninguno baja de 4,5 ni usa `opacity`.
+- **Capturas** rehechas con los estilos nuevos.
+- Este cambio es posterior a la revisión independiente: no ha pasado por otra.

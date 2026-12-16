@@ -7,6 +7,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Parametros, PrediccionGuardada } from '../../../escenario/interfaces/escenario';
+import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { App } from '../../../app';
 import { routes } from '../../../app.routes';
 import { API_URL } from '../../../shared/api-url';
 
@@ -150,6 +152,23 @@ describe('Predicción', () => {
     expect(pagina.querySelector('details')!.open).toBe(false);
     expect(texto()).toContain('Todavía no hay una predicción');
     expect(pagina.querySelector('app-matriz-demanda')).toBeNull();
+  });
+
+  it('al abrirla, la cabecera lleva a Predicción y a Horario con ese escenario', async () => {
+    await abrirCon(SIN_PREDICCION);
+    expect(TestBed.inject(EscenarioService).ultimo()).toBe('abc123');
+    const marco = TestBed.createComponent(App);
+    await marco.whenStable();
+    // El marco trae su propia salida de rutas: abre la página otra vez.
+    http.expectOne('/api/escenarios/abc123/prediccion').flush(SIN_PREDICCION);
+    const enlaces = [...(marco.nativeElement as HTMLElement).querySelectorAll('nav a')];
+    expect(
+      enlaces.map((a) => [limpio(a), a.getAttribute('href'), a.getAttribute('aria-current')]),
+    ).toEqual([
+      ['Importar', '/importar', null],
+      ['Predicción', '/prediccion?escenario=abc123', 'page'],
+      ['Horario', '/horario?escenario=abc123', null],
+    ]);
   });
 
   it('con un segundo semestre guardado, lo muestra y lo envía', async () => {

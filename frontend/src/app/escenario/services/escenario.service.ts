@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { API_URL } from '../../shared/api-url';
 import {
   Choques,
@@ -20,13 +20,21 @@ export class EscenarioService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(API_URL);
 
+  /** El id del último escenario importado o abierto en esta pestaña: lo abren los enlaces de la cabecera. */
+  readonly ultimo = signal<string | undefined>(undefined);
+
   leer(id: string): Observable<Respuesta<Escenario>> {
-    return responder(this.http.get<unknown>(this.url(id)), esEscenario);
+    return responder(this.http.get<unknown>(this.url(id)), esEscenario).pipe(
+      tap((r) => r.ok && this.ultimo.set(id)),
+    );
   }
 
   /** La última predicción y sus parámetros. */
   leerPrediccion(id: string): Observable<Respuesta<PrediccionGuardada>> {
-    return responder(this.http.get<unknown>(`${this.url(id)}/prediccion`), esPrediccionGuardada);
+    return responder(
+      this.http.get<unknown>(`${this.url(id)}/prediccion`),
+      esPrediccionGuardada,
+    ).pipe(tap((r) => r.ok && this.ultimo.set(id)));
   }
 
   /** Con los parámetros guardados o, la primera vez, los que trae la API por defecto. */

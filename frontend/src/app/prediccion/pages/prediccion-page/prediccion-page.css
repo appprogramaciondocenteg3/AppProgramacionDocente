@@ -1,15 +1,15 @@
 :host {
   display: block;
   max-width: 1050px;
-  margin: 0 auto;
+  margin: 24px auto;
 }
 
 .tarjeta {
   position: relative; /* el texto solo para lector queda dentro */
-  padding: 22px 24px;
+  padding: 22px;
   border: 1px solid var(--linea);
-  border-radius: 4px;
-  background: var(--papel);
+  border-radius: 12px;
+  background: var(--panel);
 }
 
 .tarjeta + .tarjeta {
@@ -17,20 +17,22 @@
 }
 
 h1 {
-  margin: 0 0 4px;
-  font-size: 26px;
-  font-weight: 600;
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
   line-height: 1.25;
+  letter-spacing: -0.3px;
+  color: var(--verde);
 }
 
 h2 {
   margin: 20px 0 8px;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 p {
-  max-width: 80ch;
+  max-width: 90ch;
   margin: 0 0 12px;
 }
 
@@ -42,17 +44,18 @@ progress {
   display: block;
   width: 100%;
   height: 8px;
-  accent-color: var(--mejora);
+  accent-color: var(--verde);
 }
 
 /* El texto de la API trae saltos de línea. */
 .texto {
   max-width: none;
   padding: 12px 14px;
-  border-left: 4px solid var(--mejora);
+  border-radius: 8px;
+  border-left: 4px solid var(--bien-t);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: var(--tablero);
+  background: var(--bien-f);
 }
 
 .pie {
@@ -64,7 +67,17 @@ progress {
   margin-top: 16px;
 }
 
+@media (max-width: 1086px) {
+  :host {
+    margin-inline: 18px;
+  }
+}
+
 @media (max-width: 600px) {
+  :host {
+    margin: 14px 10px;
+  }
+
   .tarjeta {
     padding: 16px;
   }

@@ -22,7 +22,11 @@
     }
     <ul>
       @for (aviso of grupo.avisos; track $index) {
-        <li class="aviso" [class.advertencia]="aviso.nivel === 'advertencia'">
+        <li
+          class="aviso"
+          [class.advertencia]="aviso.nivel === 'advertencia'"
+          [class.de-clase]="aviso.nivel === 'salto_clase'"
+        >
           <span class="celda" [class.sin-celda]="!aviso.celda">{{
             aviso.celda || (aviso.hoja ? 'Hoja' : 'Archivo')
           }}</span>
