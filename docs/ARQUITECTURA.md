@@ -64,7 +64,7 @@ src/app/
 │   ├── components/                barra-cifras/ · semana/ · lista-lateral/ · detalle-clase/ · (16c2) panel-diagnostico/ · (16d) panel-mover/
 │   ├── services/                  el estado de la pantalla, cuando una sesión lo necesite (hoy vive en la página)
 │   └── utils/                     bloques.ts · filtros.ts
-├── prediccion/                    (16h)
+├── prediccion/                    pages/prediccion-page/ · components/ · utils/
 ├── diagnosticos/                  (16f)
 └── profesores/                    (16i)
 ```

@@ -1,6 +1,6 @@
 @let r = fotografia().resumen;
 <dl>
-  <div>
+  <div [class.principal]="r.alumnosConChoque">
     <dt>alumnos con choque</dt>
     <dd>
       {{ r.alumnosConChoque | cifra }} <small>({{ r.porcentajeConChoque | cifra }}%)</small>

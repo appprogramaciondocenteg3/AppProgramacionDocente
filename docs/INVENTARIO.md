@@ -31,8 +31,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Pendiente (motor o API) | 56 |
 | Con paridad | 209 |
 | Probada, sin paridad en vivo (API) | 16 |
-| Pendiente (interfaz) | 99 |
-| Portada (interfaz) | 34 |
+| Pendiente (interfaz) | 96 |
+| Portada (interfaz) | 37 |
 | No migrar | 119 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
@@ -601,11 +601,11 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `numero_` | Prediccion.gs:871 | Prediccion.gs | backend/motor/prediccion/lectura.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion; parseFloat de JS) |
 | `lista_` | Prediccion.gs:879 | Prediccion.gs | backend/motor/prediccion/lectura.py | §2.2 (D), §12 | con paridad (Sesión 14a: G-13…G-17 sobre fixtures/prediccion-a y 60 escenarios al azar en vivo con Node, specs/prediccion) |
 | `avisar_` | Prediccion.gs:883 | Prediccion.gs | — | §2.2 (D), §12 | no migrar (plataforma Sheets) |
-| `abrirPrediccion` | ParametrosPrediccion.gs:9 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
-| `obtenerParametrosPrediccion` | ParametrosPrediccion.gs:15 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
-| `obtenerValoresPorDefectoPrediccion` | ParametrosPrediccion.gs:23 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `abrirPrediccion` | ParametrosPrediccion.gs:9 | ParametrosPrediccion.gs | frontend/src/app/prediccion/pages/prediccion-page/prediccion-page.* y components/formulario-parametros/ | §2.2 (D), §12 | portada (UI) (Sesión 16h: la ruta `/prediccion` y el formulario de la ventana; prediccion-page.spec.ts) |
+| `obtenerParametrosPrediccion` | ParametrosPrediccion.gs:15 | ParametrosPrediccion.gs | frontend/src/app/escenario/services/escenario.service.ts | §2.2 (D), §12 | portada (UI) (Sesión 16h: `leerPrediccion`, sobre `GET /escenarios/{id}/prediccion`; prediccion-page.spec.ts) |
+| `obtenerValoresPorDefectoPrediccion` | ParametrosPrediccion.gs:23 | ParametrosPrediccion.gs | frontend/src/app/prediccion/ | §2.2 (D), §12 | pendiente (UI; Sesión 16h: la API los entrega solo mientras no hay predicción. Falta el botón «Valores por defecto»: pedido a la API en specs/interfaz-prediccion) |
 | `guardarParametrosPrediccion` | ParametrosPrediccion.gs:30 | ParametrosPrediccion.gs | backend/motor/prediccion/parametros.py (validación); guardar, API 13b | §2.2 (D), §12 | con paridad (Sesión 14b: `validar_parametros`, G-21; una lista u objeto se rechaza [PROP], specs/prediccion-salida. Guardar: `POST /escenarios/{id}/prediccion`, Sesión 13b; la ventana, de la 16h) |
-| `ejecutarPrediccionDesdeVentana` | ParametrosPrediccion.gs:63 | ParametrosPrediccion.gs | frontend/ (parámetros de la predicción) | §2.2 (D), §12 | pendiente (UI) |
+| `ejecutarPrediccionDesdeVentana` | ParametrosPrediccion.gs:63 | ParametrosPrediccion.gs | frontend/src/app/prediccion/pages/prediccion-page/prediccion-page.* | §2.2 (D), §12 | portada (UI) (Sesión 16h: `EscenarioService.predecir` con `parametros`; prediccion-page.spec.ts) |
 | `_pairKey_` | evaluar_fo.gs:16 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_splitPairKey_` | evaluar_fo.gs:22 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_acumularMapaDeMapasNumericos_` | evaluar_fo.gs:27 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |

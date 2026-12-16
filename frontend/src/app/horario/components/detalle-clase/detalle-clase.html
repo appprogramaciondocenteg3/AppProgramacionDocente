@@ -1,4 +1,5 @@
 <div class="cabecera">
+  <span class="muestra" [style.background-color]="datos().color"></span>
   <h2 #titulo tabindex="-1">{{ clase().paralelo }}</h2>
   <button type="button" class="boton" (click)="cerrar.emit()">Cerrar</button>
 </div>

@@ -36,60 +36,67 @@
           <b>{{ fila.texto }}</b> {{ fila.horas }}
         </th>
         @for (celda of fila.celdas; track $index; let d = $index) {
-          <td [class.otro-dia]="dia() !== d" [class.protegido]="celda.protegido">
-            @if (celda.clases.length) {
-              <ul class="clases">
-                @for (clase of celda.clases; track clase.entrada) {
-                  <li>
-                    <button
-                      type="button"
-                      class="clase"
-                      [class.de-malla]="clase.deMalla"
-                      [class.del-profesor]="clase.profesores"
-                      [style.background-color]="clase.color"
-                      [attr.aria-current]="clase.entrada === elegida() || null"
-                      [attr.data-celda]="clase.entrada.fila + '-' + clase.entrada.columna"
-                      (click)="elegir.emit(clase.entrada)"
-                    >
-                      <b>{{ clase.entrada.paralelo }}</b>&ngsp;
-                      <abbr [title]="clase.actividad">{{
-                        clase.actividad.slice(0, 3).toLowerCase()
-                      }}</abbr>&ngsp; <span class="sala">{{ clase.sala }}</span>&ngsp;
-                      @if (clase.profesores) {
-                        <span class="sigla">{{ clase.profesores }}</span>&ngsp;
-                      }
-                      <span class="nombre">{{ clase.nombre }}</span>
-                    </button>
-                  </li>
+          <td
+            [class.otro-dia]="dia() !== d"
+            [class.protegido]="celda.protegido"
+            [class.con-choque]="celda.choque?.alumnosConChoque && choques()?.replicas"
+          >
+            <div class="interior">
+              @if (celda.clases.length) {
+                <ul class="clases">
+                  @for (clase of celda.clases; track clase.entrada) {
+                    <li>
+                      <button
+                        type="button"
+                        class="clase"
+                        [class.de-malla]="clase.deMalla"
+                        [class.del-profesor]="clase.profesores"
+                        [style.background-color]="clase.color"
+                        [style.--cf]="clase.color"
+                        [attr.aria-current]="clase.entrada === elegida() || null"
+                        [attr.data-celda]="clase.entrada.fila + '-' + clase.entrada.columna"
+                        (click)="elegir.emit(clase.entrada)"
+                      >
+                        <b>{{ clase.entrada.paralelo }}</b>&ngsp;
+                        <abbr [title]="clase.actividad">{{
+                          clase.actividad.slice(0, 3).toLowerCase()
+                        }}</abbr>&ngsp; <span class="sala">{{ clase.sala }}</span>&ngsp;
+                        @if (clase.profesores) {
+                          <span class="sigla">{{ clase.profesores }}</span>&ngsp;
+                        }
+                        <span class="nombre">{{ clase.nombre }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+              @if (celda.protegido) {
+                <p class="clave">clave protegida</p>
+              }
+              @if (celda.choque; as choque) {
+                @if (choque.alumnosConChoque && choques()?.replicas; as replicas) {
+                  @let alumnos = choque.alumnosConChoque! / replicas;
+                  <p class="choque">
+                    <span aria-hidden="true">⚠ {{ alumnos | cifra }} con choque</span>
+                    <span class="solo-lector">Alumnos con choque: {{ alumnos | cifra }}</span>
+                  </p>
                 }
-              </ul>
-            }
-            @if (celda.protegido) {
-              <p class="clave">clave protegida</p>
-            }
-            @if (celda.choque; as choque) {
-              @if (choque.alumnosConChoque && choques()?.replicas; as replicas) {
-                @let alumnos = choque.alumnosConChoque! / replicas;
-                <p class="choque">
-                  <span aria-hidden="true">⚠ {{ alumnos | cifra }} con choque</span>
-                  <span class="solo-lector">Alumnos con choque: {{ alumnos | cifra }}</span>
-                </p>
+                @if (choque.malla.length) {
+                  <details class="malla" [class.grave]="celda.grave">
+                    <summary>{{ celda.grave ? '⚠ mismo semestre' : 'mismo semestre' }}</summary>
+                    <ul>
+                      @for (x of choque.malla; track $index) {
+                        <li>
+                          {{ x.a }} y {{ x.b }}: semestre {{ x.semestre }} de
+                          {{ x.carreras.join(', ') }}
+                          {{ x.sinAlternativa ? '(sin alternativa)' : '(hay alternativa)' }}
+                        </li>
+                      }
+                    </ul>
+                  </details>
+                }
               }
-              @if (choque.malla.length) {
-                <details class="malla" [class.grave]="celda.grave">
-                  <summary>{{ celda.grave ? '⚠ mismo semestre' : 'mismo semestre' }}</summary>
-                  <ul>
-                    @for (x of choque.malla; track $index) {
-                      <li>
-                        {{ x.a }} y {{ x.b }}: semestre {{ x.semestre }} de
-                        {{ x.carreras.join(', ') }}
-                        {{ x.sinAlternativa ? '(sin alternativa)' : '(hay alternativa)' }}
-                      </li>
-                    }
-                  </ul>
-                </details>
-              }
-            }
+            </div>
           </td>
         }
       </tr>

@@ -1,24 +1,30 @@
 :host {
   display: block;
-  max-width: 960px;
-  margin: 0 auto;
+  max-width: 944px;
+  margin: 24px auto;
+  padding: 22px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel);
 }
 
 h1 {
-  margin: 0 0 4px;
-  font-size: 26px;
-  font-weight: 600;
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
   line-height: 1.25;
+  letter-spacing: -0.3px;
+  color: var(--verde);
 }
 
 h2 {
-  margin: 28px 0 4px;
-  font-size: 20px;
-  font-weight: 600;
+  margin: 20px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 p {
-  max-width: 68ch;
+  max-width: 90ch;
   margin: 0 0 12px;
 }
 
@@ -26,30 +32,56 @@ p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  margin: 20px 0 16px;
+  margin: 16px 0;
+  padding: 28px;
+  border: 2px dashed #9fb6b0;
+  border-radius: 10px;
+  background: #fafcfb;
+}
+
+.carga svg {
+  flex-basis: 100%;
+  color: var(--verde2);
 }
 
 .nombre {
   min-width: 0;
-  font-weight: 500;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-input:disabled + .boton {
-  opacity: 0.55;
-  cursor: default;
-}
-
 input:focus-visible + .boton {
-  outline: 2px solid var(--foco);
+  outline: 3px solid var(--verde2);
   outline-offset: 2px;
 }
 
+@media (max-width: 1000px) {
+  :host {
+    margin-inline: 18px;
+  }
+}
+
 @media (max-width: 600px) {
+  :host {
+    margin: 14px 10px;
+    padding: 16px;
+  }
+
   .carga {
     flex-direction: column;
     align-items: stretch;
+    padding: 20px 16px;
     text-align: center;
+  }
+
+  .carga svg {
+    flex-basis: auto;
+    align-self: center;
+  }
+
+  .carga .boton {
+    padding-block: 11px;
   }
 }

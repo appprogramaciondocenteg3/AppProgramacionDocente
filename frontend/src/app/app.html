@@ -1,2 +1,35 @@
-<header>Programación docente</header>
+<header>
+  <div class="marca">
+    <svg width="26" height="26" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="28" height="28" rx="8" fill="#a2f0cf" />
+      <path
+        stroke="#103f3e"
+        stroke-width="2"
+        stroke-linecap="round"
+        d="M7 9h16M7 15h5m5 0h6M7 21h10"
+      />
+    </svg>
+    Programación docente
+  </div>
+  <!-- Solo las pantallas que existen: cada sesión agrega la suya. -->
+  <nav aria-label="Pantallas">
+    <a routerLink="/importar" routerLinkActive ariaCurrentWhenActive="page">Importar</a>
+    <a
+      routerLink="/prediccion"
+      [queryParams]="{ escenario: ultimo() }"
+      routerLinkActive
+      [routerLinkActiveOptions]="sinParametros"
+      ariaCurrentWhenActive="page"
+      >Predicción</a
+    >
+    <a
+      routerLink="/horario"
+      [queryParams]="{ escenario: ultimo() }"
+      routerLinkActive
+      [routerLinkActiveOptions]="sinParametros"
+      ariaCurrentWhenActive="page"
+      >Horario</a
+    >
+  </nav>
+</header>
 <main><router-outlet /></main>

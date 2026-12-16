@@ -1,0 +1,89 @@
+@let v = valores();
+<form novalidate (submit)="enviar($event)">
+  <div class="campos">
+    <div class="periodo">
+      <label for="PERIODO_IMPAR">Semestre que se predice</label>
+      <select
+        id="PERIODO_IMPAR"
+        aria-describedby="periodo-ayuda"
+        (change)="cambiar({ PERIODO_IMPAR: $any($event.target).value === 'true' })"
+      >
+        <option value="true" [selected]="v.PERIODO_IMPAR">Primer semestre</option>
+        <option value="false" [selected]="!v.PERIODO_IMPAR">Segundo semestre</option>
+      </select>
+      <p id="periodo-ayuda" class="ayuda">
+        {{
+          v.PERIODO_IMPAR
+            ? 'Los semestres impares de la malla.'
+            : 'Los semestres pares de la malla.'
+        }}
+      </p>
+    </div>
+    @for (carrera of carreras(); track carrera) {
+      <app-campo-numero
+        [idCampo]="idIngresos(carrera)"
+        [etiqueta]="'Alumnos nuevos · ' + carrera"
+        [valor]="v.INGRESOS[carrera]"
+        (valorChange)="cambiarIngresos(carrera, $event)"
+        [error]="errorDe(idIngresos(carrera))"
+      />
+    }
+    <app-campo-numero
+      [idCampo]="replicas.clave"
+      [etiqueta]="replicas.etiqueta"
+      [valor]="v.N_SIMULACIONES"
+      (valorChange)="cambiarNumero(replicas, $event)"
+      [error]="errorDe(replicas.clave)"
+    />
+  </div>
+  <p class="ayuda nota">
+    Los alumnos nuevos son los de primer año que se esperan: toman los ramos de primer semestre de
+    su malla.
+  </p>
+
+  <details>
+    <summary>Opciones avanzadas</summary>
+    <div class="campos">
+      @for (c of avanzados; track c.clave) {
+        <app-campo-numero
+          [idCampo]="c.clave"
+          [etiqueta]="c.etiqueta"
+          [ayuda]="c.ayuda"
+          [decimal]="!!c.decimal"
+          [valor]="v[c.clave]"
+          (valorChange)="cambiarNumero(c, $event)"
+          [error]="errorDe(c.clave)"
+        />
+      }
+    </div>
+    <label class="casilla">
+      <input
+        type="checkbox"
+        id="RESTRINGIR_HOM_ADELANTO"
+        aria-describedby="hom-ayuda"
+        [checked]="v.RESTRINGIR_HOM_ADELANTO"
+        (change)="cambiar({ RESTRINGIR_HOM_ADELANTO: $any($event.target).checked })"
+      />
+      Ramos HOM del otro semestre solo para alumnos atrasados
+    </label>
+    <p id="hom-ayuda" class="ayuda de-casilla">
+      Un ramo que en su malla es del otro semestre y se ofrece vía HOM solo lo toma quien ya llegó a
+      ese semestre.
+    </p>
+    <label class="casilla">
+      <input
+        type="checkbox"
+        id="PROB_DEL_CURSO_REAL"
+        [checked]="v.PROB_DEL_CURSO_REAL"
+        (change)="cambiar({ PROB_DEL_CURSO_REAL: $any($event.target).checked })"
+      />
+      Aprobación del curso que realmente cursa (homologados)
+    </label>
+  </details>
+
+  <p class="ayuda nota">Con muchas réplicas, la predicción puede tardar un par de minutos.</p>
+  <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
+  <button type="submit" class="boton principal" [attr.aria-disabled]="generando() || null">
+    {{ generando() ? 'Generando…' : 'Generar predicción' }}
+  </button>
+</form>

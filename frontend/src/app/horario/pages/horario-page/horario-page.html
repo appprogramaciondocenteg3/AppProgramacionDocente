@@ -1,194 +1,208 @@
-<div class="titulo">
-  <h1 #titulo tabindex="-1">Horario</h1>
-  @if (escenario()) {
-    <a routerLink="/importar">Importar otra planilla</a>
-  }
-</div>
-
-@if (!escenario()) {
-  <p>Para ver la semana, primero importa la planilla.</p>
-  <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
-} @else {
-  <div role="status">
-    @if (fallaAlLeer(); as falla) {
-      <h2 class="mal">No se pudo abrir el horario</h2>
-      <p>{{ falla.mensaje }}</p>
-    } @else if (!datos()) {
-      <p class="ayuda">Cargando el horario…</p>
-    } @else {
-      <span class="solo-lector">Horario cargado</span>
-    }
-  </div>
-  @if (fallaAlLeer()) {
-    <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
-  }
-}
-
-@if (datos(); as d) {
-  <section #cifras class="cifras" tabindex="-1" aria-label="Cifras del semestre">
-    @if (d.fotografia; as fotografia) {
-      <app-barra-cifras [fotografia]="fotografia" />
-      @if (prediccionVencida()) {
-        <p class="vencida">Estas cifras no están al día con el horario.</p>
-      }
-    } @else {
-      <p>
-        Para ver los alumnos con choque, las ventanas y el desbalance, genera la predicción de
-        inscripciones.
-      </p>
-    }
-    @if (!d.fotografia || prediccionVencida()) {
-      <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
-      <button
-        #botonGenerar
-        type="button"
-        class="boton principal"
-        [attr.aria-disabled]="generando() || null"
-        (click)="generar()"
-      >
-        {{ generando() ? 'Generando…' : 'Generar predicción' }}
-      </button>
-    }
-    <div role="status">
-      @if (generando()) {
-        <p class="ayuda">Simulando las inscripciones. Puede tardar varios segundos.</p>
-      } @else if (fallaAlGenerar(); as falla) {
-        <p class="mal">No se pudo generar la predicción. {{ falla.mensaje }}</p>
-      } @else if (d.fotografia) {
-        <span class="solo-lector">Cifras listas</span>
+<!-- La primera pantalla: la franja y la semana se reparten el alto de la ventana. -->
+<div class="primera">
+  <div class="franja" [class.con-datos]="datos()">
+    <div class="titulo">
+      <h1 #titulo tabindex="-1">Horario</h1>
+      @if (escenario()) {
+        <a routerLink="/importar">Importar otra planilla</a>
       }
     </div>
-    @if (fallaAlGenerar()?.codigo === 'version_desactualizada') {
-      <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
-    }
-  </section>
 
-  @if (importacion().avisos.length) {
-    <details class="importacion">
-      <summary>
-        Avisos de la importación: {{ importacion().avisos.length }}
-        @if (importacion().sinCargar; as n) {
-          ({{ n }} {{ n === 1 ? 'fila o clase' : 'filas o clases' }} sin cargar)
+    @if (!escenario()) {
+      <p>Para ver la semana, primero importa la planilla.</p>
+      <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+    } @else {
+      <div role="status">
+        @if (fallaAlLeer(); as falla) {
+          <h2 class="mal">No se pudo abrir el horario</h2>
+          <p>{{ falla.mensaje }}</p>
+        } @else if (!datos()) {
+          <p class="ayuda">Cargando el horario…</p>
+        } @else {
+          <span class="solo-lector">Horario cargado</span>
         }
-      </summary>
-      <p class="ayuda">Lo que no se cargó no está en la semana ni en las cifras.</p>
-      <app-lista-avisos [avisos]="importacion().avisos" />
-    </details>
-  }
-
-  <!-- Queda fijo arriba: quien bajó por la semana también tiene que verlo. -->
-  @let avisarCambio = cambiado() && !generando();
-  <div class="cambio" [class.vacio]="!avisarCambio">
-    <div role="status">
-      @if (avisarCambio) {
-        <p class="mal">
-          El horario o su predicción cambiaron desde que lo abriste. Cárgalo de nuevo para ver sus
-          choques y sus clases.
-        </p>
+      </div>
+      @if (fallaAlLeer()) {
+        <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
       }
-    </div>
-    @if (avisarCambio) {
-      <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
+    }
+
+    @if (datos(); as d) {
+      <section #cifras class="cifras" tabindex="-1" aria-label="Cifras del semestre">
+        @if (d.fotografia; as fotografia) {
+          <app-barra-cifras [fotografia]="fotografia" />
+          @if (prediccionVencida()) {
+            <p class="vencida">Estas cifras no están al día con el horario.</p>
+          }
+        } @else {
+          <p>
+            Para ver los alumnos con choque, las ventanas y el desbalance, genera la predicción de
+            inscripciones.
+          </p>
+        }
+        @if (!d.fotografia || prediccionVencida()) {
+          <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
+          <button
+            #botonGenerar
+            type="button"
+            class="boton principal"
+            [attr.aria-disabled]="generando() || null"
+            (click)="generar()"
+          >
+            {{ generando() ? 'Generando…' : 'Generar predicción' }}
+          </button>
+        }
+        <div role="status">
+          @if (generando()) {
+            <p class="ayuda">Simulando las inscripciones. Puede tardar varios segundos.</p>
+          } @else if (fallaAlGenerar(); as falla) {
+            <p class="mal">No se pudo generar la predicción. {{ falla.mensaje }}</p>
+          } @else if (d.fotografia) {
+            <span class="solo-lector">Cifras listas</span>
+          }
+        </div>
+        @if (fallaAlGenerar()?.codigo === 'version_desactualizada') {
+          <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
+        }
+        <a class="boton" routerLink="/prediccion" [queryParams]="{ escenario: d.escenarioId }">
+          Parámetros de la predicción
+        </a>
+      </section>
     }
   </div>
 
-  <div class="tablero" [class.con-detalle]="elegida()">
-    <button
-      type="button"
-      class="boton abrir-lista"
-      aria-controls="lista-lateral"
-      [attr.aria-expanded]="listaAbierta()"
-      (click)="listaAbierta.set(!listaAbierta())"
-    >
-      {{ listaAbierta() ? 'Ocultar la lista' : 'Elegir qué se ve' }}
-    </button>
-    <section
-      id="lista-lateral"
-      class="panel lista"
-      [class.abierta]="listaAbierta()"
-      aria-label="Qué se ve en la semana"
-    >
-      <app-lista-lateral [escenario]="d" [(filtros)]="filtros" />
-    </section>
-
-    <section class="centro" aria-label="Semana">
-      <p class="vista" role="status">
-        Se ve: {{ descripcion() }} ·&ngsp;
-        <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
-      </p>
-      <div class="estado-choques" role="status">
-        @if (pidiendoChoques()) {
-          <p class="ayuda">Calculando los choques de estas clases…</p>
-        } @else if (fallaChoques(); as falla) {
-          <p class="mal">No se pudieron calcular los choques. {{ falla.mensaje }}</p>
-        } @else if (choques(); as c) {
-          @if (c.replicas !== null) {
-            <p class="ayuda">
-              ⚠ marca los alumnos con dos o más de estas clases en el mismo bloque.
-            </p>
-          } @else if (d.fotografia) {
-            <p class="ayuda">
-              No se ven los alumnos con choque: la predicción no está al día con el horario.
-              Genérala de nuevo arriba.
-            </p>
-          } @else {
-            <p class="ayuda">Para ver los alumnos con choque, genera la predicción.</p>
+  @if (datos(); as d) {
+    @if (importacion().avisos.length) {
+      <details class="importacion">
+        <summary>
+          Avisos de la importación: {{ importacion().avisos.length }}
+          @if (importacion().sinCargar; as n) {
+            ({{ n }} {{ n === 1 ? 'fila o clase' : 'filas o clases' }} sin cargar)
           }
-        } @else if (!visibles().length) {
-          <p class="ayuda">
-            Marca asignaturas, profesores o salas en la lista para ver sus clases.
+        </summary>
+        <p class="ayuda">Lo que no se cargó no está en la semana ni en las cifras.</p>
+        <app-lista-avisos [avisos]="importacion().avisos" />
+      </details>
+    }
+
+    <!-- Queda fijo arriba: quien bajó por la semana también tiene que verlo. -->
+    @let avisarCambio = cambiado() && !generando();
+    <div class="cambio" [class.vacio]="!avisarCambio">
+      <div role="status">
+        @if (avisarCambio) {
+          <p class="mal">
+            El horario o su predicción cambiaron desde que lo abriste. Cárgalo de nuevo para ver sus
+            choques y sus clases.
           </p>
         }
       </div>
-      @if (fallaChoques()) {
-        <button type="button" class="boton" (click)="reintentarChoques()">Reintentar</button>
+      @if (avisarCambio) {
+        <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
       }
+    </div>
 
-      <app-semana
-        [escenario]="d"
-        [clases]="visibles()"
-        [choques]="choques()"
-        [profesores]="profesores()"
-        [elegida]="elegida()"
-        (elegir)="elegir($event)"
-      />
+    <div class="tablero" [class.con-detalle]="elegida()">
+      <button
+        type="button"
+        class="boton abrir-lista"
+        aria-controls="lista-lateral"
+        [attr.aria-expanded]="listaAbierta()"
+        (click)="listaAbierta.set(!listaAbierta())"
+      >
+        {{ listaAbierta() ? 'Ocultar la lista' : 'Elegir qué se ve' }}
+      </button>
+      <section
+        id="lista-lateral"
+        class="panel lista"
+        [class.abierta]="listaAbierta()"
+        aria-label="Qué se ve en la semana"
+      >
+        <app-lista-lateral [escenario]="d" [(filtros)]="filtros" />
+      </section>
 
-      @if (d.catalogo.excluidas.length; as n) {
-        <details class="excluidas">
-          <summary>Celdas de la planilla que no están en la semana: {{ n }}</summary>
-          <p class="ayuda">Son de todo el horario: no dependen de lo que marques en la lista.</p>
-          @for (grupo of excluidas(); track grupo.titulo) {
-            <p>{{ grupo.titulo }}</p>
-            <ul>
-              @for (x of grupo.celdas; track $index) {
-                <li>
-                  <b>{{ x.texto }}</b> · {{ x.lugar }}
-                </li>
-              }
-            </ul>
+      <section class="centro" aria-label="Semana">
+        <p class="vista" role="status">
+          Se ve: {{ descripcion() }} ·&ngsp;
+          <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
+        </p>
+        <div class="estado-choques" role="status">
+          @if (pidiendoChoques()) {
+            <p class="ayuda">Calculando los choques de estas clases…</p>
+          } @else if (fallaChoques(); as falla) {
+            <p class="mal">No se pudieron calcular los choques. {{ falla.mensaje }}</p>
+          } @else if (choques(); as c) {
+            @if (c.replicas !== null) {
+              <p class="ayuda">
+                ⚠ marca los alumnos con dos o más de estas clases en el mismo bloque.
+              </p>
+            } @else if (d.fotografia) {
+              <p class="ayuda">
+                No se ven los alumnos con choque: la predicción no está al día con el horario.
+                Genérala de nuevo arriba.
+              </p>
+            } @else {
+              <p class="ayuda">Para ver los alumnos con choque, genera la predicción.</p>
+            }
+          } @else if (!visibles().length) {
+            <p class="ayuda">
+              Marca asignaturas, profesores o salas en la lista para ver sus clases.
+            </p>
           }
-        </details>
-      }
-    </section>
+        </div>
+        @if (fallaChoques()) {
+          <button type="button" class="boton" (click)="reintentarChoques()">Reintentar</button>
+        }
 
-    <section class="panel detalle" aria-label="Detalle de la clase">
-      @if (elegida(); as clase) {
-        <app-detalle-clase
+        <app-semana
           [escenario]="d"
-          [clase]="clase"
-          [cambiado]="avisarCambio"
-          (cerrar)="cerrarDetalle()"
-          (ir)="irA($event)"
-          (cambio)="cambiado.set(true)"
+          [clases]="visibles()"
+          [choques]="choques()"
+          [profesores]="profesores()"
+          [elegida]="elegida()"
+          (elegir)="elegir($event)"
         />
-      } @else {
-        <p class="ayuda">Elige una clase de la semana para ver su detalle.</p>
-      }
-    </section>
-  </div>
 
-  @if (d.avisos.length) {
-    <h2>Avisos</h2>
-    <app-lista-avisos [avisos]="d.avisos" />
+        @if (d.catalogo.excluidas.length; as n) {
+          <details class="excluidas">
+            <summary>Celdas de la planilla que no están en la semana: {{ n }}</summary>
+            <p class="ayuda">Son de todo el horario: no dependen de lo que marques en la lista.</p>
+            @for (grupo of excluidas(); track grupo.titulo) {
+              <p>{{ grupo.titulo }}</p>
+              <ul>
+                @for (x of grupo.celdas; track $index) {
+                  <li>
+                    <b>{{ x.texto }}</b> · {{ x.lugar }}
+                  </li>
+                }
+              </ul>
+            }
+          </details>
+        }
+      </section>
+
+      <section class="panel detalle" aria-label="Detalle de la clase">
+        @if (elegida(); as clase) {
+          <app-detalle-clase
+            [escenario]="d"
+            [clase]="clase"
+            [cambiado]="avisarCambio"
+            (cerrar)="cerrarDetalle()"
+            (ir)="irA($event)"
+            (cambio)="cambiado.set(true)"
+          />
+        } @else {
+          <p class="ayuda">Elige una clase de la semana para ver su detalle.</p>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+@if (datos()?.avisos; as avisos) {
+  @if (avisos.length) {
+    <section class="avisos">
+      <h2>Avisos</h2>
+      <app-lista-avisos [avisos]="avisos" />
+    </section>
   }
 }
