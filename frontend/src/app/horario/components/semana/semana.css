@@ -112,7 +112,7 @@ li + li {
 
 /* El color sale de `tono`; aquí solo se aclara y se oscurece para el borde. */
 .clase {
-  position: relative; /* el recuadro con el nombre sale de aquí */
+  position: relative; /* la ficha rápida sale de aquí */
   display: block;
   width: 100%;
   padding: 2px 6px;
@@ -121,10 +121,14 @@ li + li {
   border-radius: 5px;
   background-image: linear-gradient(rgb(255 255 255 / 22%), rgb(255 255 255 / 22%));
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: left;
   overflow-wrap: anywhere;
-  /* Al llegar con el teclado, que no quede bajo los días fijos ni bajo el detalle en celular. */
+}
+
+/* Al llegar con el teclado, que no quede bajo los días fijos ni bajo el detalle en celular. */
+.clase,
+.mas {
   scroll-margin: 60px 0 var(--tapado, 8px);
 }
 
@@ -150,38 +154,116 @@ li + li {
   outline-offset: -1px;
 }
 
-/* El nombre de la asignatura va siempre en el botón: aquí solo cambia cuándo se ve. */
-.nombre {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+/* El nombre y el profesor van siempre en el botón: cada vista cambia cuándo y dónde se ven. */
+.ficha,
+.nombre,
+.profesor {
+  display: block;
 }
 
-.clase:is(:hover, :focus-visible) .nombre {
-  bottom: 100%;
-  left: 0;
-  z-index: 3;
-  width: max-content;
-  max-width: 240px;
-  height: auto;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #143c3e;
-  color: var(--panel);
-  clip-path: none;
-  pointer-events: none; /* que no tape la clase de arriba al mover el puntero */
+.solo-ficha {
+  display: none;
 }
 
-/* En los últimos días se abre hacia la izquierda, para no salir de la pantalla. */
-td:nth-last-child(-n + 2) .clase:is(:hover, :focus-visible) .nombre {
-  right: 0;
-  left: auto;
+/* Detallada: una línea por dato, con la sala al final. Ningún texto se corta. */
+.detallada td {
+  height: 64px;
 }
 
-.sin-nombres .clase .nombre {
-  opacity: 0; /* oculto a la vista, no al lector de pantalla */
+.detallada .clase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+}
+
+.detallada :is(.ficha, .sala) {
+  width: 100%;
+}
+
+.detallada .sala {
+  order: 1;
+}
+
+/* Compacta sin puntero: no hay ficha rápida. El nombre se ve siempre; el profesor, en Detallada. */
+@media (hover: none), (max-width: 700px) {
+  .compacta .profesor {
+    position: absolute;
+    clip-path: inset(50%); /* el lector de pantalla sí lo dice */
+  }
+}
+
+/* La ficha rápida. */
+@media (hover: hover) and (min-width: 700.02px) {
+  /* Al costado, para no tapar las otras clases del bloque, que son las que chocan. */
+  .compacta .ficha {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 8px);
+    z-index: 3;
+    width: 236px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #143c3e;
+    box-shadow: 0 6px 18px #13353540;
+    font-size: 13px;
+    color: #d5e9e6;
+    pointer-events: none; /* que no tape otra clase al mover el puntero */
+  }
+
+  /* En los últimos días se abre hacia la izquierda, para no salir de la pantalla. */
+  .compacta td:nth-last-child(-n + 2) .ficha {
+    right: calc(100% + 8px);
+    left: auto;
+  }
+
+  .ficha-arriba .ficha {
+    top: auto;
+    bottom: 0;
+  }
+
+  /* Oculta a la vista, no al lector de pantalla. */
+  .compacta .clase:not(:hover, :focus-visible) .ficha {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .compacta.sin-nombres .ficha {
+    opacity: 0;
+  }
+
+  .compacta .clase:hover:not(:focus-visible) .ficha {
+    animation: esperar 1ms 350ms backwards;
+  }
+
+  .compacta .nombre {
+    font-weight: 700;
+    color: var(--panel);
+  }
+
+  .compacta .solo-ficha {
+    display: inline;
+  }
+}
+
+@keyframes esperar {
+  from {
+    opacity: 0;
+  }
+}
+
+.mas {
+  align-self: flex-start;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  color: var(--verde);
 }
 
 .sigla {
@@ -220,6 +302,10 @@ abbr {
 
 .sala {
   display: inline-block; /* si no cabe al lado, baja entera */
+}
+
+.sala,
+.detallada .profesor {
   font-size: 11px;
   color: #2c3f42;
 }
@@ -227,24 +313,6 @@ abbr {
 @media (max-width: 1279.98px) {
   td {
     height: 60px;
-  }
-}
-
-/* Sin puntero no hay cómo pasar por encima: el nombre se ve siempre. */
-@media (hover: none), (max-width: 700px) {
-  .clase .nombre,
-  .clase:is(:hover, :focus-visible) .nombre,
-  .sin-nombres .clase .nombre {
-    position: static;
-    display: block;
-    width: auto;
-    max-width: none;
-    height: auto;
-    padding: 0;
-    background: none;
-    color: inherit;
-    clip-path: none;
-    opacity: 1;
   }
 }
 
@@ -292,13 +360,15 @@ abbr {
     font-weight: 400;
   }
 
-  .clase {
+  .clase,
+  .mas {
     min-height: 44px;
     font-size: 14px;
   }
 
   .sala,
   .sigla,
+  .detallada .profesor,
   td p,
   .malla {
     font-size: 13px;

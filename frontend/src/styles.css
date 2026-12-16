@@ -68,6 +68,13 @@ button {
   white-space: nowrap;
 }
 
+/* «Ampliar», en el horario: la cabecera está fuera de la página. Al salir de ella, vuelve sola. */
+@media (min-width: 1280px) {
+  app-root:has(.primera.ampliada) > header {
+    display: none;
+  }
+}
+
 /* Textos y botones que usan todas las pantallas. */
 .ayuda {
   color: var(--suave);

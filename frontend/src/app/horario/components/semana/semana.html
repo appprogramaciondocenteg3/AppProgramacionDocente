@@ -12,11 +12,13 @@
   }
 </div>
 
-<!-- El recuadro con el nombre vuelve a salir al pasar a otra clase. -->
 <table
-  [class.sin-nombres]="nombreOculto()"
-  (pointerover)="nombreOculto.set(false)"
-  (focusin)="nombreOculto.set(false)"
+  [class.detallada]="detallada()"
+  [class.compacta]="!detallada()"
+  [class.sin-nombres]="fichaOculta()"
+  [class.ficha-arriba]="fichaHaciaArriba()"
+  (pointerover)="alSenalar($event)"
+  (focusin)="alSenalar($event)"
 >
   <caption class="solo-lector">
     Clases de la semana por bloque y día
@@ -64,11 +66,39 @@
                         @if (clase.profesores) {
                           <span class="sigla">{{ clase.profesores }}</span>&ngsp;
                         }
-                        <span class="nombre">{{ clase.nombre }}</span>
+                        <!-- La ficha rápida en Compacta; en Detallada, dos líneas de la clase. Lo que va con
+                             aria-hidden ya lo dice el resto del botón. -->
+                        <span class="ficha">
+                          <span class="nombre">{{ clase.nombre }}</span>&ngsp;
+                          <span class="profesor">
+                            <span class="solo-ficha" aria-hidden="true"
+                              >{{ clase.actividad
+                              }}{{ clase.actividad && clase.dictan ? ' · ' : '' }}</span
+                            >{{ clase.dictan }}
+                          </span>
+                          <span class="solo-ficha" aria-hidden="true">
+                            {{ clase.sala }}
+                            @if (clase.capacidad) {
+                              · capacidad {{ clase.capacidad }}
+                            }
+                          </span>
+                        </span>
                       </button>
                     </li>
                   }
                 </ul>
+              }
+              @if (celda.sobran) {
+                <button
+                  type="button"
+                  class="mas"
+                  [attr.data-bloque]="celda.id"
+                  [attr.aria-expanded]="celda.abierto"
+                  (click)="alternarBloque(celda.id)"
+                >
+                  {{ celda.abierto ? 'Ver menos' : '+' + celda.sobran + ' más' }}&ngsp;
+                  <span class="solo-lector">clases de {{ celda.nombre }}</span>
+                </button>
               }
               @if (celda.protegido) {
                 <p class="clave">clave protegida</p>

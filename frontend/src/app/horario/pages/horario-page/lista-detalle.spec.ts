@@ -606,11 +606,19 @@ describe('La lista y el detalle', () => {
       pulsar(boton('Todas'));
     });
 
-    it('es un botón con la sala visible, la réplica anotada y el nombre de la asignatura', () => {
+    it('es un botón con la sala visible, la réplica anotada, el nombre de la asignatura y quién la dicta', () => {
+      // Lo que lee un lector de pantalla: sin lo que la ficha rápida repite.
+      const leido = (e: Element) => {
+        const copia = e.cloneNode(true) as Element;
+        copia.querySelectorAll('[aria-hidden]').forEach((x) => x.remove());
+        return limpio(copia);
+      };
       expect(clase(2).tagName).toBe('BUTTON');
-      expect(limpio(clase(2))).toBe('AAA1001-01 cát IBC 2-C (+2-B) Álgebra Inventada');
-      expect(limpio(clase(12, 13))).toBe('BBB2002-01 lab A3★ Base Inventada');
-      expect(limpio(clase(2, 18))).toBe('MAT1002-01 cát PISCIS 1 Matemática Inventada');
+      expect(leido(clase(2))).toBe('AAA1001-01 cát IBC 2-C (+2-B) Álgebra Inventada ANA PEREZ');
+      expect(leido(clase(12, 13))).toBe(
+        'BBB2002-01 lab A3★ Base Inventada ANA PEREZ, ZOE SIN SIGLA',
+      );
+      expect(leido(clase(2, 18))).toBe('MAT1002-01 cát PISCIS 1 Matemática Inventada');
     });
 
     it('sin nombre en las listas, muestra el texto de la celda', () => {

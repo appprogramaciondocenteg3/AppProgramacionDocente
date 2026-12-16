@@ -1,0 +1,102 @@
+:host {
+  position: relative; /* el texto solo para lector queda dentro */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+.mini {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--verde);
+}
+
+.mini:hover {
+  background: var(--verde-f);
+}
+
+/* El panel está a la vista. */
+.mini[aria-expanded='true'] {
+  background: #d9f1ea;
+}
+
+svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.segmento {
+  display: inline-flex;
+  flex: none;
+  margin-right: 2px;
+  border: 1px solid var(--borde);
+  border-radius: 7px;
+}
+
+.segmento button {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px 0 0 6px;
+  background: var(--panel);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--suave);
+}
+
+.segmento button + button {
+  border-radius: 0 6px 6px 0;
+}
+
+.segmento button[aria-pressed='true'] {
+  background: var(--verde);
+  color: var(--panel);
+}
+
+/* Aquí la lista y el detalle se abren de otra forma (horario-page.css). */
+@media (max-width: 1279.98px) {
+  .mini {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  :host {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .texto {
+    flex-basis: 100%;
+    padding: 0;
+  }
+
+  .segmento {
+    flex: 1;
+    margin: 0;
+  }
+
+  .segmento button {
+    flex: 1;
+    min-height: 44px;
+    font-size: 14px;
+  }
+}

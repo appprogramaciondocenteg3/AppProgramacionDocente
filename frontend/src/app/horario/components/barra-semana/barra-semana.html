@@ -1,0 +1,51 @@
+@if (!vista.ampliada()) {
+  <button
+    type="button"
+    class="mini"
+    aria-controls="lista-lateral"
+    [attr.aria-expanded]="vista.lista()"
+    (click)="vista.lista.set(!vista.lista())"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14" /></svg>
+    Filtros
+  </button>
+}
+
+<div class="texto"><ng-content /></div>
+
+<div class="segmento" role="group" aria-label="Cuánto muestra cada clase">
+  <button
+    type="button"
+    [attr.aria-pressed]="!vista.detallada()"
+    (click)="vista.detallada.set(false)"
+  >
+    Compacta
+  </button>
+  <button type="button" [attr.aria-pressed]="vista.detallada()" (click)="vista.detallada.set(true)">
+    Detallada
+  </button>
+</div>
+
+<button type="button" class="mini" (click)="vista.ampliada.set(!vista.ampliada())">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+  @if (vista.ampliada()) {
+    Salir&ngsp;<span class="solo-lector">de la semana ampliada</span>
+  } @else {
+    Ampliar&ngsp;<span class="solo-lector">la semana</span>
+  }
+</button>
+
+@if (!vista.ampliada()) {
+  <button
+    type="button"
+    class="mini"
+    aria-controls="panel-derecho"
+    [attr.aria-expanded]="vista.panel()"
+    (click)="vista.panel.set(!vista.panel())"
+  >
+    Panel
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14" /></svg>
+  </button>
+}

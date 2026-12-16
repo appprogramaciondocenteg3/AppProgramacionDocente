@@ -202,11 +202,6 @@ details ul {
   flex: 1;
 }
 
-.vista {
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--linea);
-}
-
 .vista b {
   font-weight: 700;
 }
@@ -232,6 +227,30 @@ details ul {
 .avisos h2 {
   font-size: 15px;
   color: var(--verde);
+}
+
+/* Plegar los paneles y «Ampliar». La cabecera está fuera de la página: la oculta `styles.css`. */
+@media (min-width: 1280px) {
+  .sin-lista .lista,
+  .sin-panel .detalle {
+    display: none;
+  }
+
+  .tablero.sin-lista {
+    grid-template-columns: minmax(0, 1fr) var(--der);
+  }
+
+  .tablero.sin-panel {
+    grid-template-columns: var(--izq) minmax(0, 1fr);
+  }
+
+  .tablero.sin-lista.sin-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .primera.ampliada {
+    --alto-cabecera: 0px;
+  }
 }
 
 /* Sin ancho para tres columnas (el id de cada clase se partiría): la lista se pliega arriba y el detalle sube desde abajo. */

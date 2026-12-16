@@ -1,5 +1,6 @@
-<!-- La primera pantalla: la franja y la semana se reparten el alto de la ventana. -->
-<div class="primera">
+<!-- La primera pantalla: la franja y la semana se reparten el alto de la ventana. Sin la semana no hay
+     botón «Salir»: ahí la cabecera tiene que estar, aunque siga ampliada. -->
+<div class="primera" [class.ampliada]="vista.ampliada() && datos()">
   <div class="franja" [class.con-datos]="datos()">
     <div class="titulo">
       <h1 #titulo tabindex="-1">Horario</h1>
@@ -101,7 +102,12 @@
       }
     </div>
 
-    <div class="tablero" [class.con-detalle]="elegida()">
+    <div
+      class="tablero"
+      [class.con-detalle]="elegida()"
+      [class.sin-lista]="vista.ampliada() || !vista.lista()"
+      [class.sin-panel]="vista.ampliada() || !vista.panel()"
+    >
       <button
         type="button"
         class="boton abrir-lista"
@@ -121,10 +127,12 @@
       </section>
 
       <section class="centro" aria-label="Semana">
-        <p class="vista" role="status">
-          Se ve: {{ descripcion() }} ·&ngsp;
-          <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
-        </p>
+        <app-barra-semana>
+          <p class="vista" role="status">
+            Se ve: {{ descripcion() }} ·&ngsp;
+            <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
+          </p>
+        </app-barra-semana>
         <div class="estado-choques" role="status">
           @if (pidiendoChoques()) {
             <p class="ayuda">Calculando los choques de estas clases…</p>
@@ -159,6 +167,7 @@
           [choques]="choques()"
           [profesores]="profesores()"
           [elegida]="elegida()"
+          [detallada]="vista.detallada()"
           (elegir)="elegir($event)"
         />
 
@@ -180,7 +189,7 @@
         }
       </section>
 
-      <section class="panel detalle" aria-label="Detalle de la clase">
+      <section id="panel-derecho" class="panel detalle" aria-label="Detalle de la clase">
         @if (elegida(); as clase) {
           <app-detalle-clase
             [escenario]="d"
