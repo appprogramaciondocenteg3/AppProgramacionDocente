@@ -54,7 +54,7 @@ Desde esa fecha, lo que dejó cada sesión está en su ficha («Qué dejó») y 
 | RC2 · Movimientos con las reglas confirmadas | `movimientos/detalle.py`, `cambios/mover.py`, `pendientes.py` y `simulacion.py`, modo `"v07"`; `escenarios/consultas.py` | Regla confirmada: casos a mano y API sobre el escenario B; G-09 a G-11 sin cambios |
 | 16c · Lista lateral y detalle | `frontend/src/app/horario/` y `escenario/` | Interfaz: `ng test` (filtros, choques, detalle y errores de la API), filtros comparados con los de la app antigua en Node y de punta a punta con `fixtures/importacion-a`, igual al JSON de la API |
 
-El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
+El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en su entrada de `docs/progreso/` (índice en `docs/PROGRESO.md`) y en su SPEC.
 
 ## Estado del código al 2026-12-16
 

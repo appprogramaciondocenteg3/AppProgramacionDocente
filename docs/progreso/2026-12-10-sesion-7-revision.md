@@ -1,0 +1,30 @@
+# 2026-12-10 · Samuel Astudillo · sesion-7-fotografia (revisión)
+- Hecho: revisión independiente de la Sesión 7 (`1f2c052..86febee`) contra `PF_Todo.gs` ejecutado en Node. Se usó un comparador diferencial con `NaN`, `-0` y ±∞ marcados, con unos 160 000 casos al azar de las 8 funciones. Detalle con entradas y salidas en `specs/fotografia/SPEC.md › Revisión`.
+  - **H1 [corregido]** `backtrack`: `path` no tenía el orden de claves de JS con cursos de nombre de índice entero (`"10"`, `"5"`). Los valores eran iguales y la fotografía no cambiaba.
+  - **H2 [corregido]** `asignar_alumno` con una ocupación de claves `int` las pasaba a texto sin el orden de JS. `{"A-01": 2, 10: 0, 5: 1}`: Node da `5, 10, A-01`, y Python daba `A-01, 10, 5`.
+  - **H3 [corregido]** `backtrack` lanzaba `NotImplementedError` con un solo paralelo de ocupación no numérica o del prototipo. JS no compara si hay un solo elemento.
+  - **H4 [corregido]** `bloquesPorParalelo[p]` que no es lista: con un número, Python lanzaba `TypeError`; con un dict, leía sus claves como el bloque 32. En JS no hay bloques.
+  - **H5 [corregido]** `estimaciones_por_fila` con la clave propia `hasOwnProperty`: JS lanza `TypeError` y Python devolvía valores. Es inalcanzable desde el catálogo.
+  - **H6, H7 y H8 [pruebas, corregido]** 3 de 20 mutaciones nuevas no fallaban: `hasOwnProperty` con el prototipo (sí se alcanza con la fila `constructor-`), `"03"` como índice en la mejora local y barajar sin mejora local. Ahora tienen pruebas en vivo.
+  - **H9 [documentación, corregido]** El bloque `NaN` cuenta como **Vi 9-10** (bloque 32), no como Vi 13-14. Corregido en la pregunta 3 del SPEC y en la HOJA-DE-RUTA.
+  - **H10 [documentación]** El texto de `pfSugerenciaReplicas_` también usa `pfMiles_`, que ya está portado. No cambia la propuesta.
+  - Todas las diferencias de H1 a H5 quedan fuera de lo que da el catálogo, salvo H1, que solo afecta al dict que devuelve `backtrack`. Ninguna cambia G-04, G-05 ni G-08.
+  - INVENTARIO sin cambios: ningún estado cambia.
+- Bien, sin cambios:
+  - Un solo generador de azar, que solo se consume con la mejora local.
+  - La pila frente a la recursión: orden de visita, poda `>=`, cursos repetidos y alumnos sin cursos.
+  - Las máscaras con todos los bloques raros, los órdenes estables, la mejora local y las claves del prototipo en los 8 puntos.
+  - PF1: 65 000 casos, sin diferencias. Estimación: 20 000 casos, sin diferencias.
+  - `catalogo/ocupacion.py` es una extracción literal.
+  - G-04, G-05 y G-08 usan las llamadas de `generar-esperados.js`, y todos los asertos de runTestsPF sobre estas funciones están en pytest.
+  - Las pruebas en vivo no dependen de V8.
+  - El destino [PROP] de las 5 funciones es igual en SPEC, INVENTARIO y ARQUITECTURA, y siguen las 27 notas «Decisión 2026-12-10».
+  - El resumen del INVENTARIO coincide con las filas (537). No hay datos reales.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **444 pruebas pasan**, ninguna omitida (426 + 18 nuevas). Python 3.12.2 y Node 22.17.0 (V8 12.4), en macOS.
+  - `node tools/paridad/run-tests-pf.js`: 292 afirmaciones, 0 fallas.
+  - `git diff --stat 1f2c052..HEAD -- legacy tools/paridad/esperados backend/app frontend`: vacío.
+  - Mutaciones: 20 nuevas, distintas de las 13 de la sesión. Ahora fallan las 20 y todas se revirtieron. Las pruebas de H1 a H5 fallaban antes de la corrección.
+  - Rendimiento (60 asignaturas y 2 000 alumnos inventados): Python 0,97 s y Node 0,15 s con mejora local; 0,14 s y 0,02 s sin ella. Coincide con la sesión.
+- Sigue: PR hacia `main` cuando el equipo lo pida. Llevar las 4 preguntas del SPEC fotografia; la 3 ya dice Vi 9-10.
+- Bloqueado: nada nuevo.
