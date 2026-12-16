@@ -1,0 +1,159 @@
+<div class="pestanas" role="group" aria-label="Qué se elige">
+  @for (p of pestanas; track p) {
+    <button type="button" [attr.aria-pressed]="pestana() === p" (click)="pestana.set(p)">
+      {{ p }}
+    </button>
+  }
+</div>
+
+@switch (pestana()) {
+  @case ('Asignaturas') {
+    <input
+      #cajaBuscar
+      type="search"
+      placeholder="Buscar asignatura"
+      aria-label="Buscar asignatura"
+      [value]="buscar()"
+      (input)="buscar.set($any($event.target).value)"
+    />
+    <div class="fichas" role="group" aria-label="Semestres">
+      <span class="ayuda">Semestre</span>
+      @for (s of semestres(); track s) {
+        <button
+          type="button"
+          [attr.aria-label]="'Semestre ' + s"
+          [attr.aria-pressed]="filtros().semestres.has(s)"
+          (click)="alternarFiltro('semestres', s)"
+        >
+          {{ s }}
+        </button>
+      }
+    </div>
+    <div class="fichas" role="group" aria-label="Carreras">
+      <span class="ayuda">Carrera</span>
+      @for (c of carreras(); track c.carrera) {
+        <button
+          type="button"
+          [attr.aria-pressed]="filtros().carreras.has(c.carrera)"
+          (click)="alternarFiltro('carreras', c.carrera)"
+        >
+          {{ c.nombre }}
+        </button>
+      }
+    </div>
+    <div class="fichas" role="group" aria-label="Tipo">
+      <span class="ayuda">Tipo</span>
+      @for (t of tipos(); track t.tipo) {
+        <button
+          type="button"
+          [attr.aria-pressed]="filtros().tipos.has(t.tipo)"
+          (click)="alternarFiltro('tipos', t.tipo)"
+        >
+          {{ t.nombre }}
+        </button>
+      }
+    </div>
+    <div class="fichas">
+      <button type="button" (click)="todas()">Todas</button>
+      <button type="button" (click)="ninguna()">Ninguna</button>
+    </div>
+
+    @for (grupo of grupos(); track grupo.titulo) {
+      <details open>
+        <summary>{{ grupo.titulo }} ({{ grupo.asignaturas.length }})</summary>
+        @for (a of grupo.asignaturas; track a.sigla) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="filtros().asignaturas.has(a.sigla)"
+              (change)="alternarAsignatura(a.sigla)"
+            />
+            <span class="muestra" [style.background-color]="tono(a.sigla)"></span>
+            <span>
+              <b>{{ a.sigla }}</b>&ngsp;{{ a.nombre }} <small>{{ a.datos }}</small>
+            </span>
+          </label>
+        }
+      </details>
+    } @empty {
+      <p class="ayuda">Ninguna asignatura con esa búsqueda.</p>
+    }
+  }
+  @case ('Profesores') {
+    <p class="ayuda">La semana suma y destaca sus clases, de cualquier asignatura.</p>
+    <!-- Siempre a la vista y con aria-disabled: así no pierde el foco del teclado al usarlo. -->
+    <div class="fichas">
+      <button
+        type="button"
+        [attr.aria-disabled]="!filtros().profesores.size || null"
+        (click)="desmarcar('profesores')"
+      >
+        Desmarcar todos ({{ filtros().profesores.size }})
+      </button>
+    </div>
+    @for (p of profesores(); track p.clave) {
+      <label>
+        <input
+          type="checkbox"
+          [checked]="filtros().profesores.has(p.clave)"
+          (change)="alternarMarca('profesores', p.clave)"
+        />
+        <span>
+          {{ p.nombre }}&ngsp;
+          <small>
+            {{ p.clases }} {{ p.clases === 1 ? 'clase' : 'clases' }} ·
+            {{ p.sigla || 'sin sigla: disponible siempre' }}
+          </small>
+        </span>
+      </label>
+    } @empty {
+      <p class="ayuda">Ninguna clase tiene profesor en la planilla.</p>
+    }
+  }
+  @case ('Salas') {
+    <p class="ayuda">La semana suma todas sus clases, de cualquier asignatura.</p>
+    <div class="fichas">
+      <button
+        type="button"
+        [attr.aria-disabled]="!filtros().salas.size || null"
+        (click)="desmarcar('salas')"
+      >
+        Desmarcar todas ({{ filtros().salas.size }})
+      </button>
+    </div>
+    <label>
+      <input
+        type="checkbox"
+        [checked]="filtros().salas.has('A3')"
+        (change)="alternarMarca('salas', 'A3')"
+      />
+      <span>
+        A3★&ngsp;
+        <small>
+          sala especial · {{ nA3() }} {{ nA3() === 1 ? 'clase la pide' : 'clases la piden' }}
+        </small>
+      </span>
+    </label>
+    @for (grupo of salas(); track grupo.titulo) {
+      <details open>
+        <summary>{{ grupo.titulo }} ({{ grupo.salas.length }})</summary>
+        @for (s of grupo.salas; track s.columna) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="filtros().salas.has(s.columna)"
+              (change)="alternarMarca('salas', s.columna)"
+            />
+            <span>
+              {{ s.nombre }}&ngsp;
+              <small>
+                {{ s.capacidad ? 'capacidad ' + s.capacidad + ' · ' : '' }}{{ s.clases }}
+                {{ s.clases === 1 ? 'clase' : 'clases' }}
+              </small>
+            </span>
+          </label>
+        }
+      </details>
+    }
+  }
+}

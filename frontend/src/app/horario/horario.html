@@ -28,11 +28,16 @@
   <section #cifras class="cifras" tabindex="-1" aria-label="Cifras del semestre">
     @if (d.fotografia; as fotografia) {
       <app-barra-cifras [fotografia]="fotografia" />
+      @if (prediccionVencida()) {
+        <p class="vencida">Estas cifras no están al día con el horario.</p>
+      }
     } @else {
       <p>
         Para ver los alumnos con choque, las ventanas y el desbalance, genera la predicción de
         inscripciones.
       </p>
+    }
+    @if (!d.fotografia || prediccionVencida()) {
       <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
       <button
         #botonGenerar
@@ -71,24 +76,116 @@
     </details>
   }
 
-  <app-semana [catalogo]="d.catalogo" [salas]="d.salas" />
+  <!-- Queda fijo arriba: quien bajó por la semana también tiene que verlo. -->
+  @let avisarCambio = cambiado() && !generando();
+  <div class="cambio" [class.vacio]="!avisarCambio">
+    <div role="status">
+      @if (avisarCambio) {
+        <p class="mal">
+          El horario o su predicción cambiaron desde que lo abriste. Cárgalo de nuevo para ver sus
+          choques y sus clases.
+        </p>
+      }
+    </div>
+    @if (avisarCambio) {
+      <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
+    }
+  </div>
 
-  @if (excluidas().length) {
-    <details class="excluidas">
-      <summary>Celdas que no están en la semana: {{ excluidas().length }}</summary>
-      <p class="ayuda">
-        Su asignatura o su paralelo no está en las listas del semestre. Las salas reservadas también
-        quedan aquí.
+  <div class="tablero" [class.con-detalle]="elegida()">
+    <button
+      type="button"
+      class="boton abrir-lista"
+      aria-controls="lista-lateral"
+      [attr.aria-expanded]="listaAbierta()"
+      (click)="listaAbierta.set(!listaAbierta())"
+    >
+      {{ listaAbierta() ? 'Ocultar la lista' : 'Elegir qué se ve' }}
+    </button>
+    <section
+      id="lista-lateral"
+      class="panel lista"
+      [class.abierta]="listaAbierta()"
+      aria-label="Qué se ve en la semana"
+    >
+      <app-lista-lateral [escenario]="d" [(filtros)]="filtros" />
+    </section>
+
+    <section class="centro" aria-label="Semana">
+      <p class="vista" role="status">
+        Se ve: {{ descripcion() }} ·&ngsp;
+        <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
       </p>
-      <ul>
-        @for (x of excluidas(); track $index) {
-          <li>
-            <b>{{ x.texto }}</b> · {{ x.lugar }}
-          </li>
+      <div class="estado-choques" role="status">
+        @if (pidiendoChoques()) {
+          <p class="ayuda">Calculando los choques de estas clases…</p>
+        } @else if (fallaChoques(); as falla) {
+          <p class="mal">No se pudieron calcular los choques. {{ falla.mensaje }}</p>
+        } @else if (choques(); as c) {
+          @if (c.replicas !== null) {
+            <p class="ayuda">
+              ⚠ marca los alumnos con dos o más de estas clases en el mismo bloque.
+            </p>
+          } @else if (d.fotografia) {
+            <p class="ayuda">
+              No se ven los alumnos con choque: la predicción no está al día con el horario.
+              Genérala de nuevo arriba.
+            </p>
+          } @else {
+            <p class="ayuda">Para ver los alumnos con choque, genera la predicción.</p>
+          }
+        } @else if (!visibles().length) {
+          <p class="ayuda">
+            Marca asignaturas, profesores o salas en la lista para ver sus clases.
+          </p>
         }
-      </ul>
-    </details>
-  }
+      </div>
+      @if (fallaChoques()) {
+        <button type="button" class="boton" (click)="reintentarChoques()">Reintentar</button>
+      }
+
+      <app-semana
+        [escenario]="d"
+        [clases]="visibles()"
+        [choques]="choques()"
+        [profesores]="profesores()"
+        [elegida]="elegida()"
+        (elegir)="elegir($event)"
+      />
+
+      @if (d.catalogo.excluidas.length; as n) {
+        <details class="excluidas">
+          <summary>Celdas de la planilla que no están en la semana: {{ n }}</summary>
+          <p class="ayuda">Son de todo el horario: no dependen de lo que marques en la lista.</p>
+          @for (grupo of excluidas(); track grupo.titulo) {
+            <p>{{ grupo.titulo }}</p>
+            <ul>
+              @for (x of grupo.celdas; track $index) {
+                <li>
+                  <b>{{ x.texto }}</b> · {{ x.lugar }}
+                </li>
+              }
+            </ul>
+          }
+        </details>
+      }
+    </section>
+
+    <section class="panel detalle" aria-label="Detalle de la clase">
+      @if (elegida(); as clase) {
+        <app-detalle-clase
+          [escenario]="d"
+          [clase]="clase"
+          [cambiado]="avisarCambio"
+          (cerrar)="cerrarDetalle()"
+          (ir)="irA($event)"
+          (cambio)="cambiado.set(true)"
+        />
+      } @else {
+        <p class="ayuda">Elige una clase de la semana para ver su detalle.</p>
+      }
+    </section>
+  </div>
 
   @if (d.avisos.length) {
     <h2>Avisos</h2>

@@ -1,0 +1,163 @@
+:host {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h2 {
+  margin: 0;
+  font-family: 'IBM Plex Sans Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+h3 {
+  margin: 20px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+p {
+  margin: 8px 0 0;
+}
+
+p.asignatura {
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+dl {
+  margin: 12px 0 0;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 0;
+}
+
+dt {
+  color: var(--tinta-suave);
+}
+
+dd {
+  margin: 0;
+}
+
+.texto {
+  white-space: pre-wrap;
+}
+
+dl.cifras {
+  display: flex;
+  gap: 24px;
+}
+
+dl.cifras div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+dl.cifras dt {
+  font-size: 13px;
+}
+
+dl.cifras dd {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[role='status'] {
+  position: relative; /* el texto solo para lector queda dentro */
+}
+
+[role='status'] + .boton {
+  margin-top: 8px;
+}
+
+.advertencia {
+  padding: 6px 10px;
+  border-left: 3px solid var(--clave);
+  background: #fbf3e2;
+}
+
+.frase {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--foco);
+  background: #f2f5fb;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 3px 6px;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: bottom;
+  color: var(--tinta-suave);
+}
+
+td {
+  padding: 5px 6px;
+  border-top: 1px solid var(--linea);
+  vertical-align: baseline;
+}
+
+.num {
+  text-align: right;
+}
+
+td.num {
+  white-space: nowrap;
+}
+
+tr.actual td {
+  background: #edf2fb;
+}
+
+tr.causas td {
+  padding-top: 0;
+  border-top: 0;
+  font-size: 12px;
+  color: var(--tinta-suave);
+}
+
+small {
+  display: block;
+  font-size: 12px;
+  color: var(--tinta-suave);
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--foco);
+}
+
+@media (hover: none), (max-width: 700px) {
+  .enlace {
+    padding-block: 8px;
+  }
+}

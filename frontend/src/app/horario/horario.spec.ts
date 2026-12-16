@@ -26,6 +26,11 @@ const entrada = (datos: Partial<Entrada>): Entrada => ({
   fila: 2,
   columna: 3,
   replica: false,
+  columnaReal: null,
+  salaVisible: 'IBC 2-C',
+  pideA3: false,
+  profesores: [],
+  texto: '',
   ...datos,
 });
 
@@ -34,11 +39,30 @@ const ESCENARIO: Escenario = {
   version: 1,
   catalogo: {
     entradas: [
-      entrada({ paralelo: 'MAT1002-01', columna: 18, sala: 'texto de la celda' }),
+      entrada({
+        paralelo: 'MAT1002-01',
+        columna: 18,
+        sala: 'texto de la celda',
+        salaVisible: 'Sala grande',
+      }),
       entrada({}),
-      entrada({ columna: 8, sala: 'IBC 2-B', replica: true }),
-      entrada({ paralelo: 'IER010-100', bloque: 1, actividad: 'TALLER', columna: 13 }),
-      entrada({ paralelo: 'FIN100-14-01', bloque: 34, actividad: 'LABORATORIO', columna: 13 }),
+      entrada({ columna: 8, salaVisible: 'IBC 2-B', replica: true, columnaReal: 3 }),
+      entrada({
+        paralelo: 'IER010-100',
+        bloque: 1,
+        actividad: 'TALLER',
+        fila: 3,
+        columna: 13,
+        salaVisible: 'LAB 1',
+      }),
+      entrada({
+        paralelo: 'FIN100-14-01',
+        bloque: 34,
+        actividad: 'LABORATORIO',
+        fila: 36,
+        columna: 13,
+        salaVisible: 'LAB 1',
+      }),
     ],
     excluidas: [
       {
@@ -59,11 +83,27 @@ const ESCENARIO: Escenario = {
     },
   },
   salas: [
-    { columna: 4, nombre: 'IBC 2-C' },
-    { columna: 9, nombre: 'IBC 2-B' },
-    { columna: 14, nombre: 'LAB 1' },
-    { columna: 19, nombre: 'Sala grande' },
+    { columna: 4, nombre: 'IBC 2-C', nombreVisible: 'IBC 2-C', capacidad: null, pool: false },
+    { columna: 9, nombre: 'IBC 2-B', nombreVisible: 'IBC 2-B', capacidad: null, pool: false },
+    { columna: 14, nombre: 'LAB 1', nombreVisible: 'LAB 1', capacidad: null, pool: false },
+    {
+      columna: 19,
+      nombre: 'Sala grande',
+      nombreVisible: 'Sala grande',
+      capacidad: null,
+      pool: false,
+    },
   ],
+  // Un solo semestre: al abrir se ven todas las clases. Los filtros, en lista-detalle.spec.ts.
+  asignaturas: ['AAA1001', 'FIN100-14', 'IER010', 'MAT1002'].map((asignatura) => ({
+    asignatura,
+    nombre: `Nombre de ${asignatura}`,
+    semestre: '1',
+    carreras: ['ICI'],
+    tipo: 'NORMAL',
+  })),
+  profesores: [],
+  bloquesProtegidos: [],
   avisos: [],
   informe: {
     cargada: true,
@@ -113,6 +153,8 @@ describe('Horario', () => {
   let pagina: HTMLElement;
 
   beforeEach(() => {
+    // Los choques se piden tras una espera que aquí no pasa: están en lista-detalle.spec.ts.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -125,7 +167,10 @@ describe('Horario', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.useRealTimers();
+  });
 
   const limpio = (e: Element | null | undefined) => e?.textContent!.replace(/\s+/g, ' ').trim();
   const texto = () => limpio(pagina)!;
@@ -135,7 +180,9 @@ describe('Horario', () => {
   const celda = (dia: number, bloque: number) =>
     pagina.querySelectorAll('tbody tr')[bloque].querySelectorAll('td')[dia];
   const clases = (dia: number, bloque: number) =>
-    [...celda(dia, bloque).querySelectorAll('li')].map(limpio);
+    [...celda(dia, bloque).querySelectorAll('.clase')].map((c) =>
+      limpio(c)!.replace(/ Nombre de .*/, ''),
+    );
   const cifras = () =>
     [...pagina.querySelectorAll('app-barra-cifras dl div')].map((d) => [
       limpio(d.querySelector('dt')),
@@ -228,18 +275,17 @@ describe('Horario', () => {
     });
 
     it('da el nombre completo del día y de la actividad', () => {
-      expect(boton('Mi')!.getAttribute('aria-label')).toBe('Miércoles');
+      expect(boton('Mi')!.getAttribute('aria-label')).toBe('Miércoles, 0 clases');
       expect(celda(0, 1).querySelector('abbr')!.title).toBe('Taller');
     });
 
     it('pone cada clase en su día y bloque, ordenadas por paralelo', () => {
       expect(clases(0, 0)).toEqual([
-        'AAA1001-01 cát IBC 2-C',
-        'AAA1001-01 cát IBC 2-B (réplica)',
-        'MAT1002-01 cát Sala grande', // la sala sale de su columna, no del texto de la celda
+        'AAA1001-01 cát IBC 2-C (+2-B)',
+        'MAT1002-01 cát Sala grande', // salaVisible, no el texto de la celda
       ]);
       expect(clases(4, 6)).toEqual(['FIN100-14-01 lab LAB 1']);
-      expect(pagina.querySelectorAll('td li').length).toBe(5);
+      expect(pagina.querySelectorAll('.clase').length).toBe(4);
     });
 
     it('muestra el número real del paralelo, completo', () => {
@@ -247,9 +293,9 @@ describe('Horario', () => {
     });
 
     it('usa el color de la asignatura que indica la API', () => {
-      const color = celda(4, 6).querySelector('li')!.style.backgroundColor;
+      const color = celda(4, 6).querySelector<HTMLElement>('.clase')!.style.backgroundColor;
       expect(color).toBe('rgb(200, 231, 228)'); // tono('FIN100-14'), no tono('FIN100')
-      const deIer = celda(0, 1).querySelector('li')!.style.backgroundColor;
+      const deIer = celda(0, 1).querySelector<HTMLElement>('.clase')!.style.backgroundColor;
       expect(deIer).toBe('rgb(241, 226, 179)'); // tono('IER010'): no se recorta el id
     });
 
@@ -267,19 +313,12 @@ describe('Horario', () => {
 
     it('nombra las celdas que no están en la semana', () => {
       expect(limpio(pagina.querySelector('.excluidas summary'))).toBe(
-        'Celdas que no están en la semana: 1',
+        'Celdas de la planilla que no están en la semana: 1',
       );
       expect(limpio(pagina.querySelector('details.excluidas li'))).toBe(
         'RESERVADO DECANATO · Martes 5 - 6, LAB 1',
       );
     });
-  });
-
-  it('si la sala no está en la lista, muestra el texto de la celda', async () => {
-    await abrirCon({
-      catalogo: { ...ESCENARIO.catalogo, entradas: [entrada({ columna: 99, sala: 'Sala rara' })] },
-    });
-    expect(clases(0, 0)).toEqual(['AAA1001-01 cát Sala rara']);
   });
 
   it('dice qué dejó la importación sin cargar, con los avisos del informe', async () => {
@@ -302,10 +341,11 @@ describe('Horario', () => {
     await abrirCon({
       catalogo: {
         ...ESCENARIO.catalogo,
-        entradas: [entrada({ paralelo: HTML, actividad: HTML, sala: HTML, columna: 99 })],
+        entradas: [entrada({ paralelo: HTML, actividad: HTML, salaVisible: HTML })],
+        cursoParalelos: { AAA1001: [HTML] },
         excluidas: [{ ...ESCENARIO.catalogo.excluidas[0], texto: HTML }],
       },
-      salas: [{ columna: 14, nombre: HTML }],
+      salas: [{ columna: 14, nombre: HTML, nombreVisible: HTML, capacidad: null, pool: false }],
       avisos: [
         { nivel: 'advertencia', codigo: 'x', hoja: HTML, celda: 'A1', mensaje: HTML, texto: HTML },
       ],
@@ -356,7 +396,7 @@ describe('Horario', () => {
     beforeEach(() => abrirCon());
 
     it('la semana se ve igual y las cifras piden generarla', () => {
-      expect(pagina.querySelectorAll('td li').length).toBe(5);
+      expect(pagina.querySelectorAll('.clase').length).toBe(4);
       expect(pagina.querySelector('app-barra-cifras')).toBeNull();
       expect(limpio(pagina.querySelector('.cifras'))).toContain('genera la predicción');
     });
@@ -380,7 +420,7 @@ describe('Horario', () => {
       harness.detectChanges();
       expect(cifras()[0]).toEqual(['alumnos con choque', '214,4 (16,7%)']);
       expect(texto()).toContain('Sigla mal escrita.');
-      expect(pagina.querySelectorAll('td li').length).toBe(5);
+      expect(pagina.querySelectorAll('.clase').length).toBe(4);
       expect(limpio(pagina.querySelector('.cifras [role=status]'))).toBe('Cifras listas');
       const pantalla = harness.routeDebugElement!.componentInstance as { datos(): Escenario };
       expect(pantalla.datos().version).toBe(2); // la que hay que enviar en el próximo cambio
@@ -448,7 +488,7 @@ describe('Horario', () => {
       generar().flush(cuerpo, { status, statusText: 'x' });
       harness.detectChanges();
       expect(limpio(pagina.querySelector('.cifras [role=status]'))).toContain(dice);
-      expect(pagina.querySelectorAll('td li').length).toBe(5);
+      expect(pagina.querySelectorAll('.clase').length).toBe(4);
       expect(boton('Cargar de nuevo')).toBeUndefined();
       generar().flush(prediccion());
       harness.detectChanges();
@@ -474,6 +514,9 @@ describe('Horario', () => {
     [200, { otra: 'cosa' }, 'no reconoce'],
     [200, null, 'no reconoce'],
     [200, { ...ESCENARIO, salas: undefined }, 'no reconoce'],
+    [200, { ...ESCENARIO, asignaturas: undefined }, 'no reconoce'],
+    [200, { ...ESCENARIO, profesores: undefined }, 'no reconoce'],
+    [200, { ...ESCENARIO, bloquesProtegidos: undefined }, 'no reconoce'],
     [200, { ...ESCENARIO, informe: undefined }, 'no reconoce'],
     [200, { ...ESCENARIO, informe: { errores: [] } }, 'no reconoce'],
     [200, { ...ESCENARIO, informe: { avisos: [] } }, 'no reconoce'],
@@ -496,7 +539,7 @@ describe('Horario', () => {
     harness.detectChanges();
     http.expectOne(`${API}/abc123`).flush(ESCENARIO);
     harness.detectChanges();
-    expect(pagina.querySelectorAll('td li').length).toBe(5);
+    expect(pagina.querySelectorAll('.clase').length).toBe(4);
   });
 });
 

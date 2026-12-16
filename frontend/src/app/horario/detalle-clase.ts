@@ -1,0 +1,174 @@
+import {
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { CifraPipe } from '../comun/cifra.pipe';
+import { Entrada, Escenario, Falla, RespuestaAnalisis } from '../escenario/escenario';
+import { EscenarioService } from '../escenario/escenario.service';
+import { asignaturasPorParalelo, carrerasDe } from './filtros';
+import { nombreActividad, nombreBloque, nombreSala, salaConReplica } from './semana';
+
+/** La pantalla solo pregunta por clases que tiene: si la API no las encuentra, el horario cambió. */
+const CLASE_QUE_YA_NO_ESTA = new Set([
+  'paralelo_desconocido',
+  'paralelo_excluido',
+  'clase_desconocida',
+  'sin_clase_en_bloque',
+]);
+
+/** Las que dicta un profesor, en orden: la ayudantía no. Origen: PF_Todo.gs › PF_ACTIVIDADES_CON_PROFESOR */
+const CON_PROFESOR = ['CATEDRA', 'TALLER', 'LABORATORIO'];
+const SIN_PROFESOR = 'sin profesor en la planilla';
+
+/**
+ * El detalle de una clase, de solo lectura. Lo que ya se sabe se ve de inmediato; las cifras de
+ * alumnos salen de `POST …/analisis`, que necesita la predicción y puede tardar. Vienen en alumnos
+ * simulados: se dividen por las réplicas solo al mostrarlas.
+ *
+ * Origen: PF_App.html › pintarDetalleClase y htmlReparto (sin mover ni editar: 16d y 16e)
+ */
+@Component({
+  selector: 'app-detalle-clase',
+  imports: [CifraPipe],
+  templateUrl: './detalle-clase.html',
+  styleUrl: './detalle-clase.css',
+  host: { '(document:keydown.escape)': 'alEscapar($event)' },
+})
+export class DetalleClase {
+  private readonly servicio = inject(EscenarioService);
+
+  readonly escenario = input.required<Escenario>();
+  readonly clase = input.required<Entrada>();
+  /** El horario guardado ya no es el que se ve: no hay cifras que mostrar. */
+  readonly cambiado = input(false);
+  readonly cerrar = output<void>();
+  /** Ir a otra clase: un paralelo y, si importa, su bloque. */
+  readonly ir = output<{ paralelo: string; bloque?: number }>();
+  /** El horario guardado ya no es el que se ve. */
+  readonly cambio = output<void>();
+
+  protected readonly analisis = signal<RespuestaAnalisis | null>(null);
+  protected readonly falla = signal<Falla | null>(null);
+  private readonly intento = signal(0);
+
+  protected readonly nombreBloque = nombreBloque;
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
+
+  protected readonly datos = computed(() => {
+    const { catalogo, asignaturas, salas } = this.escenario();
+    const clase = this.clase();
+    const sigla = asignaturasPorParalelo(catalogo).get(clase.paralelo);
+    const asignatura = asignaturas.find((a) => a.asignatura === sigla);
+    return {
+      asignatura: asignatura && {
+        nombre: asignatura.nombre,
+        resto: [
+          asignatura.semestre && `semestre ${asignatura.semestre}`,
+          carrerasDe(asignatura).join(', '),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      },
+      actividad: nombreActividad(clase.actividad),
+      sala: salaConReplica(catalogo.entradas, clase),
+      salaDeLaGrilla: clase.pideA3 ? nombreSala(salas, clase.columna) : '',
+      capacidad: clase.pideA3
+        ? null
+        : salas.find((s) => s.columna === clase.columna + 1)?.capacidad,
+      profesores: this.profesoresDelParalelo(catalogo.entradas, clase.paralelo),
+    };
+  });
+
+  /** Los bloques del paralelo, con las salas como se ven en la semana. */
+  protected readonly bloques = computed(() => {
+    const { entradas } = this.escenario().catalogo;
+    const { paralelo } = this.clase();
+    return this.analisis()?.analisis.bloquesParalelo.map((b) => ({
+      ...b,
+      lugar: [
+        b.actividades.join(' / '),
+        entradas
+          .filter((e) => e.paralelo === paralelo && e.bloque === b.idBloque && !e.replica)
+          .map((e) => e.salaVisible)
+          .join(', '),
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    }));
+  });
+
+  constructor() {
+    effect((alCambiar) => {
+      const { escenarioId, fotografia } = this.escenario();
+      const clase = this.clase();
+      this.intento();
+      this.analisis.set(null);
+      this.falla.set(null);
+      if (!fotografia) return;
+      const pedido = untracked(() =>
+        this.servicio.analizar(escenarioId, clase).subscribe((r) => {
+          if (r.ok && r.valor.version === this.escenario().version) this.analisis.set(r.valor);
+          else if (r.ok || CLASE_QUE_YA_NO_ESTA.has(r.falla.codigo)) this.cambio.emit();
+          else this.falla.set(r.falla);
+        }),
+      );
+      // Al pasar a otra clase, la respuesta anterior ya no sirve.
+      alCambiar(() => pedido.unsubscribe());
+    });
+
+    // Quien usa el teclado o un lector de pantalla llega al detalle sin recorrer toda la semana.
+    afterRenderEffect(() => {
+      this.clase();
+      this.enfocar();
+    });
+  }
+
+  /**
+   * Quién dicta el paralelo, también si la clase es una ayudantía. Por actividad si no son los
+   * mismos en todas o a alguna le falta. `null` si solo tiene ayudantías.
+   * Origen: PF_App.html › pintarDetalleClase
+   */
+  private profesoresDelParalelo(entradas: Entrada[], paralelo: string) {
+    const clases = entradas.filter((e) => e.paralelo === paralelo);
+    const porActividad = CON_PROFESOR.map((actividad) => ({
+      actividad,
+      clases: clases.filter((e) => e.actividad === actividad),
+    }))
+      .filter((a) => a.clases.length)
+      .map((a) => ({
+        actividad: nombreActividad(a.actividad),
+        nombres: [...new Set(a.clases.flatMap((e) => e.profesores))].join(', ') || SIN_PROFESOR,
+      }));
+    if (!porActividad.length) return null;
+    const iguales = porActividad.every((a) => a.nombres === porActividad[0].nombres);
+    return {
+      varios: new Set(clases.flatMap((e) => e.profesores)).size > 1,
+      texto: iguales
+        ? porActividad[0].nombres
+        : porActividad.map((a) => `${a.actividad}: ${a.nombres}`).join(' · '),
+    };
+  }
+
+  /** Esc lo cierra desde cualquier parte, menos desde la caja de buscar: ahí borra lo escrito. */
+  protected alEscapar(evento: Event): void {
+    if (!(evento.target as Element).matches?.('input[type=search]')) this.cerrar.emit();
+  }
+
+  enfocar(): void {
+    this.titulo().nativeElement.focus();
+  }
+
+  protected reintentar(): void {
+    this.enfocar(); // el botón desaparece
+    this.intento.update((n) => n + 1);
+  }
+}

@@ -1,17 +1,23 @@
 <div class="dias" role="group" aria-label="Día que se muestra">
   @for (nombre of dias; track nombre; let d = $index) {
+    @let n = clasesPorDia()[d];
     <button
       type="button"
-      [attr.aria-label]="nombre"
+      [attr.aria-label]="nombre + ', ' + n + (n === 1 ? ' clase' : ' clases')"
       [attr.aria-pressed]="dia() === d"
       (click)="dia.set(d)"
     >
-      {{ nombre.slice(0, 2) }}
+      {{ nombre.slice(0, 2) }}&ngsp;<small>{{ n }}</small>
     </button>
   }
 </div>
 
-<table>
+<!-- El recuadro con el nombre vuelve a salir al pasar a otra clase. -->
+<table
+  [class.sin-nombres]="nombreOculto()"
+  (pointerover)="nombreOculto.set(false)"
+  (focusin)="nombreOculto.set(false)"
+>
   <caption class="solo-lector">
     Clases de la semana por bloque y día
   </caption>
@@ -29,23 +35,60 @@
         <th scope="row" class="hora">
           <b>{{ fila.texto }}</b> {{ fila.horas }}
         </th>
-        @for (clases of fila.celdas; track $index; let d = $index) {
-          <td [class.otro-dia]="dia() !== d">
-            @if (clases.length) {
-              <ul>
-                @for (clase of clases; track $index) {
-                  <li [class.replica]="clase.replica" [style.background-color]="clase.color">
-                    <b>{{ clase.paralelo }}</b>&ngsp;
-                    <abbr [title]="clase.actividad">{{
-                      clase.actividad.slice(0, 3).toLowerCase()
-                    }}</abbr>&ngsp;
-                    <span class="sala">{{ clase.sala }}</span>
-                    @if (clase.replica) {
-                      &ngsp;<span class="sala">(réplica)</span>
-                    }
+        @for (celda of fila.celdas; track $index; let d = $index) {
+          <td [class.otro-dia]="dia() !== d" [class.protegido]="celda.protegido">
+            @if (celda.clases.length) {
+              <ul class="clases">
+                @for (clase of celda.clases; track clase.entrada) {
+                  <li>
+                    <button
+                      type="button"
+                      class="clase"
+                      [class.de-malla]="clase.deMalla"
+                      [class.del-profesor]="clase.profesores"
+                      [style.background-color]="clase.color"
+                      [attr.aria-current]="clase.entrada === elegida() || null"
+                      [attr.data-celda]="clase.entrada.fila + '-' + clase.entrada.columna"
+                      (click)="elegir.emit(clase.entrada)"
+                    >
+                      <b>{{ clase.entrada.paralelo }}</b>&ngsp;
+                      <abbr [title]="clase.actividad">{{
+                        clase.actividad.slice(0, 3).toLowerCase()
+                      }}</abbr>&ngsp; <span class="sala">{{ clase.sala }}</span>&ngsp;
+                      @if (clase.profesores) {
+                        <span class="sigla">{{ clase.profesores }}</span>&ngsp;
+                      }
+                      <span class="nombre">{{ clase.nombre }}</span>
+                    </button>
                   </li>
                 }
               </ul>
+            }
+            @if (celda.protegido) {
+              <p class="clave">clave protegida</p>
+            }
+            @if (celda.choque; as choque) {
+              @if (choque.alumnosConChoque && choques()?.replicas; as replicas) {
+                @let alumnos = choque.alumnosConChoque! / replicas;
+                <p class="choque">
+                  <span aria-hidden="true">⚠ {{ alumnos | cifra }} con choque</span>
+                  <span class="solo-lector">Alumnos con choque: {{ alumnos | cifra }}</span>
+                </p>
+              }
+              @if (choque.malla.length) {
+                <details class="malla" [class.grave]="celda.grave">
+                  <summary>{{ celda.grave ? '⚠ mismo semestre' : 'mismo semestre' }}</summary>
+                  <ul>
+                    @for (x of choque.malla; track $index) {
+                      <li>
+                        {{ x.a }} y {{ x.b }}: semestre {{ x.semestre }} de
+                        {{ x.carreras.join(', ') }}
+                        {{ x.sinAlternativa ? '(sin alternativa)' : '(hay alternativa)' }}
+                      </li>
+                    }
+                  </ul>
+                </details>
+              }
             }
           </td>
         }
