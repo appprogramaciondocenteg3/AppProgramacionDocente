@@ -12,7 +12,7 @@ Mensaje de inicio sugerido: «Planificación. Lee `docs/sesiones/planificacion.m
 
 ## Antes de tocar el plan
 
-1. `git fetch`. Mira los PR abiertos y las ramas sin fusionar (`git branch -r --no-merged origin/main`).
+1. `git fetch --prune`. Mira los PR abiertos y las ramas sin fusionar (`git branch -r --no-merged origin/main`). GitHub borra cada rama al fusionar su PR, así que una rama que sigue ahí es trabajo en curso.
 2. **Si hay una sesión en curso, no cambies lo que esa sesión lee** (su ficha, sus dependencias). El 2026-12-16 se cambió el orden de la 16c en un PR sin fusionar mientras otra persona la hacía desde `main`, y la sesión nació con la estructura anterior.
 3. Mira qué cambió desde la última planificación: `git log --oneline -20 -- docs/sesiones docs/progreso`, y la última entrada `docs/progreso/*-planificacion.md`.
 4. Corre `python3 tools/revisar_documentos.py`: dice si el tablero, las fichas y las preguntas calzan entre sí.
@@ -56,7 +56,6 @@ No se vuelven a preguntar; están en `CLAUDE.md` y en `docs/ARQUITECTURA.md`:
 
 ## Pendientes de la planificación (al 2026-12-16)
 
-- **Ramas remotas.** Hay 43 ramas ya fusionadas y dos antiguas sin fusionar (`main-xssxea` y `sesion-5-catalogo-grilla-4fxcbq`), que aparecen en la comprobación de inicio de cada sesión. Borrarlas lo decide el equipo.
 - **Bitácoras personales.** El equipo hará más adelante una herramienta que junte las entradas de `docs/progreso/` de cada integrante. Para eso, la primera línea de cada entrada lleva el nombre siempre escrito igual.
 - **README.** Los enlaces «App publicada» y «Tablero» siguen sin completar: esperan la decisión D5 y saber si el equipo usa GitHub Projects.
 - **Tabla «Módulos del motor» de ARQUITECTURA.** Su título dice «propuesta inicial» y ya describe lo hecho; conviene revisarla entera cuando se cierre el carril Datos.
