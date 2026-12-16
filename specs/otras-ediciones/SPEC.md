@@ -15,7 +15,7 @@ Ejemplo (datos inventados): en Lu 3-4, `ZAB1001-1` (cátedra, sala IBC 2-1) pasa
 
 - **Se conserva:** el comportamiento de las 9 funciones, con sus rarezas, con igualdad exacta en vivo con Node.
 - **Se cambia [PROP]:** como en la Sesión 11, sin globales ni mutación: reciben el «trabajo» y devuelven uno nuevo (`aplicar_cambio`, `deshacer` de `cambios/pendientes.py`).
-- **Fuera de esta entrega:** reglas nuevas (clave protegida y laboratorio en dos salas, V-07/V-24: RC2; reservas como bloqueo, V-21: RC4); `pfIntercambiarCeldas_` sigue «no migrar» (escribe en la hoja); los bucles de la interfaz «Aplicar los n cambios» (`aplicarDistribucionTodas`, `aplicarTodasSalas`) y lo que pinta; la API (13c) y la pantalla (16e).
+- **Fuera de esta entrega:** reglas nuevas (clave protegida y laboratorio en dos salas, V-07/V-24: RC2, que dejó el cambio de sala y eliminar como están; reservas como bloqueo, V-21: RC4); `pfIntercambiarCeldas_` sigue «no migrar» (escribe en la hoja); los bucles de la interfaz «Aplicar los n cambios» (`aplicarDistribucionTodas`, `aplicarTodasSalas`) y lo que pinta; la API (13c) y la pantalla (16e).
 
 ## Datos e interfaces
 Módulo nuevo `backend/motor/cambios/ediciones.py` (`pendientes.py` ya tiene 307 líneas); todo se importa desde `motor.cambios`. Lógica pura: no lee archivos ni muta lo que recibe.

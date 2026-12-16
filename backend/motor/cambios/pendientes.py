@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.cambios.grilla import escribir_celda, escribir_en_copia, fila_de_bloque, fila_js
-from motor.cambios.mover import columna_replica, mover_en_grilla
+from motor.cambios.mover import MODOS, MovimientoBloqueado, columna_replica, mover_juntas, validar_mover
 from motor.cambios.simulacion import config_de_simulacion, replicas_o_uno, repartir_de_nuevo
 from motor.catalogo import columnas_replica, construir_catalogo, normalizacion_de_config, ocupacion_completa, texto
 from motor.catalogo.grilla import Grilla
@@ -180,36 +180,67 @@ def _repartir(trabajo: Mapping[str, Any], grilla: Grilla, prediccion: Sequence[A
 def mover_clase(trabajo: Mapping[str, Any], config: Mapping[str, Any], prediccion: Sequence[Any],
                 entrada: Mapping[str, Any], paralelo: str, id_origen: object, id_destino: object,
                 columna_sala: int | None, nombre_sala: object = "",
-                nombres_sala: Mapping[int, str] | None = None) -> Trabajo:
+                nombres_sala: Mapping[int, str] | None = None, modo: str = "antiguo",
+                excepcion: Mapping[str, Any] | None = None) -> Trabajo:
     """Aplica el movimiento en el trabajo y **reparte de nuevo a todos** (A8): grilla nueva
     (``mover_en_grilla``), fotografía, estado y ``bloquesFoto`` de ``repartir_de_nuevo``, el
     Cambio (sin ``tipo``, como el original) y su entrada de deshacer (las celdas de las dos
     salas y de la réplica). ``verificado`` = alumnos con choque después − antes, por semestre.
     Sin destino o sin sala, no hace nada.
 
+    Modo ``"antiguo"`` (por defecto): no valida y mueve solo la clase de ``entrada``. Modo
+    ``"v07"`` (Sesión RC2): pasa antes por ``validar_mover`` con los recursos de la grilla de
+    ahora y lanza ``MovimientoBloqueado`` si no se puede; mueve juntas todas las clases del
+    paralelo en el bloque (V-24), en un solo Cambio, y guarda en él la ``excepcion`` de la clave
+    protegida si se usó. Para cambiar de sala en el mismo bloque: ``ediciones.aplicar_cambio_sala``.
+
     Origen: PF_App.html › aplicarMovimiento
     """
+    if modo not in MODOS:
+        raise ValueError(f"modo desconocido: {modo!r}")
+    if excepcion is not None and modo != "v07":
+        raise ValueError('la excepción de la clave protegida es del modo "v07"')
     if id_destino is None or not verdadero(columna_sala):
         return dict(trabajo)
     grilla = trabajo["grilla"]
-    ef, ec = entrada["fila"], entrada["columna"]
+    ctx = contexto_de_trabajo(trabajo, config)
     fd, cd = fila_de_bloque(grilla, id_destino), columna_sala - 1  # type: ignore[operator]
-    col_replica = columna_replica(grilla, columnas_replica(grilla, config), ef, ec, paralelo,
-                                  normalizacion=normalizacion_de_config(config))
-    tocadas = [[ef, ec], [fd, cd]] + ([[ef, col_replica], [fd, col_replica]] if col_replica >= 0 else [])
+    registro: dict[str, Any] = {}
+    if modo == "v07":
+        v = validar_mover(grilla, config, ctx["recursos"],
+                          {"paralelo": paralelo, "fila": entrada["fila"] + 1, "columna": entrada["columna"] + 1,
+                           "destino": id_destino, "columnaDestino": columna_sala}, modo, excepcion)
+        if "error" in v:
+            raise MovimientoBloqueado(v["error"], v.get("codigo"))
+        clases, id_origen = v["clases"], v["desde"]
+        if "excepcion" in v:
+            registro = {"excepcion": v["excepcion"]}
+    else:
+        rep_antes = columna_replica(grilla, columnas_replica(grilla, config), entrada["fila"], entrada["columna"],
+                                    paralelo, normalizacion=normalizacion_de_config(config))
+        clases = [{"fila": entrada["fila"], "columna": entrada["columna"], "columnaDestino": cd,
+                   "columnaReplica": rep_antes}]
+    tocadas = []
+    for c in clases:
+        tocadas += [[c["fila"], c["columna"]], [fd, c["columnaDestino"]]]
+        if c["columnaReplica"] >= 0:
+            tocadas += [[c["fila"], c["columnaReplica"]], [fd, c["columnaReplica"]]]
     undo = {"celdas": celdas_de(grilla, tocadas), "fotografia": trabajo["fotografia"],
             "bloquesFoto": trabajo["bloquesFoto"], "estado": trabajo["estado"]}
-    movida, nota, formatos = mover_en_grilla(grilla, entrada, fd, cd, paralelo, config, nombres_sala)
-    antes_con = resumen_de_trabajo(trabajo, contexto_de_trabajo(trabajo, config))["alumnosConChoque"]
+    movida, nota, formatos = mover_juntas(grilla, clases, fd, paralelo, config, nombres_sala)
+    antes_con = resumen_de_trabajo(trabajo, ctx)["alumnosConChoque"]
     rep = _repartir(trabajo, movida, prediccion, config)
     nuevo = dict(trabajo, grilla=movida, fotografia=rep["fotografia"], estado=rep["estado"],
                  bloquesFoto=rep["bloquesFoto"])
     despues_con = resumen_de_trabajo(nuevo, contexto_de_trabajo(nuevo, config))["alumnosConChoque"]
-    cambio = {"paralelo": paralelo, "fila": ef + 1, "columna": ec + 1, "destino": id_destino,
+    salas = " y ".join([_nombre_sala(nombres_sala, cd, nombre_sala)]
+                       + [_nombre_sala(nombres_sala, c["columnaDestino"], "") for c in clases[1:]])
+    cambio = {"paralelo": paralelo, "fila": clases[0]["fila"] + 1, "columna": clases[0]["columna"] + 1,
+              "destino": id_destino,
               "columnaDestino": columna_sala, "reubicar": True,
               "texto": paralelo + ": " + etiqueta_bloque(id_origen) + " → " + etiqueta_bloque(id_destino) + " ("
-              + _nombre_sala(nombres_sala, cd, nombre_sala) + ")" + nota,
-              "reubicados": rep["cambian"], "formatos": formatos, "verificado": despues_con - antes_con}
+              + salas + ")" + nota,
+              "reubicados": rep["cambian"], "formatos": formatos, "verificado": despues_con - antes_con, **registro}
     return aplicar_cambio(trabajo, [cambio], undo, grilla=movida, fotografia=rep["fotografia"],
                           estado=rep["estado"], bloquesFoto=rep["bloquesFoto"])
 
