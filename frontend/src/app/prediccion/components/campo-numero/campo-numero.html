@@ -1,0 +1,17 @@
+<label [attr.for]="idCampo()">{{ etiqueta() }}</label>
+<input
+  type="text"
+  autocomplete="off"
+  [id]="idCampo()"
+  [attr.inputmode]="decimal() ? 'decimal' : 'numeric'"
+  [attr.aria-invalid]="error() !== null || null"
+  [attr.aria-describedby]="descripcion()"
+  [value]="valor()"
+  (input)="valor.set($any($event.target).value)"
+/>
+@if (error() !== null) {
+  <p class="error mal" [id]="idCampo() + '-error'">{{ error() }}</p>
+}
+@if (ayuda()) {
+  <p class="ayuda" [id]="idCampo() + '-ayuda'">{{ ayuda() }}</p>
+}

@@ -1,0 +1,42 @@
+@let r = resumen();
+<h2 id="titulo-matriz">Demanda por asignatura</h2>
+<p class="ayuda">
+  Cada fila es una asignatura de una malla. La matriz dice qué parte de los alumnos de esa malla que
+  toman la asignatura de la fila toma también la de la columna: 1 son todos y 0, ninguno.
+</p>
+<div class="marco" role="region" aria-labelledby="titulo-matriz" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Asignatura</th>
+        <th scope="col">Semestre</th>
+        @for (nombre of r.encabezado[0]; track $index) {
+          <th scope="col" class="total">
+            {{ nombre }} <small>{{ r.encabezado[1][$index] }}</small>
+          </th>
+        }
+        @for (e of etiquetas(); track $index) {
+          <th scope="col" [class.primera]="$first">
+            {{ e.clave }} <small>sem. {{ e.sem }}</small>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (e of etiquetas(); track $index; let i = $index) {
+        <tr>
+          <th scope="row">
+            {{ e.clave }} <small>{{ e.carrera }}</small>
+          </th>
+          <td>{{ e.sem }}</td>
+          @for (total of r.totales[i]; track $index) {
+            <td class="total">{{ total | cifra }}</td>
+          }
+          @for (celda of celdas()[i]; track $index) {
+            <td [class.primera]="$first" [class.cero]="celda === '0'">{{ celda }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

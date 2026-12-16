@@ -64,6 +64,9 @@
         @if (fallaAlGenerar()?.codigo === 'version_desactualizada') {
           <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
         }
+        <a class="boton" routerLink="/prediccion" [queryParams]="{ escenario: d.escenarioId }">
+          Parámetros de la predicción
+        </a>
       </section>
     }
   </div>

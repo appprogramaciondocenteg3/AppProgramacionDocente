@@ -6,7 +6,9 @@ import {
   Choques,
   Entrada,
   Escenario,
+  ParametrosEscritos,
   Prediccion,
+  PrediccionGuardada,
   Respuesta,
   RespuestaAnalisis,
 } from '../interfaces/escenario';
@@ -18,7 +20,7 @@ export class EscenarioService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(API_URL);
 
-  /** El id del último escenario importado o abierto en esta pestaña: lo abre «Horario», en la cabecera. */
+  /** El id del último escenario importado o abierto en esta pestaña: lo abren los enlaces de la cabecera. */
   readonly ultimo = signal<string | undefined>(undefined);
 
   leer(id: string): Observable<Respuesta<Escenario>> {
@@ -27,12 +29,31 @@ export class EscenarioService {
     );
   }
 
-  /** Con los parámetros guardados o, la primera vez, los que trae la API por defecto. */
-  predecir(id: string, version: number): Observable<Respuesta<Prediccion>> {
+  /** La última predicción y sus parámetros. */
+  leerPrediccion(id: string): Observable<Respuesta<PrediccionGuardada>> {
     return responder(
-      this.http.post<unknown>(`${this.url(id)}/prediccion`, { version }),
-      esPrediccion,
-    );
+      this.http.get<unknown>(`${this.url(id)}/prediccion`),
+      esPrediccionGuardada,
+    ).pipe(tap((r) => r.ok && this.ultimo.set(id)));
+  }
+
+  /** Con los parámetros guardados o, la primera vez, los que trae la API por defecto. */
+  predecir(id: string, version: number): Observable<Respuesta<Prediccion>>;
+  /** Con estos parámetros, que quedan guardados con la predicción. */
+  predecir(
+    id: string,
+    version: number,
+    parametros: ParametrosEscritos,
+  ): Observable<Respuesta<PrediccionGuardada>>;
+  predecir(
+    id: string,
+    version: number,
+    parametros?: ParametrosEscritos,
+  ): Observable<Respuesta<Prediccion | PrediccionGuardada>> {
+    const url = `${this.url(id)}/prediccion`;
+    return parametros
+      ? responder(this.http.post<unknown>(url, { version, parametros }), esPrediccionGuardada)
+      : responder(this.http.post<unknown>(url, { version }), esPrediccion);
   }
 
   /** Los choques por bloque entre esas clases. Sin predicción, solo los de malla. */
@@ -92,6 +113,20 @@ function esEscenario(cuerpo: unknown): cuerpo is Escenario {
 function esPrediccion(cuerpo: unknown): cuerpo is Prediccion {
   const p = cuerpo as Partial<Prediccion> | null;
   return typeof p?.version === 'number' && Array.isArray(p.avisos) && !!p.fotografia?.resumen;
+}
+
+function esPrediccionGuardada(cuerpo: unknown): cuerpo is PrediccionGuardada {
+  const c = cuerpo as Partial<PrediccionGuardada> | null;
+  const p = c?.prediccion;
+  return (
+    typeof c?.version === 'number' &&
+    !!c.parametros?.INGRESOS &&
+    (p === null ||
+      (typeof p?.texto === 'string' &&
+        [p.etiquetas, p.resumen?.encabezado, p.resumen?.totales, p.resumen?.matriz].every(
+          Array.isArray,
+        )))
+  );
 }
 
 function sonChoques(cuerpo: unknown): cuerpo is Choques {

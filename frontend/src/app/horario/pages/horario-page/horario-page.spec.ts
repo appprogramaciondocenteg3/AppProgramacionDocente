@@ -368,6 +368,17 @@ describe('Horario', () => {
     expect(boton('Generar predicción')).toBeUndefined();
   });
 
+  it.each([
+    ['con', FOTOGRAFIA],
+    ['sin', null],
+  ])('%s predicción, lleva a sus parámetros con el mismo escenario', async (_, fotografia) => {
+    await abrirCon({ fotografia });
+    const enlace = [...pagina.querySelectorAll('a')].find(
+      (a) => limpio(a) === 'Parámetros de la predicción',
+    )!;
+    expect(enlace.getAttribute('href')).toBe('/prediccion?escenario=abc123');
+  });
+
   it('con una réplica y sin mejora local, lo dice', async () => {
     await abrirCon({ fotografia: { ...FOTOGRAFIA, replicas: 1, busquedaLocal: false } });
     expect(texto()).toContain('Promedio de 1 réplica, sin mejora local');

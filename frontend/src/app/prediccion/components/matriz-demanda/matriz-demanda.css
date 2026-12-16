@@ -1,0 +1,88 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+p {
+  max-width: 90ch;
+  margin: 0 0 12px;
+}
+
+/* La tabla se desplaza dentro de su marco: con la malla real es más ancha y alta que la pantalla. */
+.marco {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 75dvh;
+  overflow: auto;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+table {
+  border-collapse: separate; /* con collapse, los encabezados fijos pierden su borde */
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--linea);
+  text-align: right;
+  white-space: nowrap;
+  background: var(--panel);
+}
+
+th {
+  font-weight: 600;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  vertical-align: bottom;
+  background: var(--fondo);
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  border-right: 1px solid var(--linea);
+}
+
+thead th:first-child {
+  z-index: 2;
+}
+
+small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--suave);
+}
+
+thead small {
+  display: block;
+}
+
+.total {
+  font-weight: 600;
+}
+
+.primera {
+  border-left: 1px solid var(--suave);
+}
+
+.cero {
+  color: var(--suave);
+}

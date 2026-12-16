@@ -10,7 +10,7 @@ import { EscenarioService } from './escenario/services/escenario.service';
   styleUrl: './app.css',
 })
 export class App {
-  /** Al elegir otro escenario, «Horario» sigue siendo la pantalla actual. */
+  /** Al elegir otro escenario, «Predicción» y «Horario» siguen siendo la pantalla actual. */
   protected readonly sinParametros: IsActiveMatchOptions = {
     paths: 'subset',
     queryParams: 'ignored',

@@ -112,6 +112,64 @@ export type Prediccion = Pick<Escenario, 'escenarioId' | 'version' | 'avisos'> &
   fotografia: Fotografia;
 };
 
+/** Los 11 parámetros de la predicción, con los nombres del motor (specs/interfaz-prediccion). */
+export interface Parametros {
+  N_SIMULACIONES: number;
+  SEMILLA: number;
+  MAX_CREDITOS: number;
+  RUIDO_PROB: number;
+  RUIDO_PRIORIDAD: number;
+  PESO_PRERREQ: number;
+  PROB_DEL_CURSO_REAL: boolean;
+  N_OPTATIVOS: number;
+  /** Carrera → alumnos nuevos de primer año. */
+  INGRESOS: Record<string, number>;
+  PERIODO_IMPAR: boolean;
+  RESTRINGIR_HOM_ADELANTO: boolean;
+}
+
+/** Los mismos, como se escriben y se envían: los números van en texto y los revisa la API. */
+export type ParametrosEscritos = {
+  [K in keyof Parametros]: Parametros[K] extends boolean
+    ? boolean
+    : Parametros[K] extends number
+      ? string
+      : Record<string, string>;
+};
+
+/** Una asignatura de una malla: una fila de la matriz, y también una columna. */
+export interface EtiquetaPrediccion {
+  clave: string;
+  carrera: string;
+  sem: number | string;
+}
+
+/** Las filas van en el orden de `etiquetas`. **Nada de esto se divide por las réplicas.** */
+export interface ResumenPrediccion {
+  /** Los nombres de los totales y, en la segunda fila, su unidad. */
+  encabezado: string[][];
+  /** Por réplica, salvo `max_real`, que son alumnos. */
+  totales: number[][];
+  /** De 0 a 1: de quienes toman la asignatura de la fila, qué parte toma la de la columna. */
+  matriz: number[][];
+}
+
+export interface ResultadoPrediccion {
+  replicas: number;
+  etiquetas: EtiquetaPrediccion[];
+  resumen: ResumenPrediccion;
+  /** El resumen en palabras, con saltos de línea. Se muestra tal cual. */
+  texto: string;
+}
+
+/** La última predicción con sus parámetros o, si no hay ninguna, los de defecto. */
+export interface PrediccionGuardada {
+  escenarioId: string;
+  version: number;
+  parametros: Parametros;
+  prediccion: ResultadoPrediccion | null;
+}
+
 /** Dos asignaturas del mismo semestre y de una misma carrera en el mismo bloque. */
 export interface ChoqueMalla {
   a: string;
