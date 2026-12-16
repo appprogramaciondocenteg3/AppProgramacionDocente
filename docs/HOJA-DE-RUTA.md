@@ -94,7 +94,7 @@ La 16b2 va sola: mueve todos los archivos de `frontend/`. Después, la 16c2, la 
 | [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d | Pendiente |
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Pendiente |
 | [16g](sesiones/16g.md) | Guardar y exportar | Interfaz | 16d | Pendiente |
-| [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Pendiente |
+| [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha (2026-12-16) |
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, RC6, 16b3 | Pendiente |
 
 ### Carril Operación

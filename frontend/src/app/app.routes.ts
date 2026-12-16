@@ -13,5 +13,11 @@ export const routes: Routes = [
       import('./horario/pages/horario-page/horario-page').then((m) => m.HorarioPage),
     title: 'Horario · Programación docente',
   },
+  {
+    path: 'prediccion',
+    loadComponent: () =>
+      import('./prediccion/pages/prediccion-page/prediccion-page').then((m) => m.PrediccionPage),
+    title: 'Predicción · Programación docente',
+  },
   { path: '**', redirectTo: 'importar' },
 ];

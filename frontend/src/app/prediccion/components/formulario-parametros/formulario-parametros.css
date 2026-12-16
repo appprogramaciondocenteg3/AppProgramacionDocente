@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.periodo label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+select {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  text-overflow: ellipsis;
+  background: var(--papel);
+}
+
+.nota {
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+details {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+}
+
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.periodo p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+details .campos {
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  margin: 12px 0 16px;
+}
+
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.casilla input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--tinta);
+}
+
+.de-casilla {
+  margin: 2px 0 0 26px;
+  font-size: 13px;
+}

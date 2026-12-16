@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.tarjeta {
+  position: relative; /* el texto solo para lector queda dentro */
+  padding: 22px 24px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--papel);
+}
+
+.tarjeta + .tarjeta {
+  margin-top: 16px;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 20px 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+p {
+  max-width: 80ch;
+  margin: 0 0 12px;
+}
+
+.avance p {
+  margin: 14px 0 6px;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: var(--mejora);
+}
+
+/* El texto de la API trae saltos de línea. */
+.texto {
+  max-width: none;
+  padding: 12px 14px;
+  border-left: 4px solid var(--mejora);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--tablero);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .tarjeta {
+    padding: 16px;
+  }
+}

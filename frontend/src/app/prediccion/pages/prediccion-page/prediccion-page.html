@@ -1,0 +1,83 @@
+<section class="tarjeta" aria-labelledby="titulo-pagina">
+  <h1 #titulo id="titulo-pagina" tabindex="-1">Generar la predicción de inscripciones</h1>
+  <p class="ayuda">
+    La app simula qué asignaturas inscribirá cada alumno y con eso calcula los choques y las
+    ventanas. No se importa desde la planilla.
+  </p>
+
+  @if (!escenario()) {
+    <p>Para generar la predicción, primero importa la planilla.</p>
+    <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+  } @else {
+    <div role="status">
+      @if (fallaAlLeer(); as falla) {
+        <h2 class="mal">No se pudo abrir la predicción</h2>
+        <p>{{ falla.mensaje }}</p>
+      } @else if (!datos()) {
+        <p class="ayuda">Cargando los parámetros…</p>
+      }
+    </div>
+    @if (fallaAlLeer()) {
+      <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
+    }
+  }
+
+  @if (datos(); as d) {
+    @if (valores(); as v) {
+      <app-formulario-parametros
+        [valores]="v"
+        (valoresChange)="valores.set($event)"
+        [error]="errorDeCampo()"
+        [generando]="generando()"
+        (generar)="generar()"
+      />
+    }
+
+    <div class="avance" role="status">
+      @if (generando()) {
+        <p><b>Simulando…</b> Puede tardar varios segundos.</p>
+        <progress aria-label="Generando la predicción"></progress>
+      } @else if (fallaAlGenerar(); as falla) {
+        @if (!errorDeCampo()) {
+          <p class="mal">No se pudo generar la predicción. {{ falla.mensaje }}</p>
+        }
+      } @else if (recienGenerada()) {
+        <span class="solo-lector">Predicción lista</span>
+      }
+    </div>
+    @if (fallaAlGenerar()?.codigo === 'version_desactualizada') {
+      <p class="ayuda">Al cargar de nuevo verás los parámetros y la predicción guardados.</p>
+      <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
+    }
+
+    @if (!generando()) {
+      @if (d.prediccion; as p) {
+        <h2>Última predicción</h2>
+        <p class="texto">{{ p.texto }}</p>
+      }
+      <div class="pie">
+        <span class="ayuda">
+          @if (d.prediccion) {
+            Puedes cambiar los parámetros y generarla otra vez.
+          } @else {
+            Todavía no hay una predicción: el horario no muestra cifras de alumnos.
+          }
+        </span>
+        <a
+          class="boton"
+          [class.principal]="d.prediccion"
+          routerLink="/horario"
+          [queryParams]="{ escenario: d.escenarioId }"
+        >
+          Ver el horario
+        </a>
+      </div>
+    }
+  }
+</section>
+
+@if (!generando() && datos()?.prediccion; as p) {
+  <section class="tarjeta">
+    <app-matriz-demanda [etiquetas]="p.etiquetas" [resumen]="p.resumen" />
+  </section>
+}
