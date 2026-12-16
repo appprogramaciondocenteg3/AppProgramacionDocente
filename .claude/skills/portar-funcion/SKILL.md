@@ -11,7 +11,7 @@ description: Portar una o más funciones del código antiguo (legacy/) al motor 
 4. **Fijar el comportamiento.** Si no existe, genera el resultado esperado con el código antiguo (`tools/paridad/`) para un caso de `fixtures/`. Escribe primero la prueba en `backend/tests/`, que debe fallar.
 5. **Portar.** Traduce sin «mejorar»: mismos órdenes, mismos desempates, mismo redondeo, mismas rarezas (HANDOFF §5.6 y §10, B-01 a B-03). En el docstring: `Origen: <archivo> › <función>`. Si algo parece un error del original, consérvalo y anótalo en el SPEC como pregunta para Ignacio.
 6. **Verificar.** Corre las pruebas y muestra la salida. La prueba de paridad exige igualdad exacta.
-7. **Cerrar.** Actualiza el estado de cada fila en `docs/INVENTARIO.md` (`portada`, `probada` o `con paridad`) y agrega la entrada en `docs/PROGRESO.md`.
+7. **Cerrar.** Actualiza el estado de cada fila en `docs/INVENTARIO.md` (`portada`, `probada` o `con paridad`) y agrega tu entrada en `docs/progreso/` (un archivo nuevo; formato en su README). No edites el resumen del inventario.
 8. **Segunda mirada.** Sugiere pedir una revisión en una sesión nueva que vea solo el cambio, el original y el criterio de paridad.
 
-Esta skill es para las sesiones de paridad. Una regla confirmada por Ignacio que cambia el comportamiento antiguo no se «porta»: va como modo aparte en su sesión RC (`docs/HOJA-DE-RUTA.md`), con casos calculados a mano en el SPEC y sin tocar el modo antiguo ni los esperados.
+Esta skill es para las sesiones de paridad. Una regla confirmada por Ignacio que cambia el comportamiento antiguo no se «porta»: va como modo aparte en su sesión RC (`docs/sesiones/`), con casos calculados a mano en el SPEC y sin tocar el modo antiguo ni los esperados.

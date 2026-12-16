@@ -1,0 +1,61 @@
+# Historial del plan
+
+Cómo fue cambiando el plan y qué sesiones se hicieron antes de que cada una tuviera su ficha. Es un archivo de consulta: las sesiones no lo leen ni lo editan. Lo nuevo lo agrega la planificación, arriba.
+
+## Cambios del plan
+
+**Qué cambió con el mockup V4 (2026-12-16).** El equipo fijó el diseño de referencia de la interfaz: `docs/mockup/index.html` (V4), que junta la V2 y la V3 y corrige lo que chocaba con las reglas (ARQUITECTURA A13; el detalle, en `docs/mockup/README.md`). Los cambios posteriores al diseño serán ajustes menores. Consecuencias: entra la **16b3**, que lleva los colores, el marco y la semana que ya existe al estilo del V4 sin cambiar lo que hace la app; la 16c pasa a esperarla, para que lo nuevo nazca con ese estilo, y se divide: la **16c** hace los filtros, la lista lateral y la ficha de la clase, y la **16c2**, el panel de diagnóstico y las salas del bloque. La 16d, la 16e, la 16g y la 16h suman lo que el V4 muestra de sus pantallas. La 16h puede ir en paralelo con la 16b3, que no cambia los nombres de las clases de estilo compartidas. El backend no cambia. El mockup dejó seis preguntas (MOCKUP 1 a 6, más abajo).
+
+**Qué cambió el 2026-12-16.** El equipo decidió cómo se organiza el frontend (ARQUITECTURA A12): por funcionalidad, con `pages/`, `components/`, `services/`, `interfaces/` y `shared/`, y `escenario/` como capa común de datos. Entra una sesión corta, la 16b2, que ordena los archivos que ya existen sin cambiar lo que hace la app. Va antes de la 16c y la 16h, que son las que crean archivos nuevos: por eso las dos pasan de «Lista» a esperar la 16b2. El backend no cambia: RC2, RC4, RC3, RC5 y 13d siguen listas y pueden ir en paralelo.
+
+**Qué cambió con la RC1b (2026-12-14).** El modo `"v09"` llega a todo el motor: viaja en la configuración del escenario (`modoNormalizacion`, `siglasConGuion`) y el catálogo registra con qué se armó. La 13b ya no la espera, y la RC2, la RC4 y la RC5 ya no tienen que ir después.
+
+**Qué cambió con la 16c (2026-12-16).** A la 16d le falta la 13c (la RC2 se hizo el mismo día); a la 16f, la RC4; a la 16i, la RC6. La 16c dejó cuatro pedidos a la 13c (specs/interfaz-lista-detalle), y ninguno la frena.
+
+**Qué cambió con la RC2 (2026-12-16).** A la 16d le falta solo la 13c (la 16c se hizo el mismo día), y ya no tiene que avisar que las dos formas de simular difieren con un laboratorio en dos salas. La 13c aplica con `mover_clase(..., modo="v07")`; la excepción de la clave protegida no se puede confirmar hasta la 13d.
+
+**Qué cambió con la 13b2 (2026-12-15).** Cupo completa: no hay 13b3. La 16c queda lista; a la 16d le faltan la 16c, la 13c y la RC2, y a la 16f, la 16c y la RC4. La API ya entrega los siete pedidos de la 16b, en campos nuevos (specs/escenario-consultas).
+
+**Qué cambió con la 16b (2026-12-15).** La 16c pasa a depender de la 13b2: la API no entrega el nombre, el semestre, las carreras ni el tipo de las asignaturas, y sin eso no hay filtros. Los siete pedidos están en specs/interfaz-semana y en la ficha de la 13b2.
+
+**Qué cambió con la 13b (2026-12-15).** La ficha era demasiado grande para un chat y se dividió. La 13b hizo el escenario, la predicción, la fotografía y la persistencia; la vigencia, los diagnósticos y las sugerencias son la 13b2. La 16b, la 16h y el Despliegue dependen de la 13b; la 16d y la 16f, de la 13b2.
+
+**Qué cambió el 2026-12-15.** El equipo decidió E1: llevar el modo corregido de la normalización al resto del motor es una sesión aparte, la RC1b, que va antes de la 13b. La 13a ya no espera ninguna decisión.
+
+**Qué cambió el 2026-12-14.** Como la predicción la genera siempre la app (V-04), la 14 pasa a ser requisito del flujo completo: sin ella no hay fotografía con datos importados. La antigua Sesión 13 se dividió en cuatro. Las reglas que Ignacio confirmó van en sesiones propias (RC1 a RC6), separadas de la paridad.
+
+## Sesiones hechas hasta el 2026-12-16
+
+Desde esa fecha, lo que dejó cada sesión está en su ficha («Qué dejó») y la tabla ya no se amplía.
+
+| Sesión | Módulo | Paridad |
+|---|---|---|
+| 0–2 | Estructura, higiene y herramienta de paridad (`tools/paridad/`) | runTestsPF 292/0, G-01…G-12 |
+| 3 · Base del motor | `azar.py`, `formato.py`, `config.py` | G-01, G-03 |
+| 4–5 · Catálogo | `catalogo/` | G-03 y en vivo con Node |
+| 6 · Métricas | `metricas/` | G-02, G-08 |
+| 7 · Fotografía | `fotografia/` | G-04, G-05, G-08 |
+| 8 · Estado y resumen | `resumen/` | G-06, G-07 |
+| 9 · Vigencia y recursos | `vigencia.py`, `recursos.py` | runTestsPF y Node |
+| 10 · Movimientos | `movimientos/` | G-09, G-10 |
+| 11 · Cambios | `cambios/` | G-11, G-12 `salasLibres` |
+| 12 · Diagnósticos y exportar | `diagnosticos/`, `exportar/` | G-12 |
+| 11b · Otras ediciones | `cambios/ediciones.py` | En vivo con Node (cadenas de ediciones y deshacer); revisada (2026-12-14) |
+| RC1 · Normalización corregida | `catalogo/normalizacion.py`, modo `"v09"` | Regla confirmada: casos a mano; G-03 y runTestsPF sin cambios |
+| RC1b · Modo corregido en todo el motor | `catalogo/modo.py` y los 39 llamados del motor | Regla confirmada: casos a mano de punta a punta; paridad sin cambios |
+| 14a · Predicción: paridad y núcleo | `prediccion/` (parámetros, lectura, incompatibles, una réplica) | G-13…G-17 y en vivo con Node |
+| 14b · Predicción: réplicas y salida | `prediccion/salida.py`, `textos.py`, `validar_parametros` | G-18…G-21, de punta a punta hasta la fotografía; revisada (H1 corregido) |
+| 13a · Importación del XLSX | `backend/app/importacion/` y `POST /importar` | API con un XLSX inventado (`fixtures/importacion-a`); componente G en vivo con Node (`test.gs`) |
+| 13b · Escenario (primera parte) | `backend/app/escenarios/` y las rutas `/escenarios` | API: G-06 y G-07 por HTTP desde un XLSX del escenario B, y reinicio con las mismas cifras; revisada (H1 a H5 resueltos) |
+| 16a · Angular: esqueleto e importar | `frontend/` y el trabajo `frontend` del CI | Interfaz: `ng test` (200, 422 y 413) y de punta a punta con `fixtures/importacion-a`; revisada (H1 a H9 resueltos) |
+| 16b · Semana y barra de cifras | `frontend/src/app/horario/`, `escenario/` y `comun/` | Interfaz: `ng test` (con y sin predicción, y los errores de la API) y de punta a punta con `fixtures/importacion-a`, igual al JSON de la API; revisión independiente hecha (2026-12-15) |
+| RC2 · Movimientos con las reglas confirmadas | `movimientos/detalle.py`, `cambios/mover.py`, `pendientes.py` y `simulacion.py`, modo `"v07"`; `escenarios/consultas.py` | Regla confirmada: casos a mano y API sobre el escenario B; G-09 a G-11 sin cambios |
+| 16c · Lista lateral y detalle | `frontend/src/app/horario/` y `escenario/` | Interfaz: `ng test` (filtros, choques, detalle y errores de la API), filtros comparados con los de la app antigua en Node y de punta a punta con `fixtures/importacion-a`, igual al JSON de la API |
+
+El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en `PROGRESO.md` y en su SPEC.
+
+## Estado del código al 2026-12-16
+
+Este párrafo encabezaba la hoja de ruta y cada sesión lo reescribía. Ya no se mantiene: las cifras de pruebas están en la entrada de progreso de cada sesión.
+
+Actualizado: 2026-12-16 (con las decisiones del equipo A12 y A13 y las Sesiones nuevas 16b2, 16b3 y 16c2), con las respuestas de Ignacio del 2026-12-14 (HANDOFF §13), las Sesiones 11b, RC1, RC1b, 14a, 14b, 13a, 16a, 13b, 16b, 13b2, RC2 y 16c, sus revisiones, y las decisiones del equipo del 2026-12-15 (V-02, E1, E2 y V-07). Estado del código (con la RC2 y la 16c): 1549 pruebas de `pytest` en verde y 1 que solo corre en local; 204 funciones del motor y la API con paridad; el escenario va de la planilla a la fotografía y se guarda en el servidor (`/escenarios`); la importación del XLSX está hecha (`POST /importar`) y tiene su pantalla en Angular (`/importar`), que guarda el escenario y lleva a la semana con sus cifras (`/horario`); la lista lateral y el detalle de una clase también están; la interfaz tiene 202 pruebas. Faltan mover, editar, los diagnósticos, la tabla y los parámetros.

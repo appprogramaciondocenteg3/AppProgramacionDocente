@@ -1,16 +1,6 @@
-# PROGRESO
+# PROGRESO (archivo hasta el 2026-12-16)
 
-Registro de cada sesión de trabajo con Claude Code: qué se hizo, qué sigue y qué está bloqueado. La entrada más reciente va arriba. Al empezar una sesión, Claude lee las dos entradas más recientes (no hace falta leer el archivo entero) y `git log` para saber dónde quedó el trabajo. Qué sesión sigue y qué necesita está en `HOJA-DE-RUTA.md`.
-
-Formato:
-
-```
-## AAAA-MM-DD · integrante · rama
-- Hecho: …
-- Verificado: (pruebas que corrieron y su resultado)
-- Sigue: …
-- Bloqueado: … (o «nada»)
-```
+**Este archivo ya no se amplía.** Desde el 2026-12-16 cada sesión deja su entrada en un archivo propio de `docs/progreso/` (formato en su README): así dos sesiones en paralelo no chocan. Aquí quedan las entradas anteriores, la más reciente arriba. No hace falta leerlo al empezar una sesión: lo que las sesiones siguientes necesitan está en las fichas de `docs/sesiones/`.
 
 ---
 

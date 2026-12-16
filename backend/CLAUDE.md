@@ -1,5 +1,6 @@
 # backend/
 
+- **Qué va en este archivo:** se carga entero en cada sesión que trabaja en esta carpeta. Agrega una línea solo si le sirve a cualquier sesión de aquí; lo que es de un componente, de un módulo o de una sola sesión va en su SPEC o en un comentario del código. La planificación lo recorta cuando pasa de unas 60 líneas.
 - `motor/`: lógica pura. No importa FastAPI, no lee archivos, no usa variables globales con estado. Cada función recibe datos y devuelve datos.
 - `app/`: FastAPI. Importación de archivos, escenarios en memoria por id y traducción HTTP ⇄ motor. Sin reglas de negocio.
 - `tests/`: pytest. Las pruebas de paridad leen los resultados esperados de `tools/paridad/esperados/` y exigen igualdad exacta, no aproximada.

@@ -1,5 +1,6 @@
 # frontend/
 
+- **Qué va en este archivo:** se carga entero en cada sesión que trabaja en esta carpeta. Agrega una línea solo si le sirve a cualquier sesión de aquí; lo que es de un componente, de un módulo o de una sola sesión va en su SPEC o en un comentario del código. La planificación lo recorta cuando pasa de unas 60 líneas.
 - Angular. Toda la lógica de cálculo vive en el backend: aquí solo se muestra, se filtra y se envían cambios.
 - La vista principal conserva la organización de la app actual: barra de cifras arriba, lista lateral (Asignaturas, Profesores, Salas), semana de 7 bloques × 5 días al centro y detalle a la derecha. Modos de la semana: HANDOFF §5.3.
 - Números con coma decimal, a través del formato que entrega el backend o de un pipe propio; nunca `toFixed` directo.

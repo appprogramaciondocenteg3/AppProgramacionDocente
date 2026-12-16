@@ -50,7 +50,7 @@ No están en el V4 ni en ninguna sesión de la hoja de ruta. Si el equipo los qu
 
 ## Preguntas que dejó el mockup
 
-Están en `docs/HOJA-DE-RUTA.md`, «Preguntas abiertas» (MOCKUP 1 a 6).
+Están en `docs/PREGUNTAS.md` (MOCKUP 1 a 6).
 
 ## Cómo se comprobó
 

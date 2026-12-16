@@ -68,6 +68,6 @@ Cada importación crea un escenario nuevo, que se guarda en `ESCENARIOS_DIR`, un
 
 ## Qué falta y qué se descartó
 
-- Qué falta, en qué orden y qué preguntas siguen abiertas: `docs/HOJA-DE-RUTA.md`.
+- Qué falta y en qué orden: `docs/HOJA-DE-RUTA.md` (una ficha por sesión en `docs/sesiones/`). Qué preguntas siguen abiertas: `docs/PREGUNTAS.md`. Qué se hizo en cada sesión: `docs/progreso/` (hasta el 2026-12-16, `docs/PROGRESO.md`).
 - Decisiones tomadas y abiertas: `docs/ARQUITECTURA.md` y `docs/HANDOFF.md` §13.
 - Descartado: Pyodide y un motor en TypeScript (el cálculo corre en FastAPI, en un servidor propio); una base de datos en la primera versión; importar la hoja PREDICCION (la app la genera); reproducir la forma completa de la planilla al exportar.
