@@ -172,6 +172,7 @@ const FOTOGRAFIA: Fotografia = {
     choques: 1,
     ventanasPorAlumno: 4.7,
     desbalance: 0.3,
+    choquesTop: [],
   },
   replicas: 20,
   busquedaLocal: true,
@@ -642,7 +643,7 @@ describe('La lista y el detalle', () => {
     });
 
     it('marca los bloques de la clave protegida', () => {
-      expect(limpio(celda(24))).toBe('clave protegida');
+      expect(limpio(celda(24).querySelector('.interior'))).toBe('clave protegida');
       expect(textos('td.protegido').length).toBe(1);
     });
 
@@ -916,11 +917,6 @@ describe('La lista y el detalle', () => {
       pulsar(boton('Semestre 3'));
       pulsar(clase(10));
     }
-
-    it('sin clase elegida dice qué hacer', async () => {
-      await abrir();
-      expect(texto('.detalle')).toContain('Elige una clase');
-    });
 
     it('muestra lo que ya se sabe mientras calcula, y recibe el foco', async () => {
       await abrirClase();

@@ -4,6 +4,7 @@ import { Observable, catchError, map, of, tap } from 'rxjs';
 import { API_URL } from '../../shared/api-url';
 import {
   Choques,
+  Diagnosticos,
   Entrada,
   Escenario,
   ParametrosEscritos,
@@ -11,6 +12,7 @@ import {
   PrediccionGuardada,
   Respuesta,
   RespuestaAnalisis,
+  SalasLibres,
 } from '../interfaces/escenario';
 import { RESPUESTA_INESPERADA, leerFalla } from '../utils/falla';
 
@@ -56,10 +58,25 @@ export class EscenarioService {
       : responder(this.http.post<unknown>(url, { version }), esPrediccion);
   }
 
-  /** Los choques por bloque entre esas clases. Sin predicción, solo los de malla. */
-  choques(id: string, visibles: Entrada[]): Observable<Respuesta<Choques>> {
-    const clases = visibles.map(({ fila, columna }) => ({ fila, columna }));
-    return responder(this.http.post<unknown>(`${this.url(id)}/choques`, { clases }), sonChoques);
+  /**
+   * Los choques por bloque entre esas clases o, sin ellas, entre todas las del horario. Sin
+   * predicción, solo los de malla.
+   */
+  choques(id: string, visibles?: Entrada[]): Observable<Respuesta<Choques>> {
+    const clases = visibles?.map(({ fila, columna }) => ({ fila, columna }));
+    const url = `${this.url(id)}/choques`;
+    return responder(this.http.post<unknown>(url, clases ? { clases } : {}), sonChoques);
+  }
+
+  /** Los diagnósticos de todo el horario. No necesitan la predicción. */
+  diagnosticos(id: string): Observable<Respuesta<Diagnosticos>> {
+    return responder(this.http.get<unknown>(`${this.url(id)}/diagnosticos`), sonDiagnosticos);
+  }
+
+  /** Las salas vacías de un bloque. */
+  salasLibres(id: string, bloque: number): Observable<Respuesta<SalasLibres>> {
+    const url = `${this.url(id)}/salas-libres`;
+    return responder(this.http.get<unknown>(url, { params: { bloque } }), sonSalasLibres);
   }
 
   /** El análisis de una clase. Necesita la predicción. */
@@ -106,13 +123,17 @@ function esEscenario(cuerpo: unknown): cuerpo is Escenario {
       e.informe?.avisos,
     ].every(Array.isArray) &&
     !!e.catalogo?.cursoParalelos &&
-    (e.fotografia === null || !!e.fotografia?.resumen)
+    (e.fotografia === null || Array.isArray(e.fotografia?.resumen?.choquesTop))
   );
 }
 
 function esPrediccion(cuerpo: unknown): cuerpo is Prediccion {
   const p = cuerpo as Partial<Prediccion> | null;
-  return typeof p?.version === 'number' && Array.isArray(p.avisos) && !!p.fotografia?.resumen;
+  return (
+    typeof p?.version === 'number' &&
+    Array.isArray(p.avisos) &&
+    Array.isArray(p.fotografia?.resumen?.choquesTop)
+  );
 }
 
 function esPrediccionGuardada(cuerpo: unknown): cuerpo is PrediccionGuardada {
@@ -137,6 +158,23 @@ function sonChoques(cuerpo: unknown): cuerpo is Choques {
     Array.isArray(c.bloques) &&
     c.bloques.every((b) => esCifraONull(b?.alumnosConChoque) && Array.isArray(b.malla))
   );
+}
+
+function sonDiagnosticos(cuerpo: unknown): cuerpo is Diagnosticos {
+  const d = cuerpo as Partial<Diagnosticos> | null;
+  const sobrecupo = d?.distribucion?.sobrecupo;
+  return (
+    typeof d?.version === 'number' &&
+    typeof sobrecupo?.clases === 'number' &&
+    typeof sobrecupo.alumnos === 'number' &&
+    [d.profesores, d.horas, d.fuera?.reservas].every(Array.isArray) &&
+    d.profesores!.every((p) => Array.isArray(p?.noDisp))
+  );
+}
+
+function sonSalasLibres(cuerpo: unknown): cuerpo is SalasLibres {
+  const s = cuerpo as Partial<SalasLibres> | null;
+  return typeof s?.version === 'number' && Array.isArray(s.salas);
 }
 
 function esCifraONull(valor: unknown): boolean {

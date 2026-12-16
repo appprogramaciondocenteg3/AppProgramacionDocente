@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.cabecera,
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+h3 {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--suave);
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+.ayuda {
+  font-size: 12px;
+}
+
+.etiqueta {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--gris-f);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--suave);
+}
+
+.roja {
+  background: var(--rojo-f);
+  font-weight: 700;
+  color: var(--rojo-t);
+}
+
+.cabecera .boton {
+  margin-left: auto;
+}
+
+.asunto {
+  display: block;
+  width: 100%;
+  margin-bottom: 7px;
+  padding: 9px 10px;
+  border: 1px solid var(--linea);
+  border-radius: 9px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.asunto:hover {
+  border-color: var(--verde2);
+  background: var(--verde-f);
+}
+
+.par,
+small {
+  display: block;
+}
+
+small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--suave);
+}
+
+.medidor,
+.medidor i {
+  display: block;
+  height: 4px;
+  border-radius: 3px;
+}
+
+.medidor {
+  margin-top: 8px;
+  background: var(--rojo-f);
+}
+
+.medidor i {
+  background: var(--rojo);
+}
+
+details,
+.cero {
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary + * {
+  margin-top: 6px;
+}
+
+.cero {
+  color: var(--suave);
+}
+
+.nota {
+  margin-top: 10px;
+}
+
+.linea {
+  display: block;
+  width: 100%;
+  margin-bottom: 0;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+button.linea {
+  color: var(--verde);
+}
+
+button.linea:hover {
+  background: var(--verde-f);
+}
+
+@media (hover: none), (max-width: 700px) {
+  summary,
+  button.linea {
+    padding-block: 12px;
+  }
+}

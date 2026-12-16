@@ -50,11 +50,11 @@ th.hora {
 tbody th b {
   display: block;
   font-size: 13px;
-  font-weight: 700;
   color: var(--tinta);
 }
 
 td {
+  position: relative; /* el botón «Salas» va sobre el bloque */
   height: 44px;
   padding: 3px;
   vertical-align: top;
@@ -130,10 +130,6 @@ li + li {
 .clase,
 .mas {
   scroll-margin: 60px 0 var(--tapado, 8px);
-}
-
-.clase b {
-  font-weight: 700;
 }
 
 .clase:hover {
@@ -353,6 +349,7 @@ abbr {
 
   td {
     height: 48px;
+    padding-right: 62px;
   }
 
   .dias small {

@@ -81,6 +81,17 @@ export interface ResumenFotografia {
   choques: number;
   ventanasPorAlumno: number;
   desbalance: number;
+  /** Los pares de paralelos que más alumnos tienen a la vez: hasta 10. No dice si hay más. */
+  choquesTop: ParConChoque[];
+}
+
+/** Ya dividido por las réplicas, como el resto del resumen. */
+export interface ParConChoque {
+  a: string;
+  b: string;
+  /** El mayor de sus bloques. */
+  alumnos: number;
+  bloques: { idBloque: number; alumnos: number }[];
 }
 
 export interface Fotografia {
@@ -195,6 +206,44 @@ export interface Choques {
   version: number;
   replicas: number | null;
   bloques: ChoquesBloque[];
+}
+
+/** Una celda «RESERV…»: ocupa su sala en ese bloque. Índices desde 0. */
+export interface Reserva {
+  fila: number;
+  columna: number;
+  bloque: number;
+  texto: string;
+}
+
+/**
+ * Los diagnósticos que no necesitan elegir nada. No dependen de la predicción y **nada de esto se
+ * divide por las réplicas**.
+ */
+export interface Diagnosticos {
+  version: number;
+  /** `noDisp`: sus clases en bloques donde no está disponible. */
+  profesores: { nombre: string; noDisp: { id: number; clases: { paralelo: string }[] }[] }[];
+  /** Clases sobre la capacidad de su sala y puestos que faltan, con la matrícula de la planilla. */
+  distribucion: { sobrecupo: { clases: number; alumnos: number } };
+  fuera: { reservas: Reserva[] };
+  /** Los paralelos cuyas horas no calzan con MALLAS. `impar`: el total calza, pero no por tipo. */
+  horas: {
+    paralelo: string;
+    faltan: number;
+    impar: boolean;
+    sinHorario: boolean;
+    /** «cátedra 2/4 · ayudantía 0/2»: las que tiene y las que pide la malla. */
+    texto: string;
+  }[];
+}
+
+/** Las salas vacías de un bloque. Las réplicas no vienen. */
+export interface SalasLibres {
+  version: number;
+  bloque: number;
+  /** `columna`, desde 1, como en `Sala`. */
+  salas: { columna: number }[];
 }
 
 /**

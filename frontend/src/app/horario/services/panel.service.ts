@@ -1,0 +1,128 @@
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Entrada, Escenario, Falla, Respuesta } from '../../escenario/interfaces/escenario';
+import { EscenarioService } from '../../escenario/services/escenario.service';
+import { VistaService } from './vista.service';
+
+/** Una respuesta de la API: todavía no llega (los dos en `null`), llegó o falló. */
+export interface Carga<T> {
+  valor: T | null;
+  falla: Falla | null;
+}
+
+/** De qué es una respuesta: si algo de esto cambia, hay que pedirla otra vez. */
+interface Clave {
+  id: string;
+  version: number;
+  bloque?: number;
+}
+const igual = (x: Clave | null, y: Clave | null) =>
+  x?.id === y?.id && x?.version === y?.version && x?.bloque === y?.bloque;
+
+/**
+ * El panel derecho: la clase elegida y, sin ninguna, el diagnóstico del escenario o las salas de un
+ * bloque. Lo provee la página del horario. Solo pide lo que se va a ver, una vez por versión.
+ */
+@Injectable()
+export class PanelService {
+  private readonly servicio = inject(EscenarioService);
+  private readonly vista = inject(VistaService);
+
+  readonly escenario = signal<Escenario | null>(null);
+  readonly elegida = signal<Entrada | null>(null);
+  /** El bloque del que se ven las salas. */
+  readonly bloque = signal<number | null>(null);
+  /** Con poco ancho, el diagnóstico se abre con un botón. */
+  readonly hoja = signal(false);
+
+  /** Qué se ve sin una clase elegida. `null` si hay una o si el panel está oculto. */
+  readonly muestra = computed(() => {
+    if (!this.escenario() || this.elegida()) return null;
+    const ancha = this.vista.ancha();
+    if (ancha && (this.vista.ampliada() || !this.vista.panel())) return null;
+    if (this.bloque() !== null) return 'salas';
+    return ancha || this.hoja() ? 'diagnostico' : null;
+  });
+
+  private readonly horario = computed<Clave | null>(
+    () => {
+      const e = this.escenario();
+      return e && { id: e.escenarioId, version: e.version };
+    },
+    { equal: igual },
+  );
+
+  private readonly pedidoDiagnosticos = this.consultar(
+    () => (this.muestra() ? this.horario() : null),
+    ({ id }) => this.servicio.diagnosticos(id),
+  );
+  private readonly pedidoChoques = this.consultar(
+    () =>
+      this.muestra() === 'diagnostico' && this.escenario()?.fotografia ? this.horario() : null,
+    ({ id }) => this.servicio.choques(id),
+  );
+  private readonly pedidoLibres = this.consultar(
+    () => {
+      const horario = this.horario();
+      const bloque = this.bloque();
+      return horario && bloque !== null && this.muestra() ? { ...horario, bloque } : null;
+    },
+    ({ id, bloque }) => this.servicio.salasLibres(id, bloque!),
+  );
+  private readonly pedidos = [this.pedidoDiagnosticos, this.pedidoChoques, this.pedidoLibres];
+
+  readonly diagnosticos = this.pedidoDiagnosticos.carga;
+  /** Los de todo el horario, en alumnos simulados. */
+  readonly choques = this.pedidoChoques.carga;
+  readonly libres = this.pedidoLibres.carga;
+
+  /** Una respuesta trajo otra versión: el horario guardado ya no es el que se ve. */
+  readonly cambiado = computed(() => this.pedidos.some((p) => p.otraVersion()));
+
+  /** Vuelve a pedir lo que falló. */
+  reintentar(): void {
+    for (const pedido of this.pedidos) if (pedido.carga().falla) pedido.repetir();
+  }
+
+  private consultar<T extends { version: number }>(
+    paraQue: () => Clave | null,
+    pedir: (clave: Clave) => Observable<Respuesta<T>>,
+  ) {
+    const clave = computed(paraQue, { equal: igual });
+    const ultima = signal<{ clave: Clave; respuesta: Respuesta<T> } | null>(null);
+    const intento = signal(0);
+    /** La última respuesta, si es de lo que se ve ahora. */
+    const vigente = computed(() => {
+      const u = ultima();
+      return u && igual(u.clave, clave()) ? u.respuesta : null;
+    });
+    const otraVersion = computed(() => {
+      const r = vigente();
+      return !!r?.ok && r.valor.version !== clave()?.version;
+    });
+
+    effect((alCambiar) => {
+      const c = clave();
+      intento();
+      // Al volver a abrir el panel sin cambios, sirve la respuesta que ya está.
+      if (!c || untracked(vigente)?.ok) return;
+      ultima.set(null);
+      const pedido = untracked(() =>
+        pedir(c).subscribe((respuesta) => ultima.set({ clave: c, respuesta })),
+      );
+      alCambiar(() => pedido.unsubscribe());
+    });
+
+    return {
+      otraVersion,
+      carga: computed<Carga<T>>(() => {
+        const r = vigente();
+        return {
+          valor: r?.ok && !otraVersion() ? r.valor : null,
+          falla: r && !r.ok ? r.falla : null,
+        };
+      }),
+      repetir: () => intento.update((n) => n + 1),
+    };
+  }
+}
