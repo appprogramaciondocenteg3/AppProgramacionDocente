@@ -79,7 +79,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### Carril Interfaz
 
-La 16c2, la 16c3 y la 16d tocan la misma página y van de a una.
+La 16c2 y la 16d tocan la misma página y van de a una.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
@@ -116,8 +116,8 @@ La 16c2, la 16c3 y la 16d tocan la misma página y van de a una.
 
 (Lo mantiene la planificación. Al 2026-12-16.)
 
-- **Interfaz:** la 16b2, la 16b3 y la 16h están hechas. Listas, de a una porque tocan la misma página: **16c3** primero (define cómo se pliegan y se abren los paneles) y después **16c2** (lo que va en el panel derecho). La 16d entra cuando esté la 13c.
-- **Backend, listas y en paralelo con la interfaz:** RC4 (carril Edición); RC3 o RC5 (carril Libre, de a una; la RC6 sigue a la RC5); 13d, si ya se sabe lo de «Necesita antes» de su ficha.
+- **Interfaz:** la 16b2, la 16b3, la 16h y la 16c3 están hechas. Lista: **16c2** (lo que va en el panel derecho). Después, la **16f**, que ya no espera a nadie (la RC4 está hecha) y parte del panel de la 16c2. La 16d entra cuando esté la 13c.
+- **Backend, listas y en paralelo con la interfaz:** RC3 o RC5 (carril Libre, de a una; la RC6 sigue a la RC5); 13d, si ya se sabe lo de «Necesita antes» de su ficha. En el carril Edición la RC4 está hecha y solo queda la 13c.
 - **Frenadas por una decisión:** la 13c (tres preguntas de `PREGUNTAS.md`; frena la 16d, la 16e y la 16g), Rendimiento (D2), Despliegue (D5) y la 16g (MOCKUP 5).
 - **Lo más útil que puede hacer el equipo ahora:** responder las tres preguntas que frenan la 13c. Es lo único que separa al proyecto del hito 2.
 
