@@ -14,6 +14,40 @@ Formato:
 
 ---
 
+## 2026-12-15 · Sofía · sesion-13b2-consultas (revisión independiente de la Sesión 13b2)
+Detalle en specs/escenario-consultas, «Revisión». `frontend/`, `legacy/`, `fixtures/`, `tools/` y `backend/motor/` no cambian.
+- Hallazgos: 7, ninguno alto.
+  - **Corregidos:** las unidades de `/simular` estaban mal dichas en el SPEC (H1); 57 de 143 errores a propósito no los detectaba ninguna prueba (H2); `combinaciones` con una palabra de JS culpaba a la planilla (H5); importar `constructor-01` daba 500 y dejaba un archivo ilegible (H6, anterior a la 13b2); documentos (H7).
+  - **Abiertos:** una sala ocupada sale libre si el bloque está en dos filas (H3); tiempos con muchos alumnos o muchas asignaturas (H4).
+- Verificado (Windows, Python 3.12, Node 26): `pytest`, **1492 pasan y 1 se salta** (45 nuevas); `npm test -- --watch=false`, 98 pasan; con uvicorn y `fixtures/importacion-a`, las 10 rutas responden, también mientras se predice. Repetidos los errores a propósito, quedan 24, sin efecto observable. Los tiempos con 100 y 200 réplicas coinciden con los de la entrada de abajo; la primera vigencia con 25 740 alumnos dio 0,9 s y no 1,5.
+- **Tiempos nuevos** (para D2, sin optimizar nada), con 25 740 alumnos simulados: predecir 7,6 s, sugerencias 11,8 s, simular 11,1 s. Combinaciones sin ninguna libre: 13,6 s con 12 asignaturas de 4 paralelos, por HTTP; mientras tanto otra consulta pasó de 0,03 a 0,23 s.
+- Sigue: PR de la 13b2. Después, la **16c** o la **16h**.
+- Bloqueado: la 13c espera al equipo (SPEC cambios 1 y, desde esta revisión, SPEC escenario-consultas 2). Preguntas nuevas al equipo: SPEC escenario-consultas 2 a 5. Sin comprobar: la planilla real y la interfaz con estas rutas.
+
+## 2026-12-15 · Sofía · sesion-13b2-consultas (Sesión 13b2: vigencia, diagnósticos y sugerencias)
+Completa, sin 13b3. SPEC: specs/escenario-consultas. `frontend/`, `legacy/`, `fixtures/` y `tools/` no cambian.
+- Hecho:
+  - **Motor (con paridad):** `catalogo/filtro.py` (`nota_excluida`, `demanda_sin_paralelo`, `datos_filtro_asignaturas`), `movimientos/ubicacion.py` (`ubicar_paralelo`) y `diagnosticos/analisis.py` (`armar_analisis`). El código ya portado no cambia.
+  - **API:** 10 rutas de consulta sobre `/escenarios/{id}`: vigencia, choques por bloque, diagnósticos (generales, combinaciones, malla, reparto), sugerencias, análisis, simular y salas libres. Ninguna guarda ni usa el candado.
+  - **`GET /escenarios/{id}`:** campos nuevos para los 7 pedidos de la 16b y los profesores. Lo único que cambia de valor es `peores[].paralelos[].numero`, que da el número real (`IER010-100` → «100»).
+  - La fotografía guarda su fecha (`generada`). Los archivos anteriores se leen igual.
+- Verificado (Windows, Python 3.12, Node 26):
+  - `pytest`: **1447 pasan y 1 se salta** (la copia real); 117 nuevas (36 del motor, 72 de la API y 9 de las que revisan cada módulo). G-09 a G-12 por HTTP, un caso por motivo de vigencia y paridad en vivo de las 5 funciones.
+  - Frontend: `npm test -- --watch=false`, 98 pasan. `tools/paridad/esperados/` sin cambios.
+  - Con uvicorn y `fixtures/importacion-a`: importar, predecir y las 10 rutas responden. `/malla` da 422 porque esa planilla no tiene choques de malla; con choques está en las pruebas.
+  - No se probó con la planilla real ni desde la interfaz, que todavía no usa estas rutas. No hubo revisión independiente.
+- **Tiempos** (para D2; mediana por HTTP, en un PC, sin optimizar nada), escenario B, `CCC3003-01` desde Lu 3-4:
+
+  | Réplicas (alumnos) | Sugerencias sin reubicar | Reubicando | Simular, repartir | Simular, afectados |
+  |---|---|---|---|---|
+  | 1 (9) | 12 ms | 23 ms | 12 ms | 7 ms |
+  | 100 (900) | 398 ms | 435 ms | 393 ms | 60 ms |
+  | 200 (1800) | 782 ms | 846 ms | 778 ms | 111 ms |
+
+  La primera vigencia calcula la huella de la predicción: 0,07 s con 1800 alumnos y 1,5 s con 25 740. Después queda calculada hasta el próximo cambio.
+- Sigue: revisión independiente de esta sesión en un chat nuevo y su PR. Después, la **16c**, que queda lista, o la **16h**.
+- Bloqueado: la 13c espera al equipo (SPEC cambios 1). Pregunta nueva al equipo, para la 16d: avisar, hasta la RC2, que un laboratorio en dos salas da distinto en las dos formas de simular.
+
 ## 2026-12-15 · Sofía · sesion-16b-semana-cifras (revisión independiente de la Sesión 16b)
 Solo `frontend/` y documentos. `backend/`, `legacy/`, `tools/` y `fixtures/` no cambian. Detalle en specs/interfaz-semana, «Revisión».
 - Hallazgos: 10, ninguno alto.

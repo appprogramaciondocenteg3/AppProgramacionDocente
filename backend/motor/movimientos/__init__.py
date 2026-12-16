@@ -11,7 +11,7 @@ salvo ``resumen_tras_movimiento``, que usa ``armar_resumen``.
 Subpaquete: ``estado`` (índice, histogramas, contexto), ``incremental`` (preparación y
 cifras tras mover), ``aplicar`` (las dos formas y el resumen tras mover), ``sugerencias``,
 ``analisis`` (choques y bloques del paralelo, cambios desde la fotografía) y ``detalle``
-(conflictos con su tipo, lo confirmado de V-07). Todo se importa desde ``motor.movimientos``.
+(conflictos con su tipo, lo confirmado de V-07) y ``ubicacion`` (Sesión 13b2). Todo se importa desde ``motor.movimientos``.
 """
 
 from motor.movimientos.analisis import (bloques_del_paralelo, cambios_desde_foto, choques_del_paralelo,
@@ -23,6 +23,7 @@ from motor.movimientos.estado import (bloques_con_movimiento, clonar_estado, con
 from motor.movimientos.incremental import metricas_tras_mover, preparar_movimiento
 from motor.movimientos.sugerencias import (comparar_sugerencias, mejor_destino, ordenar_sugerencias,
                                            sugerencia_mejora, sugerencias)
+from motor.movimientos.ubicacion import ubicar_paralelo
 
 __all__ = [
     "aplicar_movimiento", "bloques_con_movimiento", "bloques_del_paralelo", "cambios_desde_foto",
@@ -30,5 +31,5 @@ __all__ = [
     "conflictos_detallados", "sugerencias_detalladas",
     "conflictos_del_paralelo", "contexto", "indice_inverso", "mejor_destino", "metricas_tras_mover",
     "mover_en_histograma", "ordenar_sugerencias", "preparar_movimiento", "resumen_tras_movimiento",
-    "sugerencia_mejora", "sugerencias",
+    "sugerencia_mejora", "sugerencias", "ubicar_paralelo",
 ]

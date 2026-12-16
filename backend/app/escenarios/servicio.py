@@ -7,7 +7,7 @@ fotografía con su resumen. specs/escenario/SPEC.md.
 from __future__ import annotations
 
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from typing import Any
@@ -15,12 +15,15 @@ from uuid import uuid4
 
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
+from app.escenarios.vistas import campos_interfaz, resumen_visible
 from app.importacion import ResultadoImportacion
 from app.importacion.libro import referencia
 from motor.cambios import resumen_de_trabajo, trabajo_inicial
+from motor.catalogo import normalizacion_de
 from motor.config import config_por_defecto
 from motor.formato import redondear_js
 from motor.fotografia import siglas_invalidas
+from motor.objeto_js import PROTOTIPO
 from motor.prediccion import (
     EDITABLES, cargar_parametros, editables, generar_prediccion, matriz_prediccion, validar_parametros,
 )
@@ -44,16 +47,35 @@ def _guardar_cambio(almacen: Almacen, escenario: Escenario, **cambios: Any) -> E
     return almacen.guardar(replace(escenario, version=escenario.version + 1, actualizado=_ahora(), **cambios))
 
 
+def _celda_con_palabra_de_js(grilla: Sequence[Sequence[Any]]) -> tuple[str, str] | None:
+    """``(referencia, texto)`` de la primera celda con una palabra de ``Object.prototype`` («constructor-01»)."""
+    return next(((referencia(i, c), v) for i, fila in enumerate(grilla) for c, v in enumerate(fila)
+                 if isinstance(v, str) and any(p in v for p in PROTOTIPO)), None)
+
+
 def crear(almacen: Almacen, resultado: ResultadoImportacion) -> Escenario:
-    """Escenario nuevo con lo importado (``resultado.datos`` no es ``None``), en modo ``"v09"``."""
+    """Escenario nuevo con lo importado (``resultado.datos`` no es ``None``), en modo ``"v09"``.
+
+    Antes de guardarlo se comprueba que se pueda leer: si no, quedaría en la carpeta un archivo con
+    datos reales que nadie puede abrir. Un paralelo llamado como una palabra de JS es un 422.
+    """
     assert resultado.datos is not None
     datos = asdict(resultado.datos)
     ahora = _ahora()
-    return almacen.guardar(Escenario(
+    nuevo = Escenario(
         id=uuid4().hex, version=1, creado=ahora, actualizado=ahora,
         configuracion={"modoNormalizacion": "v09", "siglasConGuion": list(datos["siglas_con_guion"]),
                        "usarBusquedaLocal": config_por_defecto()["usarBusquedaLocal"]},
-        importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos}))
+        importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos})
+    try:
+        vista_escenario(nuevo)
+    except (NotImplementedError, TypeError) as e:
+        mala = _celda_con_palabra_de_js(datos["horarios"])
+        if mala is None:
+            raise  # no es por un nombre de la planilla: que se vea el error
+        raise ErrorEscenario(422, "dato_no_admitido", f"La celda {mala[0]} de HorariosYSalas dice «{utf8(mala[1])}», un "
+                             "nombre que no se puede analizar. Corrígela e importa de nuevo.") from e
+    return almacen.guardar(nuevo)
 
 
 def _fotografiar(escenario: Escenario, prediccion: Mapping[str, Any]) -> dict[str, Any]:
@@ -66,7 +88,8 @@ def _fotografiar(escenario: Escenario, prediccion: Mapping[str, Any]) -> dict[st
     t = trabajo_inicial(escenario.datos["horarios"], matriz, cfg, prediccion["replicas"], cfg["usarBusquedaLocal"])
     return {"alumnos": t["fotografia"], "bloquesFoto": t["bloquesFoto"], "busquedaLocal": t["busquedaLocal"],
             "origen": {"pred": hash_filas(matriz), "paralelos": huella_paralelos(escenario.catalogo),
-                       "config": huella_config_foto(cfg)}}
+                       "config": huella_config_foto(cfg)},
+            "generada": _ahora()}
 
 
 def configurar(almacen: Almacen, id_escenario: str, version: int, usar_busqueda_local: bool) -> Escenario:
@@ -157,15 +180,15 @@ def avisos(escenario: Escenario) -> list[dict[str, Any]]:
 def vista_fotografia(escenario: Escenario) -> dict[str, Any] | None:
     """Resumen de la fotografía (cifras ya divididas por R) y su origen; ``None`` si no hay.
 
-    ``choquesTop`` va sin ``servicio``, que siempre es ``False`` (equipo, 2026-12-15).
+    ``choquesTop`` va sin ``servicio``, que siempre es ``False``, y ``peores`` con el número real
+    del paralelo (equipo, 2026-12-15).
 
     Origen: PF_Todo.gs › pfResumenFotografia y pfResumenDeContexto_ (sin la caché de Sheets)
     """
     trabajo, ctx = escenario.trabajo, escenario.contexto
     if trabajo is None or ctx is None or escenario.fotografia is None:
         return None
-    resumen = resumen_de_trabajo(trabajo, ctx)
-    resumen["choquesTop"] = [{k: v for k, v in c.items() if k != "servicio"} for c in resumen["choquesTop"]]
+    resumen = resumen_visible(resumen_de_trabajo(trabajo, ctx), normalizacion_de(escenario.catalogo))
     return {"resumen": resumen, "replicas": trabajo["replicas"], "busquedaLocal": trabajo["busquedaLocal"],
             "origen": escenario.fotografia["origen"]}
 
@@ -178,11 +201,12 @@ def vista_prediccion(escenario: Escenario) -> dict[str, Any] | None:
 
 
 def vista_escenario(escenario: Escenario) -> dict[str, Any]:
-    catalogo = escenario.catalogo
+    catalogo, campos = escenario.catalogo, campos_interfaz(escenario)
     return {
         "escenarioId": escenario.id, "version": escenario.version, "creado": escenario.creado,
         "actualizado": escenario.actualizado, "configuracion": escenario.configuracion,
         "cargada": True, "informe": escenario.importacion["informe"], "resumen": escenario.importacion["resumen"],
-        "catalogo": {k: catalogo[k] for k in _CATALOGO}, "salas": escenario.datos["salas"],
+        "catalogo": {**{k: catalogo[k] for k in _CATALOGO}, "entradas": campos["entradas"]},
+        **{k: campos[k] for k in ("salas", "asignaturas", "profesores", "bloquesProtegidos")},
         "avisos": avisos(escenario), "fotografia": vista_fotografia(escenario),
     }

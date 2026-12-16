@@ -6,6 +6,7 @@ Las carpetas son siempre temporales (``tmp_path``): nunca se usa ``ESCENARIOS_DI
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -52,3 +53,12 @@ def crear_b(c: TestClient) -> str:
 
 def predecir(c: TestClient, url: str, version: int, **cambios: Any) -> Any:
     return c.post(f"{url}/prediccion", json={"version": version, "parametros": {**PARAMETROS_B, **cambios}})
+
+
+def alterar(carpeta: Path, url: str, cambio: Callable[[dict[str, Any]], None]) -> TestClient:
+    """Cambia el archivo guardado del escenario y arranca otra aplicación sobre la carpeta."""
+    archivo = carpeta / (url.rsplit("/", 1)[1] + ".json")
+    d = json.loads(archivo.read_text(encoding="utf-8"))
+    cambio(d)
+    archivo.write_text(json.dumps(d), encoding="utf-8")
+    return cliente(carpeta)

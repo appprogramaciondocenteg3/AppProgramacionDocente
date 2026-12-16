@@ -51,13 +51,14 @@ Produce: `backend/app/escenarios/` (specs/escenario). Consume: `frontend/src/app
 | Sin conexión, 5xx sin `mensaje` o respuesta con otra forma | Un mensaje propio que dice qué hacer |
 
 ### Pedidos a la 13b2 (no se cambió el backend)
-1. **Número real del paralelo.** `fotografia.resumen.peores[].paralelos[].numero` da «0» para `IER010-100` y «6» para `FIN100-14-06`. El equipo decidió mostrar el número real (SPEC resumen 1). El motor conserva el suyo por paridad, así que se corrige en la API. La semana no usa ese campo.
-2. **Datos de las asignaturas:** nombre, semestre, carreras y tipo. El escenario los tiene y `GET` no los entrega. **Los necesita la 16c** para sus filtros; aquí falta el nombre al pasar sobre una clase.
-3. **Sala real de cada réplica,** para anotarla junto a ella como la app antigua («IBC 2-C (+2-B)»).
-4. **Bloques protegidos** y **qué clases piden A3,** para marcarlos en la semana. Una clase que pide A3 debe verse «A3★» en vez de su sala, como en `salaVisible` (PF_App.html:956); hoy `entradas[].sala` trae la marca tal cual («A3*») y la pantalla no la interpreta (revisión, H2).
-5. **Choques por bloque:** los de las clases visibles y los de malla (`chocanEntre`, `choquesDeMalla`). Dependen de los filtros de la 16c.
-6. **Nombre de sala que distinga las repetidas:** en `salas[].nombre`, «PISCIS 1», «PISCIS 2», como `armarSalas`. El motor ya lo arma en `cambios.nombres_salas` (revisión, H1).
-7. **Texto original de la celda en `catalogo.entradas`,** como ya viene en `excluidas`. Sin listas del semestre, una reserva llega como la clase «RESERVADO DECANA-TO» (B-05, hasta la RC4; revisión, H9).
+**Los 7 están atendidos en la API** (Sesión 13b2, 2026-12-15; specs/escenario-consultas). La pantalla todavía no los usa: es trabajo de la 16c.
+1. **Número real del paralelo.** `fotografia.resumen.peores[].paralelos[].numero` da «0» para `IER010-100` y «6» para `FIN100-14-06`. El equipo decidió mostrar el número real (SPEC resumen 1). El motor conserva el suyo por paridad, así que se corrige en la API. La semana no usa ese campo. → **Atendido:** el mismo campo trae «100» y «6».
+2. **Datos de las asignaturas:** nombre, semestre, carreras y tipo. El escenario los tiene y `GET` no los entrega. **Los necesita la 16c** para sus filtros; aquí falta el nombre al pasar sobre una clase. → **Atendido:** `asignaturas`.
+3. **Sala real de cada réplica,** para anotarla junto a ella como la app antigua («IBC 2-C (+2-B)»). → **Atendido:** `catalogo.entradas[].columnaReal` (desde 0).
+4. **Bloques protegidos** y **qué clases piden A3,** para marcarlos en la semana. Una clase que pide A3 debe verse «A3★» en vez de su sala, como en `salaVisible` (PF_App.html:956); hoy `entradas[].sala` trae la marca tal cual («A3*») y la pantalla no la interpreta (revisión, H2). → **Atendido:** `bloquesProtegidos`, `entradas[].pideA3` y `entradas[].salaVisible`. `entradas[].sala` no cambia. **Para la 16c:** mostrar `salaVisible`.
+5. **Choques por bloque:** los de las clases visibles y los de malla (`chocanEntre`, `choquesDeMalla`). Dependen de los filtros de la 16c. → **Atendido:** `POST …/choques` con las clases visibles.
+6. **Nombre de sala que distinga las repetidas:** en `salas[].nombre`, «PISCIS 1», «PISCIS 2», como `armarSalas`. El motor ya lo arma en `cambios.nombres_salas` (revisión, H1). → **Atendido:** en un campo nuevo, `salas[].nombreVisible`; `nombre` no cambia. **Para la 16c:** mostrar `nombreVisible`.
+7. **Texto original de la celda en `catalogo.entradas`,** como ya viene en `excluidas`. Sin listas del semestre, una reserva llega como la clase «RESERVADO DECANA-TO» (B-05, hasta la RC4; revisión, H9). → **Atendido:** `catalogo.entradas[].texto`.
 
 ## Funciones antiguas que cubre
 

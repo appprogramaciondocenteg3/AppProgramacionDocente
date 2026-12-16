@@ -925,7 +925,7 @@ prediccion.csv     alumno,asignaturas                         1,"ICI1111, ICI222
 
 Valores en alumnos simulados; la interfaz divide por R.
 
-La Sesión 13b implementó la importación, la configuración, la predicción y la fotografía, con algunas diferencias con esta tabla (sin PF1, sin `recursos` por ahora, y la fotografía se regenera sola). Manda specs/escenario.
+La Sesión 13b implementó la importación, la configuración, la predicción y la fotografía, con algunas diferencias con esta tabla (sin PF1, y la fotografía se regenera sola). La 13b2 agregó los recursos, la vigencia, los diagnósticos, las sugerencias y la simulación. Mandan specs/escenario y specs/escenario-consultas.
 
 | Endpoint | Entrada | Salida |
 |---|---|---|

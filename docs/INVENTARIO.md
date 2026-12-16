@@ -25,15 +25,17 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 65 |
-| Con paridad | 204 |
-| Probada, sin paridad en vivo (API) | 12 |
+| Pendiente (motor o API) | 56 |
+| Con paridad | 209 |
+| Probada, sin paridad en vivo (API) | 16 |
 | Pendiente (interfaz) | 128 |
 | Portada (interfaz) | 5 |
 | No migrar | 119 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 0 |
+
+Sesión 13b2 (2026-12-15): 9 filas de PF_Io dejan «pendiente». 5 pasan a «con paridad» (`pfNotaExcluida_`, `pfDemandaSinParalelo_`, `pfTextoFiltroAsignaturas_`, `pfUbicarParalelo_` y `pfArmarAnalisis_`, que va en `diagnosticos/` y no en `movimientos/`) y 4 a «probada», en `backend/app/escenarios/` (`pfVistaPrevia`, `pfListaProfesores`, `pfContextoDesdeHorario_` y `pfAnalizarCelda_`).
 
 Sesión 16b (2026-12-15): 4 filas de `PF_App.html` pasan a «portada (UI)»: `fmt`, `signo`, `tono` y `arrancar`. `cargar`, `pintarCifras` y `pintarGrilla` siguen pendientes, con lo que ya está hecho y lo que falta en su fila.
 
@@ -191,7 +193,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfHuellaConfigFoto_` | PF_Todo.gs:2472 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfClaveHuellaPrediccion_` | PF_Todo.gs:2484 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 9 [PROP]: clave de CacheService) |
 | `pfLeerPrediccion_` | PF_Todo.gs:2488 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfHuellaPrediccion_` | PF_Todo.gs:2495 | PF_Io | backend/app/escenarios/servicio.py | §4.2, §4.4, §4.10 | probada (Sesión 13b: `hash_filas` sobre `matriz_prediccion`, guardada en el origen de la fotografía; sin la caché. Revisar la vigencia es de la 13b2) |
+| `pfHuellaPrediccion_` | PF_Todo.gs:2495 | PF_Io | backend/app/escenarios/servicio.py | §4.2, §4.4, §4.10 | probada (Sesión 13b: `hash_filas` sobre `matriz_prediccion`, guardada en el origen de la fotografía; sin la caché. La revisa `Escenario.vigencia`, Sesión 13b2) |
 | `pfCompararOrigen_` | PF_Todo.gs:2508 | PF_Io | backend/motor/vigencia.py | §4.2, §4.4, §4.10 | con paridad (Sesión 9: en vivo con Node, specs/vigencia-recursos) |
 | `pfLeerMetaFotografia_` | PF_Todo.gs:2520 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfOlvidarMeta_` | PF_Todo.gs:2536 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 9 [PROP]: vacía PF_MEMO, caché de Sheets) |
@@ -211,15 +213,15 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfVerResumen` | PF_Todo.gs:2810 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfResumenDeContexto_` | PF_Todo.gs:2821 | PF_Io | backend/app/escenarios/servicio.py | §4.2, §4.4, §4.10 | probada (Sesión 13b: G-06 y G-07 por HTTP; sin la caché de Sheets) |
 | `pfResumenTrasMovimiento_` | PF_Todo.gs:2836 | PF_Io | backend/motor/movimientos/aplicar.py | §4.2, §4.4, §4.10 | con paridad (Sesión 10 [PROP]: entra con pfAplicarMovimiento_; runTestsPF l. 6245-6256 y en vivo con Node) |
-| `pfVistaPrevia` | PF_Todo.gs:2854 | PF_Io | backend/app/ (Sesión 13b2; endpoint simular, forma incremental, A8) | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lo puro ya está en cambios/grilla.py › validar_origen, movimientos/aplicar.py › resumen_tras_movimiento, movimientos/estado.py › contexto y resumen/cifras.py › armar_resumen) |
+| `pfVistaPrevia` | PF_Todo.gs:2854 | PF_Io | backend/app/escenarios/consultas.py | §4.2, §4.4, §4.10 | probada (Sesión 13b2: `POST /escenarios/{id}/simular` con `forma: "afectados"`; igual a la sugerencia del mismo destino. Valida también el destino, specs/escenario-consultas) |
 | `pfResumenFotografia` | PF_Todo.gs:2872 | PF_Io | backend/app/escenarios/servicio.py | §4.2, §4.4, §4.10 | probada (Sesión 13b: `GET /escenarios/{id}/fotografia`, G-06 y G-07 por HTTP) |
 | `pfTextoModo_` | PF_Todo.gs:2884 | PF_Io | backend/motor/resumen/texto.py | §4.2, §4.4, §4.10 | con paridad (Sesión 8 [PROP]: línea de modo para la respuesta de regenerar, Sesión 13; runTestsPF l. 6151; letra por letra con Node) |
 | `pfPreguntarReplicasUi_` | PF_Todo.gs:2895 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfRegenerarFotografia_` | PF_Todo.gs:2917 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfPintarExcluidas_` | PF_Todo.gs:3025 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfNotaExcluida_` | PF_Todo.gs:3076 | PF_Io | backend/motor/catalogo/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lógica pura sin sesión asignada; asignada a la 13b2 por el equipo el 2026-12-15; runTestsPF l. 6139) |
-| `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/catalogo/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lógica pura sin sesión asignada; asignada a la 13b2 por el equipo el 2026-12-15; necesita la predicción generada; runTestsPF l. 6109-6110 y 6132-6134) |
-| `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/catalogo/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: su texto cita las celdas pintadas por pfPintarExcluidas_, que no se migra; equipo, 2026-12-15: la API entrega los datos y no el texto, en la 13b2; runTestsPF l. 6113-6116 y 6136-6138) |
+| `pfNotaExcluida_` | PF_Todo.gs:3076 | PF_Io | backend/motor/catalogo/filtro.py | §4.2, §4.4, §4.10 | con paridad (Sesión 13b2: en vivo con Node y runTestsPF l. 6139; mensaje de `paralelo_excluido`) |
+| `pfDemandaSinParalelo_` | PF_Todo.gs:3090 | PF_Io | backend/motor/catalogo/filtro.py | §4.2, §4.4, §4.10 | con paridad (Sesión 13b2: en vivo con Node y runTestsPF l. 6109-6110 y 6132-6134) |
+| `pfTextoFiltroAsignaturas_` | PF_Todo.gs:3121 | PF_Io | backend/motor/catalogo/filtro.py | §4.2, §4.4, §4.10 | con paridad (Sesión 13b2: `datos_filtro_asignaturas` entrega los datos y no el texto (equipo, 2026-12-15); la prueba arma el texto con ellos y es el del original) |
 | `pfNumeroColumna_` | PF_Todo.gs:3169 | PF_Io | backend/motor/catalogo/grilla.py | §4.2, §4.4, §4.10 | con paridad (Sesión 12: en vivo con Node; la usa `columnas_resumen`, specs/diagnosticos-exportar) |
 | `pfEstimacionesPorFila_` | PF_Todo.gs:3182 | PF_Io | backend/motor/fotografia/estimacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 7: runTestsPF l. 6083-6086 y 15 casos en vivo con Node: prototipo, orden UTF-16, R 0/"20"/null/NaN) · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfTramos_` | PF_Todo.gs:3204 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: agrupa escrituras en la hoja; solo la usan pfEscribirEstimacion_ y pfRestaurarEstimacion, V-22) |
@@ -232,7 +234,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: menú de Sheets; lo reemplaza el endpoint de regenerar de la Sesión 13, que llama a construir_fotografia; su mensaje es del resumen, Sesión 8) |
 | `pfFijarReplicas_` | PF_Todo.gs:3371 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfDatosRegenerar` | PF_Todo.gs:3383 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: V-11, la interfaz no pide R; usarBusquedaLocal es configuración del escenario, 13b) |
-| `pfListaProfesores` | PF_Todo.gs:3390 | PF_Io | backend/app/ (Sesión 13b2) | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lo puro ya está en recursos.py › lista_profesores, con paridad desde la Sesión 9) |
+| `pfListaProfesores` | PF_Todo.gs:3390 | PF_Io | backend/app/escenarios/vistas.py | §4.2, §4.4, §4.10 | probada (Sesión 13b2: `profesores` de `GET /escenarios/{id}`) |
 | `pfFilaDeCurso_` | PF_Todo.gs:3401 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: busca la fila de CursosYProfes para escribir; la importación indexa por paralelo) |
 | `pfAsignarProfesor` | PF_Todo.gs:3413 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfTextoReplicas` | PF_Todo.gs:3450 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: panel de Sheets; con V-11 la interfaz no pide R) |
@@ -253,7 +255,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfCachePrecargar_` | PF_Todo.gs:3653 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService) |
 | `pfCachePut_` | PF_Todo.gs:3678 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: CacheService) |
 | `pfContextoVivo_` | PF_Todo.gs:3689 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfContextoDesdeHorario_` | PF_Todo.gs:3703 | PF_Io | backend/app/ (Sesión 13b2) | §4.2, §4.4, §4.10 | pendiente (13b2. Sesión 13b: `Escenario.contexto` ya lo arma con contexto_de_trabajo; faltan la vigencia y avisosForma) |
+| `pfContextoDesdeHorario_` | PF_Todo.gs:3703 | PF_Io | backend/app/escenarios/consultas.py | §4.2, §4.4, §4.10 | probada (Sesión 13b2: `contexto_vigente`, con la vigencia y `avisosForma`; 409 si la fotografía no está al día. Sin la caché) |
 | `pfPanelHtml_` | PF_Todo.gs:3747 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfAbrirPanel` | PF_Todo.gs:3754 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfAbrirPanelAncho` | PF_Todo.gs:3766 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
@@ -271,12 +273,12 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfAnalizarEn` | PF_Todo.gs:3982 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: punto de entrada del panel; lo reemplaza el endpoint de la 13b) |
 | `pfDesdeVista_` | PF_Todo.gs:3996 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: vistas y clave de selección) |
 | `pfPrecargar` | PF_Todo.gs:4006 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: llena la caché de Sheets; rendimiento V-13/D2) |
-| `pfUbicarParalelo_` | PF_Todo.gs:4026 | PF_Io | backend/motor/movimientos/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: es pura, runTestsPF l. 5985-5993; sus llamadores no se migran, pero el enlace ?clase=…&bloque=… de HANDOFF §9.3 necesita lo mismo; asignada a la 13b2 por el equipo el 2026-12-15) |
+| `pfUbicarParalelo_` | PF_Todo.gs:4026 | PF_Io | backend/motor/movimientos/ubicacion.py | §4.2, §4.4, §4.10 | con paridad (Sesión 13b2: en vivo con Node y runTestsPF l. 5985-5993) |
 | `pfIrAParalelo` | PF_Todo.gs:4047 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfSeleccionarCelda` | PF_Todo.gs:4069 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfAnalizarEnCelda_` | PF_Todo.gs:4076 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: selección de Sheets y meta de _Fotografia; R y búsqueda local salen del escenario, V-11) |
-| `pfAnalizarCelda_` | PF_Todo.gs:4105 | PF_Io | backend/app/ (Sesión 13b2; endpoint de análisis/sugerencias, HANDOFF §9.2) | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lo puro ya está portado salvo pfArmarAnalisis_ y pfNotaExcluida_; sin caché) |
-| `pfArmarAnalisis_` | PF_Todo.gs:4185 | PF_Io | backend/motor/movimientos/ [PROP] | §4.2, §4.4, §4.10 | pendiente (Sesión 13a: lógica pura sin sesión asignada; asignada a la 13b2 por el equipo el 2026-12-15; todas sus piezas tienen paridad, falta el ensamblado y sus textos; runTestsPF l. 6224-6243) |
+| `pfAnalizarCelda_` | PF_Todo.gs:4105 | PF_Io | backend/app/escenarios/consultas.py | §4.2, §4.4, §4.10 | probada (Sesión 13b2: `POST /escenarios/{id}/analisis`; sin caché, celda activa ni hojas de vista) |
+| `pfArmarAnalisis_` | PF_Todo.gs:4185 | PF_Io | backend/motor/diagnosticos/analisis.py | §4.2, §4.4, §4.10 | con paridad (Sesión 13b2: en vivo con Node y runTestsPF l. 6224-6243) |
 
 ## PF_Todo.gs › PF_Mover
 
@@ -486,7 +488,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `semanaComoTabla` | PF_App.html:1404 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `copiarSemana` | PF_App.html:1419 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `semanaAPlanilla` | PF_App.html:1436 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
-| `pintarGrilla` | PF_App.html:1446 | PF_App.html (cliente) | frontend/src/app/horario/semana.* | §4.12, §6 | pendiente (UI; Sesión 16b: la semana en modo normal. Faltan filtros y clics, 16c; marcas de choque, malla, A3 y clave protegida, tras la 13b2; y los modos mover y asignar, 16d y 16e) |
+| `pintarGrilla` | PF_App.html:1446 | PF_App.html (cliente) | frontend/src/app/horario/semana.* | §4.12, §6 | pendiente (UI; Sesión 16b: la semana en modo normal. Faltan filtros y clics, 16c; marcas de choque, malla, A3 y clave protegida, con los datos que la API ya entrega desde la 13b2; y los modos mover y asignar, 16d y 16e) |
 | `elegirClase` | PF_App.html:1622 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `lineaReubicacion` | PF_App.html:1666 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `etiquetaConflicto` | PF_App.html:1675 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
