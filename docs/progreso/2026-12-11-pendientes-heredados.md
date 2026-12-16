@@ -1,0 +1,13 @@
+# 2026-12-11 · Felipe ·  (pendientes heredados)
+- Hecho: los 4 pendientes del checkpoint, uno por commit.
+  - **R2-H4 en la fotografía** (`744c2e6`): 12 diferencias con Node en 6 funciones de `motor/fotografia/` con valores «array-like» (`fila[1]` de un dict, `crudos`, bloques, `cursosPorAlumno`, PF1 y `paralelosEnHoja` recorridos con `length`; `cursoParalelos[c]` dict con `length` lanza `TypeError`). Todas inalcanzables desde el catálogo: G-04, G-05 y G-08 no cambian. Ayudantes comunes en `objeto_js` (`recorrer_js`, `largo_valor_js`, `indice_js`), que también usa el resumen en lugar de sus copias. Decisión de traducción [PROP]: PF1 con una fotografía «array-like» de `length` no entero lanza `NotImplementedError`. Detalle en `specs/fotografia/SPEC.md › Pendiente R2-H4`.
+  - **`httpx2`** (`ddc8d0a`): en el extra `dev` junto a `httpx`; desaparece el aviso de Starlette 1.10 y la prueba de `/salud` no se rompe cuando Starlette quite el respaldo.
+  - **CI** (`3717d6f`): `.github/workflows/pruebas.yml`, en cada push, Python 3.12/3.13 × Node 22/26: pytest, runTestsPF, cifras de §11 y `esperados/` regenerados sin cambios.
+  - **`CLAUDE.md`**: «Trampas conocidas» refleja que V-09 es parcial y que la corrección espera la sesión «Normalización corregida».
+  - INVENTARIO sin cambios (ningún estado cambia). HOJA-DE-RUTA: quedan fuera las 3 tareas transversales hechas.
+- Verificado:
+  - `cd backend && .venv/bin/python -m pytest -rs`: **596 pruebas pasan** (552 + 44 de `tests/test_fotografia_array_like.py`), sin avisos. Con el código anterior de `motor/fotografia/` fallan 16 de las 44.
+  - A mano en Linux, las 4 combinaciones: Python 3.12.3 y 3.13.18 con Node 22.23.5 y 26.15.0 (descargado de nodejs.org en una carpeta temporal, SHA-256 verificado): 596 en verde en todas. `generar-esperados.js` y `comparar-handoff.js` con Node 26: sin cambios y 112/112.
+  - En GitHub Actions (ejecución 48709951138, `3717d6f`): los 4 trabajos en verde, 596 pruebas, 292 afirmaciones y 112 cifras.
+- Sigue: Sesión 9 (vigencia y recursos). Las preguntas abiertas para Ignacio y el equipo siguen en la HOJA-DE-RUTA.
+- Bloqueado: nada nuevo.

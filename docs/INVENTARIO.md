@@ -7,8 +7,11 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 ## Cómo se usa
 
 - Antes de portar una función: lee su original (archivo:línea), la sección del HANDOFF y esta fila.
-- Al terminar, cambia el estado. Una función no está «con paridad» hasta que su prueba compara
+- Al terminar, cambia el estado **de tus filas y nada más**. Una función no está «con paridad» hasta que su prueba compara
   contra los resultados del código antiguo (`tools/paridad/`).
+- El «Resumen» de abajo no lo edita la sesión: lo pone al día la planificación con `python3 tools/resumen_inventario.py`.
+  Cuántas filas cambió una sesión y por qué va en su entrada de `docs/progreso/`, no aquí.
+  Las notas por sesión que siguen al resumen llegan hasta el 2026-12-16 y ya no se amplían.
 - Si una función se divide, se fusiona o cambia de destino, anótalo en la fila.
 - Las tarjetas del tablero (GitHub Projects) son funcionalidades; cada SPEC cita las filas que cubre.
 
