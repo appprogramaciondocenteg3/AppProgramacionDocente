@@ -7,9 +7,9 @@ Qué sesiones faltan, en qué orden y en qué estado está cada una. El detalle 
 Cada sesión se hace en un chat distinto de Claude, que no recuerda nada de los anteriores. Todo lo que la sesión necesita saber tiene que estar en su ficha y en los archivos que la ficha cita.
 
 1. **Elegir.** Los estados del tablero son «Pendiente», «Hecha (fecha)» o «Hecha y revisada (fecha)», y «Espera decisión: <id>», donde el id es una fila de `PREGUNTAS.md`. Una sesión está lista cuando su estado es «Pendiente» y todo lo de «Depende de» está hecho. Dos personas no toman a la vez dos sesiones del mismo carril: tocan los mismos archivos.
-2. **Empezar.** `git fetch` y rama `sesion-<id>-<nombre>` desde `main` al día. Antes de escribir nada, mira los PR abiertos y las ramas sin fusionar (`git branch -r --no-merged origin/main`): si alguno ya hace esta sesión o toca sus archivos, para y avisa. Después lee:
+2. **Empezar.** `git fetch` y rama `sesion-<id>-<nombre>` desde `main` al día. En Claude en la nube el entorno fija la rama de cada chat (`claude/…`): se usa esa y el título del PR dice qué sesión es. Antes de escribir nada, mira los PR abiertos y las ramas sin fusionar (`git branch -r --no-merged origin/main`): si alguno ya hace esta sesión o toca sus archivos, para y avisa. Después lee:
    - la ficha, `docs/sesiones/<id>.md`, y lo que indica en «Lee antes»;
-   - lo que otras sesiones le dejaron: `grep -rn "Para la <id>" docs/sesiones/`;
+   - lo que otras sesiones le dejaron: `grep -rnE "Para la.*\b<id>\b" docs/sesiones/`;
    - «Qué dejó» de las fichas de las que depende.
 
    Mensaje de inicio sugerido: «Sesión `<id>`. Lee `docs/sesiones/<id>.md` y sigue "Cómo se usa" de `docs/HOJA-DE-RUTA.md`. Usa el modo plan y escribe primero el SPEC.»
@@ -22,7 +22,7 @@ Cada sesión se hace en un chat distinto de Claude, que no recuerda nada de los 
    - el `CLAUDE.md` de tu carpeta, solo si aprendiste algo que le sirve a cualquier sesión que trabaje ahí.
 
    No edites la ficha de otra sesión, `PREGUNTAS.md`, «Qué sigue», el resumen del inventario ni el `README.md`: son de la planificación.
-4. **Revisar.** Cada sesión de código tiene una revisión en otro chat, que mira solo el cambio, el original y el criterio de cierre. Sin esa revisión no se fusiona el PR. La revisión va en su propio commit y en su propio archivo de `docs/progreso/`. Al terminar, la revisión anota sus hallazgos en el SPEC («Revisión»), cambia el estado de esa fila a «Hecha y revisada (fecha)» y, si corrigió algo que las sesiones siguientes deben saber, lo agrega a «Qué dejó» de esa ficha: es la única ficha ajena que toca.
+4. **Revisar.** Cada sesión de código tiene una revisión en otro chat, que mira solo el cambio, el original y el criterio de cierre. Sin esa revisión no se fusiona el PR. La revisión parte de la rama de la sesión y va en su propio commit y en su propio archivo de `docs/progreso/`. Ese commit se sube a la rama de la sesión, para que quede en el mismo PR; si el chat de la revisión tiene otra rama, el integrante le da permiso para subirlo ahí (`git push origin HEAD:<rama de la sesión>`, sin forzar) y después borra la rama sobrante. Al terminar, la revisión anota sus hallazgos en el SPEC («Revisión»), cambia el estado de esa fila a «Hecha y revisada (fecha)» y, si corrigió algo que las sesiones siguientes deben saber, lo agrega a «Qué dejó» de esa ficha: es la única ficha ajena que toca.
 5. **Planificar.** Cuando se fusiona una sesión o cambia el plan, una persona a la vez y en un PR corto que se fusiona el mismo día: actualiza «Qué sigue»; pasa a `PREGUNTAS.md` las preguntas nuevas de las fichas y quita las respondidas; crea o ajusta fichas; pone al día el resumen del inventario (`python3 tools/resumen_inventario.py`) y el `README.md`, y recorta los `CLAUDE.md` que hayan crecido. La lista completa y lo que queda pendiente de este rol están en `docs/sesiones/planificacion.md`. **Un cambio de orden o de dependencias no vale hasta que está en `main`.**
 
 Por qué está armado así: hasta el 2026-12-16 las fichas, el progreso y las preguntas vivían en dos archivos que todas las sesiones editaban en los mismos párrafos, y tres ramas en paralelo dieron doce conflictos. Ahora cada sesión escribe en archivos propios y en una sola fila de este.
@@ -110,13 +110,13 @@ La 16b2 va sola: mueve todos los archivos de `frontend/`. Después, la 16c2, la 
 | [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
 | [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan 16b2, 16b3, 13c y 16d, en ese orden (la 11b, la 13b2, la RC2 y la 16c ya están hechas). La 13c espera tres decisiones; Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan 16b3, 13c y 16d, en ese orden (la 11b, la 13b2, la RC2, la 16c y la 16b2 ya están hechas). La 13c espera tres decisiones; Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
 
 ## Qué sigue
 
 (Lo mantiene la planificación. Al 2026-12-16.)
 
-- **Interfaz, en este orden:** 16b2 (lista; sola) → 16b3 y, si hay otra persona, 16h → 16c3 y 16c2, de a una. La 16d entra cuando estén la 16b3 y la 13c.
+- **Interfaz:** la 16b2 está hecha. Listas: **16b3** y, si hay otra persona, **16h** en paralelo. Después, 16c3 y 16c2, de a una. La 16d entra cuando estén la 16b3 y la 13c.
 - **Backend, listas y en paralelo con la interfaz:** RC4 (carril Edición); RC3 o RC5 (carril Libre, de a una; la RC6 sigue a la RC5); 13d, si ya se sabe lo de «Necesita antes» de su ficha.
 - **Frenadas por una decisión:** la 13c (tres preguntas de `PREGUNTAS.md`; frena la 16d, la 16e y la 16g), Rendimiento (D2), Despliegue (D5) y la 16g (MOCKUP 5).
 - **Lo más útil que puede hacer el equipo ahora:** responder las tres preguntas que frenan la 13c. Es lo único que separa al proyecto del hito 2.
