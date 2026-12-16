@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt
 from app.escenarios import servicio
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario
+from app.escenarios.rutas_consultas import agregar
 from app.importacion import ResultadoImportacion
 
 _registro = logging.getLogger(__name__)
@@ -83,6 +84,8 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
     def leer_fotografia(id_escenario: str) -> dict[str, Any]:
         e = carpeta().obtener(id_escenario)
         return {**base(e), "fotografia": servicio.vista_fotografia(e)}
+
+    agregar(rutas, lambda id_escenario: carpeta().obtener(id_escenario))
 
     @app.exception_handler(ErrorEscenario)
     async def responder_error(pedido: Request, error: ErrorEscenario) -> JSONResponse:

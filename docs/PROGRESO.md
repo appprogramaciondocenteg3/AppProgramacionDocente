@@ -14,6 +14,30 @@ Formato:
 
 ---
 
+## 2026-12-15 · Sofía · sesion-13b2-consultas (Sesión 13b2: vigencia, diagnósticos y sugerencias)
+Completa, sin 13b3. SPEC: specs/escenario-consultas. `frontend/`, `legacy/`, `fixtures/` y `tools/` no cambian.
+- Hecho:
+  - **Motor (con paridad):** `catalogo/filtro.py` (`nota_excluida`, `demanda_sin_paralelo`, `datos_filtro_asignaturas`), `movimientos/ubicacion.py` (`ubicar_paralelo`) y `diagnosticos/analisis.py` (`armar_analisis`). El código ya portado no cambia.
+  - **API:** 10 rutas de consulta sobre `/escenarios/{id}`: vigencia, choques por bloque, diagnósticos (generales, combinaciones, malla, reparto), sugerencias, análisis, simular y salas libres. Ninguna guarda ni usa el candado.
+  - **`GET /escenarios/{id}`:** campos nuevos para los 7 pedidos de la 16b y los profesores. Lo único que cambia de valor es `peores[].paralelos[].numero`, que da el número real (`IER010-100` → «100»).
+  - La fotografía guarda su fecha (`generada`). Los archivos anteriores se leen igual.
+- Verificado (Windows, Python 3.12, Node 26):
+  - `pytest`: **1447 pasan y 1 se salta** (la copia real); 117 nuevas (36 del motor, 72 de la API y 9 de las que revisan cada módulo). G-09 a G-12 por HTTP, un caso por motivo de vigencia y paridad en vivo de las 5 funciones.
+  - Frontend: `npm test -- --watch=false`, 98 pasan. `tools/paridad/esperados/` sin cambios.
+  - Con uvicorn y `fixtures/importacion-a`: importar, predecir y las 10 rutas responden. `/malla` da 422 porque esa planilla no tiene choques de malla; con choques está en las pruebas.
+  - No se probó con la planilla real ni desde la interfaz, que todavía no usa estas rutas. No hubo revisión independiente.
+- **Tiempos** (para D2; mediana por HTTP, en un PC, sin optimizar nada), escenario B, `CCC3003-01` desde Lu 3-4:
+
+  | Réplicas (alumnos) | Sugerencias sin reubicar | Reubicando | Simular, repartir | Simular, afectados |
+  |---|---|---|---|---|
+  | 1 (9) | 12 ms | 23 ms | 12 ms | 7 ms |
+  | 100 (900) | 398 ms | 435 ms | 393 ms | 60 ms |
+  | 200 (1800) | 782 ms | 846 ms | 778 ms | 111 ms |
+
+  La primera vigencia calcula la huella de la predicción: 0,07 s con 1800 alumnos y 1,5 s con 25 740. Después queda calculada hasta el próximo cambio.
+- Sigue: revisión independiente de esta sesión en un chat nuevo y su PR. Después, la **16c**, que queda lista, o la **16h**.
+- Bloqueado: la 13c espera al equipo (SPEC cambios 1). Pregunta nueva al equipo, para la 16d: avisar, hasta la RC2, que un laboratorio en dos salas da distinto en las dos formas de simular.
+
 ## 2026-12-15 · Sofía · sesion-16b-semana-cifras (revisión independiente de la Sesión 16b)
 Solo `frontend/` y documentos. `backend/`, `legacy/`, `tools/` y `fixtures/` no cambian. Detalle en specs/interfaz-semana, «Revisión».
 - Hallazgos: 10, ninguno alto.

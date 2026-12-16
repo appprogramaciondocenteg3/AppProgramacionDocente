@@ -15,9 +15,11 @@ from uuid import uuid4
 
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
+from app.escenarios.vistas import campos_interfaz, resumen_visible
 from app.importacion import ResultadoImportacion
 from app.importacion.libro import referencia
 from motor.cambios import resumen_de_trabajo, trabajo_inicial
+from motor.catalogo import normalizacion_de
 from motor.config import config_por_defecto
 from motor.formato import redondear_js
 from motor.fotografia import siglas_invalidas
@@ -66,7 +68,8 @@ def _fotografiar(escenario: Escenario, prediccion: Mapping[str, Any]) -> dict[st
     t = trabajo_inicial(escenario.datos["horarios"], matriz, cfg, prediccion["replicas"], cfg["usarBusquedaLocal"])
     return {"alumnos": t["fotografia"], "bloquesFoto": t["bloquesFoto"], "busquedaLocal": t["busquedaLocal"],
             "origen": {"pred": hash_filas(matriz), "paralelos": huella_paralelos(escenario.catalogo),
-                       "config": huella_config_foto(cfg)}}
+                       "config": huella_config_foto(cfg)},
+            "generada": _ahora()}
 
 
 def configurar(almacen: Almacen, id_escenario: str, version: int, usar_busqueda_local: bool) -> Escenario:
@@ -157,15 +160,15 @@ def avisos(escenario: Escenario) -> list[dict[str, Any]]:
 def vista_fotografia(escenario: Escenario) -> dict[str, Any] | None:
     """Resumen de la fotografía (cifras ya divididas por R) y su origen; ``None`` si no hay.
 
-    ``choquesTop`` va sin ``servicio``, que siempre es ``False`` (equipo, 2026-12-15).
+    ``choquesTop`` va sin ``servicio``, que siempre es ``False``, y ``peores`` con el número real
+    del paralelo (equipo, 2026-12-15).
 
     Origen: PF_Todo.gs › pfResumenFotografia y pfResumenDeContexto_ (sin la caché de Sheets)
     """
     trabajo, ctx = escenario.trabajo, escenario.contexto
     if trabajo is None or ctx is None or escenario.fotografia is None:
         return None
-    resumen = resumen_de_trabajo(trabajo, ctx)
-    resumen["choquesTop"] = [{k: v for k, v in c.items() if k != "servicio"} for c in resumen["choquesTop"]]
+    resumen = resumen_visible(resumen_de_trabajo(trabajo, ctx), normalizacion_de(escenario.catalogo))
     return {"resumen": resumen, "replicas": trabajo["replicas"], "busquedaLocal": trabajo["busquedaLocal"],
             "origen": escenario.fotografia["origen"]}
 
@@ -178,11 +181,12 @@ def vista_prediccion(escenario: Escenario) -> dict[str, Any] | None:
 
 
 def vista_escenario(escenario: Escenario) -> dict[str, Any]:
-    catalogo = escenario.catalogo
+    catalogo, campos = escenario.catalogo, campos_interfaz(escenario)
     return {
         "escenarioId": escenario.id, "version": escenario.version, "creado": escenario.creado,
         "actualizado": escenario.actualizado, "configuracion": escenario.configuracion,
         "cargada": True, "informe": escenario.importacion["informe"], "resumen": escenario.importacion["resumen"],
-        "catalogo": {k: catalogo[k] for k in _CATALOGO}, "salas": escenario.datos["salas"],
+        "catalogo": {**{k: catalogo[k] for k in _CATALOGO}, "entradas": campos["entradas"]},
+        **{k: campos[k] for k in ("salas", "asignaturas", "profesores", "bloquesProtegidos")},
         "avisos": avisos(escenario), "fotografia": vista_fotografia(escenario),
     }

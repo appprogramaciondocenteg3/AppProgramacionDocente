@@ -118,7 +118,7 @@ Todas **Respondida (2026-12-15, equipo)**.
 - **`parametros` va completo o no va.** Sin él se usan los guardados. Si falta cualquiera de los 11, o sobra uno, es un error (422 `parametros_invalidos`). Lo exige la API: `validar_parametros`, como el original, toma por falso o 0 los interruptores y los ingresos que faltan. Los parámetros se guardan junto con la predicción que generaron, nunca solos.
 - **Una sigla inválida repetida** da un solo aviso, con cuántos alumnos simulados la piden. Su hoja es MALLAS, que es de donde salen las siglas; sin celda.
 - Los segundos del texto van redondeados a enteros, como en el original.
-- `recursos` (HANDOFF §9.2) no se entrega todavía: va con la lista de profesores en la 13b2.
+- `recursos` (HANDOFF §9.2): la lista de profesores y los de cada clase los entrega la 13b2 (specs/escenario-consultas).
 
 ### Preguntas para el equipo
 Las 1 a 5 están respondidas. Siguen abiertas la 6, la 7 y la 8.

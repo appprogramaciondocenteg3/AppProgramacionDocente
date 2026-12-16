@@ -1,0 +1,203 @@
+"""Consultas sobre un escenario: choques por bloque, análisis, sugerencias, simulación y salas libres.
+
+No guardan nada ni usan el candado, y no modifican los dicts del escenario.
+specs/escenario-consultas/SPEC.md.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable, Mapping, Sequence
+from functools import wraps
+from typing import Any, ParamSpec, TypeVar
+
+from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
+from app.escenarios.vistas import nombres_visibles, reparto_visible, resumen_visible
+from motor.cambios import (
+    fila_de_bloque, id_bloque_de_fila, resumen_de_trabajo, salas_libres, simular_destino, validar_mover,
+)
+from motor.catalogo import normalizacion_de, nota_excluida, salas, texto, validar_columnas
+from motor.catalogo.grilla import celda, fila_de
+from motor.constantes import etiqueta_bloque
+from motor.diagnosticos import armar_analisis, chocan_entre, choques_de_malla
+from motor.formato import orden_utf16_js
+from motor.movimientos import resumen_tras_movimiento, sugerencias_detalladas, ubicar_paralelo
+from motor.prediccion import matriz_prediccion
+
+_TODOS = 35  # los destinos posibles: todos los bloques
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def admitido(f: Callable[_P, _R]) -> Callable[_P, _R]:
+    """Un dato de la planilla que el motor no reproduce (una sala llamada «constructor») es un 422."""
+    @wraps(f)
+    def envuelta(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+        try:
+            return f(*args, **kwargs)
+        except NotImplementedError as e:
+            raise ErrorEscenario(422, "dato_no_admitido",
+                                 "La planilla tiene un nombre que no se puede analizar: " + utf8(str(e))) from e
+    return envuelta
+
+
+def contexto_vigente(e: Escenario) -> dict[str, Any]:
+    """El contexto del motor (una copia) con ``avisosForma``. 409 si no hay fotografía o no está al día.
+
+    Origen: PF_Todo.gs › pfContextoDesdeHorario_ (sin hojas ni caché; no la regenera)
+    """
+    if e.contexto is None:
+        raise ErrorEscenario(409, "sin_fotografia", "Todavía no hay fotografía del semestre: genera la predicción.")
+    if not e.vigencia["alDia"]:
+        raise ErrorEscenario(409, "fotografia_desactualizada",
+                             f"La fotografía no está al día ({e.vigencia['motivo']}). Genera la predicción de nuevo.")
+    return {**e.contexto, "avisosForma": validar_columnas(e.datos["horarios"])}
+
+
+def exigir_paralelo(e: Escenario, paralelo: str) -> None:
+    if paralelo in e.catalogo["bloquesPorParalelo"]:
+        return
+    for x in e.catalogo["excluidas"]:
+        if x["paralelo"] == paralelo:
+            raise ErrorEscenario(422, "paralelo_excluido", nota_excluida(e.config_motor, x))
+    raise ErrorEscenario(422, "paralelo_desconocido", f"{utf8(paralelo)} no está en el horario.")
+
+
+def _exigir_clase(e: Escenario, paralelo: str, bloque: int) -> None:
+    exigir_paralelo(e, paralelo)
+    if bloque not in e.catalogo["bloquesPorParalelo"][paralelo]:
+        raise ErrorEscenario(422, "sin_clase_en_bloque", f"{paralelo} no tiene clases en {etiqueta_bloque(bloque)}.")
+
+
+def _supuesto(profesor: str | None) -> str | None:
+    return texto(profesor).upper() or None
+
+
+@admitido
+def choques(e: Escenario, clases: Sequence[tuple[int, int]] | None) -> dict[str, Any]:
+    """Por bloque, los alumnos con dos o más de las clases elegidas (``fila, columna``; todas sin
+    ``clases``) y sus choques de malla. Una réplica no cuenta: es la misma clase."""
+    ctx = e.contexto if e.vigencia["alDia"] else None
+    por_celda = {(x["fila"], x["columna"]): x for x in e.catalogo["entradas"]}
+    if clases is None:
+        elegidas = list(por_celda.values())
+    else:
+        if any(c not in por_celda for c in clases):
+            raise ErrorEscenario(422, "clase_desconocida", "Una de las celdas pedidas no es una clase del horario.")
+        elegidas = [por_celda[c] for c in dict.fromkeys(clases)]
+    por_bloque: dict[int, list[Mapping[str, Any]]] = {}
+    for x in elegidas:
+        if not x["replica"]:
+            por_bloque.setdefault(x["bloque"], []).append(x)
+    bloques = []
+    for b in sorted(por_bloque):
+        # Por paralelo: el orden de la selección no cambia la respuesta.
+        suyas = sorted(por_bloque[b], key=lambda x: orden_utf16_js(x["paralelo"]))
+        paralelos = list(dict.fromkeys(x["paralelo"] for x in suyas))
+        alumnos = None if ctx is None else chocan_entre(paralelos, ctx["indice"])
+        malla = choques_de_malla(suyas, e.config_motor, e.catalogo)
+        if alumnos or malla:
+            bloques.append({"bloque": b, "alumnosConChoque": alumnos, "malla": malla})
+    return {"replicas": None if ctx is None else ctx["replicas"], "bloques": bloques}
+
+
+@admitido
+def sugerencias(e: Escenario, paralelo: str, desde: int, reubicar: bool, profesor: str | None) -> dict[str, Any]:
+    """Todos los destinos, en el orden de R-MOV-05. Un curso de servicio no tiene (pfArmarAnalisis_)."""
+    _exigir_clase(e, paralelo, desde)
+    ctx = contexto_vigente(e)
+    externo = normalizacion_de(e.catalogo).externo(paralelo)
+    lista = [] if externo else sugerencias_detalladas(
+        ctx["estado"], ctx, paralelo, desde, _TODOS, {"reubicar": reubicar, "profesorSupuesto": _supuesto(profesor)})
+    return {"replicas": ctx["replicas"], "externo": externo, "sugerencias": lista}
+
+
+@admitido
+def analizar(e: Escenario, paralelo: str, bloque: int | None, fila: int | None, columna: int | None,
+             reubicar: bool, profesor: str | None) -> dict[str, Any]:
+    """El análisis de la clase: la de la celda indicada si aún está ahí, la del bloque o la primera.
+
+    Origen: PF_Todo.gs › pfAnalizarCelda_ (sin caché, celda activa ni hojas de vista)
+    """
+    exigir_paralelo(e, paralelo)
+    grilla = e.datos["horarios"]
+    celda_pedida = {"fila": fila + 1, "columna": columna + 1} if fila is not None and columna is not None else {}
+    pos = ubicar_paralelo(grilla, e.config_motor, {"paralelo": paralelo, "bloque": bloque, **celda_pedida})
+    if pos is None or pos["columna"] - 1 not in e.catalogo["columnasDeSala"]:
+        raise ErrorEscenario(422, "clase_desconocida", "Esa celda no es una clase del horario.")
+    f, c = pos["fila"] - 1, pos["columna"] - 1
+    actual = id_bloque_de_fila(fila_de(grilla, f))
+    if not isinstance(actual, int) or actual < 0:
+        raise ErrorEscenario(422, "fila_sin_bloque", "Esa fila no es un bloque del horario.")
+    ctx = contexto_vigente(e)
+    a = armar_analisis(ctx, paralelo, actual, {"reubicar": reubicar, "profesorSupuesto": _supuesto(profesor)})
+    reparto, frases = reparto_visible(a["reparto"], ctx)
+    nombre = next((s["nombre"] for s in salas(grilla, e.catalogo["columnasDeSala"]) if s["columna"] == c), None)
+    return {"replicas": ctx["replicas"], "analisis": {
+        **a, "reparto": reparto, "diagnosticoReparto": frases.get(paralelo, a["diagnosticoReparto"]),
+        "resumenFoto": resumen_visible(a["resumenFoto"], normalizacion_de(e.catalogo)),
+        "origen": {"fila": f, "columna": c, "sala": nombre,
+                   "actividad": texto(celda(fila_de(grilla, f), c + 1)).upper()}}}
+
+
+def _movimiento(e: Escenario, paralelo: str, desde: int, columna: int | None, destino: int,
+                sala: int | None) -> tuple[dict[str, Any], int]:
+    """Lo que valida ``validar_mover`` y la sala de destino (desde 1): la pedida o la primera libre."""
+    _exigir_clase(e, paralelo, desde)
+    clase = next((x for x in e.catalogo["entradas"] if x["paralelo"] == paralelo and x["bloque"] == desde
+                  and (not x["replica"] if columna is None else x["columna"] == columna)), None)
+    if clase is None:
+        raise ErrorEscenario(422, "sin_clase_en_bloque", f"{paralelo} no tiene clases en esa sala.")
+    grilla, cfg = e.datos["horarios"], e.config_motor
+    if sala is None:
+        fd = fila_de_bloque(grilla, destino)
+        # Sin la fila del bloque, la sala da lo mismo: validar_mover dice que el bloque no está.
+        libres_ahi = salas_libres(grilla, fd, -1, None, cfg) if fd >= 0 else [{"columna": clase["columna"] + 1}]
+        if not libres_ahi:
+            raise ErrorEscenario(422, "sin_sala_libre", f"No hay salas libres en {etiqueta_bloque(destino)}.")
+        sala = libres_ahi[0]["columna"]
+    v = validar_mover(grilla, cfg, e.recursos, {"paralelo": paralelo, "fila": clase["fila"] + 1,
+                                                "columna": clase["columna"] + 1, "destino": destino,
+                                                "columnaDestino": sala})
+    if "error" in v:
+        raise ErrorEscenario(422, "movimiento_invalido", v["error"])
+    return v, sala
+
+
+@admitido
+def simular(e: Escenario, paralelo: str, desde: int, columna: int | None, destino: int, sala: int | None,
+            forma: str, reubicar: bool) -> dict[str, Any]:
+    """Cómo quedaría el semestre (cifras ya divididas por R), en una de las dos formas de A8.
+
+    Origen: PF_App.html › simularDestino («repartir») y PF_Todo.gs › pfVistaPrevia («afectados»)
+    """
+    v, sala = _movimiento(e, paralelo, desde, columna, destino, sala)
+    ctx = contexto_vigente(e)
+    assert e.trabajo is not None and e.prediccion is not None
+    inicio = time.perf_counter()
+    reubicados = None
+    if forma == "repartir":
+        r = simular_destino(e.datos["horarios"], v, paralelo, destino, matriz_prediccion(e.prediccion["asignaciones"]),
+                            e.config_motor, ctx["busquedaLocal"], ctx["replicas"], sala, nombres_visibles(e))
+        assert r is not None  # con la sala elegida, siempre hay resultado
+        antes, despues = r["antes"], r["despues"]
+    else:
+        tras = resumen_tras_movimiento(ctx, paralelo, desde, destino, reubicar)
+        antes, despues, reubicados = resumen_de_trabajo(e.trabajo, ctx), tras["resumen"], tras["reubicados"]
+    segundos = round(time.perf_counter() - inicio, 3)
+    norm = normalizacion_de(e.catalogo)
+    return {"forma": forma, "antes": resumen_visible(antes, norm), "despues": resumen_visible(despues, norm),
+            "delta": despues["alumnosConChoque"] - antes["alumnosConChoque"],
+            "deltaVentanas": despues["ventanasPorAlumno"] - antes["ventanasPorAlumno"],
+            "deltaDesbalance": despues["desbalance"] - antes["desbalance"],
+            "reubicados": reubicados, "salaDestino": sala, "segundos": segundos}
+
+
+@admitido
+def libres(e: Escenario, bloque: int, estudiantes: int | None, columna: int | None) -> dict[str, Any]:
+    """Las salas libres del bloque (R-MOV-07); ``columna`` es la sala de origen, que va primero."""
+    grilla = e.datos["horarios"]
+    fila = fila_de_bloque(grilla, bloque)
+    if fila < 0:
+        raise ErrorEscenario(422, "movimiento_invalido", "No encontré el bloque de destino en la hoja.")
+    return {"bloque": bloque, "salas": salas_libres(grilla, fila, columna, estudiantes, e.config_motor)}

@@ -12,6 +12,10 @@ from motor.cambios import contexto_de_trabajo
 from motor.catalogo import construir_catalogo
 from motor.config import config_por_defecto
 from motor.metricas import estado_desde_fotografia
+from motor.movimientos import cambios_desde_foto
+from motor.prediccion import matriz_prediccion
+from motor.recursos import construir_recursos
+from motor.vigencia import hash_filas, revisar_fotografia
 
 FORMATO = 1  # súbelo si cambia la forma del archivo
 
@@ -43,7 +47,7 @@ class Escenario:
     - ``importacion``: ``informe``, ``resumen`` y ``datos`` (``DatosImportados`` como dict).
     - ``prediccion``: ``parametros`` y lo que devuelve ``generar_prediccion``; ``None`` si no hay.
     - ``fotografia``: ``alumnos`` (los paralelos de cada alumno simulado), ``bloquesFoto``,
-      ``busquedaLocal`` y ``origen``; ``None`` si no hay predicción.
+      ``busquedaLocal``, ``origen`` y ``generada`` (su fecha); ``None`` si no hay predicción.
     """
 
     id: str
@@ -79,6 +83,25 @@ class Escenario:
     @cached_property
     def catalogo(self) -> Mapping[str, Any]:
         return construir_catalogo(self.datos["horarios"], self.config_motor)
+
+    @cached_property
+    def recursos(self) -> dict[str, Any]:
+        """Profesores, disponibilidad y entradas por paralelo. No necesita la fotografía."""
+        return construir_recursos(self.datos["horarios"], self.catalogo, self.config_motor.get("horasMallas"))
+
+    @cached_property
+    def vigencia(self) -> dict[str, Any]:
+        """``{alDia, motivo, marca, cambiosDesdeFoto}`` (R-VIG). ``marca``: cuándo se generó la
+        fotografía. Se calcula una vez: la huella de la predicción tarda."""
+        foto, leida, huella, cambios = self.fotografia, None, "", None
+        if foto is not None and self.prediccion is not None:
+            # Los archivos anteriores a la Sesión 13b2 no guardan ``generada``.
+            leida = {"marca": foto.get("generada") or self.actualizado, "meta": foto.get("origen")}
+            huella = hash_filas(matriz_prediccion(self.prediccion["asignaciones"]))
+            cambios = cambios_desde_foto(foto["bloquesFoto"], self.catalogo["bloquesPorParalelo"])
+        r = revisar_fotografia(leida, huella, self.catalogo, self.config_motor)
+        return {"alDia": r["alDia"], "motivo": r["motivo"], "marca": None if leida is None else leida["marca"],
+                "cambiosDesdeFoto": None if cambios is None else len(cambios)}
 
     @cached_property
     def trabajo(self) -> dict[str, Any] | None:
