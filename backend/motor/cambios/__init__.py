@@ -31,7 +31,14 @@ from motor.cambios.ediciones import (
     se_puede_invertir,
 )
 from motor.cambios.guardado import celdas_cambiadas, marcas_a3_cambiadas
-from motor.cambios.mover import MODOS, mover_en_grilla, validar_mover
+from motor.cambios.mover import (
+    MODOS,
+    MovimientoBloqueado,
+    mover_en_grilla,
+    mover_juntas,
+    validar_mover,
+    validar_simulacion,
+)
 from motor.cambios.nuevo import paralelos_sin_horario, propuesta_nuevo, siguiente_numero
 from motor.cambios.pendientes import (
     Trabajo,
@@ -55,15 +62,15 @@ from motor.cambios.simulacion import (
 )
 
 __all__ = [
-    "DESPLAZAMIENTOS_MOVIBLES", "MODOS", "Trabajo",
+    "DESPLAZAMIENTOS_MOVIBLES", "MODOS", "MovimientoBloqueado", "Trabajo",
     "agregar_clase", "agregar_disponibilidad", "alternar_a3", "aplicar_cambio", "aplicar_cambio_sala", "cambiar_sala",
     "cambiar_tipo", "celdas_cambiadas", "contexto_de_trabajo", "copiar_grilla", "deshacer", "eliminar_clase",
     "eliminar_fuera", "eliminar_varios", "intercambiar_salas", "invertir_profesores",
     "estimar_agregar", "estudiantes_de_celda", "fila_de_bloque", "grilla_con_clase", "id_bloque_de_fila",
-    "marcas_a3_cambiadas", "mover_clase", "mover_en_grilla", "nombres_salas", "offsets_a_limpiar", "offsets_a_mover",
+    "marcas_a3_cambiadas", "mover_clase", "mover_en_grilla", "mover_juntas", "nombres_salas", "offsets_a_limpiar", "offsets_a_mover",
     "opciones_sala",
     "paralelos_sin_horario", "propuesta_nuevo", "repartir_de_nuevo", "resumen_de_trabajo", "salas_libres", "salas_mismo_bloque",
     "se_puede_invertir",
     "siguiente_numero", "simulacion_completa", "simular_agregar", "simular_completo", "simular_destino",
-    "trabajo_inicial", "validar_mover", "validar_origen",
+    "trabajo_inicial", "validar_mover", "validar_origen", "validar_simulacion",
 ]

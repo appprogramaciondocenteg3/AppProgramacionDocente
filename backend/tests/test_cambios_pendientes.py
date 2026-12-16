@@ -227,10 +227,11 @@ def test_validar_mover_v07_bloquea_dos_clases_a_la_vez():
     assert all(a["aceptable"] for a in antiguo["avisos"])
     assert validar_mover(fx, cfg, rec, _p(), modo="v07") == \
         {"error": "ANA ya hace clases ahí (ICI4444-01)", "codigo": "ocupado"}
-    # «no disponible» no bloquea en ningún modo; la clave protegida sigue como aviso (V-07 abierta)
-    for modo in ("antiguo", "v07"):
-        r = validar_mover(fx, cfg, rec, _p(destino=7, columnaDestino=4), modo=modo)
-        assert [(a["codigo"], a.get("sigla")) for a in r["avisos"]] == [("no_disponible", "A"), ("clave_protegida", None)]
+    # «no disponible» no bloquea en ningún modo; la clave protegida bloquea en "v07" (Sesión RC2)
+    r = validar_mover(fx, cfg, rec, _p(destino=7, columnaDestino=4))
+    assert [(a["codigo"], a.get("sigla")) for a in r["avisos"]] == [("no_disponible", "A"), ("clave_protegida", None)]
+    assert validar_mover(fx, cfg, rec, _p(destino=7, columnaDestino=4), modo="v07") == \
+        {"error": "Ma 1 - 2 es clave protegida de la Escuela", "codigo": "clave_protegida"}
 
 
 def test_agregar_disponibilidad_como_cambio():
