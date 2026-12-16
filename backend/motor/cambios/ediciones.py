@@ -136,16 +136,28 @@ def eliminar_clase(trabajo: Mapping[str, Any], config: Mapping[str, Any], predic
                           bloquesFoto=r["bloquesFoto"])
 
 
+def _contar(n: int, uno: str, varios: str) -> str:
+    return str(n) + " " + (uno if n == 1 else varios)
+
+
+def _hasta_cuatro(ks: Sequence[str]) -> str:
+    """«(A, B, C, D…)»."""
+    return "(" + ", ".join(ks[:4]) + ("…" if len(ks) > 4 else "") + ")"
+
+
 def eliminar_varios(trabajo: Mapping[str, Any], grupos: Mapping[str, Any], marcados: Iterable[str]) -> Trabajo:
     """Saca de la grilla las celdas de los grupos marcados (cambio ``eliminarVarios``); la
     fotografía no cambia: no estaban en la simulación (R-DIA-07). ``grupos`` es la salida de
     ``diagnosticos.fuera_de_planilla`` (en el modo de quien llama); las claves marcadas que
     ya no están se ignoran y las demás van en el orden de ``Object.keys``. Sin ninguna, no
     hace nada. ``"__proto__"`` se ignora: en JS, ``marcadosFuera["__proto__"] = true`` no
-    crea una clave propia (revisión 11b, H1).
+    crea una clave propia (revisión 11b, H1). Las reservas de ``grupos_de_bloqueos`` (V-21,
+    Sesión RC4) se nombran aparte en el texto, contando celdas: no son cursos.
 
     Origen: PF_App.html › eliminarFuera
     """
+    from motor.diagnosticos.fuera import MOTIVO_RESERVA
+
     ks = []
     for k in ordenar_claves({k: True for k in marcados if k != "__proto__"}):
         if k not in grupos and k in PROTOTIPO:
@@ -164,13 +176,19 @@ def eliminar_varios(trabajo: Mapping[str, Any], grupos: Mapping[str, Any], marca
         u = next(u for u in undo["celdas"] if u["fila"] == c["fila"] and u["columna"] == c["columna"])
         return texto(indice_js(u["valores"], 0))
 
-    n = len(ks)
+    reservas = [k for k in ks if grupos[k].get("motivo") == MOTIVO_RESERVA]
+    cursos = [k for k in ks if k not in reservas]
+    partes = []
+    if cursos:
+        partes.append(_contar(len(cursos), "curso", "cursos") + " que no están en la planilla " + _hasta_cuatro(cursos))
+    if reservas:
+        n = sum(len(grupos[k]["celdas"]) for k in reservas)
+        partes.append(_contar(n, "reserva", "reservas") + " de sala " + _hasta_cuatro(reservas))
     cambio = {"tipo": "eliminarVarios", "verificado": None,
               "celdas": [{"fila": c["fila"] + 1, "columna": c["columna"] + 1, "paralelo": paralelo_de(c)}
                          for c in celdas],
               "limpiar": [[c["fila"] + 1, c["columna"] + 1] for c in celdas],
-              "texto": "Se eliminan de la grilla " + str(n) + (" curso" if n == 1 else " cursos")
-              + " que no están en la planilla (" + ", ".join(ks[:4]) + ("…" if n > 4 else "") + ")"}
+              "texto": "Se eliminan de la grilla " + " y ".join(partes)}
     return aplicar_cambio(trabajo, [cambio], undo, grilla=g)
 
 
@@ -184,6 +202,16 @@ def eliminar_fuera(trabajo: Mapping[str, Any], config: Mapping[str, Any], marcad
 
     grilla = trabajo["grilla"]
     return eliminar_varios(trabajo, fuera_de_planilla(construir_catalogo(grilla, config), grilla), marcados)
+
+
+def eliminar_reservas(trabajo: Mapping[str, Any], marcados: Iterable[str]) -> Trabajo:
+    """Borra en lote las reservas marcadas (por el texto de su celda) y libera sus salas: V-21
+    [CONF Ignacio 2026-12-14], Sesión RC4. Es ``eliminar_varios`` con los grupos de
+    ``grupos_de_bloqueos`` de la grilla del trabajo. Sin equivalente en el código antiguo,
+    que las borra con los cursos fuera de la planilla (``eliminar_fuera``)."""
+    from motor.diagnosticos.fuera import grupos_de_bloqueos
+
+    return eliminar_varios(trabajo, grupos_de_bloqueos(trabajo["grilla"]), marcados)
 
 
 def intercambiar_salas(trabajo: Mapping[str, Any], op: Mapping[str, Any],
@@ -296,4 +324,5 @@ def se_puede_invertir(recursos: Mapping[str, Any] | None, paralelo: str) -> bool
 
 
 __all__ = ["alternar_a3", "aplicar_cambio_sala", "cambiar_sala", "cambiar_tipo", "eliminar_clase", "eliminar_fuera",
-           "eliminar_varios", "intercambiar_salas", "invertir_profesores", "salas_mismo_bloque", "se_puede_invertir"]
+           "eliminar_reservas", "eliminar_varios", "intercambiar_salas", "invertir_profesores", "salas_mismo_bloque",
+           "se_puede_invertir"]
