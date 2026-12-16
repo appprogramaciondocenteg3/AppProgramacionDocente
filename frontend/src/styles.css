@@ -103,14 +103,15 @@ button {
   color: var(--panel);
 }
 
-.boton.principal:hover {
+.boton.principal:not([aria-disabled='true']):hover {
   filter: brightness(1.12);
 }
 
-.boton[aria-disabled='true'] {
+/* El segundo es el botón de un campo de archivo: se bloquea el campo, no su etiqueta. */
+.boton[aria-disabled='true'],
+input:disabled + .boton {
   border-color: #c9cfce;
   background: #dfe5e3;
   color: var(--bloq-t);
-  filter: none;
   cursor: default;
 }

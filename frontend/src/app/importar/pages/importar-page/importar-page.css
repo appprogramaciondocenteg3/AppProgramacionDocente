@@ -52,11 +52,6 @@ p {
   overflow-wrap: anywhere;
 }
 
-input:disabled + .boton {
-  opacity: 0.55;
-  cursor: default;
-}
-
 input:focus-visible + .boton {
   outline: 3px solid var(--verde2);
   outline-offset: 2px;

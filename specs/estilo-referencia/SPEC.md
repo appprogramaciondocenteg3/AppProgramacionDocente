@@ -75,7 +75,7 @@ Chrome sin ventana, manejado desde Node por el protocolo de DevTools, con el bac
 | 3. Siete bloques a la vista | Terminan en 849 de 900 px (1440×900) y en 717 de 768 (1366×768), con y sin predicción y con una clase elegida |
 | 4. Todas las asignaturas | Caben a 1440×900; a 1366×768 terminan en 788 y la página baja, con los días fijos |
 | 5. Desborde lateral | Ninguno a 1920, 1440, 1366, 1280, 1279, 1000, 701, 700, 390 y 360 px |
-| 6. Contraste | Mínimo 5,03 en el recorrido y 4,64 en los demás estados |
+| 6. Contraste | Mínimo 5,03 en el recorrido y 4,64 en los demás estados (faltaba uno, en 2,61: ver R1 en «Revisión») |
 | 7. Cabecera | Vuelve al mismo escenario en los tres anchos, con `aria-current` en la pantalla actual |
 
 **Otros estados revisados:** `/horario` sin escenario, escenario que no existe, planilla detenida, choque en rojo, Profesores, Salas, generando la predicción, cifras no al día, conflicto de versión y «Cargar de nuevo». Algunos se provocaron con respuestas falsas de la API.
@@ -84,4 +84,22 @@ Chrome sin ventana, manejado desde Node por el protocolo de DevTools, con el bac
 
 **Además de la ficha:** se quitó la dependencia `@fontsource/ibm-plex-sans-condensed`, que solo usaba el estilo anterior.
 
-**Sin comprobar:** Firefox, Safari, un celular real, un lector de pantalla real y la planilla real. `EscenarioService.ultimo` no tiene prueba propia, porque la ficha pide la misma cantidad de pruebas; se comprobó en el recorrido. Revisión independiente: pendiente.
+**Sin comprobar:** Firefox, Safari, un celular real, un lector de pantalla real y la planilla real. `EscenarioService.ultimo` no tiene prueba propia, porque la ficha pide la misma cantidad de pruebas; se comprobó en el recorrido. Revisión independiente: hecha (2026-12-16), ver «Revisión».
+
+## Revisión
+2026-12-16, revisión independiente en otro chat, sobre `sesion-16b3-estilo-referencia` (`4f52d40`, PR 43) contra `main` (`bd2019f`). Se verificó contra el código, con scripts propios. Windows 11, Chrome, Node 26.
+
+- **No cambia lo que hace la app.** 202 pruebas en verde en `main` y en la rama; ningún `.spec.ts` cambió, ni `backend/`, `legacy/`, `tools/` o `fixtures/`. Con `main` y la rama servidas a la vez contra el mismo backend, el texto de la página y la lista de controles (botones, enlaces, campos y plegables, en orden) son idénticos en 42 de 42 pasos: 7 pasos a 1440×900, 1366×768, 1280×720, 768×1024, 390×844 y 360×740. Sin errores de consola ni desborde lateral.
+- **Sin botones de más ni cálculos nuevos.** Los únicos controles nuevos son los dos enlaces de la cabecera, y los dos funcionan. Lo nuevo en TypeScript es `EscenarioService.ultimo` (un id) y el color de la ficha, que sale de `tono`. Las condiciones nuevas de las plantillas solo eligen una clase de estilo.
+- **Manda la app.** Rótulos «1 - 2» con sus horas, paneles plegados bajo 1280 px, y los avisos de la importación, las celdas excluidas y los avisos del escenario siguen en la página.
+- **Contraste,** medido sobre el fondo ya mezclado (incluye el aclarado de las clases): mínimo 5,03 en el recorrido. En otros 35 casos (error y espera al generar, todas las asignaturas, Profesores, puntero sobre una clase, cifras no al día, horario cambiado, error de choques y al abrir), mínimo 4,64. La excepción fue R1.
+- **A la vista.** Con un semestre, los siete bloques caben a 1440×900 y a 1366×768, también con los avisos de cifras no al día y de horario cambiado. Al recorrer las clases con el foco, ninguna queda tapada.
+- `npm run build`, Prettier, el control de `innerHTML` y `tools/revisar_documentos.py`, bien.
+
+### Hallazgos
+- **R1 (corregido).** Mientras se importaba una planilla, «Elegir otro archivo» quedaba con opacidad 0,55 y un contraste de 2,61 (3,46 en `main`), bajo el 4,5 de la ficha. Ahora usa el mismo gris de los demás botones que no responden: 4,64. La regla pasó de `importar-page.css` a `styles.css`.
+- **R2 (corregido).** Un botón principal con `aria-disabled` («Generando…», «Importando…») se aclaraba al pasar el puntero, como si respondiera. En `main` no pasaba.
+- **R3 (menor, sin corregir).** Al pulsar «Generar predicción», el botón se corre a la izquierda para dejar lugar al mensaje de espera o de error. Se puede ver en la 16d, que trabaja en la franja.
+- **R4 (para quien fusione).** Esta rama y la 16h (PR 42) chocan en `frontend/CLAUDE.md` y `horario-page.html`. Además, la 16h usa variables de color con los nombres de antes, que no darían error: los colores no se aplicarían. La que se fusione segunda los cambia con la tabla de «Qué dejó» de la ficha.
+
+**Sin comprobar:** Firefox, Safari, un celular real, un lector de pantalla real y la planilla real.
