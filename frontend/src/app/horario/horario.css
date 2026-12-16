@@ -73,3 +73,116 @@ details ul {
   padding-left: 20px;
   overflow-wrap: anywhere;
 }
+
+/* El aviso de que el horario cambió, sobre los días y la hoja del detalle. */
+.cambio:not(.vacio) {
+  position: sticky;
+  top: 8px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: var(--papel);
+}
+
+.cambio p {
+  margin: 0;
+}
+
+.vencida {
+  margin: 10px 0;
+}
+
+/* La lista y el detalle a los lados de la semana, a la vista al bajar. */
+.tablero {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 16px;
+}
+
+.abrir-lista {
+  display: none;
+}
+
+.panel {
+  position: sticky;
+  top: 8px;
+  max-height: calc(100dvh - 16px);
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--papel);
+}
+
+.centro {
+  position: relative; /* el texto solo para lector queda dentro */
+}
+
+.centro .boton {
+  margin-bottom: 12px;
+}
+
+.vista,
+.estado-choques p {
+  max-width: none;
+  margin: 0;
+}
+
+.estado-choques {
+  min-height: 1.5em; /* la semana no salta al pedir y recibir los choques */
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.panel > p {
+  margin: 0;
+}
+
+/* Sin ancho para tres columnas (el id de cada clase se partiría): la lista se pliega arriba y el detalle sube desde abajo. */
+@media (max-width: 1279.98px) {
+  .tablero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .abrir-lista {
+    display: block;
+    min-height: 44px;
+  }
+
+  .panel {
+    position: static;
+    max-height: none;
+  }
+
+  .lista:not(.abierta),
+  .tablero:not(.con-detalle) .detalle {
+    display: none;
+  }
+
+  .tablero.con-detalle {
+    --tapado: 64dvh;
+    padding-bottom: 62dvh; /* para que el final de la semana no quede tapado */
+  }
+
+  .con-detalle .detalle {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    max-height: 62dvh;
+    border-width: 2px 0 0;
+    border-color: var(--tinta);
+    border-radius: 0;
+    box-shadow: 0 -6px 20px rgb(29 43 69 / 18%);
+  }
+}

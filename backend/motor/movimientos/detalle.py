@@ -1,16 +1,13 @@
-"""Parte B de la Sesión 10: conflictos con su tipo y sugerencias con ``bloqueado`` y ``motivo``.
-
-Solo lo confirmado por Ignacio el 2026-12-10 (V-07, R-MOV-11, HANDOFF §4.6):
+"""Conflictos con su tipo y sugerencias con ``bloqueado`` y ``motivo`` (V-07, R-MOV-04, 05 y 11).
 
 - «{P} ya hace clases ahí (…)» (dos clases a la vez del mismo profesor) es **duro**.
 - «{P} no está disponible en ese bloque» es **blando** (aviso; R-PRO-04 permite agregar la
-  disponibilidad, Sesión 11).
-- La clave protegida sigue abierta en V-07: se marca ``blando`` («aviso», el modo antiguo)
-  y no se implementa ningún otro modo.
+  disponibilidad).
+- La clave protegida es **dura** en el modo ``"v07"`` [CONF Ignacio 2026-12-14] y los destinos
+  bloqueados van al final (Sesión RC2, specs/movimientos-confirmados). En el modo
+  ``"antiguo"``, el de por defecto, es blanda y el orden es el de ``sugerencias``.
 
-Es una opción aparte: ``sugerencias`` (modo antiguo, G-09/G-10) no cambia. Lo que espera a
-Ignacio (destino deshabilitado al final, modos de la clave protegida) no está aquí; ver
-specs/movimientos/SPEC.md.
+``sugerencias`` (G-09/G-10) no cambia en ningún modo.
 """
 
 from __future__ import annotations
@@ -19,28 +16,35 @@ from collections.abc import Mapping
 from typing import Any
 
 from motor.catalogo import ids_bloques
-from motor.constantes import etiqueta_bloque
+from motor.constantes import TOTAL_BLOQUES, etiqueta_bloque
 from motor.movimientos.estado import id_numerico
 from motor.movimientos.sugerencias import TEXTO_PROTEGIDA, sugerencias
-from motor.objeto_js import verdadero
+from motor.objeto_js import cortar_lista_js, verdadero
 from motor.recursos import conflictos_con_codigo
 
 DURO = "duro"
 BLANDO = "blando"
+MODOS = ("antiguo", "v07")
+
+
+def _exigir_modo(modo: str) -> None:
+    if modo not in MODOS:
+        raise ValueError(f"modo desconocido: {modo!r}")
 
 
 def conflictos_detallados(recursos: Mapping[str, Any] | None, paralelo: str, bloque_desde: object,
                           bloque_hasta: object, profesor_supuesto: str | None = None,
-                          protegidos: Mapping[Any, Any] | None = None) -> list[dict[str, Any]]:
+                          protegidos: Mapping[Any, Any] | None = None, modo: str = "antiguo") -> list[dict[str, Any]]:
     """Los conflictos de ``recursos.conflictos`` más la clave protegida, con su tipo.
 
     ``[{codigo, tipo, texto, profesor?, paralelos?}]`` con ``codigo`` en ``no_disponible``
     (blando), ``ocupado`` (duro: el profesor ya hace clases ahí) y ``clave_protegida``
-    (blando: V-07 abierta). Los ``texto`` son, en el mismo orden, los de
+    (duro en el modo ``"v07"``; blando en el ``"antiguo"``). Los ``texto`` son, en el mismo orden, los de
     ``recursos.conflictos`` seguidos del de la clave protegida, como ``pfSugerencias_``.
     ``protegidos``: ``{id: True}`` (``ids_bloques``); sin recursos, solo la clave protegida.
     ``bloque_hasta`` debe ser un número (``TypeError`` si no).
     """
+    _exigir_modo(modo)
     id_numerico(bloque_hasta, "bloque_hasta")
     salida: list[dict[str, Any]] = []
     if verdadero(recursos):
@@ -51,32 +55,38 @@ def conflictos_detallados(recursos: Mapping[str, Any] | None, paralelo: str, blo
                 d["paralelos"] = c["paralelos"]
             salida.append(d)
     if verdadero((protegidos or {}).get(bloque_hasta)):
-        salida.append({"codigo": "clave_protegida", "tipo": BLANDO,
+        salida.append({"codigo": "clave_protegida", "tipo": DURO if modo == "v07" else BLANDO,
                        "texto": etiqueta_bloque(bloque_hasta) + TEXTO_PROTEGIDA})
     return salida
 
 
 def sugerencias_detalladas(estado: Mapping[str, Any], contexto: Mapping[str, Any], paralelo: str,
                            bloque_desde: object, limite: object = None,
-                           opciones: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
-    """``sugerencias`` en el mismo orden, con tres claves más al final de cada una:
+                           opciones: Mapping[str, Any] | None = None, modo: str = "antiguo") -> list[dict[str, Any]]:
+    """``sugerencias`` con tres claves más al final de cada una:
     ``conflictosDetallados``, ``bloqueado`` (algún conflicto duro) y ``motivo`` (el texto
     del primer conflicto duro, o ``None``).
 
-    No quita ni reordena destinos: el orden antiguo ya deja al final todo lo que tiene
-    conflictos. Si un destino bloqueado debe ir después de los que solo tienen avisos es
-    una propuesta del equipo pendiente con Ignacio (V-07; SPEC movimientos).
+    Modo ``"antiguo"`` (por defecto): el mismo orden. Modo ``"v07"`` [CONF Ignacio
+    2026-12-14]: los bloqueados van al final, también la clave protegida; dentro de cada
+    grupo se conserva el orden de R-MOV-05, y ``limite`` corta la lista ya ordenada. No quita
+    ningún destino por estar bloqueado.
     """
+    _exigir_modo(modo)
     op = opciones if verdadero(opciones) else {}
     config = contexto.get("config")
     protegidos = ids_bloques((config if verdadero(config) else {}).get("bloquesProtegidos"))
     salida = []
-    for s in sugerencias(estado, contexto, paralelo, bloque_desde, limite, opciones):
+    pedidas = TOTAL_BLOQUES if modo == "v07" else limite
+    for s in sugerencias(estado, contexto, paralelo, bloque_desde, pedidas, opciones):
         detalle = conflictos_detallados(contexto.get("recursos"), paralelo, bloque_desde, s["idHasta"],
-                                        op.get("profesorSupuesto"), protegidos)
+                                        op.get("profesorSupuesto"), protegidos, modo)
         if [d["texto"] for d in detalle] != s["conflictos"]:
             raise AssertionError("conflictos_detallados no coincide con conflictos")  # no debe pasar
         duros = [d for d in detalle if d["tipo"] == DURO]
         salida.append(dict(s, conflictosDetallados=detalle, bloqueado=bool(duros),
                            motivo=duros[0]["texto"] if duros else None))
+    if modo == "v07":
+        salida.sort(key=lambda s: s["bloqueado"])  # estable: conserva R-MOV-05 en cada grupo
+        return cortar_lista_js(salida, limite if verdadero(limite) else 10)
     return salida

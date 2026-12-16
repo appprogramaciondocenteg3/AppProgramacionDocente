@@ -14,7 +14,8 @@ from typing import Any, ParamSpec, TypeVar
 from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
 from app.escenarios.vistas import nombres_visibles, reparto_visible, resumen_visible
 from motor.cambios import (
-    fila_de_bloque, id_bloque_de_fila, resumen_de_trabajo, salas_libres, simular_destino, validar_mover,
+    fila_de_bloque, id_bloque_de_fila, resumen_de_trabajo, salas_libres, simular_destino,
+    validar_simulacion,
 )
 from motor.catalogo import normalizacion_de, nota_excluida, salas, texto, validar_columnas
 from motor.catalogo.grilla import celda, fila_de
@@ -103,12 +104,14 @@ def choques(e: Escenario, clases: Sequence[tuple[int, int]] | None) -> dict[str,
 
 @admitido
 def sugerencias(e: Escenario, paralelo: str, desde: int, reubicar: bool, profesor: str | None) -> dict[str, Any]:
-    """Todos los destinos, en el orden de R-MOV-05. Un curso de servicio no tiene (pfArmarAnalisis_)."""
+    """Todos los destinos, con los bloqueados al final (R-MOV-05, V-07). Un curso de servicio no tiene
+    (pfArmarAnalisis_)."""
     _exigir_clase(e, paralelo, desde)
     ctx = contexto_vigente(e)
     externo = normalizacion_de(e.catalogo).externo(paralelo)
     lista = [] if externo else sugerencias_detalladas(
-        ctx["estado"], ctx, paralelo, desde, _TODOS, {"reubicar": reubicar, "profesorSupuesto": _supuesto(profesor)})
+        ctx["estado"], ctx, paralelo, desde, _TODOS, {"reubicar": reubicar, "profesorSupuesto": _supuesto(profesor)},
+        modo="v07")
     return {"replicas": ctx["replicas"], "externo": externo, "sugerencias": lista}
 
 
@@ -142,7 +145,7 @@ def analizar(e: Escenario, paralelo: str, bloque: int | None, fila: int | None, 
 
 def _movimiento(e: Escenario, paralelo: str, desde: int, columna: int | None, destino: int,
                 sala: int | None) -> tuple[dict[str, Any], int]:
-    """Lo que valida ``validar_mover`` y la sala de destino (desde 1): la pedida o la primera libre."""
+    """Lo que valida ``validar_simulacion`` (modo ``"v07"``) y la sala de destino (desde 1): la pedida o la primera libre."""
     _exigir_clase(e, paralelo, desde)
     clase = next((x for x in e.catalogo["entradas"] if x["paralelo"] == paralelo and x["bloque"] == desde
                   and (not x["replica"] if columna is None else x["columna"] == columna)), None)
@@ -151,16 +154,16 @@ def _movimiento(e: Escenario, paralelo: str, desde: int, columna: int | None, de
     grilla, cfg = e.datos["horarios"], e.config_motor
     if sala is None:
         fd = fila_de_bloque(grilla, destino)
-        # Sin la fila del bloque, la sala da lo mismo: validar_mover dice que el bloque no está.
+        # Sin la fila del bloque, la sala da lo mismo: la validación dice que el bloque no está.
         libres_ahi = salas_libres(grilla, fd, -1, None, cfg) if fd >= 0 else [{"columna": clase["columna"] + 1}]
         if not libres_ahi:
             raise ErrorEscenario(422, "sin_sala_libre", f"No hay salas libres en {etiqueta_bloque(destino)}.")
         sala = libres_ahi[0]["columna"]
-    v = validar_mover(grilla, cfg, e.recursos, {"paralelo": paralelo, "fila": clase["fila"] + 1,
-                                                "columna": clase["columna"] + 1, "destino": destino,
-                                                "columnaDestino": sala})
+    v = validar_simulacion(grilla, cfg, e.recursos, {"paralelo": paralelo, "fila": clase["fila"] + 1,
+                                                     "columna": clase["columna"] + 1, "destino": destino,
+                                                     "columnaDestino": sala})
     if "error" in v:
-        raise ErrorEscenario(422, "movimiento_invalido", v["error"])
+        raise ErrorEscenario(422, v.get("codigo") or "movimiento_invalido", v["error"])
     return v, sala
 
 
@@ -168,6 +171,9 @@ def _movimiento(e: Escenario, paralelo: str, desde: int, columna: int | None, de
 def simular(e: Escenario, paralelo: str, desde: int, columna: int | None, destino: int, sala: int | None,
             forma: str, reubicar: bool) -> dict[str, Any]:
     """Cómo quedaría el semestre (cifras ya divididas por R), en una de las dos formas de A8.
+
+    Un destino bloqueado se puede simular: no guarda nada, y la respuesta lo dice con ``bloqueado``
+    y ``motivo``. Un laboratorio en dos salas mueve las dos (V-24). specs/movimientos-confirmados.
 
     Origen: PF_App.html › simularDestino («repartir») y PF_Todo.gs › pfVistaPrevia («afectados»)
     """
@@ -178,7 +184,8 @@ def simular(e: Escenario, paralelo: str, desde: int, columna: int | None, destin
     reubicados = None
     if forma == "repartir":
         r = simular_destino(e.datos["horarios"], v, paralelo, destino, matriz_prediccion(e.prediccion["asignaciones"]),
-                            e.config_motor, ctx["busquedaLocal"], ctx["replicas"], sala, nombres_visibles(e))
+                            e.config_motor, ctx["busquedaLocal"], ctx["replicas"], sala, nombres_visibles(e),
+                            clases=v["clases"])
         assert r is not None  # con la sala elegida, siempre hay resultado
         antes, despues = r["antes"], r["despues"]
     else:
@@ -190,7 +197,9 @@ def simular(e: Escenario, paralelo: str, desde: int, columna: int | None, destin
             "delta": despues["alumnosConChoque"] - antes["alumnosConChoque"],
             "deltaVentanas": despues["ventanasPorAlumno"] - antes["ventanasPorAlumno"],
             "deltaDesbalance": despues["desbalance"] - antes["desbalance"],
-            "reubicados": reubicados, "salaDestino": sala, "segundos": segundos}
+            "reubicados": reubicados, "salaDestino": sala, "segundos": segundos,
+            "bloqueado": v["bloqueado"], "motivo": v["motivo"],
+            "salasDestino": [{"columna": x["columna"], "salaDestino": x["columnaDestino"] + 1} for x in v["clases"]]}
 
 
 @admitido

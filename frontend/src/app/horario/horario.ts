@@ -1,6 +1,8 @@
 import {
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -11,21 +13,41 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Escenario, Falla } from '../escenario/escenario';
+import { Choques, Entrada, Escenario, Falla } from '../escenario/escenario';
 import { EscenarioService } from '../escenario/escenario.service';
 import { ListaAvisos } from '../importar/lista-avisos';
 import { BarraCifras } from './barra-cifras';
+import { DetalleClase } from './detalle-clase';
+import {
+  Filtros,
+  SIN_FILTROS,
+  alternar,
+  asignaturasPorParalelo,
+  carrerasDisponibles,
+  clasesVisibles,
+  compararSemestres,
+  filtrosIniciales,
+  profesoresConClases,
+} from './filtros';
+import { ListaLateral } from './lista-lateral';
 import { Semana, nombreBloque, nombreSala } from './semana';
 
-/** Pantalla `/horario?escenario=<id>`: la semana y sus cifras (specs/interfaz-semana). */
+/** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
+export const ESPERA_CHOQUES = 300;
+
+/**
+ * Pantalla `/horario?escenario=<id>`: las cifras, la lista para elegir qué se ve, la semana y el
+ * detalle de una clase (specs/interfaz-semana y specs/interfaz-lista-detalle).
+ */
 @Component({
   selector: 'app-horario',
-  imports: [BarraCifras, ListaAvisos, RouterLink, Semana],
+  imports: [BarraCifras, DetalleClase, ListaAvisos, ListaLateral, RouterLink, Semana],
   templateUrl: './horario.html',
   styleUrl: './horario.css',
 })
 export class Horario {
   private readonly servicio = inject(EscenarioService);
+  private readonly inyector = inject(Injector);
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
   readonly escenario = input<string>();
@@ -35,15 +57,109 @@ export class Horario {
   protected readonly generando = signal(false);
   protected readonly fallaAlGenerar = signal<Falla | null>(null);
 
+  protected readonly filtros = signal<Filtros>(SIN_FILTROS);
+  /** El escenario de esos filtros: al cargarlo de nuevo se conservan. */
+  private filtrosDe?: string;
+  /** Con poco ancho, la lista parte plegada. */
+  protected readonly listaAbierta = signal(false);
+
+  protected readonly elegida = signal<Entrada | null>(null);
+  /** Las clases de lo marcado en la lista. */
+  private readonly marcadas = computed(() => {
+    const datos = this.datos();
+    return datos ? clasesVisibles(datos.catalogo, this.filtros()) : [];
+  });
+  /** Las de la semana: también las del paralelo elegido, aunque no pase los filtros. */
+  protected readonly visibles = computed(() => {
+    const datos = this.datos();
+    return datos ? clasesVisibles(datos.catalogo, this.filtros(), this.elegida()?.paralelo) : [];
+  });
+  protected readonly profesores = computed(() => {
+    const datos = this.datos();
+    const marcados = this.filtros().profesores;
+    return datos ? profesoresConClases(datos).filter((p) => marcados.has(p.clave)) : [];
+  });
+  /** Qué se ve, en palabras. Origen: PF_App.html › descripcionVista */
+  protected readonly descripcion = computed(() => {
+    const datos = this.datos();
+    if (!datos) return '';
+    const { asignaturas, semestres, carreras, tipos, salas } = this.filtros();
+    const n = datos.asignaturas.filter((a) => asignaturas.has(a.asignatura)).length;
+    const sems = [...semestres].sort(compararSemestres);
+    const deSalas = datos.salas
+      .filter((s) => salas.has(s.columna - 1))
+      .map((s) => s.nombreVisible)
+      .concat(salas.has('A3') ? ['A3★'] : []);
+    return [
+      n &&
+        carreras.size &&
+        carrerasDisponibles(datos)
+          .filter((c) => carreras.has(c))
+          .join(', '),
+      n && tipos.has('PROPIA') && 'propias',
+      n && tipos.has('PRESTACION') && 'prestación',
+      n && tipos.has('OTRAS') && 'a otras escuelas',
+      n && sems.length && `${sems.length === 1 ? 'semestre' : 'semestres'} ${sems.join(', ')}`,
+      n ? `${n} ${n === 1 ? 'asignatura' : 'asignaturas'}` : 'ninguna asignatura',
+      this.profesores().length &&
+        `clases de ${this.profesores()
+          .map((p) => p.nombre)
+          .join(', ')}`,
+      deSalas.length && `salas: ${deSalas.join(', ')}`,
+      this.visibles().length > this.marcadas().length && `además, ${this.elegida()!.paralelo}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
+  /** Los choques de las clases visibles, o `null` mientras no se conocen. */
+  protected readonly choques = signal<Choques | null>(null);
+  protected readonly pidiendoChoques = signal(false);
+  protected readonly fallaChoques = signal<Falla | null>(null);
+  private readonly intentoChoques = signal(0);
+  /** Cambia solo si cambian las clases visibles o el horario: otro filtro con lo mismo no pide nada. */
+  private readonly pedidoChoques = computed(
+    () => {
+      const datos = this.datos();
+      const clases = this.visibles();
+      if (!datos || !clases.length) return null;
+      const clave = clases.map((e) => `${e.fila}-${e.columna}`).join();
+      return { id: datos.escenarioId, version: datos.version, clases, clave };
+    },
+    {
+      equal: (a, b) => a?.id === b?.id && a?.version === b?.version && a?.clave === b?.clave,
+    },
+  );
+
+  /**
+   * La API avisó, con los últimos choques, que la predicción no es la del horario: hay que generarla
+   * otra vez. Se recuerda mientras llegan los de otras clases.
+   */
+  protected readonly prediccionVencida = signal(false);
+
+  /** Otra persona cambió el horario o su predicción: lo que se ve ya no es lo guardado. */
+  protected readonly cambiado = signal(false);
+
+  /** Las celdas que no están en la semana, por la lista del semestre donde faltan. */
   protected readonly excluidas = computed(() => {
     const datos = this.datos();
     if (!datos) return [];
-    return datos.catalogo.excluidas.map((x) => ({
-      texto: x.texto,
-      lugar: [nombreBloque(x.bloque), nombreSala(datos.salas, x.columna)]
-        .filter(Boolean)
-        .join(', '),
-    }));
+    const celdas = (motivo: string) =>
+      datos.catalogo.excluidas
+        .filter((x) => x.motivo === motivo)
+        .map((x) => ({
+          texto: x.texto,
+          lugar: [nombreBloque(x.bloque), nombreSala(datos.salas, x.columna)]
+            .filter(Boolean)
+            .join(', '),
+        }));
+    return [
+      {
+        titulo: 'La asignatura no está en la lista del semestre. Aquí quedan las salas reservadas.',
+        celdas: celdas('asignatura'),
+      },
+      { titulo: 'El paralelo no está en CursosYProfes.', celdas: celdas('paralelo') },
+    ].filter((g) => g.celdas.length);
   });
 
   /** Lo que informó la importación: sin esto, la semana se vería incompleta sin decirlo. */
@@ -54,6 +170,8 @@ export class Horario {
   });
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
+  private readonly semana = viewChild(Semana);
+  private readonly detalle = viewChild(DetalleClase);
   private readonly cifras = viewChild<ElementRef<HTMLElement>>('cifras');
   private readonly botonGenerar = viewChild<ElementRef<HTMLElement>>('botonGenerar');
 
@@ -71,11 +189,77 @@ export class Horario {
         this.prediccion?.unsubscribe();
       });
     });
+
+    effect((alCambiar) => {
+      const pedido = this.pedidoChoques();
+      this.intentoChoques();
+      // Las cifras anteriores son de otras clases: se borran antes de pedir las nuevas.
+      this.choques.set(null);
+      this.fallaChoques.set(null);
+      this.pidiendoChoques.set(!!pedido);
+      if (!pedido) return;
+      let consulta: Subscription | undefined;
+      const espera = setTimeout(() => {
+        consulta = this.servicio.choques(pedido.id, pedido.clases).subscribe((r) => {
+          this.pidiendoChoques.set(false);
+          if (r.ok && r.valor.version === pedido.version) {
+            this.choques.set(r.valor);
+            this.prediccionVencida.set(r.valor.replicas === null);
+          } else if (r.ok || r.falla.codigo === 'clase_desconocida') this.cambiado.set(true);
+          else this.fallaChoques.set(r.falla);
+        });
+      }, ESPERA_CHOQUES);
+      alCambiar(() => {
+        clearTimeout(espera);
+        consulta?.unsubscribe();
+      });
+    });
   }
 
   protected cargarDeNuevo(): void {
     this.titulo().nativeElement.focus(); // el botón desaparece: que no se pierda el foco del teclado
     this.intento.update((n) => n + 1);
+  }
+
+  protected reintentarChoques(): void {
+    this.titulo().nativeElement.focus(); // el botón desaparece
+    this.intentoChoques.update((n) => n + 1);
+  }
+
+  protected elegir(clase: Entrada): void {
+    if (clase === this.elegida()) this.detalle()?.enfocar();
+    this.elegida.set(clase);
+  }
+
+  /** El foco vuelve a la clase, salvo que esté en otra parte de la página (al cerrar con Esc). */
+  protected cerrarDetalle(): void {
+    const clase = this.elegida();
+    this.elegida.set(null);
+    if (!clase) return;
+    afterNextRender(
+      () => {
+        if (document.activeElement !== document.body) return;
+        if (!this.semana()?.enfocar(clase)) this.titulo().nativeElement.focus();
+      },
+      { injector: this.inyector },
+    );
+  }
+
+  /**
+   * Elige la clase de ese paralelo en ese bloque (o la primera de la semana). Si no estaba a la
+   * vista, marca su asignatura. Origen: PF_App.html › irAClase y primerBloque
+   */
+  protected irA({ paralelo, bloque }: { paralelo: string; bloque?: number }): void {
+    const catalogo = this.datos()?.catalogo;
+    const clase = catalogo?.entradas
+      .filter((e) => e.paralelo === paralelo && !e.replica && (bloque ?? e.bloque) === e.bloque)
+      .sort((a, b) => a.bloque - b.bloque)[0];
+    if (!catalogo || !clase) return;
+    if (!this.marcadas().includes(clase)) {
+      const asignatura = asignaturasPorParalelo(catalogo).get(paralelo)!;
+      this.filtros.update((f) => ({ ...f, asignaturas: alternar(f.asignaturas, asignatura) }));
+    }
+    this.elegida.set(clase);
   }
 
   protected generar(): void {
@@ -91,6 +275,9 @@ export class Horario {
         if (document.activeElement === this.botonGenerar()?.nativeElement) {
           this.cifras()?.nativeElement.focus();
         }
+        // Unos choques pedidos antes pudieron volver ya con la versión nueva: eso no era un cambio ajeno.
+        this.cambiado.set(false);
+        this.prediccionVencida.set(false);
         this.datos.set({ ...datos, version, fotografia, avisos });
       } else {
         this.fallaAlGenerar.set(r.falla);
@@ -103,10 +290,18 @@ export class Horario {
     this.fallaAlLeer.set(null);
     this.fallaAlGenerar.set(null);
     this.generando.set(false);
+    this.elegida.set(null);
+    this.cambiado.set(false);
+    this.prediccionVencida.set(false);
     if (!id) return undefined;
     return this.servicio.leer(id).subscribe((r) => {
-      if (r.ok) this.datos.set(r.valor);
-      else this.fallaAlLeer.set(r.falla);
+      if (!r.ok) {
+        this.fallaAlLeer.set(r.falla);
+        return;
+      }
+      if (this.filtrosDe !== id) this.filtros.set(filtrosIniciales(r.valor));
+      this.filtrosDe = id;
+      this.datos.set(r.valor);
     });
   }
 }

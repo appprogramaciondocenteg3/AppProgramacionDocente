@@ -1,0 +1,232 @@
+<div class="cabecera">
+  <h2 #titulo tabindex="-1">{{ clase().paralelo }}</h2>
+  <button type="button" class="boton" (click)="cerrar.emit()">Cerrar</button>
+</div>
+
+@let d = datos();
+@if (d.asignatura; as a) {
+  <p class="asignatura">
+    {{ a.nombre }}&ngsp;<span class="ayuda">{{ a.resto }}</span>
+  </p>
+}
+
+<dl>
+  <div>
+    <dt>Bloque</dt>
+    <dd>{{ nombreBloque(clase().bloque) }}</dd>
+  </div>
+  <div>
+    <dt>Actividad</dt>
+    <dd>{{ d.actividad || 'sin actividad' }}</dd>
+  </div>
+  <div>
+    <dt>Sala</dt>
+    <dd>
+      {{ d.sala }}
+      @if (d.salaDeLaGrilla) {
+        <span class="ayuda">(pedida; en la planilla, {{ d.salaDeLaGrilla }})</span>
+      }
+      @if (d.capacidad) {
+        · capacidad {{ d.capacidad }}
+      }
+    </dd>
+  </div>
+  @if (d.profesores; as p) {
+    <div>
+      <dt>{{ p.varios ? 'Profesores' : 'Profesor' }}</dt>
+      <dd>{{ p.texto }}</dd>
+    </div>
+  }
+  <div>
+    <dt>En la celda</dt>
+    <dd class="texto">«{{ clase().texto }}»</dd>
+  </div>
+</dl>
+
+<div role="status">
+  @if (!escenario().fotografia) {
+    <p class="ayuda">Para ver sus alumnos y sus choques, genera la predicción de inscripciones.</p>
+  } @else if (falla(); as f) {
+    <p class="mal">No se pudo analizar la clase. {{ f.mensaje }}</p>
+  } @else if (cambiado() && !analisis()) {
+    <p class="mal">
+      El horario o su predicción cambiaron desde que lo abriste. Cárgalo de nuevo para ver sus
+      alumnos y sus choques.
+    </p>
+  } @else if (!analisis()) {
+    <p class="ayuda">
+      Calculando sus alumnos y sus choques. Con muchos alumnos puede tardar varios segundos.
+    </p>
+  } @else {
+    <span class="solo-lector">Detalle listo</span>
+  }
+</div>
+@if (falla()) {
+  <button type="button" class="boton" (click)="reintentar()">Reintentar</button>
+}
+
+@if (analisis(); as r) {
+  @let a = r.analisis;
+  <dl class="cifras">
+    <div>
+      <dt>alumnos esperados</dt>
+      <dd>{{ a.inscritos / r.replicas | cifra }}</dd>
+    </div>
+    <div>
+      <dt>con choque en este bloque</dt>
+      <dd>{{ a.alumnosConChoque / r.replicas | cifra }}</dd>
+    </div>
+  </dl>
+
+  @for (texto of a.advertencias; track $index) {
+    <p class="advertencia">{{ texto }}</p>
+  }
+  @if (a.notaProfesor) {
+    <p class="ayuda">{{ a.notaProfesor }}</p>
+  }
+
+  <h3>Choques en {{ nombreBloque(clase().bloque) }}</h3>
+  @if (a.conflictos.filas.length) {
+    <table class="choques">
+      <thead>
+        <tr>
+          <th scope="col">Con</th>
+          <th scope="col" class="num">Alumnos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of a.conflictos.filas; track f.con) {
+          <tr>
+            <td>
+              <button
+                type="button"
+                class="enlace"
+                (click)="ir.emit({ paralelo: f.con, bloque: f.idBloque })"
+              >
+                {{ f.con }}
+              </button>
+              @if (f.tambienEn.length) {
+                <small>
+                  también en
+                  @for (t of f.tambienEn; track $index) {
+                    {{ nombreBloque(t.idBloque) }}{{ $last ? '' : ',' }}&ngsp;
+                  }
+                </small>
+              }
+            </td>
+            <td class="num">{{ f.alumnos / r.replicas | cifra }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (a.conflictos.filas.length === 8) {
+      <p class="ayuda">Se muestran hasta 8, los de más alumnos.</p>
+    }
+  } @else {
+    <p class="ayuda">Ningún alumno choca en este bloque.</p>
+  }
+
+  <h3>Clases de {{ clase().paralelo }}</h3>
+  <table class="bloques">
+    <thead>
+      <tr>
+        <th scope="col">Bloque</th>
+        <th scope="col" class="num">Con choque</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of bloques(); track b.idBloque) {
+        <tr [class.actual]="b.actual">
+          <td>
+            @if (b.actual) {
+              <b>{{ nombreBloque(b.idBloque) }}</b>
+            } @else {
+              <button
+                type="button"
+                class="enlace"
+                (click)="ir.emit({ paralelo: clase().paralelo, bloque: b.idBloque })"
+              >
+                {{ nombreBloque(b.idBloque) }}
+              </button>
+            }
+            <small>{{ b.lugar }}</small>
+          </td>
+          <td class="num">{{ b.alumnosConChoque / r.replicas | cifra }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (a.horasMalla; as h) {
+    <p class="horas">
+      Horas según MALLAS: {{ h.texto }}.
+      @if (h.impar) {
+        Horas impares: revisar cómo se reparten.
+      } @else {
+        @if (h.faltan) {
+          <b class="mal">Faltan {{ h.faltan }} h.</b>&ngsp;
+        }
+        @if (h.sobran) {
+          <b class="mal">Sobran {{ h.sobran }} h.</b>
+        }
+        @if (!h.faltan && !h.sobran) {
+          Calza.
+        }
+      }
+    </p>
+  }
+
+  @if (a.reparto; as reparto) {
+    <h3>Reparto entre los paralelos de {{ reparto.curso }}</h3>
+    @if (a.diagnosticoReparto) {
+      <p class="frase">{{ a.diagnosticoReparto }}</p>
+    }
+    <table class="reparto">
+      <thead>
+        <tr>
+          <th scope="col">Paralelo</th>
+          <th scope="col" class="num">Asignados</th>
+          <th scope="col" class="num">Les chocaría</th>
+          <th scope="col" class="num">Mejor opción para</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of reparto.filas; track f.paralelo) {
+          <tr [class.actual]="f.paralelo === clase().paralelo">
+            <td>
+              @if (f.paralelo === clase().paralelo) {
+                <b>{{ f.numero }}</b>
+              } @else {
+                <button
+                  type="button"
+                  class="enlace"
+                  [attr.aria-label]="f.paralelo"
+                  (click)="ir.emit({ paralelo: f.paralelo })"
+                >
+                  {{ f.numero }}
+                </button>
+              }
+            </td>
+            <td class="num">{{ f.alumnos / r.replicas | cifra }}</td>
+            <td class="num">{{ f.chocarian / r.replicas | cifra }}</td>
+            <td class="num">{{ f.leConviene / r.replicas | cifra }}</td>
+          </tr>
+          <tr class="causas" [class.actual]="f.paralelo === clase().paralelo">
+            <td colspan="4">
+              @for (c of f.causas; track $index) {
+                {{ $first ? 'chocaría con ' : '' }}{{ c.con }} ({{ c.bloques.join(', ') }}):
+                {{ c.alumnos / r.replicas | cifra }} ·&ngsp;
+              } @empty {
+                sin choques ·&ngsp;
+              }
+              {{ f.ventanas | cifra }} ventanas en promedio
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="ayuda">
+      Sobre los {{ reparto.total / r.replicas | cifra }} alumnos de {{ reparto.curso }}. «Les
+      chocaría»: cuántos de ellos tendrían choque en ese paralelo, con sus otros ramos como están.
+    </p>
+  }
+}

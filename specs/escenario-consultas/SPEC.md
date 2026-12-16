@@ -125,8 +125,8 @@ Además de los de specs/escenario. Un id de bloque fuera de 0…34, o una fila, 
 - Número real del paralelo [EQUIPO, 2026-12-15]: lo entrega la API. También en el reparto y en su frase.
 
 ### Propuestas [PROP]
-- **Orden de las sugerencias:** el de R-MOV-05 [OBS]. `bloqueado` y `motivo` ya vienen en cada una; dejarlas al final es de la RC2.
-- **Simular valida como mover** (`validar_mover`, R-MOV-10), en las dos formas. `pfVistaPrevia` solo revisaba el origen: aquí también falla sin sala libre o si el paralelo ya tiene clase en el destino, porque ese movimiento no se podría aplicar. Los conflictos de profesor y la clave protegida no impiden simular.
+- **Orden de las sugerencias:** el de R-MOV-05 [OBS]. `bloqueado` y `motivo` ya vienen en cada una. Desde la Sesión RC2 (2026-12-16), los bloqueados van al final y la clave protegida bloquea (specs/movimientos-confirmados).
+- **Simular valida como mover** (`validar_mover`, R-MOV-10), en las dos formas. `pfVistaPrevia` solo revisaba el origen: aquí también falla sin sala libre o si el paralelo ya tiene clase en el destino, porque ese movimiento no se podría aplicar. Los conflictos de profesor y la clave protegida no impiden simular; desde la RC2 la respuesta agrega `bloqueado`, `motivo` y `salasDestino`.
 - **Fotografía desactualizada:** 409, como el panel. La app antigua la regeneraba sola al cargar (R-VIG-03). Hoy no ocurre: la API la regenera con cada cambio. La 13c decide qué pasa con las ediciones.
 - **`marca`** es la fecha en que se generó la fotografía: se guarda como `fotografia.generada`. Un archivo anterior no la tiene y usa `actualizado`; `FORMATO` no sube.
 - **Profesores** en modo `"v07"` y **fuera** en modo `"v21"`: son las reglas confirmadas que ya existen como modo aparte. La primera solo agrega `codigo`, `tipo` y `bloqueado`; la segunda saca las reservas a su lista. `catalogo.excluidas` no cambia.
@@ -134,7 +134,7 @@ Además de los de specs/escenario. Un id de bloque fuera de 0…34, o una fila, 
 - **`dudosos`** entrega ids completos: el original mostraba las dos últimas cifras.
 
 ### Preguntas para el equipo
-1. Un laboratorio en dos salas del mismo bloque da resultados distintos en las dos formas de simular, hasta la RC2 (V-24; specs/cambios, pregunta 3). ¿La 16d lo avisa mientras tanto? Propuesta: sí.
+1. Un laboratorio en dos salas del mismo bloque da resultados distintos en las dos formas de simular, hasta la RC2 (V-24; specs/cambios, pregunta 3). ¿La 16d lo avisa mientras tanto? Propuesta: sí. **Ya no hace falta (Sesión RC2, 2026-12-16):** las dos salas se mueven juntas en las dos formas.
 2. (Revisión, H3) Con un bloque en dos filas de la grilla, `salas-libres` y `simular` miran solo la primera, como el original: una sala ocupada en la segunda sale libre. ¿Se miran todas las filas, se impide mover a ese bloque o solo se avisa? Hay que decidirlo antes de que la 13c aplique movimientos.
 3. (Revisión, H4) ¿Se pone un tope de asignaturas o de tiempo a las combinaciones? Con muchas y sin ninguna combinación libre tardan más de 10 s.
 4. (Revisión) `/simular` acepta como destino el mismo bloque (equivale a cambiar de sala). ¿Se permite?

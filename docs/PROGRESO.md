@@ -38,6 +38,55 @@ Solo documentos y un mockup. `frontend/src/`, `backend/`, `legacy/`, `fixtures/`
 - Sigue: **16b2** (lista), y después la 16c o la 16h. En paralelo, el backend: RC2, RC4, RC3, RC5 y 13d. El equipo decide si aprueba el mockup v2 (resuelto en la entrada de arriba: la referencia es el V4).
 - Bloqueado: nada nuevo. La 13c sigue esperando al equipo (SPEC cambios 1 y escenario-consultas 2).
 
+## 2026-12-16 · Samuel · sesion-16c-lista-detalle (segunda revisión independiente de la Sesión 16c)
+Detalle en specs/interfaz-lista-detalle, «Revisión», R1 a R10. Solo `frontend/` y documentos: `backend/`, `legacy/`, `fixtures/` y `tools/` no cambian.
+- Hallazgos: 10, ninguno alto. Corregidos, salvo cuatro diferencias con la app antigua, que quedan declaradas en el SPEC.
+  - **Lo que cambia en la pantalla:** la capacidad de las salas (la API sí la entregaba); quién dicta el paralelo, también en ayudantías, y a qué actividad le falta profesor; tres columnas desde 1280 px y no desde 1100; la clase elegida sigue en la semana al filtrar; Esc cierra el detalle desde cualquier parte; el aviso de predicción desactualizada no parpadea; «El horario o su predicción cambiaron».
+  - **Pruebas:** de los 26 errores a propósito que no se detectaban queda uno, sin efecto visible. Se probaron unos 115, 28 de ellos sobre el código nuevo.
+- Verificado (Windows, Node 26, Python 3.12): `npm test -- --watch=false`, **202 pasan** (29 nuevas); las 23 de comportamiento fallaban antes de corregir. Compilación y Prettier, bien. `pytest` (antes de corregir; `backend/` no cambia), 1492 pasan y 1 se salta. Con `fixtures/importacion-a` y otra planilla inventada, en 1366, 1280, 1270 y 375 px.
+- Sigue: PR de la 16c, cuando lo pida el equipo.
+- Bloqueado: nada. Sin comprobar: la planilla real, cientos de clases, un lector de pantalla real, un celular real y el CI.
+
+## 2026-12-16 · Samuel · sesion-16c-lista-detalle (Sesión 16c: la lista lateral y el detalle)
+Rama creada desde `main` (`8792a49`, con la 13b2). Solo `frontend/` y documentos: `backend/`, `legacy/`, `tools/` y `fixtures/` no cambian. SPEC y capturas en specs/interfaz-lista-detalle.
+- Hecho:
+  - **Lista lateral** con Asignaturas, Profesores y Salas, y los filtros de R-UI-02. Al abrir se marca el primer semestre. Con menos de 1100 px va plegada tras «Elegir qué se ve».
+  - **Detalle de una clase**, de solo lectura, con `POST …/analisis`. Sin predicción muestra los datos básicos. En celular es una hoja abajo, que deja ver la semana.
+  - **Semana:** cada clase es un botón; el nombre de la asignatura se ve con puntero, con teclado y siempre en pantalla táctil. Se agregan la sala visible, la réplica junto a su sala real, la clave protegida, los alumnos con choque y los pares del mismo semestre.
+  - **Choques por bloque:** se piden 300 ms después del último cambio, una vez, y se descarta lo que ya no corresponde a lo visible.
+  - **Celdas excluidas:** la lista plegada se mantiene, separada por motivo, hasta la 16f.
+  - **Cuatro pedidos a la 13c** (en su ficha): salas Génesis, tipo de profesor, bloques donde un profesor no puede y análisis sin destinos.
+  - **Documentos:** INVENTARIO (29 filas a «portada (UI)», 6 parciales), HOJA-DE-RUTA (16c hecha; fichas 13c, 16d, 16f y 16i) y `frontend/CLAUDE.md`.
+- **Revisión independiente** (un agente sin el contexto de la sesión): 7 hallazgos, ninguno grave; 6 corregidos y uno anotado en el pedido 4.
+- Verificado (Windows, Node 26, Python 3.12): `ng test`, **173 pasan** (75 nuevas); compilación y Prettier, bien; `pytest`, 1492 pasan y 1 se salta, sin cambios. Los filtros coinciden con los de la app antigua en 39 000 comparaciones. De punta a punta con `fixtures/importacion-a`, el detalle de las 15 clases y los choques coinciden con la API, ya divididos por 20 réplicas.
+- Sigue: PR de la 16c, cuando lo pida el equipo. Después, la **16h**, la **RC4** (para la 16f) o la **RC5** y la **RC6** (para la 16i).
+- Bloqueado: nada. Sin comprobar: la planilla real, un lector de pantalla real, un celular real y el CI.
+
+## 2026-12-16 · Samuel · sesion-rc2-movimientos-confirmados (revisión independiente de la Sesión RC2)
+Detalle en specs/movimientos-confirmados, «Revisión». `frontend/`, `legacy/`, `fixtures/` y `tools/` no cambian.
+- Hallazgos: 5, ninguno alto.
+  - **Corregidos:** una excepción mal formada (`autorizadoPor: false`) levantaba la clave protegida y quedaba registrada (H1); 11 errores a propósito con efecto que nada detectaba, sobre todo réplicas y deshacer (H2); documentos (H5).
+  - **Abiertos:** el profesor supuesto bloquea en `/sugerencias` y no en `/simular` (H3); el motor mueve una clase excluida de la simulación sin las reglas nuevas (H4; la API de hoy no lo permite).
+- Verificado (Windows, Python 3.13): `pytest`, **1549 pasan y 1 se salta** (19 nuevas). Casos del SPEC recalculados sin el motor. Barrido de 59 430 pedidos en 60 grillas inventadas (11 608 movimientos con clases en varias salas), sin fallos. Con uvicorn y `fixtures/importacion-a`, las dos formas coinciden y ningún pedido da 500. De 72 errores a propósito quedan 2 sin detectar, sin efecto observado.
+- Sin comprobar: la planilla real, Linux, el CI y la interfaz con estas rutas.
+- Sigue: commit y PR de la RC2 cuando el equipo lo pida. Después, la **RC4**.
+- Bloqueado: la 13c espera además las preguntas 5 y 6 de specs/movimientos-confirmados.
+
+## 2026-12-16 · Samuel · sesion-rc2-movimientos-confirmados (Sesión RC2: movimientos con las reglas confirmadas)
+SPEC: specs/movimientos-confirmados. `frontend/`, `legacy/`, `fixtures/` y `tools/` no cambian.
+- Hecho:
+  - **Motor, modo `"v07"` (el antiguo sigue por defecto):** la clave protegida bloquea, salvo una excepción que queda en el Cambio (regla, bloque, quién, cuándo y motivo); los destinos bloqueados van al final; un laboratorio en dos salas se mueve con las dos, en un solo Cambio. `mover_clase` valida por su cuenta en ese modo: quien aplica no puede saltarse el bloqueo.
+  - **API:** `/sugerencias` y `/simular` piden el modo nuevo. `/simular` suma `bloqueado`, `motivo` y `salasDestino`; ningún campo se quita. Un destino bloqueado se puede simular.
+  - **Decisión del equipo:** al reubicar se conserva la elección guardada por combinación (specs/movimientos, pregunta 2).
+- Verificado (Windows, Python 3.13):
+  - `pytest`: **1530 pasan y 1 se salta** (la copia real); 38 nuevas, con los casos a mano del SPEC y todas las clases de 8 grillas inventadas. G-09 a G-11 y `test_llamados_con_modo.py` en verde.
+  - Una afirmación cambió: `test_validar_mover_v07_bloquea_dos_clases_a_la_vez` decía que la clave protegida era un aviso en `"v07"`. No es de paridad.
+  - 23 errores puestos a propósito: 19 detectados al principio y los 23 tras agregar 4 pruebas.
+  - Con uvicorn y `fixtures/importacion-a`: Ju 7-8 sale al final con su motivo, se puede simular, y el laboratorio de `CCC3003-01` da lo mismo en las dos formas.
+  - No se probó con la planilla real. La interfaz todavía no usa estas rutas.
+- Sigue: revisión independiente de esta sesión en un chat nuevo y su PR. Después, la **RC4** (mismo carril).
+- Bloqueado: nada en esta sesión. Para Ignacio, 4 preguntas menores con propuesta (motivo obligatorio, eliminar en dos salas, otros tipos en dos salas, agregar en clave protegida). La E4 sigue abierta para el equipo: no estaba en la ficha.
+
 ## 2026-12-15 · Sofía · sesion-13b2-consultas (revisión independiente de la Sesión 13b2)
 Detalle en specs/escenario-consultas, «Revisión». `frontend/`, `legacy/`, `fixtures/`, `tools/` y `backend/motor/` no cambian.
 - Hallazgos: 7, ninguno alto.
