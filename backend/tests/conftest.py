@@ -100,6 +100,12 @@ def legacy_ediciones() -> Callable[..., Any]:
 
 
 @pytest.fixture(scope="session")
+def legacy_consultas() -> Callable[..., Any]:
+    """Como ``legacy_diagnosticos``, con además ``siglasPorTipo``, ``tipoProfesor`` y ``alumnosConClase`` (Sesión 13e)."""
+    return _ejecutor_cliente({"consultas": True})
+
+
+@pytest.fixture(scope="session")
 def legacy_js() -> Callable[[str], Any]:
     """Evalúa ``expresion`` con el motor antiguo (``m`` = contexto de PF_Todo.gs)."""
     node = shutil.which("node")

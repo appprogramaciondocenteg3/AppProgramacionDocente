@@ -155,11 +155,16 @@ def configurar(almacen: Almacen, id_escenario: str, version: int, usar_busqueda_
                                                               "usarBusquedaLocal": usar_busqueda_local})
 
 
+def parametros_por_defecto() -> dict[str, Any]:
+    """Los valores por defecto de los parámetros editables de la predicción."""
+    return editables(cargar_parametros({}))
+
+
 def parametros_de(escenario: Escenario) -> dict[str, Any]:
     """Los parámetros de la última predicción o, si no hay, los valores por defecto."""
     if escenario.prediccion is not None:
         return escenario.prediccion["parametros"]
-    return editables(cargar_parametros({}))
+    return parametros_por_defecto()
 
 
 def _exigir_completos(parametros: Mapping[str, Any]) -> None:

@@ -41,8 +41,10 @@ def test_combinaciones_del_escenario_b(c, url, esperado) -> None:
     g = esperado("G-12")
     for asignaturas, resultado in zip(g["entradas"]["combinaciones"], g["resultado"]["combinaciones"], strict=True):
         r = _ok(c.get(f"{url}/diagnosticos/combinaciones", params={"asignaturas": asignaturas}))
+        assert r["combinaciones"].pop("sinCarreraComun") is False  # Sesión 13e; B no tiene carreras
         assert r["combinaciones"] == resultado
         repetida = _ok(c.get(f"{url}/diagnosticos/combinaciones", params={"asignaturas": [*asignaturas, asignaturas[0]]}))
+        repetida["combinaciones"].pop("sinCarreraComun")
         assert repetida == r
 
 

@@ -65,7 +65,8 @@ def test_campos_de_la_interfaz_en_la_planilla_a(c, url_a) -> None:
                                       "carreras": ["ICI", "INF"], "tipo": "NORMAL"}
     assert "OTR7007" in asignaturas and "OTR7007" not in e["catalogo"]["asignaturas"]  # de la lista, sin clases
     assert "ZZZ9999" not in asignaturas
-    assert e["profesores"][0] == {"sigla": "A", "nombre": "ANA PEREZ"} and len(e["profesores"]) == 5
+    assert {k: e["profesores"][0][k] for k in ("sigla", "nombre")} == {"sigla": "A", "nombre": "ANA PEREZ"}
+    assert len(e["profesores"]) == 5
     assert e["bloquesProtegidos"] == [24]
 
     real, replica = _entrada(e, 2, 3), _entrada(e, 2, 8)
@@ -80,10 +81,11 @@ def test_los_campos_anteriores_no_cambian(c, url_a, tmp_path) -> None:
     """``entradas`` y ``salas`` solo suman claves; ``excluidas`` conserva las reservas (RC4)."""
     e = _ok(c.get(url_a))
     guardado = Almacen(tmp_path).obtener(url_a.rsplit("/", 1)[1])
-    nuevos = ("texto", "pideA3", "salaVisible", "columnaReal", "profesores")
+    nuevos = ("texto", "pideA3", "salaVisible", "columnaReal", "profesores", "est")  # est: Sesión 13e
     assert [{k: v for k, v in x.items() if k not in nuevos} for x in e["catalogo"]["entradas"]] == \
         guardado.catalogo["entradas"]
-    assert [{k: v for k, v in s.items() if k != "nombreVisible"} for s in e["salas"]] == guardado.datos["salas"]
+    de_salas = ("nombreVisible", "genesis", "replicaDe")  # genesis y replicaDe: Sesión 13e
+    assert [{k: v for k, v in s.items() if k not in de_salas} for s in e["salas"]] == guardado.datos["salas"]
     assert any(x["texto"].startswith("RESERV") for x in e["catalogo"]["excluidas"])
 
 

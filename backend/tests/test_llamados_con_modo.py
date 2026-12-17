@@ -23,7 +23,7 @@ EXCEPTUADO = MOTOR / "catalogo" / "normalizacion.py"
 POSICION_MODO = {"normalizar_paralelo": 1, "curso_desde_paralelo": 1, "es_externo": 1, "normalizar_curso": 3}
 # Funciones del motor con el parámetro ``normalizacion=`` (solo por palabra clave; por defecto el
 # modo antiguo). ``test_la_lista_con_normalizacion_esta_al_dia`` exige que la lista esté completa.
-CON_NORMALIZACION = frozenset({"choques_principales", "codigo_tabla", "columna_replica", "estimaciones_por_fila",
+CON_NORMALIZACION = frozenset({"choques_por_par", "choques_principales", "codigo_tabla", "columna_replica", "estimaciones_por_fila",
                                "paralelos_con_taller", "texto_paralelo", "validar_origen"})
 VIGILADAS = frozenset(POSICION_MODO) | CON_NORMALIZACION
 # Mismo nombre, otra función: (archivo relativo a motor/, nombre) → por qué no lleva el modo.

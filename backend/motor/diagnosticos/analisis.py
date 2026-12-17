@@ -52,7 +52,7 @@ def _de_hoy(recursos: Mapping[str, Any], paralelo: str, bloque: object, supuesto
 
 
 def armar_analisis(ctx: Mapping[str, Any], paralelo: str, bloque_actual: int,
-                   opciones: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                   opciones: Mapping[str, Any] | None = None, *, destinos: bool = True) -> dict[str, Any]:
     """Choques, profesores, horas, reparto y destinos de ``paralelo`` en ``bloque_actual``.
 
     ``ctx``: el contexto de los movimientos con ``estado``, ``replicas``, ``busquedaLocal`` y
@@ -60,6 +60,9 @@ def armar_analisis(ctx: Mapping[str, Any], paralelo: str, bloque_actual: int,
     advertencias. ``opciones``: ``reubicar`` y ``profesorSupuesto`` (solo cuenta si el
     paralelo no tiene profesor y no es de servicio). Las cifras van en alumnos simulados,
     salvo ``resumenFoto`` y la frase del reparto, divididas por R. No modifica ``ctx``.
+
+    ``destinos=False`` (Sesión 13e, specs/consultas-interfaz) no calcula las sugerencias, que son lo
+    que más tarda: ``sugerencias`` es ``None``. Por defecto, el original.
 
     Origen: PF_Todo.gs › pfArmarAnalisis_ (``pfResumenDeContexto_`` sin la caché de Sheets)
     """
@@ -156,7 +159,8 @@ def armar_analisis(ctx: Mapping[str, Any], paralelo: str, bloque_actual: int,
         "distribucionVentanas": distribucion(estado["histVentanaCruda"], total)[:12],
         "distribucionChoques": distribucion(estado["histChoques"], total)[:6],
         "reubicar": verdadero(op.get("reubicar")),
-        "sugerencias": [] if externo else sugerencias(estado, ctx, paralelo, bloque_actual, _LIMITE, opciones),
+        "sugerencias": None if not destinos else [] if externo else sugerencias(
+            estado, ctx, paralelo, bloque_actual, _LIMITE, opciones),
     }
 
 

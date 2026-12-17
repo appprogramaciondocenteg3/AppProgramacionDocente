@@ -10,12 +10,15 @@ from collections.abc import Mapping
 from typing import Any
 
 from app.escenarios.modelo import Escenario
-from motor.cambios import nombres_salas
-from motor.catalogo import Normalizacion, columnas_replica, ids_bloques, normalizacion_de, texto
+from motor.cambios import estudiantes_de_celda, nombres_salas
+from motor.catalogo import Normalizacion, columnas_replica, ids_bloques, normalizacion_de, salas, texto
 from motor.catalogo.grilla import celda, fila_de
-from motor.diagnosticos import diagnostico_reparto, entradas_con_profesores, es_a3, texto_paralelo
+from motor.diagnosticos import (
+    diagnostico_reparto, directorio_por_nombre, entradas_con_profesores, es_a3, siglas_por_tipo, texto_paralelo,
+    tipo_profesor,
+)
 from motor.formato import orden_utf16_js
-from motor.recursos import lista_profesores
+from motor.recursos import lista_profesores, puede_en_bloque
 
 
 def numero_real(paralelo: str, normalizacion: Normalizacion) -> str:
@@ -61,7 +64,8 @@ def _entradas(escenario: Escenario, nombres: Mapping[int, str]) -> list[dict[str
         salida.append({**e, "texto": texto(celda(fila_de(grilla, e["fila"]), e["columna"])), "pideA3": pide_a3,
                        "salaVisible": "A3★" if pide_a3 else nombres.get(e["columna"], e["sala"]),
                        "columnaReal": reales.get(e["columna"]) if e["replica"] else None,
-                       "profesores": list(e.get("profesores") or [])})
+                       "profesores": list(e.get("profesores") or []),
+                       "est": estudiantes_de_celda(fila_de(grilla, e["fila"]), e["columna"])})
     return salida
 
 
@@ -78,13 +82,38 @@ def _asignaturas(escenario: Escenario) -> list[dict[str, Any]]:
             for s in sorted(siglas, key=orden_utf16_js)]
 
 
+def _salas(escenario: Escenario, nombres: Mapping[int, str]) -> list[dict[str, Any]]:
+    """Las salas importadas con ``nombreVisible`` y, desde la 13e, ``genesis`` (la marca de la fila 1
+    de la grilla importada) y ``replicaDe`` (la columna, desde 1, de la sala real de una réplica)."""
+    genesis = {s["columna"]: s["genesis"]
+               for s in salas(escenario.datos["horarios"], escenario.catalogo["columnasDeSala"])}
+    reales = columnas_replica(escenario.grilla, escenario.config_motor)["replica"]
+    return [{**s, "nombreVisible": nombres.get(s["columna"] - 1, s["nombre"]),
+             "genesis": bool(genesis.get(s["columna"] - 1)),
+             "replicaDe": reales[s["columna"] - 1] + 1 if s["columna"] - 1 in reales else None}
+            for s in escenario.datos["salas"]]
+
+
+def _profesores(escenario: Escenario) -> list[dict[str, Any]]:
+    """La tabla sigla/profesor con, desde la 13e, ``tipo`` (``tipoProfesor``: PLANTA, AGREGADO o
+    «») y ``noPuede``: los bloques de la grilla donde no está disponible (``[]`` sin columnas de
+    disponibilidad)."""
+    rec = escenario.recursos
+    directorio = directorio_por_nombre(escenario.datos.get("directorio"))
+    siglas = siglas_por_tipo(escenario.grilla)
+    bloques = sorted(b for b in rec["disponibilidad"] if isinstance(b, int))
+    return [{**p, "tipo": tipo_profesor(p["nombre"], directorio, rec, siglas),
+             "noPuede": [b for b in bloques if puede_en_bloque(rec, p["nombre"], b) is False]}
+            for p in lista_profesores(rec)]
+
+
 def campos_interfaz(escenario: Escenario) -> dict[str, Any]:
     """``{entradas, salas, asignaturas, profesores, bloquesProtegidos}`` con los campos nuevos."""
     nombres = nombres_visibles(escenario)
     return {
         "entradas": _entradas(escenario, nombres),
-        "salas": [{**s, "nombreVisible": nombres.get(s["columna"] - 1, s["nombre"])} for s in escenario.datos["salas"]],
+        "salas": _salas(escenario, nombres),
         "asignaturas": _asignaturas(escenario),
-        "profesores": lista_profesores(escenario.recursos),
+        "profesores": _profesores(escenario),
         "bloquesProtegidos": list(ids_bloques(escenario.config_motor.get("bloquesProtegidos"))),
     }
