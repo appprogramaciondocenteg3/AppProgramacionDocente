@@ -5,7 +5,7 @@
 - Sesión y tipo: **RC6 · Carga del profesor** (`docs/sesiones/RC6.md`). Regla confirmada (V-19).
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación arma el horario y quiere ver cuántas horas le quedan a cada profesor, para no sobrecargar a uno ni dejar a otro con poco. La carga cambia al mover clases o al corregir el profesor de una actividad (RC5).
 - Estado: borrador del equipo. Lo marcado [PROP] es propuesta del equipo; las preguntas están al final.
-- Fecha y resultado de la revisión: 2026-12-17, revisión independiente en otro chat: dos correcciones menores y una prueba más; cuatro observaciones, ninguna frena (ver «Revisión»). Comparación con la fórmula de la planilla real: pendiente, la hace un integrante fuera del repositorio (ver «Verificación de punta a punta»).
+- Fecha y resultado de la revisión: 2026-12-17, revisión independiente en otro chat: dos correcciones menores y una prueba más; cinco observaciones, ninguna frena (ver «Revisión»). Comparación con la fórmula de la planilla: hecha el 2026-12-17 con la copia anonimizada, fuera del repositorio. Difiere, como se espera de la regla confirmada (ver «Verificación de punta a punta»).
 
 ## Comportamiento actual y cambio solicitado
 
@@ -107,12 +107,19 @@ AAA1001-01 tiene taller (clase TALLER): ANA va a cátedra y laboratorio, BETO al
 
 ## Verificación de punta a punta
 - `cd backend && pytest tests/test_carga.py` corre los nueve casos. La suite completa sigue en verde, sin tocar ninguna prueba ni esperado.
-- **Comparación con la planilla real (fuera del repositorio):** un integrante importa su copia local, calcula `carga_profesores(catalogo, config["horasMallas"], None, horas_por_bloque=<el de la fórmula>)` y la compara con la tabla «Profesores Jerarquizados / Asociados» de CursosYProfes. En este SPEC anota solo «coincide» o «difiere en…» (en palabras, sin nombres ni cifras reales). Resultado: pendiente.
+- **Comparación con la planilla real (fuera del repositorio):** un integrante importa su copia local, calcula `carga_profesores(catalogo, config["horasMallas"], None, horas_por_bloque=<el de la fórmula>)` y la compara con la tabla «Profesores Jerarquizados / Asociados» de CursosYProfes. En este SPEC anota solo «coincide» o «difiere en…» (en palabras, sin nombres ni cifras reales).
+- **Resultado (2026-12-17, con la copia anonimizada del Drive del grupo, fuera del repositorio): difiere, y es lo que se espera de la regla confirmada.** La fórmula de la planilla es la misma para jerarquizados y asociados y no mira la grilla: recorre la columna Profesores de CursosYProfes y, por cada paralelo donde aparece el nombre, suma 1 dividido por la cantidad de nombres de esa celda. Recalculada aquí, da los valores guardados en la copia.
+  - Difiere en la unidad: la planilla cuenta paralelos y la app, bloques por horas. Los paralelos tienen distinta cantidad de bloques, así que ningún valor de `horas_por_bloque` iguala las dos cifras.
+  - Difiere en las compartidas: la planilla reparte el paralelo entre sus profesores y la app lo suma completo a cada uno, como confirmó Ignacio (V-19).
+  - Difiere en lo que está fuera de la grilla: un paralelo de CursosYProfes sin clases en la grilla cuenta en la planilla y no en la app (V-19: no entran).
+  - Coincide en a quién se le cuenta cada paralelo: para los profesores de la tabla, los paralelos donde la planilla los nombra son los mismos que les suman en la app, con la sola excepción de ese paralelo sin clases.
+  - La tabla de la planilla lista solo a jerarquizados y asociados; `carga_profesores` devuelve a todos los profesores con clases. Quien muestre la tabla filtra por tipo.
+  - La fórmula no usa horas por bloque: la pregunta 1 sigue para Ignacio.
 
 ## Entrega
 - Hecho: `backend/motor/carga.py` (109 líneas) y `backend/tests/test_carga.py` (15 pruebas, los nueve casos).
 - Verificado: `pytest` completo, 1695 pruebas en verde y 1 omitida (la copia real, sin la variable), con Node para las de paridad en vivo; `tests/test_llamados_con_modo.py` en verde (`carga.py` pasa `normalizacion=` a `paralelos_con_taller`).
-- Pendiente: la comparación con la planilla real y la revisión independiente.
+- Pendiente: nada. La comparación con la planilla y la revisión independiente se hicieron el 2026-12-17 («Verificación de punta a punta» y «Revisión»).
 
 ## Revisión
 
@@ -135,4 +142,5 @@ Observaciones, sin corrección:
 - R1. **Falta una pregunta para Ignacio por la propuesta 3.** Si las clases de una actividad traen textos distintos, `profesores_por_actividad` muestra la actividad con todos los nombres, pero la carga le suma a cada uno solo los bloques de su clase. Si después alguien corrige esa actividad con los mismos nombres (`corregir_profesor`), la lista que se ve no cambia y cada profesor pasa a sumar todos los bloques. La regla confirmada dice que una actividad compartida suma completa a cada profesor que participa: ¿quien aparece en una sola de las clases participa de toda la actividad? La ficha dejó al SPEC decidir dos detalles, y este es un tercero. Propuesta: mantener la carga por clase (calza con los choques de profesor) y preguntarlo. No frena: la RC5 ya avisa esos paralelos en el informe de importación.
 - R2. Dos actividades del mismo paralelo en el mismo bloque (cátedra en una sala y laboratorio en otra, con el mismo profesor) suman dos bloques, y `profesorEnBloque` cuenta uno. Sigue de contar cada `(paralelo, bloque, actividad)`; va con la pregunta 2.
 - R3. La propuesta 7 dice que las reservas no suman. Eso vale si el catálogo se arma con `reservasComoBloqueo` (la configuración del escenario la trae); con la configuración por defecto una celda «RESERV…» con actividad y profesor es una clase y suma. La 13f tiene que armar el catálogo con la configuración del escenario.
-- R4. El criterio de cierre pide además la comparación con la fórmula de la planilla real, que esta revisión no puede hacer (no hay datos reales en el repositorio). Sigue pendiente, a cargo de un integrante.
+- R4. La comparación con la fórmula de la planilla, que pide el criterio de cierre, se hizo después de esta revisión, con la copia anonimizada y fuera del repositorio: difiere en la unidad y en las compartidas (resultado en «Verificación de punta a punta»). No es un error del cálculo: la regla confirmada cambia las dos cosas.
+- R5. **Conviene avisarle a Ignacio** que la tabla de la app no va a dar los números de la planilla: allá la carga es la cantidad de paralelos, repartidos entre sus profesores; acá son horas, sin repartir. Pregunta propuesta: ¿quiere ver además, como apoyo, la cifra de la planilla (paralelos repartidos)? No frena.
