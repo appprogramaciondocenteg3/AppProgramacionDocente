@@ -61,8 +61,8 @@ src/app/
 │   └── interfaces/
 ├── horario/
 │   ├── pages/horario-page/
-│   ├── components/                barra-cifras/ · semana/ · lista-lateral/ · detalle-clase/ · (16c2) panel-diagnostico/ · (16d) panel-mover/
-│   ├── services/                  el estado de la pantalla, cuando una sesión lo necesite (hoy vive en la página)
+│   ├── components/                barra-cifras/ · barra-semana/ · semana/ · lista-lateral/ · detalle-clase/ · panel-diagnostico/ · salas-bloque/ · boton-salas/ · (16d) panel-mover/
+│   ├── services/                  vista.service.ts (cómo se ve la semana) · panel.service.ts (qué va en el panel derecho); provistos en la página
 │   └── utils/                     bloques.ts · filtros.ts
 ├── prediccion/                    pages/prediccion-page/ · components/ · utils/
 ├── diagnosticos/                  (16f)
@@ -111,6 +111,7 @@ Cuándo volver a discutir esta decisión, en vez de torcerla en una sesión:
 | A11 | (Antes D3.) El escenario se guarda en el servidor: un archivo JSON por escenario, con autoguardado y número de versión. La carpeta va fuera del repositorio y su ruta es configuración del servidor (`ESCENARIOS_DIR`): tiene datos reales y nunca se sube. Control por versión en lugar del lock: 409 si alguien lo cambió antes. [PROP, Sesión 13b] Sin la variable, `/escenarios` responde 503; dentro del repositorio, el servidor no arranca. Supone un solo proceso del servidor | Equipo | Decisión del 2026-12-15 (HANDOFF V-14); specs/escenario |
 | A12 | El frontend se organiza por funcionalidad (`pages/`, `components/`, `services/`, `interfaces/` y `shared/`), con `escenario/` como capa común de datos, estado en señales y sin cálculo en el navegador. Detalle y criterios para revisarla en «Organización del frontend (A12)», más arriba. Los archivos anteriores los ordenó la Sesión 16b2 (2026-12-16) | Equipo | Decisión del equipo, 2026-12-16; convenciones en `frontend/CLAUDE.md` |
 | A13 | El diseño de referencia de la interfaz es el mockup V4, `docs/mockup/index.html`: colores, letra, orden de la pantalla y comportamiento. Los cambios posteriores son ajustes menores. Del mockup se toma el diseño, no el código ni los cálculos: sus cifras son una simplificación con datos inventados, y el frontend sigue sin calcular (A12). Donde el V4 se aparta de las versiones anteriores para respetar una regla (vigencia, capacidad, choques entre visibles, formato de cifras) manda la regla; el detalle está en `docs/mockup/README.md`. Lo lleva a `frontend/` la Sesión 16b3, y cada sesión de interfaz sigue la pantalla que le toca | Equipo | Decisión del equipo, 2026-12-16; `docs/mockup/README.md` y las fichas de interfaz de `docs/sesiones/` |
+| A14 | La grilla de un escenario tiene **una fila por bloque**. Si la planilla trae el mismo bloque en dos filas, la importación las une en una (con el aviso `bloque_repetido`; si dos clases caen en la misma sala, vale la primera y la otra se salta con aviso, y lo mismo una clase sobre una reserva). El motor no cambia: `fila_de_bloque` sigue mirando la primera fila, como el original, y por eso salas libres, mover, simular y diagnósticos no necesitan un modo nuevo | Equipo | Decisión del 2026-12-17; specs/escenario-consultas (pregunta 2) e importacion (pregunta 4). Lo hace la 13c |
 
 ## Decisiones abiertas
 

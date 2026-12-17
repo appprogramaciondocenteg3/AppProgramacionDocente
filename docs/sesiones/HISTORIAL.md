@@ -56,6 +56,10 @@ Desde esa fecha, lo que dejó cada sesión está en su ficha («Qué dejó») y 
 
 El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) está en su entrada de `docs/progreso/` (índice en `docs/PROGRESO.md`) y en su SPEC.
 
+## Qué cambió con la planificación del 2026-12-17
+
+Dos sesiones nuevas. La **13e** junta los pedidos de solo lectura que las pantallas hechas le dejaron a la API (cinco de la 16c2, cuatro de la 16c y uno de la 16h); antes estaban anotados en la 13c, que espera tres decisiones del equipo, y no dependen de ellas. La **16c4** hace que el panel, las salas del bloque y el detalle usen esos datos. El mismo día el equipo decidió las preguntas que frenaban la 13c (SPEC cambios 1, escenario-consultas 2 y movimientos-confirmados 5 y 6; la segunda quedó como ARQUITECTURA A14). La 13c se partió en dos: la **13c** con cambios, deshacer y regenerar, que ya no espera nada, y la **13c2** con guardar y exportar, que espera MOCKUP 5. Así mover una clase no depende de esa decisión.
+
 ## Estado del código al 2026-12-16
 
 Este párrafo encabezaba la hoja de ruta y cada sesión lo reescribía. Ya no se mantiene: las cifras de pruebas están en la entrada de progreso de cada sesión.

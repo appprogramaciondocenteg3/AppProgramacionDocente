@@ -139,7 +139,7 @@ Además:
 1. ¿Se acepta la actividad con tilde o en otra forma («Cátedra», «Lab.»)? Hoy el catálogo solo reconoce las 4 palabras exactas en mayúsculas; propuesta [PROP]: no, se salta la clase con aviso, para no inventar equivalencias.
 2. ¿De dónde salen la aprobación y los paralelos del semestre anterior? Propuesta [PROP]: una hoja `AprobacionAnterior` (`Sigla`, `Aprobación`, `Secciones`, `Paralelos`) en el mismo XLSX, que la coordinación arma con los datos del Navegador Académico.
 3. G hoy pide confirmación antes de escribir en MALLAS. ¿Basta con mostrar los cambios en el informe (propuesta), o la interfaz debe pedir confirmación antes de usarlos?
-4. Un bloque escrito en dos filas: ¿se cargan las dos (propuesta, con aviso) o se salta la segunda entera?
+4. Un bloque escrito en dos filas: ¿se cargan las dos (propuesta, con aviso) o se salta la segunda entera? **Decidido por el equipo (2026-12-17):** se cargan las dos y la grilla queda con **una sola fila para ese bloque** (ARQUITECTURA A14; lo hace la 13c). El aviso `bloque_repetido` sigue. Una reserva y una clase en la misma sala y bloque chocan al unir, con su aviso (H9).
 5. (V-03, menor) Se sigue con la tabla de §9.1 como «su tabla».
 
 ### Preguntas para el equipo
