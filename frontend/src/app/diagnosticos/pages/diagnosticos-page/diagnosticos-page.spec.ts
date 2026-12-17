@@ -97,6 +97,7 @@ const ESCENARIO: Escenario = {
     aprobacion: null,
   },
   fotografia: null,
+  edicion: { pendientes: [], porDeshacer: 0 },
 };
 
 const clase = (

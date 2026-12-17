@@ -33,15 +33,42 @@
         @if (d.fotografia; as fotografia) {
           <app-barra-cifras [fotografia]="fotografia" />
           @if (prediccionVencida()) {
-            <p class="vencida">Estas cifras no están al día con el horario.</p>
+            <p class="vencida">
+              Estas cifras no están al día con el horario.
+              @if (motivoVencida()) {
+                Motivo: {{ motivoVencida() }}.
+              }
+            </p>
+            <button
+              type="button"
+              class="boton principal"
+              [attr.aria-disabled]="cambios.haciendo() || generando() ? true : null"
+              (click)="regenerar()"
+            >
+              {{ cambios.haciendo() === 'regenerar' ? 'Regenerando…' : 'Regenerar fotografía' }}
+            </button>
+          } @else {
+            <span class="al-dia">✓ Fotografía al día</span>
           }
+          <button
+            type="button"
+            class="boton"
+            title="Ctrl + Z"
+            [attr.aria-disabled]="puedeDeshacer() ? null : true"
+            (click)="deshacer()"
+          >
+            {{ cambios.haciendo() === 'deshacer' ? 'Deshaciendo…' : 'Deshacer' }}
+            @if (cambios.porDeshacer(); as n) {
+              ({{ n }})
+            }
+          </button>
         } @else {
           <p>
             Para ver los alumnos con choque, las ventanas y el desbalance, genera la predicción de
             inscripciones.
           </p>
         }
-        @if (!d.fotografia || prediccionVencida()) {
+        @if (!d.fotografia) {
           <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
           <button
             #botonGenerar
@@ -56,6 +83,16 @@
         <div role="status">
           @if (generando()) {
             <p class="ayuda">Simulando las inscripciones. Puede tardar varios segundos.</p>
+          } @else if (cambios.haciendo() === 'deshacer') {
+            <p class="ayuda"><i class="giro"></i> Deshaciendo el último cambio.</p>
+          } @else if (cambios.haciendo() === 'regenerar') {
+            <p class="ayuda">
+              <i class="giro"></i> Repartiendo de nuevo a los alumnos. Puede tardar varios segundos.
+            </p>
+          } @else if (cambios.falla()?.accion === 'deshacer') {
+            <p class="mal">No se pudo deshacer. {{ cambios.falla()?.mensaje }}</p>
+          } @else if (cambios.falla()?.accion === 'regenerar') {
+            <p class="mal">No se pudo regenerar la fotografía. {{ cambios.falla()?.mensaje }}</p>
           } @else if (fallaAlGenerar(); as falla) {
             <p class="mal">No se pudo generar la predicción. {{ falla.mensaje }}</p>
           } @else if (d.fotografia) {
@@ -87,24 +124,40 @@
     }
 
     <!-- Queda fijo arriba: quien bajó por la semana también tiene que verlo. -->
-    @let avisarCambio = cambiado() && !generando();
+    @let conflicto = cambios.conflicto();
+    @let avisarCambio = (cambiado() || conflicto) && !generando() && !cambios.haciendo();
     <div class="cambio" [class.vacio]="!avisarCambio">
       <div role="status">
         @if (avisarCambio) {
-          <p class="mal">
-            El horario o su predicción cambiaron desde que lo abriste. Cárgalo de nuevo para ver sus
-            choques y sus clases.
-          </p>
+          @if (conflicto === 'version') {
+            <p class="mal">
+              <b>Otra persona cambió este escenario.</b> Tu cambio no se aplicó, para no pisar el
+              suyo. Carga la versión actual y repítelo si todavía tiene sentido.
+            </p>
+          } @else if (conflicto === 'incierto') {
+            <p class="mal">
+              <b>Se perdió la respuesta del servidor.</b> No se sabe si tu cambio quedó aplicado:
+              carga el horario y revísalo antes de repetirlo.
+            </p>
+          } @else {
+            <p class="mal">
+              El horario o su predicción cambiaron desde que lo abriste. Cárgalo de nuevo para ver
+              sus choques y sus clases.
+            </p>
+          }
         }
       </div>
       @if (avisarCambio) {
-        <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
+        <button type="button" class="boton" (click)="cargarDeNuevo()">
+          {{ conflicto ? 'Cargar la versión actual' : 'Cargar de nuevo' }}
+        </button>
       }
     </div>
 
     <div
       class="tablero"
       [class.con-detalle]="elegida() || panel.muestra()"
+      [class.eligiendo]="mover.clase() && mover.destino() === null"
       [class.sin-lista]="vista.ampliada() || !vista.lista()"
       [class.sin-panel]="vista.ampliada() || !vista.panel()"
     >
@@ -118,16 +171,18 @@
         >
           {{ listaAbierta() ? 'Ocultar la lista' : 'Elegir qué se ve' }}
         </button>
-        <button
-          #botonDiagnostico
-          type="button"
-          class="boton"
-          aria-controls="panel-derecho"
-          [attr.aria-expanded]="panel.muestra() === 'diagnostico'"
-          (click)="alternarDiagnostico()"
-        >
-          Diagnóstico
-        </button>
+        @if (!mover.clase()) {
+          <button
+            #botonDiagnostico
+            type="button"
+            class="boton"
+            aria-controls="panel-derecho"
+            [attr.aria-expanded]="panel.muestra() === 'diagnostico'"
+            (click)="alternarDiagnostico()"
+          >
+            Diagnóstico
+          </button>
+        }
       </div>
       <section
         id="lista-lateral"
@@ -145,7 +200,28 @@
             <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
           </p>
         </app-barra-semana>
-        <div class="estado-choques" role="status">
+        <div role="status">
+          @if (hecho(); as h) {
+            <p #mensajeHecho class="hecho" tabindex="-1">
+              @if (h === 'deshecho') {
+                Se deshizo el último cambio.
+              } @else if (h === 'regenerado') {
+                La fotografía quedó al día.
+              } @else {
+                @let s = h.simulacion;
+                <b>Cambio aplicado.</b> {{ h.clase.paralelo }} pasó a {{ nombreBloque(h.destino) }}.
+                Alumnos con choque: {{ s.antes.alumnosConChoque | cifra }} →
+                {{ s.despues.alumnosConChoque | cifra }} ({{ s.delta | cifra: 'signo' }}).
+                @if (h.pasos > 1) {
+                  También cambió la disponibilidad: para volver atrás, pulsa «Deshacer»
+                  {{ h.pasos }} veces.
+                }
+              }
+            </p>
+          }
+        </div>
+        <app-barra-mover />
+        <div class="estado-choques" role="status" [hidden]="mover.clase()">
           @if (pidiendoChoques()) {
             <p class="ayuda">Calculando los choques de estas clases…</p>
           } @else if (fallaChoques(); as falla) {
@@ -181,6 +257,10 @@
           [elegida]="elegida()"
           [detallada]="vista.detallada()"
           [bloqueElegido]="panel.bloque()"
+          [destinos]="mover.clase() ? mover.destinos() : null"
+          [destinoElegido]="mover.destino()"
+          [simulando]="mover.simulando()"
+          (elegirDestino)="mover.elegir($event)"
           (elegir)="elegir($event)"
           (verSalas)="verSalas($event)"
         />
@@ -199,18 +279,24 @@
         id="panel-derecho"
         class="panel detalle"
         [attr.aria-label]="
-          elegida()
-            ? 'Detalle de la clase'
-            : panel.bloque() !== null
-              ? 'Salas del bloque'
-              : 'Diagnóstico'
+          mover.clase()
+            ? 'Mover la clase'
+            : elegida()
+              ? 'Detalle de la clase'
+              : panel.bloque() !== null
+                ? 'Salas del bloque'
+                : 'Diagnóstico'
         "
       >
-        @if (elegida(); as clase) {
+        @if (mover.clase()) {
+          <app-panel-mover (aplicado)="alMover($event)" />
+        } @else if (elegida(); as clase) {
           <app-detalle-clase
             [escenario]="d"
             [clase]="clase"
-            [cambiado]="avisarCambio"
+            [cambiado]="!!avisarCambio"
+            [sinMover]="sinMover()"
+            (mover)="entrarAMover()"
             (cerrar)="cerrarDetalle()"
             (ir)="irA($event)"
             (cambio)="cambiado.set(true)"
@@ -221,7 +307,7 @@
             [bloque]="panel.bloque()!"
             [libres]="panel.libres()"
             [diagnosticos]="panel.diagnosticos()"
-            [cambiado]="avisarCambio"
+            [cambiado]="!!avisarCambio"
             (elegir)="irAClase($event)"
             (reintentar)="panel.reintentar()"
             (cerrar)="cerrarSalas()"
@@ -231,7 +317,7 @@
             [escenario]="d"
             [choques]="panel.choques()"
             [diagnosticos]="panel.diagnosticos()"
-            [cambiado]="avisarCambio"
+            [cambiado]="!!avisarCambio"
             [enHoja]="!vista.ancha()"
             (ir)="irA($event)"
             (elegir)="irAClase($event)"

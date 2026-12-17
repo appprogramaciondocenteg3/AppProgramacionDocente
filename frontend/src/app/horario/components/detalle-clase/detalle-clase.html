@@ -44,6 +44,14 @@
   </div>
 </dl>
 
+@if (sinMover(); as motivo) {
+  <p class="ayuda">{{ motivo }}</p>
+} @else {
+  <button type="button" class="boton principal mover" (click)="mover.emit()">
+    Mover esta clase
+  </button>
+}
+
 <div role="status">
   @if (!escenario().fotografia) {
     <p class="ayuda">Para ver sus alumnos y sus choques, genera la predicción de inscripciones.</p>

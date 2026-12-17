@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.texto {
+  flex: 1 1 260px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #b9d2f3;
+  border-radius: 7px;
+  background: var(--azul-f);
+  font-size: 13px;
+  color: var(--azul-t);
+}
+
+@media (max-width: 700px) {
+  .texto {
+    flex-basis: 100%;
+  }
+
+  .boton {
+    flex: 1;
+    min-height: 44px;
+  }
+}

@@ -24,6 +24,8 @@ import {
   nombreBloque,
   salaConReplica,
 } from '../../../shared/utils/bloques';
+import { Destino } from '../../utils/destinos';
+import { CeldaDestino } from '../mover/destino/destino';
 import { ProfesorConClases, asignaturasPorParalelo, nombreComparable } from '../../utils/filtros';
 
 /** En la vista Compacta, las clases de un bloque que se ven antes de «+N más». */
@@ -32,14 +34,14 @@ export const CLASES_POR_BLOQUE = 3;
 const ALTO_FICHA = 130;
 
 /**
- * La semana de 7 bloques por 5 días (R-UI-01, modo normal), con las clases que se le pasan. En
- * celular se ve un día a la vez. Los textos vienen del archivo importado: van siempre interpolados.
+ * La semana de 7 bloques por 5 días (R-UI-01), con las clases que se le pasan. En el modo mover
+ * cada bloque es un destino. En celular se ve un día a la vez. Los textos vienen del archivo importado: van siempre interpolados.
  *
- * Origen: PF_App.html › pintarGrilla (sin los modos mover y asignar: 16d y 16e)
+ * Origen: PF_App.html › pintarGrilla (sin el modo asignar: 16e)
  */
 @Component({
   selector: 'app-semana',
-  imports: [BotonSalas, CifraPipe],
+  imports: [BotonSalas, CeldaDestino, CifraPipe],
   templateUrl: './semana.html',
   styleUrl: './semana.css',
   host: { '(document:keydown.escape)': 'fichaOculta.set(true)' },
@@ -57,7 +59,13 @@ export class Semana {
   readonly detallada = input(false);
   /** El bloque del que se ven las salas. */
   readonly bloqueElegido = input<number | null>(null);
+  /** En el modo mover, los destinos. `null` fuera de él. */
+  readonly destinos = input<Destino[] | null>(null);
+  readonly destinoElegido = input<number | null>(null);
+  /** El destino que se está verificando. */
+  readonly simulando = input<number | null>(null);
   readonly elegir = output<Entrada>();
+  readonly elegirDestino = output<number>();
   readonly verSalas = output<number>();
 
   protected readonly dias = DIAS;
@@ -65,9 +73,17 @@ export class Semana {
    * El día que se ve en celular: al elegir una clase o un bloque, el suyo. En pantalla ancha se ven
    * los cinco.
    */
-  protected readonly dia = linkedSignal<number | null, number>({
-    source: () => this.elegida()?.bloque ?? this.bloqueElegido(),
-    computation: (bloque, antes) => (bloque !== null ? diaDe(bloque) : (antes?.value ?? 0)),
+  protected readonly dia = linkedSignal<{ bloque: number | null; destino: number | null }, number>({
+    source: () => ({
+      bloque: this.elegida()?.bloque ?? this.bloqueElegido(),
+      destino: this.destinoElegido(),
+    }),
+    computation: ({ bloque, destino }, antes) => {
+      if (destino !== null) return diaDe(destino);
+      // Al soltar un destino se sigue en su día, para probar otro de ahí.
+      const sigue = antes?.source.destino != null && this.destinos();
+      return bloque !== null && !sigue ? diaDe(bloque) : (antes?.value ?? 0);
+    },
   });
   /** Esc cierra la ficha rápida, hasta pasar a otra clase. */
   protected readonly fichaOculta = signal(false);
@@ -107,6 +123,17 @@ export class Semana {
   protected readonly clasesPorDia = computed(() =>
     DIAS.map((_, d) => this.clases().filter((e) => diaDe(e.bloque) === d).length),
   );
+
+  /** El destino de cada bloque y los paralelos que se ven ahí. */
+  protected readonly porDestino = computed(() => {
+    const destinos = this.destinos();
+    if (!destinos) return null;
+    const porBloque = new Map(destinos.map((d) => [d.bloque, d]));
+    return Array.from({ length: DIAS.length * BLOQUES.length }, (_, bloque) => ({
+      destino: porBloque.get(bloque) ?? null,
+      paralelos: [...new Set((this.porBloque().get(bloque) ?? []).map((e) => e.paralelo))],
+    }));
+  });
 
   protected readonly filas = computed(() => {
     const { catalogo, asignaturas, bloquesProtegidos, salas } = this.escenario();
@@ -165,6 +192,11 @@ export class Semana {
     afterRenderEffect(() => {
       const clase = this.elegida();
       const bloque = this.bloqueElegido();
+      const destino = this.destinoElegido();
+      if (destino !== null) {
+        this.botonDestino(destino)?.scrollIntoView?.({ block: 'nearest' });
+        return;
+      }
       const boton = clase ? this.boton(clase) : bloque !== null ? this.botonSalas(bloque) : null;
       boton?.scrollIntoView?.({ block: 'nearest' });
     });
@@ -203,6 +235,10 @@ export class Semana {
   /** Pone el foco en el botón «Salas» de un bloque. */
   enfocarSalas(bloque: number): void {
     this.botonSalas(bloque)?.focus();
+  }
+
+  private botonDestino(bloque: number): HTMLElement | null {
+    return this.elemento.nativeElement.querySelector(`[data-destino="${bloque}"]`);
   }
 
   private botonSalas(bloque: number): HTMLElement | null {

@@ -1,0 +1,36 @@
+@if (mover.clase(); as clase) {
+  <p class="texto" role="status">
+    <b>Modo mover: {{ clase.paralelo }} ({{ nombreBloque(clase.bloque) }}).</b>&ngsp;
+    @if (mover.tanda(); as t) {
+      <i class="giro"></i> Verificando destinos: {{ t.hechos }} de {{ t.total }}…
+    } @else if (mover.falla() || mover.sugerencias()?.externo) {
+      No hay destinos que mostrar.
+    } @else if (!mover.sugerencias()) {
+      <i class="giro"></i> Estimando cada destino. Con muchos alumnos puede tardar varios segundos.
+    } @else {
+      Cada bloque muestra cuánto cambian los alumnos con choque. Con ≈ es una estimación; al elegir
+      un destino se verifica con la simulación completa.
+    }
+  </p>
+  @if (mover.tanda()) {
+    <button type="button" class="boton" (click)="mover.detener()">Detener</button>
+  } @else {
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="!mover.porVerificar().length || cambios.haciendo() ? true : null"
+      (click)="!cambios.haciendo() && mover.verificarTodos()"
+    >
+      Verificar todos
+    </button>
+  }
+  <button
+    type="button"
+    class="boton"
+    title="Esc"
+    [attr.aria-disabled]="cambios.haciendo() ? true : null"
+    (click)="!cambios.haciendo() && mover.cerrar()"
+  >
+    Cancelar
+  </button>
+}

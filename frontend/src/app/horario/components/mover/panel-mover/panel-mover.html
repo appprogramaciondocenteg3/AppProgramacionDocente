@@ -1,0 +1,269 @@
+<h2 #titulo tabindex="-1">Mover {{ mover.clase()!.paralelo }}</h2>
+<p class="ayuda">Su {{ actividad() || 'clase' }} de {{ nombreBloque(mover.clase()!.bloque) }}.</p>
+
+@if (mover.guardadas().length) {
+  <p class="caja ocre">
+    La clase no se movió, pero la disponibilidad de {{ mover.guardadas().join(', ') }} sí quedó
+    guardada. Puedes mover la clase de nuevo, o cancelar y pulsar «Deshacer».
+  </p>
+}
+
+<div role="status">
+  @if (mover.falla(); as f) {
+    <p class="mal">No se pudieron estimar los destinos. {{ f.mensaje }}</p>
+  } @else if (!mover.sugerencias()) {
+    <p class="espera">
+      <i class="giro"></i> Estimando los destinos. Con muchos alumnos puede tardar varios segundos.
+    </p>
+  } @else if (mover.sugerencias()!.externo) {
+    <p class="ayuda">
+      Es un curso de servicio: la app no estima sus destinos, así que no se puede mover desde aquí.
+    </p>
+  }
+</div>
+@if (mover.falla()) {
+  <button type="button" class="boton" (click)="mover.pedir()">Reintentar</button>
+}
+
+@if (mover.fallaSalas()) {
+  <p class="mal">No se pudieron leer las salas libres de algunos bloques.</p>
+  <button type="button" class="boton" (click)="mover.pedirSalas()">Leer las salas de nuevo</button>
+}
+
+@if (mover.elegido(); as d) {
+  <p class="caja gris">
+    <b>Vista previa:</b>&ngsp;
+    <span class="entero">{{ nombreBloque(mover.clase()!.bloque) }}</span>&ngsp;→&ngsp;<span
+      class="entero"
+      >{{ d.nombre }}</span
+    >
+  </p>
+
+  @if (d.tipo === 'bloqueado') {
+    <p class="caja ocre" role="status">A ese bloque no se puede mover. {{ d.motivo }}</p>
+    <button type="button" class="boton" (click)="mover.soltar()">Elegir otro bloque</button>
+  } @else {
+    @if (filas().length) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="solo-lector">Cifra</span></th>
+            <th scope="col">Antes</th>
+            <th scope="col">Después</th>
+            <th scope="col">Diferencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.nombre) {
+            <tr>
+              <th scope="row">{{ f.nombre }}</th>
+              <td>{{ f.antes | cifra }}</td>
+              <td>
+                <b>{{ f.despues | cifra }}</b>
+              </td>
+              <td>
+                @if (f.delta !== null) {
+                  <span [class.baja]="f.delta < -0.05" [class.sube]="f.delta > 0.05">{{
+                    f.delta | cifra: 'signo'
+                  }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <div role="status">
+      @if (mover.fallaSimular(); as f) {
+        <p class="mal">No se pudo verificar. {{ f.mensaje }}</p>
+      } @else if (mover.vista() && d.verificado) {
+        <p class="bien">✓ Verificado con la simulación completa</p>
+      } @else {
+        <p class="espera">
+          <i class="giro"></i> Verificando con la simulación completa… Con muchos alumnos puede
+          tardar varios segundos. Estimado: {{ d.estimado | cifra: 'signo' }} alumnos con choque.
+        </p>
+      }
+    </div>
+    @if (mover.fallaSimular()) {
+      <button type="button" class="boton" (click)="mover.reintentar()">Verificar de nuevo</button>
+    }
+
+    <fieldset>
+      <legend>Cómo se reasignan los alumnos</legend>
+      <label>
+        <input
+          type="radio"
+          name="forma"
+          [checked]="mover.forma() === 'repartir'"
+          (change)="mover.cambiarForma('repartir')"
+        />
+        Repartir de nuevo a todos
+      </label>
+      <label>
+        <input
+          type="radio"
+          name="forma"
+          [checked]="mover.forma() === 'afectados'"
+          (change)="mover.cambiarForma('afectados')"
+        />
+        Mover solo a los afectados
+      </label>
+      @if (mover.forma() === 'afectados') {
+        <p class="ayuda">
+          @if (mover.vista()?.reubicados; as n) {
+            Cambiarían de paralelo {{ n | cifra }} alumnos.
+          } @else if (mover.vista()) {
+            Ningún alumno cambiaría de paralelo.
+          }
+          Es solo para comparar: al aplicar se reparte de nuevo a todos.
+        </p>
+      }
+    </fieldset>
+
+    <label class="campo">
+      <span>Sala de destino (libres en ese bloque)</span>
+      @if (mover.salasLibres()) {
+        <select (change)="alElegirSala($event)">
+          <option value="" [selected]="mover.sala() === null">Elige una sala</option>
+          @for (s of salas(); track s.columna) {
+            <option [value]="s.columna" [selected]="mover.sala() === s.columna">
+              {{ s.texto }}
+            </option>
+          }
+        </select>
+      } @else {
+        <span class="ayuda">Leyendo las salas libres…</span>
+      }
+    </label>
+    <p class="ayuda">
+      @if (mover.enVariasSalas()) {
+        La clase ocupa más de una sala: se mueven juntas. Las otras van a su misma sala si está
+        libre; si no, a otra del bloque.
+      }
+      La app todavía no compara la capacidad con la matrícula de la clase: revísala antes de
+      aplicar.
+    </p>
+
+    @if (mover.porAceptar().length) {
+      <div class="caja ocre">
+        @for (p of mover.porAceptar(); track p.nombre) {
+          <b>{{ p.texto }}.</b>
+          @if (!p.sigla) {
+            <p>Sin su sigla en la planilla, no se le puede agregar el bloque.</p>
+          }
+        }
+        <label>
+          <input
+            type="checkbox"
+            [checked]="mover.acepta()"
+            (change)="mover.acepta.set($any($event.target).checked)"
+          />
+          Acepto: mover igual y agregar {{ d.nombre }} a su disponibilidad.
+        </label>
+      </div>
+    } @else if (d.avisos.length) {
+      <p class="caja ocre">
+        {{ d.avisos[0].texto }}. Es quien supusiste: la disponibilidad no cambia.
+      </p>
+    }
+
+    <div role="status">
+      @if (cambios.haciendo() === 'mover') {
+        <p class="espera">
+          <i class="giro"></i> Moviendo la clase y repartiendo a los alumnos. Puede tardar varios
+          segundos; no cierres la página.
+        </p>
+      } @else if (cambios.falla(); as f) {
+        <p class="mal">No se movió la clase. {{ f.mensaje }}</p>
+      } @else if (d.verificado && mover.sala() === null && mover.salasLibres()) {
+        <p class="ayuda">Falta elegir la sala de destino.</p>
+      }
+    </div>
+    <div class="botones">
+      <button
+        type="button"
+        class="boton principal"
+        [attr.aria-disabled]="mover.puedeAplicar() ? null : true"
+        (click)="aplicar()"
+      >
+        {{ cambios.haciendo() === 'mover' ? 'Moviendo…' : 'Aplicar movimiento' }}
+      </button>
+      <button
+        type="button"
+        class="boton"
+        [attr.aria-disabled]="cambios.haciendo() ? true : null"
+        (click)="!cambios.haciendo() && mover.soltar()"
+      >
+        Elegir otro bloque
+      </button>
+    </div>
+  }
+} @else if (mover.sugerencias(); as s) {
+  @if (!s.externo) {
+    @if (mover.sinProfesor()) {
+      <label class="campo">
+        <span>Quién la dictaría</span>
+        <select (change)="alSuponer($event)">
+          <option value="" [selected]="!mover.supuesto()">Sin profesor en la planilla</option>
+          @for (p of profesores(); track p.sigla) {
+            <option [value]="p.nombre" [selected]="mover.supuesto() === p.nombre">
+              {{ p.nombre }}
+            </option>
+          }
+        </select>
+      </label>
+      <p class="ayuda">
+        Sirve para revisar su disponibilidad y sus otras clases. No se guarda en el horario.
+      </p>
+    }
+
+    <h3>Destinos sugeridos</h3>
+    <p class="ayuda">
+      Primero los que no tienen avisos; luego, menos alumnos con choque y menos ventanas. También
+      puedes elegir cualquier bloque de la semana.
+    </p>
+    @for (d of sugeridos(); track d.bloque) {
+      <button type="button" class="sugerido" (click)="mover.elegir(d.bloque)">
+        <span class="delta {{ efecto(d) }}">{{ diferencia(d) | cifra: 'signo' }}</span>
+        <b>{{ d.nombre }}</b>
+        <small>
+          @if (d.verificado; as v) {
+            {{ v.despues.alumnosConChoque | cifra }} con choque · ✓ verificado
+          } @else {
+            alumnos con choque · ≈ estimado
+          }
+          @if (d.libres !== null) {
+            · {{ d.libres }} {{ d.libres === 1 ? 'sala libre' : 'salas libres' }}
+          }
+        </small>
+        @if (d.avisos.length) {
+          <small class="alerta">{{ d.avisos[0].texto }}</small>
+        }
+      </button>
+    } @empty {
+      <p>No hay ningún bloque donde se pueda mover.</p>
+    }
+
+    @if (bloqueados().length; as n) {
+      <details>
+        <summary>Destinos bloqueados ({{ n }})</summary>
+        <ul>
+          @for (d of bloqueados(); track d.bloque) {
+            <li>
+              <b>{{ d.nombre }}</b>
+              <small>{{ d.motivo }}</small>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  }
+} @else if (mover.destino() !== null) {
+  <div role="status">
+    @if (cambios.falla(); as f) {
+      <p class="mal">No se movió la clase. {{ f.mensaje }}</p>
+    }
+  </div>
+}

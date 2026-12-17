@@ -116,10 +116,19 @@ export interface Escenario {
   informe: Informe;
   /** `null` si todavía no se genera la predicción. */
   fotografia: Fotografia | null;
+  edicion: Edicion;
+}
+
+/** Los cambios hechos en la app, ya guardados en el servidor. */
+export interface Edicion {
+  /** En orden. `texto` dice qué se hizo, listo para mostrar. */
+  pendientes: { texto: string }[];
+  /** Cuántas veces se puede deshacer. No es el largo de `pendientes`. */
+  porDeshacer: number;
 }
 
 /** Lo que cambia en el escenario al generar la predicción. */
-export type Prediccion = Pick<Escenario, 'escenarioId' | 'version' | 'avisos'> & {
+export type Prediccion = Pick<Escenario, 'escenarioId' | 'version' | 'avisos' | 'edicion'> & {
   fotografia: Fotografia;
 };
 
@@ -409,8 +418,67 @@ export interface RepartoAsignatura {
 export interface SalasLibres {
   version: number;
   bloque: number;
-  /** `columna`, desde 1, como en `Sala`. */
-  salas: { columna: number }[];
+  salas: SalaLibre[];
+}
+
+export interface SalaLibre {
+  /** Desde 1, como en `Sala`. */
+  columna: number;
+  /** La misma sala de la clase por la que se preguntó. */
+  misma: boolean;
+}
+
+/** El estado de la fotografía contra el horario y la predicción de ahora (R-VIG). */
+export interface Vigencia {
+  version: number;
+  alDia: boolean;
+  /** Vacío si está al día. */
+  motivo: string;
+}
+
+export interface Conflicto {
+  /** «ocupado» y «clave_protegida» bloquean; «no_disponible» pide aceptar. */
+  codigo: string;
+  texto: string;
+  profesor?: string;
+}
+
+/** Un destino posible. **`delta…`, en alumnos simulados: se divide por `replicas`.** */
+export interface Sugerencia {
+  idHasta: number;
+  deltaAlumnosConChoque: number;
+  conflictosDetallados: Conflicto[];
+  bloqueado: boolean;
+  motivo: string | null;
+}
+
+/** Los destinos de una clase, en el orden en que se ofrecen (R-MOV-05), los bloqueados al final. */
+export interface Sugerencias {
+  version: number;
+  replicas: number;
+  /** Un curso de servicio: no tiene sugerencias. */
+  externo: boolean;
+  sugerencias: Sugerencia[];
+}
+
+type CifrasSimulacion = Pick<
+  ResumenFotografia,
+  'alumnosConChoque' | 'choques' | 'ventanasPorAlumno' | 'desbalance'
+>;
+
+/** El semestre antes y después de mover una clase. **Ya viene dividido por las réplicas.** */
+export interface Simulacion {
+  version: number;
+  /** Repartir de nuevo a todos los alumnos o mover solo a los afectados (ARQUITECTURA A8). */
+  forma: 'repartir' | 'afectados';
+  antes: CifrasSimulacion;
+  despues: CifrasSimulacion;
+  /** La diferencia de alumnos con choque. */
+  delta: number;
+  deltaVentanas: number;
+  deltaDesbalance: number;
+  /** Solo en «afectados». */
+  reubicados: number | null;
 }
 
 /**

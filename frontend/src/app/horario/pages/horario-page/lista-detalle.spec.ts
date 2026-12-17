@@ -162,6 +162,7 @@ const ESCENARIO: Escenario = {
     aprobacion: null,
   },
   fotografia: null,
+  edicion: { pendientes: [], porDeshacer: 0 },
 };
 
 const FOTOGRAFIA: Fotografia = {
@@ -262,6 +263,7 @@ describe('La lista y el detalle', () => {
 
   afterEach(() => {
     pagina?.remove();
+    http.match((r) => r.url.endsWith('/vigencia')); // su prueba está en mover.spec.ts
     http.verify();
     vi.useRealTimers();
   });
@@ -737,16 +739,14 @@ describe('La lista y el detalle', () => {
       responderChoques({ version: 2, replicas: null, bloques: [] });
       expect(texto('.estado-choques')).toContain('no está al día');
       expect(texto('.vencida')).toContain('no están al día');
-      const generar = boton('Generar predicción');
+      const generar = boton('Regenerar fotografía');
       generar.focus();
       pulsar(generar);
-      http
-        .expectOne(`${API}/prediccion`)
-        .flush({ escenarioId: 'abc123', version: 3, fotografia: FOTOGRAFIA, avisos: [] });
+      http.expectOne(`${API}/fotografia`).flush({ ...ESCENARIO, ...CON_PREDICCION, version: 3 });
       harness.detectChanges();
-      expect(document.activeElement).toBe(pagina.querySelector('section.cifras'));
+      expect(document.activeElement).toBe(pagina.querySelector('.hecho'));
       responderChoques({ ...CHOQUES, version: 3 });
-      expect(boton('Generar predicción')).toBeUndefined();
+      expect(boton('Regenerar fotografía')).toBeUndefined();
       expect(pagina.querySelector('.vencida')).toBeNull();
     });
 
@@ -755,7 +755,7 @@ describe('La lista y el detalle', () => {
       responderChoques({ version: 2, replicas: null, bloques: [] });
       const sigue = () => {
         expect(texto('.vencida')).toContain('no están al día');
-        expect(boton('Generar predicción')).toBeDefined();
+        expect(boton('Regenerar fotografía')).toBeDefined();
       };
       pulsar(boton('Semestre 3')); // mientras espera los choques nuevos
       sigue();
@@ -769,20 +769,18 @@ describe('La lista y el detalle', () => {
         .flush({ ...ESCENARIO, ...CON_PREDICCION, escenarioId: 'otro' });
       harness.detectChanges();
       expect(pagina.querySelector('.vencida')).toBeNull();
-      expect(boton('Generar predicción')).toBeUndefined();
+      expect(boton('Regenerar fotografía')).toBeUndefined();
     });
 
-    it('al generar la predicción el aviso se va, aunque no haya clases a la vista', async () => {
+    it('al regenerar la fotografía el aviso se va, aunque no haya clases a la vista', async () => {
       await abrir(CON_PREDICCION);
       responderChoques({ version: 2, replicas: null, bloques: [] });
       pulsar(boton('Ninguna'));
-      pulsar(boton('Generar predicción'));
-      http
-        .expectOne(`${API}/prediccion`)
-        .flush({ escenarioId: 'abc123', version: 3, fotografia: FOTOGRAFIA, avisos: [] });
+      pulsar(boton('Regenerar fotografía'));
+      http.expectOne(`${API}/fotografia`).flush({ ...ESCENARIO, ...CON_PREDICCION, version: 3 });
       harness.detectChanges();
       expect(pagina.querySelector('.vencida')).toBeNull();
-      expect(boton('Generar predicción')).toBeUndefined();
+      expect(boton('Regenerar fotografía')).toBeUndefined();
     });
 
     it('si responden con la versión nueva antes que la predicción, no es un cambio ajeno', async () => {
@@ -792,9 +790,13 @@ describe('La lista y el detalle', () => {
       enCurso.flush(CHOQUES); // versión 2, y en pantalla todavía está la 1
       harness.detectChanges();
       expect(boton('Cargar de nuevo')).toBeUndefined();
-      http
-        .expectOne(`${API}/prediccion`)
-        .flush({ escenarioId: 'abc123', version: 2, fotografia: FOTOGRAFIA, avisos: [] });
+      http.expectOne(`${API}/prediccion`).flush({
+        escenarioId: 'abc123',
+        version: 2,
+        fotografia: FOTOGRAFIA,
+        avisos: [],
+        edicion: ESCENARIO.edicion,
+      });
       harness.detectChanges();
       expect(boton('Cargar de nuevo')).toBeUndefined();
       responderChoques();
@@ -858,9 +860,13 @@ describe('La lista y el detalle', () => {
       await abrir();
       responderChoques({ version: 1, replicas: null, bloques: [] });
       pulsar(boton('Generar predicción'));
-      http
-        .expectOne(`${API}/prediccion`)
-        .flush({ escenarioId: 'abc123', version: 2, fotografia: FOTOGRAFIA, avisos: [] });
+      http.expectOne(`${API}/prediccion`).flush({
+        escenarioId: 'abc123',
+        version: 2,
+        fotografia: FOTOGRAFIA,
+        avisos: [],
+        edicion: ESCENARIO.edicion,
+      });
       harness.detectChanges();
       responderChoques();
       expect(texto('.choque [aria-hidden]')).toBe('⚠ 1,3 con choque');
@@ -1065,15 +1071,13 @@ describe('La lista y el detalle', () => {
       });
     });
 
-    it('mientras se regenera la predicción, el detalle sigue diciendo que calcula', async () => {
+    it('mientras se regenera la fotografía, el detalle sigue diciendo que calcula', async () => {
       await abrirClase();
       responderChoques({ version: 2, replicas: null, bloques: [] });
-      pulsar(boton('Generar predicción'));
+      pulsar(boton('Regenerar fotografía'));
       responderAnalisis({}, 3); // ya con la versión nueva, y en pantalla todavía está la 2
       expect(texto('app-detalle-clase [role=status]')).toContain('Calculando');
-      http
-        .expectOne(`${API}/prediccion`)
-        .flush({ escenarioId: 'abc123', version: 3, fotografia: FOTOGRAFIA, avisos: [] });
+      http.expectOne(`${API}/fotografia`).flush({ ...ESCENARIO, ...CON_PREDICCION, version: 3 });
       harness.detectChanges();
       responderAnalisis({}, 3);
       expect(texto('app-detalle-clase .cifras dd')).toBe('3');
@@ -1166,9 +1170,13 @@ describe('La lista y el detalle', () => {
       expect(texto('app-detalle-clase [role=status]')).toContain('genera la predicción');
       expect(texto('app-detalle-clase h2')).toBe('CCC3003-01');
       pulsar(boton('Generar predicción'));
-      http
-        .expectOne(`${API}/prediccion`)
-        .flush({ escenarioId: 'abc123', version: 2, fotografia: FOTOGRAFIA, avisos: [] });
+      http.expectOne(`${API}/prediccion`).flush({
+        escenarioId: 'abc123',
+        version: 2,
+        fotografia: FOTOGRAFIA,
+        avisos: [],
+        edicion: ESCENARIO.edicion,
+      });
       harness.detectChanges();
       responderAnalisis();
       expect(texto('app-detalle-clase .cifras dd')).toBe('3');

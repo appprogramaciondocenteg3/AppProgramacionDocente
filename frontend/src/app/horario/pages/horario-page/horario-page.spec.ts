@@ -131,6 +131,7 @@ const ESCENARIO: Escenario = {
     aprobacion: null,
   },
   fotografia: null,
+  edicion: { pendientes: [], porDeshacer: 0 },
 };
 
 // Con 20 réplicas: si la pantalla dividiera otra vez, ninguna cifra coincidiría.
@@ -169,6 +170,7 @@ describe('Horario', () => {
   });
 
   afterEach(() => {
+    http.match((r) => r.url.endsWith('/vigencia')); // su prueba está en mover.spec.ts
     http.verify();
     vi.useRealTimers();
   });
@@ -214,6 +216,7 @@ describe('Horario', () => {
     parametros: {},
     prediccion: {},
     fotografia: FOTOGRAFIA,
+    edicion: ESCENARIO.edicion,
     avisos,
   });
 

@@ -1,0 +1,51 @@
+@if (paralelos().length) {
+  <p class="clases">{{ paralelos().join(' · ') }}</p>
+}
+@if (destino(); as d) {
+  @switch (d.tipo) {
+    @case ('origen') {
+      <p class="destino origen">Origen</p>
+    }
+    @case ('bloqueado') {
+      <p class="destino bloqueado">
+        <b>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+          </svg>
+          Bloqueado
+        </b>
+        <small>{{ d.motivo }}</small>
+      </p>
+    }
+    @default {
+      <button
+        type="button"
+        class="destino {{ efecto() }}"
+        [attr.aria-pressed]="elegido()"
+        [attr.data-destino]="d.bloque"
+        (click)="elegir.emit(d.bloque)"
+      >
+        <span class="solo-lector">{{ d.nombre }}:</span>&ngsp;
+        @if (d.verificado; as v) {
+          <b class="cifra">{{ v.despues.alumnosConChoque | cifra }}</b>&ngsp;
+          <b class="diferencia">({{ v.delta | cifra: 'signo' }})</b>&ngsp;
+          <span class="verificado">✓ verificado</span>
+        } @else {
+          <b class="cifra diferencia">≈ {{ d.estimado | cifra: 'signo' }}</b>
+        }
+        @if (simulando()) {
+          <i class="giro"></i><span class="solo-lector">verificando</span>
+        }
+        <small>
+          con choque
+          @if (d.libres !== null) {
+            · {{ d.libres }} {{ d.libres === 1 ? 'sala libre' : 'salas libres' }}
+          }
+        </small>
+        @if (d.avisos.length) {
+          <small class="alerta">⚠ Profesor no disponible</small>
+        }
+      </button>
+    }
+  }
+}
