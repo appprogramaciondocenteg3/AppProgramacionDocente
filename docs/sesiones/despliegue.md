@@ -12,7 +12,7 @@
 
 ## Qué dejó
 
-Hecha (2026-12-17; SPEC en `specs/despliegue/`). D5 la decidió el equipo: **todo en el mismo servidor**. Falta instalarlo en servidor-ignacio siguiendo `deploy/README.md` (lo hace el equipo, con su cuenta).
+Hecha (2026-12-17; SPEC en `specs/despliegue/`). D5 la decidió el equipo: **todo en el mismo servidor**. **Instalada en servidor-ignacio el 2026-12-17** (cuenta `research`, compartida, puerto 8080), con cron y Claude Code por Remote Control en `screen`. La URL vigente la da `deploy/estado.sh` o la sesión del servidor: cambia si la máquina se reinicia.
 
 - **`backend/app/sitio.py`:** un solo proceso sirve la interfaz compilada en `/` y la API de `app.main` en `/api` (sin cambiar sus rutas), con las rutas de Angular a `index.html` y un tope de cuerpo de 16 MB antes de leerlo (H4). `uvicorn app.sitio:sitio` con `INTERFAZ_DIR` y `ESCENARIOS_DIR`.
 - **`deploy/`:** scripts para el servidor (`iniciar.sh`, `actualizar.sh`, `estado.sh`, `detener.sh`, `instalar-cron.sh`). Cron levanta lo caído cada 10 minutos y al encender, y actualiza desde `main` a las 04:17 y 16:17 si hay commits nuevos; `deploy/actualizar.sh` lo hace en el momento. Si una versión no compila o no arranca, sigue la anterior. El túnel de Cloudflare no se reinicia al actualizar: la URL no cambia.
