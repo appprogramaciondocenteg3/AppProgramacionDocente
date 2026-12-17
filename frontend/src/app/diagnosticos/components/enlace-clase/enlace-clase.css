@@ -1,0 +1,9 @@
+a {
+  font-weight: 700;
+  color: var(--verde);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  background: var(--verde-f);
+}

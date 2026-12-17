@@ -23,7 +23,7 @@ import {
   nombreActividad,
   nombreBloque,
   salaConReplica,
-} from '../../utils/bloques';
+} from '../../../shared/utils/bloques';
 import { ProfesorConClases, asignaturasPorParalelo, nombreComparable } from '../../utils/filtros';
 
 /** En la vista Compacta, las clases de un bloque que se ven antes de «+N más». */

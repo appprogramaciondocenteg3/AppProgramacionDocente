@@ -36,7 +36,6 @@ import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
 import { Semana } from '../../components/semana/semana';
 import { PanelService } from '../../services/panel.service';
 import { VistaService } from '../../services/vista.service';
-import { nombreBloque, nombreSala } from '../../utils/bloques';
 
 /** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
 export const ESPERA_CHOQUES = 300;
@@ -73,6 +72,15 @@ export class HorarioPage {
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
   readonly escenario = input<string>();
+  /**
+   * Enlace profundo `?clase=<paralelo>&bloque=<id>` (HANDOFF §9.3): al abrir el escenario se elige
+   * esa clase, como con `irA`. Lo usa la pantalla Diagnósticos.
+   */
+  readonly clase = input<string>();
+  readonly bloque = input<number | undefined, string | undefined>(undefined, {
+    transform: (v) =>
+      v !== undefined && /^\d+$/.test(v) && Number(v) <= 34 ? Number(v) : undefined,
+  });
 
   protected readonly datos = this.panel.escenario;
   protected readonly fallaAlLeer = signal<Falla | null>(null);
@@ -161,28 +169,6 @@ export class HorarioPage {
 
   /** Otra persona cambió el horario o su predicción: lo que se ve ya no es lo guardado. */
   protected readonly cambiado = signal(false);
-
-  /** Las celdas que no están en la semana, por la lista del semestre donde faltan. */
-  protected readonly excluidas = computed(() => {
-    const datos = this.datos();
-    if (!datos) return [];
-    const celdas = (motivo: string) =>
-      datos.catalogo.excluidas
-        .filter((x) => x.motivo === motivo)
-        .map((x) => ({
-          texto: x.texto,
-          lugar: [nombreBloque(x.bloque), nombreSala(datos.salas, x.columna)]
-            .filter(Boolean)
-            .join(', '),
-        }));
-    return [
-      {
-        titulo: 'La asignatura no está en la lista del semestre. Aquí quedan las salas reservadas.',
-        celdas: celdas('asignatura'),
-      },
-      { titulo: 'El paralelo no está en CursosYProfes.', celdas: celdas('paralelo') },
-    ].filter((g) => g.celdas.length);
-  });
 
   /** Lo que informó la importación: sin esto, la semana se vería incompleta sin decirlo. */
   protected readonly importacion = computed(() => {
@@ -394,6 +380,12 @@ export class HorarioPage {
       if (this.filtrosDe !== id) this.filtros.set(filtrosIniciales(r.valor));
       this.filtrosDe = id;
       this.datos.set(r.valor);
+      const paralelo = untracked(this.clase);
+      if (paralelo) {
+        this.irA({ paralelo, bloque: untracked(this.bloque) });
+        // Si en ese bloque ya no está, se abre su primera clase.
+        if (!this.elegida()) this.irA({ paralelo });
+      }
     });
   }
 }

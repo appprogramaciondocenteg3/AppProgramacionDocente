@@ -19,5 +19,13 @@ export const routes: Routes = [
       import('./prediccion/pages/prediccion-page/prediccion-page').then((m) => m.PrediccionPage),
     title: 'Predicción · Programación docente',
   },
+  {
+    path: 'diagnosticos',
+    loadComponent: () =>
+      import('./diagnosticos/pages/diagnosticos-page/diagnosticos-page').then(
+        (m) => m.DiagnosticosPage,
+      ),
+    title: 'Diagnósticos · Programación docente',
+  },
   { path: '**', redirectTo: 'importar' },
 ];

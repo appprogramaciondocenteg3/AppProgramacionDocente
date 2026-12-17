@@ -167,6 +167,13 @@
   </p>
 }
 
+<p class="ayuda nota">
+  El detalle completo (malla, A3, salas propias, combinaciones) va en la pantalla
+  <a routerLink="/diagnosticos" [queryParams]="{ escenario: escenario().escenarioId }"
+    >Diagnósticos</a
+  >.
+</p>
+
 @if (choques().falla || diagnosticos().falla) {
   <button type="button" class="boton" (click)="alReintentar()">Reintentar</button>
 }

@@ -1,8 +1,9 @@
 import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { Choques, Diagnosticos, Entrada, Escenario } from '../../../escenario/interfaces/escenario';
+import { RouterLink } from '@angular/router';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { Carga } from '../../services/panel.service';
-import { nombreActividad, nombreBloque } from '../../utils/bloques';
+import { nombreActividad, nombreBloque } from '../../../shared/utils/bloques';
 
 /** Los pares que trae el resumen de la API, como máximo. */
 const TOPE_PARES = 10;
@@ -16,7 +17,7 @@ const TOPE_PARES = 10;
  */
 @Component({
   selector: 'app-panel-diagnostico',
-  imports: [CifraPipe],
+  imports: [CifraPipe, RouterLink],
   templateUrl: './panel-diagnostico.html',
   styleUrl: './panel-diagnostico.css',
 })

@@ -312,13 +312,12 @@ describe('Horario', () => {
       expect(celda(0, 0).classList).toContain('otro-dia');
     });
 
-    it('nombra las celdas que no están en la semana', () => {
-      expect(limpio(pagina.querySelector('.excluidas summary'))).toBe(
-        'Celdas de la planilla que no están en la semana: 1',
+    it('cuenta las celdas que no están en la semana y lleva a Diagnósticos', () => {
+      const linea = pagina.querySelector('.excluidas')!;
+      expect(limpio(linea)).toBe(
+        'Celdas de la planilla que no están en la semana: 1. Míralas en Diagnósticos.',
       );
-      expect(limpio(pagina.querySelector('details.excluidas li'))).toBe(
-        'RESERVADO DECANATO · Martes 5 - 6, LAB 1',
-      );
+      expect(linea.querySelector('a')!.getAttribute('href')).toBe('/diagnosticos?escenario=abc123');
     });
   });
 
@@ -344,7 +343,6 @@ describe('Horario', () => {
         ...ESCENARIO.catalogo,
         entradas: [entrada({ paralelo: HTML, actividad: HTML, salaVisible: HTML })],
         cursoParalelos: { AAA1001: [HTML] },
-        excluidas: [{ ...ESCENARIO.catalogo.excluidas[0], texto: HTML }],
       },
       salas: [{ columna: 14, nombre: HTML, nombreVisible: HTML, capacidad: null, pool: false }],
       avisos: [
@@ -353,7 +351,6 @@ describe('Horario', () => {
     });
     expect(pagina.querySelector('img')).toBeNull();
     expect(clases(0, 0)[0]).toContain(HTML);
-    expect(limpio(pagina.querySelector('details.excluidas li'))).toContain(HTML);
   });
 
   it('con predicción: muestra las cifras tal como llegan, sin dividir por las réplicas', async () => {

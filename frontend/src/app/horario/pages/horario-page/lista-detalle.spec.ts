@@ -295,8 +295,8 @@ describe('La lista y el detalle', () => {
     harness.detectChanges();
   };
 
-  async function abrir(cambios: Partial<Escenario> = {}) {
-    harness = await RouterTestingHarness.create('/horario?escenario=abc123');
+  async function abrir(cambios: Partial<Escenario> = {}, direccion = '/horario?escenario=abc123') {
+    harness = await RouterTestingHarness.create(direccion);
     harness.detectChanges();
     pagina = harness.routeNativeElement!;
     document.body.append(pagina); // sin esto no hay foco
@@ -660,18 +660,24 @@ describe('La lista y el detalle', () => {
     });
   });
 
-  it('las celdas excluidas no dependen de los filtros y dicen por qué', async () => {
+  it('con ?clase= y ?bloque= abre esa clase y marca su asignatura', async () => {
+    await abrir({}, '/horario?escenario=abc123&clase=CCC3003-01&bloque=8');
+    expect(texto('app-detalle-clase h2')).toBe('CCC3003-01');
+    expect(pares('app-detalle-clase dl div')[0]).toBe('Bloque Martes 3 - 4');
+    expect(clase(10).getAttribute('aria-current')).toBe('true');
+  });
+
+  it('con un bloque donde el paralelo no está, abre su primera clase', async () => {
+    await abrir({}, '/horario?escenario=abc123&clase=CCC3003-01&bloque=99');
+    expect(texto('app-detalle-clase h2')).toBe('CCC3003-01');
+  });
+
+  it('las celdas excluidas no dependen de los filtros: su detalle está en Diagnósticos', async () => {
     await abrir();
     pulsar(boton('Ninguna'));
-    expect(texto('.excluidas summary')).toBe('Celdas de la planilla que no están en la semana: 2');
-    expect(textos('.excluidas li')).toEqual([
-      'RESERVADO DECANATO · Martes 5 - 6, PISCIS 2',
-      'AAA1001-3 · Miércoles 1 - 2, IBC 2-C',
-    ]);
-    expect(textos('.excluidas p').slice(1)).toEqual([
-      'La asignatura no está en la lista del semestre. Aquí quedan las salas reservadas.',
-      'El paralelo no está en CursosYProfes.',
-    ]);
+    expect(texto('.excluidas')).toBe(
+      'Celdas de la planilla que no están en la semana: 2. Míralas en Diagnósticos.',
+    );
   });
 
   describe('los choques por bloque', () => {

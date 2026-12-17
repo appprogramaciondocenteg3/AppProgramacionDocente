@@ -1,0 +1,40 @@
+@if (!profesores().length) {
+  <p class="cero">
+    Ningún profesor tiene dos clases a la vez ni clases fuera de su disponibilidad. Si la planilla
+    no trae la disponibilidad, aquí no se ve nada.
+  </p>
+} @else {
+  <p>
+    @if (conDobles().length; as n) {
+      <span class="etiqueta roja">{{ n }} con dos clases a la vez</span>&ngsp;
+    }
+    @if (fueraDeDisponibilidad(); as n) {
+      <span class="etiqueta ocre">{{ n }} fuera de su disponibilidad</span>
+    }
+  </p>
+  <ul class="filas">
+    @for (p of profesores(); track p.nombre) {
+      <li>
+        <b>{{ p.nombre }}</b>
+        @for (d of p.dobles; track d.id) {
+          <span class="sub">
+            <span class="peor">Dos clases a la vez</span> · {{ nombreBloque(d.id) }}:
+            @for (c of d.clases; track $index) {
+              <app-enlace-clase [escenario]="escenario()" [paralelo]="c.paralelo" [bloque]="d.id" />
+              {{ nombreActividad(c.actividad).toLowerCase() }}{{ $last ? '' : ' · ' }}
+            }
+          </span>
+        }
+        @for (d of p.noDisp; track d.id) {
+          <span class="sub">
+            Fuera de su disponibilidad · {{ nombreBloque(d.id) }}:
+            @for (c of d.clases; track $index) {
+              <app-enlace-clase [escenario]="escenario()" [paralelo]="c.paralelo" [bloque]="d.id" />
+              {{ nombreActividad(c.actividad).toLowerCase() }}{{ $last ? '' : ' · ' }}
+            }
+          </span>
+        }
+      </li>
+    }
+  </ul>
+}

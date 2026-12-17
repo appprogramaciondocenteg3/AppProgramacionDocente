@@ -146,20 +146,55 @@ const CHOQUES: Choques = {
 };
 const hora = (paralelo: string, faltan: number, datos = {}) => ({
   paralelo,
+  curso: paralelo.slice(0, 7),
+  tipos: [],
   faltan,
+  sobran: 0,
+  otras: [],
   impar: false,
   sinHorario: false,
   texto: 'cátedra 2/4',
   ...datos,
 });
+const VACIOS: Diagnosticos = {
+  version: 1,
+  replicas: null,
+  malla: [],
+  profesores: [],
+  a3: [],
+  salasPropias: { sugerencias: [], piscisSinEspacio: 0 },
+  distribucion: { sugerencias: [], sobrecupo: { clases: 0, alumnos: 0 } },
+  fuera: { grupos: [], reservas: [] },
+  horas: [],
+  paralelosSinClases: [],
+  filtro: null,
+  avisosForma: [],
+};
+const claseProfesor = (paralelo: string) => ({
+  paralelo,
+  actividad: 'CATEDRA',
+  texto: '',
+  conTaller: false,
+  columna: 3,
+});
 const DIAGNOSTICOS: Diagnosticos = {
+  ...VACIOS,
   version: 2,
+  replicas: 7,
   profesores: [
-    { nombre: 'ANA PEREZ', noDisp: [] },
-    { nombre: 'EVA LUNA', noDisp: [{ id: 24, clases: [{ paralelo: 'CCC3003-01' }] }] },
+    { nombre: 'ANA PEREZ', dobles: [], noDisp: [], bloqueado: false },
+    {
+      nombre: 'EVA LUNA',
+      dobles: [],
+      noDisp: [{ id: 24, clases: [claseProfesor('CCC3003-01')] }],
+      bloqueado: false,
+    },
   ],
-  distribucion: { sobrecupo: { clases: 2, alumnos: 21 } },
-  fuera: { reservas: [{ fila: 11, columna: 13, bloque: 9, texto: 'RESERVADO DECANATO' }] },
+  distribucion: { sugerencias: [], sobrecupo: { clases: 2, alumnos: 21 } },
+  fuera: {
+    grupos: [],
+    reservas: [{ fila: 11, columna: 13, bloque: 9, sala: 'LAB 1', texto: 'RESERVADO DECANATO' }],
+  },
   horas: [
     hora('EEE5005-01', 2),
     hora('BBB2002-02', 6, { sinHorario: true }),
@@ -319,7 +354,7 @@ describe('El panel derecho sin una clase elegida', () => {
         version: 1,
         profesores: [],
         horas: [],
-        distribucion: { sobrecupo: { clases: 0, alumnos: 0 } },
+        distribucion: { sugerencias: [], sobrecupo: { clases: 0, alumnos: 0 } },
       });
       expect(texto('app-panel-diagnostico')).toContain('Sin predicción no se pueden detectar');
       expect(textos('.cero')).toEqual([
