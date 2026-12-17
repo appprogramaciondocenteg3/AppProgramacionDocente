@@ -22,7 +22,7 @@ from motor.catalogo import (
 )
 from motor.catalogo.grilla import celda, fila_de
 from motor.constantes import etiqueta_bloque
-from motor.diagnosticos import armar_analisis, chocan_entre, choques_de_malla
+from motor.diagnosticos import alumnos_con_clase, armar_analisis, chocan_entre, choques_de_malla, choques_por_par
 from motor.formato import orden_utf16_js
 from motor.movimientos import (
     conflictos_detallados, resumen_tras_movimiento, sugerencias_detalladas, ubicar_paralelo,
@@ -121,8 +121,9 @@ def sugerencias(e: Escenario, paralelo: str, desde: int, reubicar: bool, profeso
 
 @admitido
 def analizar(e: Escenario, paralelo: str, bloque: int | None, fila: int | None, columna: int | None,
-             reubicar: bool, profesor: str | None) -> dict[str, Any]:
+             reubicar: bool, profesor: str | None, destinos: bool = True) -> dict[str, Any]:
     """El análisis de la clase: la de la celda indicada si aún está ahí, la del bloque o la primera.
+    Con ``destinos=False`` no calcula las sugerencias (``sugerencias: null``; Sesión 13e).
 
     Origen: PF_Todo.gs › pfAnalizarCelda_ (sin caché, celda activa ni hojas de vista)
     """
@@ -137,7 +138,8 @@ def analizar(e: Escenario, paralelo: str, bloque: int | None, fila: int | None, 
     if not isinstance(actual, int) or actual < 0:
         raise ErrorEscenario(422, "fila_sin_bloque", "Esa fila no es un bloque del horario.")
     ctx = contexto_vigente(e)
-    a = armar_analisis(ctx, paralelo, actual, {"reubicar": reubicar, "profesorSupuesto": _supuesto(profesor)})
+    a = armar_analisis(ctx, paralelo, actual, {"reubicar": reubicar, "profesorSupuesto": _supuesto(profesor)},
+                       destinos=destinos)
     reparto, frases = reparto_visible(a["reparto"], ctx)
     nombre = next((s["nombre"] for s in salas(grilla, e.catalogo["columnasDeSala"]) if s["columna"] == c), None)
     return {"replicas": ctx["replicas"], "analisis": {
@@ -235,3 +237,41 @@ def libres(e: Escenario, bloque: int, estudiantes: int | None, columna: int | No
     if fila < 0:
         raise ErrorEscenario(422, "movimiento_invalido", "No encontré el bloque de destino en la hoja.")
     return {"bloque": bloque, "salas": salas_libres(grilla, fila, columna, estudiantes, e.config_motor)}
+
+
+# --- Sesión 13e (specs/consultas-interfaz) ---
+
+
+@admitido
+def pares(e: Escenario) -> dict[str, Any]:
+    """Todos los pares de paralelos con alumnos que los tienen en el mismo bloque, también los de dos
+    cursos de servicio (``servicio``). Alumnos simulados."""
+    ctx = contexto_vigente(e)
+    return {"replicas": ctx["replicas"],
+            "pares": choques_por_par(ctx["fotografia"], e.catalogo["bloquesPorParalelo"],
+                                     normalizacion=normalizacion_de(e.catalogo))}
+
+
+@admitido
+def genesis_libres(e: Escenario) -> dict[str, Any]:
+    """Las salas Génesis libres de cada bloque de la grilla (las de ``salas_libres``, R-MOV-07)."""
+    grilla, bloques = e.grilla, []
+    for b in range(_TODOS):
+        fila = fila_de_bloque(grilla, b)
+        if fila >= 0:
+            bloques.append({"bloque": b, "salas": [s for s in salas_libres(grilla, fila, -1, None, e.config_motor)
+                                                   if s["genesis"]]})
+    return {"bloques": bloques}
+
+
+@admitido
+def con_clase(e: Escenario, asignaturas: Sequence[str]) -> dict[str, Any]:
+    """De los alumnos de las asignaturas, cuántos ya tienen clase en cada bloque. Alumnos simulados.
+    Una asignatura sin paralelos no suma y se devuelve en ``sinParalelos``."""
+    ctx = contexto_vigente(e)
+    distintas = list(dict.fromkeys(utf8(a) for a in asignaturas))
+    conocidas = [a for a in distintas if a in e.catalogo["cursoParalelos"]]
+    r = alumnos_con_clase(e.catalogo, ctx["indice"], ctx["fotografia"], conocidas)
+    return {"replicas": ctx["replicas"], "total": r["total"],
+            "porBloque": [{"bloque": b, "alumnos": n} for b, n in r["porBloque"].items()],
+            "sinParalelos": [a for a in distintas if a not in conocidas]}

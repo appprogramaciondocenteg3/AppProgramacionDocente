@@ -62,6 +62,12 @@ const FUNCIONES_EDICIONES = [
   "invertirProfesores"
 ];
 
+/**
+ * Sesión 13e: consultas que pidió la interfaz. Se cargan con cargarCliente({ consultas: true }),
+ * que carga también los diagnósticos (tipoProfesor usa directorio).
+ */
+const FUNCIONES_CONSULTAS = ["siglasPorTipo", "tipoProfesor", "alumnosConClase"];
+
 /** Globales de la app (PF_App.html l. 204-214 y 1886) y lo que la interfaz pone. */
 const GLOBALES =
   "var m = this;\n" +
@@ -138,13 +144,16 @@ function cargarCliente(opciones) {
   const c = cargarMotor();
   const fuente = fs.readFileSync(HTML, "utf8");
   let codigo = GLOBALES + FUNCIONES.map(function (n) { return extraer(fuente, n); }).join("\n");
-  if (opciones && (opciones.diagnosticos || opciones.ediciones)) {
+  if (opciones && (opciones.diagnosticos || opciones.ediciones || opciones.consultas)) {
     // La declaración posterior de horasFaltantes reemplaza al doble vacío de GLOBALES.
     codigo += "\n" + VARIABLES_DIAGNOSTICOS.map(function (n) { return extraerVariable(fuente, n); }).join("\n") +
       "\n" + FUNCIONES_DIAGNOSTICOS.map(function (n) { return extraer(fuente, n); }).join("\n");
   }
   if (opciones && opciones.ediciones) {
     codigo += "\nvar marcadosFuera = {};\n" + FUNCIONES_EDICIONES.map(function (n) { return extraer(fuente, n); }).join("\n");
+  }
+  if (opciones && opciones.consultas) {
+    codigo += "\n" + FUNCIONES_CONSULTAS.map(function (n) { return extraer(fuente, n); }).join("\n");
   }
   vm.runInContext(codigo, c, { filename: HTML + " (funciones extraídas)" });
   return c;
@@ -155,4 +164,5 @@ function evaluar(c, codigo) {
   return vm.runInContext(codigo, c);
 }
 
-module.exports = { cargarCliente, evaluar, extraer, extraerVariable, FUNCIONES, FUNCIONES_DIAGNOSTICOS, FUNCIONES_EDICIONES };
+module.exports = { cargarCliente, evaluar, extraer, extraerVariable, FUNCIONES, FUNCIONES_DIAGNOSTICOS, FUNCIONES_EDICIONES,
+  FUNCIONES_CONSULTAS };

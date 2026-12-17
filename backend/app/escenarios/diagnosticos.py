@@ -61,13 +61,32 @@ def generales(e: Escenario, carreras: Sequence[str]) -> dict[str, Any]:
         "a3": [{"bloque": b, "clases": c} for b, c in motor.solicitudes_a3(grilla, cat, rec).items()],
         "salasPropias": motor.sugerencias_salas_propias(grilla, cat, rec, cfg, salas),
         "distribucion": {"sugerencias": motor.sugerencias_distribucion(grilla, cat, rec, cfg, salas),
-                         "sobrecupo": motor.sobrecupo_total(grilla, cat, salas)},
+                         "sobrecupo": motor.sobrecupo_total(grilla, cat, salas),
+                         "sobrecupoPorClase": motor.clases_con_sobrecupo(grilla, cat, salas)},
         "fuera": _fuera(e, salas),
         "horas": [{**h, "texto": motor.texto_horas(h)} for h in horas],
         "paralelosSinClases": motor.paralelos_sin_clases(cfg, cat),
         "filtro": _filtro(e),
         "avisosForma": validar_columnas(grilla),
+        "hayDatos": hay_datos(e),
     }
+
+
+def _alguno(valores: object) -> bool:
+    return isinstance(valores, Mapping) and any(bool(v) for v in valores.values())
+
+
+def hay_datos(e: Escenario) -> dict[str, bool]:
+    """¿Tiene el escenario los datos que lee cada control? Sin ellos, el control da 0 o una lista
+    vacía, igual que si todo estuviera bien (Sesión 13e). Qué control usa cada uno: specs/consultas-interfaz."""
+    cfg = e.config_motor
+    return {"disponibilidad": bool(e.recursos.get("tieneDisponibilidad")),
+            "horasMallas": _alguno(cfg.get("horasMallas")),
+            "capacidades": motor.hay_capacidades(e.datos["horarios"], e.catalogo),
+            "semestres": _alguno(cfg.get("semestresAsignaturas")),
+            "carreras": _alguno(cfg.get("carrerasAsignaturas")),
+            "listaSemestre": bool(cfg.get("asignaturasSemestre")),
+            "paralelosCursos": bool(cfg.get("paralelosCursos"))}
 
 
 @admitido
@@ -79,7 +98,8 @@ def combinaciones(e: Escenario, asignaturas: Sequence[str]) -> dict[str, Any]:
         raise ErrorEscenario(422, "pocas_asignaturas", "Elige dos o más asignaturas distintas.")
     conocidas = [a for a in distintas if a in e.catalogo["cursoParalelos"]]
     return {"combinaciones": {**motor.combinaciones(e.catalogo, conocidas),
-                              "sinParalelos": [a for a in distintas if a not in conocidas]}}
+                              "sinParalelos": [a for a in distintas if a not in conocidas],
+                              "sinCarreraComun": motor.sin_carrera_comun(e.config_motor, conocidas)}}
 
 
 @admitido

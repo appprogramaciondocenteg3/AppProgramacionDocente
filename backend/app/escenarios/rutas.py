@@ -73,7 +73,8 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
     @rutas.get("/{id_escenario}/prediccion")
     def leer_prediccion(id_escenario: str) -> dict[str, Any]:
         e = carpeta().obtener(id_escenario)
-        return {**base(e), "parametros": servicio.parametros_de(e), "prediccion": servicio.vista_prediccion(e)}
+        return {**base(e), "parametros": servicio.parametros_de(e), "prediccion": servicio.vista_prediccion(e),
+                "parametrosPorDefecto": servicio.parametros_por_defecto()}
 
     @rutas.post("/{id_escenario}/prediccion")
     def predecir(id_escenario: str, pedido: PedidoPrediccion) -> dict[str, Any]:

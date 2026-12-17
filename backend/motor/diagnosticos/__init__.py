@@ -6,11 +6,22 @@ defecto: ``"v21"`` (reservas como bloqueo de sala) y ``"v07"`` (dos clases a la 
 duro). Las cifras de alumnos están en alumnos simulados; las frases dividen por R.
 Módulos: ``analisis`` (el de un paralelo, Sesión 13b2), ``comun`` (ayudantes del navegador, ``info_salas`` y ``severidad``),
 ``combinaciones``, ``reparto``, ``horas``, ``malla``, ``fuera``, ``profesores`` y
-``salas``. Todo se importa desde ``motor.diagnosticos``.
+``salas``; desde la Sesión 13e, ``pares`` (todos los choques por par) y ``consultas`` (lo que pidió
+la interfaz). Todo se importa desde ``motor.diagnosticos``.
 """
 
 from motor.diagnosticos.analisis import armar_analisis
 from motor.diagnosticos.combinaciones import combinaciones
+from motor.diagnosticos.consultas import (
+    alumnos_con_clase,
+    candidatos_agregar,
+    clases_con_sobrecupo,
+    directorio_por_nombre,
+    hay_capacidades,
+    siglas_por_tipo,
+    sin_carrera_comun,
+    tipo_profesor,
+)
 from motor.diagnosticos.comun import (
     COLORES_SEVERIDAD,
     PRIORIDAD_ACT,
@@ -56,6 +67,7 @@ from motor.diagnosticos.profesores import (
     conflictos_profesor_asig,
     profesores_asig,
 )
+from motor.diagnosticos.pares import choques_por_par
 from motor.diagnosticos.reparto import diagnostico_reparto, por_que_reparto
 from motor.diagnosticos.salas import (
     clases_movibles_de_sala,
@@ -77,4 +89,7 @@ __all__ = [
     "revisar_horas", "sala_para_texto", "semestre_de", "severidad", "sobra", "sobrecupo_total", "solicitudes_a3",
     "sugerencias_distribucion", "sugerencias_salas_propias", "texto_choque_malla", "texto_horas", "texto_paralelo",
     "tipo_fuera",
+    # Sesión 13e (specs/consultas-interfaz)
+    "alumnos_con_clase", "candidatos_agregar", "choques_por_par", "clases_con_sobrecupo", "directorio_por_nombre",
+    "hay_capacidades", "siglas_por_tipo", "sin_carrera_comun", "tipo_profesor",
 ]

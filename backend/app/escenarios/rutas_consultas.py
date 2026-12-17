@@ -12,6 +12,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictBool, StrictStr
 
+from app.escenarios import agregar as consultas_agregar
 from app.escenarios import consultas, diagnosticos
 from app.escenarios.modelo import Escenario
 
@@ -56,6 +57,14 @@ class PedidoAnalisis(Pedido):
     columna: Indice | None = None
     reubicar: StrictBool = True
     profesorSupuesto: StrictStr | None = None  # noqa: N815
+    destinos: StrictBool = True  # Sesión 13e: false no calcula las sugerencias
+
+
+class PedidoSimularAgregar(Pedido):
+    paralelo: StrictStr
+    actividad: StrictStr
+    destino: Bloque
+    salaDestino: Sala | None = None  # noqa: N815
 
 
 class PedidoSimular(Pedido):
@@ -123,7 +132,7 @@ def agregar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> None:
         """Choques, profesores, horas, reparto y primeros destinos de una clase."""
         e = obtener(id_escenario)
         return con_base(e, consultas.analizar(e, p.paralelo, p.bloque, p.fila, p.columna, p.reubicar,
-                                              p.profesorSupuesto))
+                                              p.profesorSupuesto, p.destinos))
 
     @rutas.post("/{id_escenario}/simular")
     def simular(id_escenario: str, p: PedidoSimular) -> dict[str, Any]:
@@ -139,3 +148,35 @@ def agregar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> None:
         """Las salas libres de un bloque, de la más justa a la más holgada."""
         e = obtener(id_escenario)
         return con_base(e, consultas.libres(e, bloque, estudiantes, columna))
+
+    # --- Sesión 13e (specs/consultas-interfaz) ---
+
+    @rutas.get("/{id_escenario}/choques/pares")
+    def pares(id_escenario: str) -> dict[str, Any]:
+        """Todos los pares de paralelos con choque, en alumnos simulados."""
+        e = obtener(id_escenario)
+        return con_base(e, consultas.pares(e))
+
+    @rutas.get("/{id_escenario}/genesis-libres")
+    def genesis_libres(id_escenario: str) -> dict[str, Any]:
+        """Las salas Génesis libres de cada bloque."""
+        e = obtener(id_escenario)
+        return con_base(e, consultas.genesis_libres(e))
+
+    @rutas.get("/{id_escenario}/alumnos-con-clase")
+    def alumnos_con_clase(id_escenario: str, asignaturas: Annotated[list[str], Query()]) -> dict[str, Any]:
+        """De los alumnos de las asignaturas, cuántos ya tienen clase en cada bloque."""
+        e = obtener(id_escenario)
+        return con_base(e, consultas.con_clase(e, asignaturas))
+
+    @rutas.get("/{id_escenario}/agregar/candidatos")
+    def candidatos(id_escenario: str) -> dict[str, Any]:
+        """Los paralelos a los que se les puede agregar una clase (R-ASG-02)."""
+        e = obtener(id_escenario)
+        return con_base(e, consultas_agregar.candidatos(e))
+
+    @rutas.post("/{id_escenario}/agregar/simular")
+    def simular_agregar(id_escenario: str, p: PedidoSimularAgregar) -> dict[str, Any]:
+        """Verifica agregar una clase sin aplicarlo (R-ASG-03)."""
+        e = obtener(id_escenario)
+        return con_base(e, consultas_agregar.simular(e, p.paralelo, p.actividad, p.destino, p.salaDestino))
