@@ -1,0 +1,63 @@
+<div class="cabecera">
+  <h2 #titulo tabindex="-1">Salas del bloque</h2>
+  <button type="button" class="boton" (click)="cerrar.emit()">Cerrar</button>
+</div>
+<p class="ayuda">{{ nombreBloque(bloque()) }}{{ protegido() ? ' · clave protegida' : '' }}</p>
+
+<div role="status">
+  @if (falla(); as f) {
+    <p class="mal">No se pudo saber qué salas están libres. {{ f.mensaje }}</p>
+  } @else if (listas()) {
+    <span class="solo-lector">Salas listas</span>
+  } @else if (cambiado()) {
+    <p class="mal">El horario cambió desde que lo abriste. Cárgalo de nuevo para ver sus salas.</p>
+  } @else {
+    <p class="ayuda">Buscando las salas libres…</p>
+  }
+</div>
+@if (falla()) {
+  <button type="button" class="boton" (click)="alReintentar()">Reintentar</button>
+}
+
+<ul>
+  @for (s of salas(); track s.sala.columna) {
+    <li>
+      <div class="sala">
+        <b>{{ s.sala.nombreVisible }}</b>&ngsp;
+        <small>{{ s.datos }}</small>
+      </div>
+      &ngsp;
+      <div class="quien">
+        @for (x of s.clases; track $index) {
+          <button type="button" class="enlace" (click)="elegir.emit(x.clase)">
+            {{ x.clase.paralelo }} {{ corta(x.clase) }}
+          </button>
+          @if (x.replica) {
+            <small>réplica</small>
+          }
+          @if (x.clase.pideA3) {
+            <small>pide A3★</small>
+          }
+        }
+        @if (s.reservada) {
+          <span class="etiqueta">Reservada</span>
+        }
+        @for (texto of s.textos; track $index) {
+          <div>{{ texto }}</div>
+          &ngsp;
+          <small>no está en la semana</small>
+        }
+        @if (s.libre) {
+          <span class="etiqueta libre">Libre</span>
+        } @else if (s.libre === false) {
+          <span class="etiqueta">No disponible</span>
+        }
+      </div>
+    </li>
+  }
+</ul>
+@if (algunaNoDisponible()) {
+  <p class="ayuda nota">
+    No disponible: es la réplica de otra sala, o su celda tiene un texto que no es una clase.
+  </p>
+}

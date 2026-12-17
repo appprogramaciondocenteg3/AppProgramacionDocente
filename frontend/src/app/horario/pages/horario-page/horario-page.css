@@ -164,7 +164,12 @@ details ul {
   gap: 12px;
 }
 
-.abrir-lista {
+/* Solo con poco ancho: desde 1280 px los dos paneles están a los lados. */
+.abrir {
+  display: contents;
+}
+
+.abrir .boton {
   display: none;
 }
 
@@ -263,8 +268,14 @@ details ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .abrir-lista {
+  .abrir {
+    display: flex;
+    gap: 8px;
+  }
+
+  .abrir .boton {
     display: block;
+    flex: 1;
     min-height: 44px;
   }
 

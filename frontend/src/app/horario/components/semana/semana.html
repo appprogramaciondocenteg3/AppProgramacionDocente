@@ -127,6 +127,11 @@
                 }
               }
             </div>
+            <app-boton-salas
+              [bloque]="celda.id"
+              [elegido]="celda.id === bloqueElegido()"
+              (ver)="verSalas.emit($event)"
+            />
           </td>
         }
       </tr>

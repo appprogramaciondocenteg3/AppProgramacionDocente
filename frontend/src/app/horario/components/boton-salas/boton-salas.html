@@ -1,0 +1,9 @@
+<button
+  type="button"
+  [attr.aria-label]="'Ver las salas de ' + nombre()"
+  [attr.aria-pressed]="elegido()"
+  [attr.data-salas]="bloque()"
+  (click)="ver.emit(bloque())"
+>
+  Salas
+</button>

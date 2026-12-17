@@ -1,0 +1,104 @@
+:host {
+  position: relative; /* el texto solo para lector queda dentro */
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+.cabecera .boton {
+  padding: 5px 10px;
+}
+
+p {
+  margin: 4px 0 0;
+}
+
+[role='status'] + .boton {
+  margin-top: 8px;
+}
+
+.nota {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.sala {
+  flex: 1;
+}
+
+small {
+  display: block;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.quien {
+  max-width: 60%;
+  text-align: right;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--gris-f);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--suave);
+}
+
+.libre {
+  background: var(--bien-f);
+  color: var(--bien-t);
+}
+
+.enlace {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--verde);
+}
+
+@media (hover: none), (max-width: 700px) {
+  .enlace {
+    min-height: 40px;
+  }
+
+  .cabecera .boton {
+    padding: 10px 14px;
+  }
+}

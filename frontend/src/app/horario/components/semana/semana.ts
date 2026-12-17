@@ -11,6 +11,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { BotonSalas } from '../boton-salas/boton-salas';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { tono } from '../../../shared/utils/tono';
 import { Choques, Entrada, Escenario } from '../../../escenario/interfaces/escenario';
@@ -38,7 +39,7 @@ const ALTO_FICHA = 130;
  */
 @Component({
   selector: 'app-semana',
-  imports: [CifraPipe],
+  imports: [BotonSalas, CifraPipe],
   templateUrl: './semana.html',
   styleUrl: './semana.css',
   host: { '(document:keydown.escape)': 'fichaOculta.set(true)' },
@@ -54,13 +55,19 @@ export class Semana {
   readonly elegida = input<Entrada | null>(null);
   /** Todas las clases, con su nombre y su profesor. Si no, la vista Compacta. */
   readonly detallada = input(false);
+  /** El bloque del que se ven las salas. */
+  readonly bloqueElegido = input<number | null>(null);
   readonly elegir = output<Entrada>();
+  readonly verSalas = output<number>();
 
   protected readonly dias = DIAS;
-  /** El día que se ve en celular: al elegir una clase, el suyo. En pantalla ancha se ven los cinco. */
-  protected readonly dia = linkedSignal<Entrada | null, number>({
-    source: this.elegida,
-    computation: (clase, antes) => (clase ? diaDe(clase.bloque) : (antes?.value ?? 0)),
+  /**
+   * El día que se ve en celular: al elegir una clase o un bloque, el suyo. En pantalla ancha se ven
+   * los cinco.
+   */
+  protected readonly dia = linkedSignal<number | null, number>({
+    source: () => this.elegida()?.bloque ?? this.bloqueElegido(),
+    computation: (bloque, antes) => (bloque !== null ? diaDe(bloque) : (antes?.value ?? 0)),
   });
   /** Esc cierra la ficha rápida, hasta pasar a otra clase. */
   protected readonly fichaOculta = signal(false);
@@ -157,7 +164,9 @@ export class Semana {
     // La clase elegida queda a la vista: bajo el detalle en celular, o lejos si se llegó por un enlace.
     afterRenderEffect(() => {
       const clase = this.elegida();
-      if (clase) this.boton(clase)?.scrollIntoView?.({ block: 'nearest' });
+      const bloque = this.bloqueElegido();
+      const boton = clase ? this.boton(clase) : bloque !== null ? this.botonSalas(bloque) : null;
+      boton?.scrollIntoView?.({ block: 'nearest' });
     });
   }
 
@@ -189,6 +198,15 @@ export class Semana {
       this.elemento.nativeElement.querySelector<HTMLElement>(`[data-bloque="${clase.bloque}"]`);
     boton?.focus();
     return !!boton && document.activeElement === boton;
+  }
+
+  /** Pone el foco en el botón «Salas» de un bloque. */
+  enfocarSalas(bloque: number): void {
+    this.botonSalas(bloque)?.focus();
+  }
+
+  private botonSalas(bloque: number): HTMLElement | null {
+    return this.elemento.nativeElement.querySelector(`[data-salas="${bloque}"]`);
   }
 
   private boton({ fila, columna }: Entrada): HTMLElement | null {
