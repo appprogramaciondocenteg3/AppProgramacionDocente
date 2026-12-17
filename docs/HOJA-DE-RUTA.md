@@ -54,6 +54,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13c2](sesiones/13c2.md) | Guardar y exportar | API | 13c | Espera decisión: MOCKUP 5 |
 | [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente (antes, lo de «Necesita antes» de su ficha) |
 | [13e](sesiones/13e.md) | Consultas que pide la interfaz | API | 13b2 | Pendiente |
+| [13f](sesiones/13f.md) | Profesores en la API: actividad y carga | API | RC5, RC6 | Pendiente |
 
 ### Carril Edición
 
@@ -98,7 +99,7 @@ La 16c4 y la 16d tocan la misma página y van de a una.
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Pendiente |
 | [16g](sesiones/16g.md) | Guardar y exportar | Interfaz | 16d, 13c2 | Pendiente |
 | [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha y revisada (2026-12-16) |
-| [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, RC6, 16b3 | Pendiente |
+| [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, 13f, 16b3 | Pendiente |
 
 ### Carril Operación
 
@@ -120,7 +121,7 @@ La 16c4 y la 16d tocan la misma página y van de a una.
 (Lo mantiene la planificación. Al 2026-12-17.)
 
 - **Interfaz:** lista la **16f** (Diagnósticos, pantalla propia). La **16d** (mover una clase) entra cuando esté la 13c, y la **16c4** cuando esté la 13e; esas dos tocan la página del horario y van de a una.
-- **Backend, listas y en paralelo con la interfaz:** **13c** (edición; está en el camino del hito 2) y después **13e** (los datos que las pantallas hechas pidieron a la API): tocan los mismos archivos y van de a una. Además, RC5 o RC3 (carril Libre, de a una; la RC6 sigue a la RC5 y abre la 16i) y la 13d, si ya se sabe lo de «Necesita antes» de su ficha.
+- **Backend, listas y en paralelo con la interfaz:** **13c** (edición; está en el camino del hito 2) y después **13e** (los datos que las pantallas hechas pidieron a la API): tocan los mismos archivos y van de a una. Además, RC5 o RC3 (carril Libre, de a una; la RC6 sigue a la RC5; las dos abren la 13f y, con ella, la 16i) y la 13d, si ya se sabe lo de «Necesita antes» de su ficha.
 - **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar»), Rendimiento (D2) y Despliegue (D5).
 - **Lo más útil que puede hacer el equipo ahora:** hacer la 13c y decidir MOCKUP 5, que es lo que frena guardar y exportar.
 
