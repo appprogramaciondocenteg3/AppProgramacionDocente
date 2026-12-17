@@ -6,8 +6,8 @@ El registro de cada sesión está en `docs/progreso/`, una entrada por archivo (
 
 | Fecha | Entrada (título original) | Archivo |
 |---|---|---|
-| 2026-12-16 | equipo · claude/dreamy-babbage-yohuox (decisión: mockup V4 como diseño de referencia) | [2026-12-16-decision-mockup-v4.md](progreso/2026-12-16-decision-mockup-v4.md) |
-| 2026-12-16 | equipo · claude/dreamy-babbage-yohuox (decisión: organización del frontend, y mockup v2 en revisión) | [2026-12-16-decision-frontend.md](progreso/2026-12-16-decision-frontend.md) |
+| 2026-12-16 | Felipe (decisión: mockup V4 como diseño de referencia) | [2026-12-16-decision-mockup-v4.md](progreso/2026-12-16-decision-mockup-v4.md) |
+| 2026-12-16 | Felipe (decisión: organización del frontend, y mockup v2 en revisión) | [2026-12-16-decision-frontend.md](progreso/2026-12-16-decision-frontend.md) |
 | 2026-12-16 | Samuel · sesion-16c-lista-detalle (segunda revisión independiente de la Sesión 16c) | [2026-12-16-16c-revision2.md](progreso/2026-12-16-16c-revision2.md) |
 | 2026-12-16 | Samuel · sesion-16c-lista-detalle (Sesión 16c: la lista lateral y el detalle) | [2026-12-16-16c.md](progreso/2026-12-16-16c.md) |
 | 2026-12-16 | Samuel · sesion-rc2-movimientos-confirmados (revisión independiente de la Sesión RC2) | [2026-12-16-RC2-revision.md](progreso/2026-12-16-RC2-revision.md) |
