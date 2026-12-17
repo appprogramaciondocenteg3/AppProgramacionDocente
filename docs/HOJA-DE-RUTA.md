@@ -122,7 +122,7 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 
 (Lo mantiene la planificación. Al 2026-12-17, después de la 13c.)
 
-- **En curso:** Despliegue (rama `claude/friendly-ptolemy-jhqbvw`, todavía sin PR). No cambies su ficha mientras tanto.
+- **En curso:** Despliegue (PR 56, sin fusionar). No cambies su ficha mientras tanto.
 - **Interfaz, listas:** la **16d** (mover una clase; con ella se cumple el hito 2) y la **16f3** (editar desde Diagnósticos), que pueden ir en paralelo. Cuando esté la 13e entran la 16c4 y la 16f2; la 16e, después de la 16d y la 13e. La 16c4, la 16d, la 16e y la 16f2 tocan la página del horario y van de a una.
 - **Backend, listas:** la **13e** (quince datos que las pantallas pidieron a la API; abre la 16c4, la 16f2 y la 16e). En el carril Libre, de a una: **RC6** (carga del profesor; con ella se abre la 13f y, después, la 16i) o RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha. La 13e, la 13c2 y la 13f tocan los mismos archivos y van de a una.
 - **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar») y Rendimiento (D2).
