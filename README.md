@@ -4,7 +4,7 @@ Herramienta para programar los horarios de la Escuela de Ingeniería Informátic
 
 Reemplaza a la app que hoy funciona dentro de Google Sheets con Apps Script (copia de referencia en `legacy/`).
 
-**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-17 se puede importar la planilla, generar la predicción de inscripciones con sus parámetros, ver la semana con sus cifras, elegir qué se ve por asignatura, profesor o sala, abrir el detalle de una clase con sus choques y revisar todos los diagnósticos del horario en su propia pantalla. Todavía no se puede mover una clase ni guardar. El motor en Python reproduce con paridad 209 funciones del código antiguo. El plan y el estado de cada sesión están en `docs/HOJA-DE-RUTA.md`. **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
+**Estado:** en desarrollo (práctica verano 2027). Al 2026-12-17 se puede importar la planilla, generar la predicción de inscripciones con sus parámetros, ver la semana con sus cifras, elegir qué se ve por asignatura, profesor o sala, abrir el detalle de una clase con sus choques y revisar todos los diagnósticos del horario en su propia pantalla. La API ya permite editar el horario (mover, agregar, deshacer y regenerar), pero la pantalla todavía no: no se puede mover una clase ni guardar desde la app. El motor en Python reproduce con paridad 209 funciones del código antiguo. El plan y el estado de cada sesión están en `docs/HOJA-DE-RUTA.md`. **App publicada:** [link a GitHub Pages]. **Tablero:** [link a GitHub Projects].
 
 **Equipo:** Felipe Aguilera, Sofía Mena y Samuel Astudillo, con el profesor Ignacio Araya.
 

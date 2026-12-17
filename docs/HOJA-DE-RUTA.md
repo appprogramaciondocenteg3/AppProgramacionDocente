@@ -95,7 +95,7 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 | [16c3](sesiones/16c3.md) | Vistas de la semana y paneles plegables | Interfaz | 16b3 | Hecha y revisada (2026-12-16) |
 | [16c4](sesiones/16c4.md) | El panel y el detalle con las consultas nuevas | Interfaz | 13e | Pendiente |
 | [16d](sesiones/16d.md) | Mover una clase | Interfaz | 16c, 13b2, RC2, 13c, 16b3 | Pendiente |
-| [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d | Pendiente |
+| [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d, 13e | Pendiente |
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Hecha y revisada (2026-12-17) |
 | [16f2](sesiones/16f2.md) | Diagnósticos en la semana y en el detalle | Interfaz | 16f, 13e | Pendiente |
 | [16f3](sesiones/16f3.md) | Editar desde Diagnósticos | Interfaz | 16f, 13c | Pendiente |
@@ -116,16 +116,16 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 | [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
 | [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan la **13c** y la 16d, en ese orden; desde el 2026-12-17 la 13c ya no espera ninguna decisión. Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: falta solo la **16d**: la API ya mueve, deshace y regenera (13c, 2026-12-17). Rendimiento no la frena, pero mover tarda unos 5 s con todos los alumnos simulados, y verificar un destino, 11 a 12 s. (3) El resto.
 
 ## Qué sigue
 
-(Lo mantiene la planificación. Al 2026-12-17, después de la RC5 y la 16f.)
+(Lo mantiene la planificación. Al 2026-12-17, después de la 13c.)
 
-- **En curso:** la **13c** (PR 52). No cambies su ficha ni sus dependencias mientras tanto.
-- **Interfaz:** no hay ninguna lista. Cuando esté la 13c entran la **16d** (mover una clase) y la **16f3** (editar desde Diagnósticos; puede ir en paralelo con la 16d); cuando esté la 13e, la **16c4** y la **16f2**. La 16c4, la 16d y la 16f2 tocan la página del horario y van de a una.
-- **Backend:** después de la 13c, la **13e** (ahora con tres puntos más, que pidió la 16f). Listas en el carril Libre, de a una: **RC6** (carga del profesor; con ella y la 13c se abre la 13f y, después, la 16i) o RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha.
-- **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar»), Rendimiento (D2) y Despliegue (D5).
-- **Lo más útil que puede hacer el equipo ahora:** terminar y revisar la 13c, que abre la 16d, la 16f3 y la 13e, y decidir MOCKUP 5, que frena guardar y exportar.
+- **En curso:** Despliegue (PR 56, sin fusionar). No cambies su ficha mientras tanto.
+- **Interfaz, listas:** la **16d** (mover una clase; con ella se cumple el hito 2) y la **16f3** (editar desde Diagnósticos), que pueden ir en paralelo. Cuando esté la 13e entran la 16c4 y la 16f2; la 16e, después de la 16d y la 13e. La 16c4, la 16d, la 16e y la 16f2 tocan la página del horario y van de a una.
+- **Backend, listas:** la **13e** (quince datos que las pantallas pidieron a la API; abre la 16c4, la 16f2 y la 16e). En el carril Libre, de a una: **RC6** (carga del profesor; con ella se abre la 13f y, después, la 16i) o RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha. La 13e, la 13c2 y la 13f tocan los mismos archivos y van de a una.
+- **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar») y Rendimiento (D2).
+- **Lo más útil que puede hacer el equipo ahora:** la 16d, que cierra el hito 2, y decidir MOCKUP 5, que frena guardar y exportar.
 
 Cómo cambió el plan hasta aquí: `docs/sesiones/HISTORIAL.md`.
