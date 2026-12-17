@@ -82,7 +82,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### Carril Interfaz
 
-La 16c4 y la 16d tocan la misma página y van de a una.
+La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
@@ -97,6 +97,8 @@ La 16c4 y la 16d tocan la misma página y van de a una.
 | [16d](sesiones/16d.md) | Mover una clase | Interfaz | 16c, 13b2, RC2, 13c, 16b3 | Pendiente |
 | [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d | Pendiente |
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Hecha y revisada (2026-12-17) |
+| [16f2](sesiones/16f2.md) | Diagnósticos en la semana y en el detalle | Interfaz | 16f, 13e | Pendiente |
+| [16f3](sesiones/16f3.md) | Editar desde Diagnósticos | Interfaz | 16f, 13c | Pendiente |
 | [16g](sesiones/16g.md) | Guardar y exportar | Interfaz | 16d, 13c2 | Pendiente |
 | [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha y revisada (2026-12-16) |
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, 13f, 16b3 | Pendiente |
@@ -118,11 +120,12 @@ La 16c4 y la 16d tocan la misma página y van de a una.
 
 ## Qué sigue
 
-(Lo mantiene la planificación. Al 2026-12-17.)
+(Lo mantiene la planificación. Al 2026-12-17, después de la RC5 y la 16f.)
 
-- **Interfaz:** lista la **16f** (Diagnósticos, pantalla propia). La **16d** (mover una clase) entra cuando esté la 13c, y la **16c4** cuando esté la 13e; esas dos tocan la página del horario y van de a una.
-- **Backend, listas y en paralelo con la interfaz:** **13c** (edición; está en el camino del hito 2) y después **13e** (los datos que las pantallas hechas pidieron a la API): tocan los mismos archivos y van de a una. Además, RC5 o RC3 (carril Libre, de a una; la RC6 sigue a la RC5; las dos abren la 13f y, con ella, la 16i) y la 13d, si ya se sabe lo de «Necesita antes» de su ficha.
+- **En curso:** la **13c** (PR 52). No cambies su ficha ni sus dependencias mientras tanto.
+- **Interfaz:** no hay ninguna lista. Cuando esté la 13c entran la **16d** (mover una clase) y la **16f3** (editar desde Diagnósticos; puede ir en paralelo con la 16d); cuando esté la 13e, la **16c4** y la **16f2**. La 16c4, la 16d y la 16f2 tocan la página del horario y van de a una.
+- **Backend:** después de la 13c, la **13e** (ahora con tres puntos más, que pidió la 16f). Listas en el carril Libre, de a una: **RC6** (carga del profesor; con ella se abre la 13f y, después, la 16i) o RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha.
 - **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar»), Rendimiento (D2) y Despliegue (D5).
-- **Lo más útil que puede hacer el equipo ahora:** hacer la 13c y decidir MOCKUP 5, que es lo que frena guardar y exportar.
+- **Lo más útil que puede hacer el equipo ahora:** terminar y revisar la 13c, que abre la 16d, la 16f3 y la 13e, y decidir MOCKUP 5, que frena guardar y exportar.
 
 Cómo cambió el plan hasta aquí: `docs/sesiones/HISTORIAL.md`.

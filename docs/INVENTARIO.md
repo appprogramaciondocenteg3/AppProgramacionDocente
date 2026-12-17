@@ -28,11 +28,13 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 56 |
 | Con paridad | 209 |
+| Probada (interfaz) | 7 |
 | Probada, sin paridad en vivo (API) | 16 |
-| Pendiente (interfaz) | 95 |
 | Portada (interfaz) | 38 |
+| Portada (motor o API) | 0 |
+| Pendiente (interfaz) | 88 |
+| Pendiente (motor o API) | 56 |
 | No migrar | 119 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
