@@ -107,7 +107,7 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
-| [Despliegue](sesiones/despliegue.md) | FastAPI en el servidor | Operación | 13b | Espera decisión: D5 |
+| [Despliegue](sesiones/despliegue.md) | FastAPI en el servidor | Operación | 13b | Hecha (2026-12-17) |
 
 ### Sin carril
 
