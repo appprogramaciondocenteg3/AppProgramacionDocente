@@ -126,7 +126,8 @@ export class MoverService {
       !this.cambios.haciendo() &&
       !this.cambios.conflicto() &&
       !this.cambiado() &&
-      !this.vencida(),
+      !this.vencida() &&
+      this.cambios.falla()?.codigo !== 'fotografia_desactualizada',
   );
 
   constructor() {

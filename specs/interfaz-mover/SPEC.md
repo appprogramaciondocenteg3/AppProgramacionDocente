@@ -96,3 +96,21 @@ Capturas en `capturas/`, a 1440×900, 1366×768 y 390 px: `<ancho>-v4-destinos` 
 | Diferencia de choques | Sí | Vacía | Pedido 4 |
 | Guardar | Sí | No está | Propuesta 6 |
 | Con el primer destino de un laboratorio en dos salas | — | Puede salir sugerido con una sola sala libre; al verificarlo queda bloqueado | `/sugerencias` no mira las salas |
+
+## Revisión
+
+Hecha el 2026-12-17 en otro chat (`docs/progreso/2026-12-17-16d-revision.md`). Miró solo el cambio, la pantalla de mover del V4 (`docs/mockup/index.html`) y el criterio de cierre de la ficha.
+
+**Corregido**
+- **H1 (menor). Después de un 409 `fotografia_desactualizada` al aplicar, «Aplicar movimiento» seguía habilitado.** `…/cambios` también responde ese 409 (`contexto_vigente`) si la fotografía vence entre la verificación y la aplicación. La pantalla lo avisaba y ofrecía regenerar, pero dejaba repetir un pedido que el servidor iba a rechazar otra vez, contra el criterio 6 («no se puede mover»). Ahora `puedeAplicar` también lo mira. Prueba: «si vence justo al aplicar, no deja repetirlo y ofrece regenerar», que falla sin el arreglo.
+
+**Comprobado, sin cambios**
+- **Ninguna cifra ni bloqueo se decide en el navegador.** Las cifras salen de `/sugerencias` (divididas por `replicas` una sola vez, en `armarDestinos`) y de `/simular` (sin dividir). La fila «Choques» deja la diferencia vacía en vez de restarla. Un destino queda bloqueado por la API: `bloqueado` de `/sugerencias`, un `sin_sala_libre` o `movimiento_invalido`, o una lista vacía de `/salas-libres` (propuesta 7). Los bloques del mismo paralelo los excluye el motor (`sugerencias`, «salvo el origen y los que el paralelo ya tiene»): el navegador solo les pone el texto. El umbral de 0,05 de `efecto` es solo el color, para que «≈0» no se pinte como mejora.
+- **Un 409 de versión no pisa nada ni pierde lo hecho.** `CambiosService` no cambia el escenario del panel. El modo mover queda abierto con el destino, la sala, la simulación y lo aceptado a la vista, y «Aplicar» queda deshabilitado. La franja dice «Otra persona cambió este escenario» y solo cambia de escenario cuando la persona pulsa «Cargar la versión actual». Si el 409 llega después de aceptar una disponibilidad, se dice que esa sí quedó guardada. Una respuesta perdida no se toma como falla ni deja repetir el cambio.
+- **No se ofrece la excepción de la clave protegida.** No hay ni casilla de autorización ni campo de motivo. El destino protegido viene bloqueado de la API y sale como «Bloqueado» con su motivo, en la semana y en «Destinos bloqueados». `puedeAplicar` exige `tipo === 'libre'`. En el modo mover la semana no pinta la clave protegida aparte. El motivo obligatorio del V4 es solo el de esa excepción: que no aparezca es coherente con la ficha.
+- **El modo mover se puede usar entero con el teclado.** Cada destino libre es un `button` con `aria-pressed` y su nombre para el lector. Al entrar, al elegir un destino y al volver a la lista, el foco pasa al título del panel. La forma de reasignar, la sala y lo que se acepta son controles nativos (radio, select y casilla). «Aplicar», «Verificar todos», «Detener» y «Cancelar» usan `aria-disabled` y no pierden el foco. Esc cancela el modo y vuelve al detalle, que recibe el foco; el Esc del detalle no se dispara. Después de aplicar, el foco pasa al mensaje «Cambio aplicado». Ctrl + Z no actúa dentro del modo ni al escribir. Los bloques bloqueados no reciben el foco, pero su motivo se lee en «Destinos bloqueados» (un `details`).
+- **Verificación:** 331 pruebas en verde (330 + 1), `npm run build` sin avisos, Prettier y `tools/revisar_documentos.py`. Solo con jsdom: la revisión no abrió un navegador.
+
+**Observaciones, sin corrección**
+- O1. «Cargar la versión actual» cierra el modo mover y vuelve a la clase de la dirección (`?clase=`), no a la que se estaba moviendo, si se llegó a ella con un clic. Para repetir el cambio hay que volver a elegirla. No se pierde nada guardado. Se puede mejorar en la 16e, que también usa `CambiosService`.
+- O2. «Regenerar fotografía» cierra el modo mover. Es razonable, porque las cifras estimadas ya no valen, pero obliga a volver a elegir el destino.

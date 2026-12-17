@@ -673,6 +673,22 @@ describe('Mover una clase', () => {
       expect(boton('Regenerar fotografía')).toBeDefined();
     });
 
+    it('si vence justo al aplicar, no deja repetirlo y ofrece regenerar', async () => {
+      await abrir();
+      vigencia({ alDia: true, motivo: '' });
+      pulsar(boton('Mover esta clase'));
+      responderSugerencias();
+      responderSalas();
+      elegir(14);
+      simular();
+      pulsar(boton('Aplicar movimiento'));
+      fallar(pedido('cambios'), 409, 'fotografia_desactualizada', 'No está al día.');
+      vigencia({ alDia: false, motivo: 'cambió la configuración' });
+      expect(texto('app-panel-mover .mal')).toContain('No está al día.');
+      expect(bloqueado(boton('Aplicar movimiento'))).toBe(true);
+      expect(boton('Regenerar fotografía')).toBeDefined();
+    });
+
     it('sin predicción no se puede mover, y dice por qué', async () => {
       await abrir({ fotografia: null });
       expect(boton('Mover esta clase')).toBeUndefined();
