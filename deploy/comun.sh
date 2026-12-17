@@ -10,15 +10,25 @@ RAMA=main
 ESCENARIOS_DIR="$HOME/programacion-docente-datos/escenarios"
 ESTADO_DIR="$HOME/programacion-docente-datos/estado"
 TUNEL=1
+NODE_VERSION=22
 if [ -f "$DEPLOY_DIR/config.env" ]; then
   source "$DEPLOY_DIR/config.env"
 fi
 
 # Cron corre con un PATH mínimo: agrega donde suelen quedar node, npm y cloudflared.
 export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
-if [ -s "$HOME/.nvm/nvm.sh" ] && ! command -v npm >/dev/null 2>&1; then
-  set +u; source "$HOME/.nvm/nvm.sh"; set -u
+# Node de nvm, sin cambiar el Node por defecto de la cuenta (servidor-ignacio trae el 18, y la
+# cuenta es compartida): se usa NODE_VERSION solo dentro de estos scripts.
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  set +u; source "$HOME/.nvm/nvm.sh"; nvm use --silent "$NODE_VERSION" >/dev/null 2>&1 || true; set -u
 fi
+
+# Angular 22 pide Node 22 o más nuevo.
+node_sirve() {
+  local mayor
+  mayor="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
+  [ "$mayor" -ge 22 ]
+}
 
 VENV="$REPO_DIR/backend/.venv"
 INTERFAZ_DIR="$ESTADO_DIR/interfaz"

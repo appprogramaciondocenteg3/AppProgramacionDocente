@@ -39,6 +39,10 @@ construir() {
   "$VENV/bin/python" -m pip install --quiet --upgrade pip || return 1
   "$VENV/bin/python" -m pip install --quiet -e "$REPO_DIR/backend" || return 1
   decir "Compilando la interfaz…"
+  if ! node_sirve; then
+    decir "ERROR: hace falta Node 22 o más nuevo y hay $(node --version 2>/dev/null || echo 'ninguno'). Ver deploy/README.md, paso 1."
+    return 1
+  fi
   (cd "$REPO_DIR/frontend" && npm ci --no-audit --no-fund --loglevel=error && npm run build -- --progress=false) || return 1
   [ -f "$REPO_DIR/frontend/dist/frontend/browser/index.html" ] || return 1
   # Cambio atómico de carpeta: la app nunca sirve una interfaz a medio copiar.

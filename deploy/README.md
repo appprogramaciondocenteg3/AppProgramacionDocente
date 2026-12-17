@@ -41,8 +41,19 @@ git --version && python3 --version && node --version && npm --version && cloudfl
 ```
 
 Se necesita Python 3.12 o más nuevo (con `python3 -m venv`), Node 22 o más nuevo, y `cloudflared`
-(ya está instalado). Si falta Node, se puede instalar sin permisos de administrador con
-[nvm](https://github.com/nvm-sh/nvm): `nvm install 22`. Si `crontab -l` dice «no crontab for…», está
+(ya está instalado). servidor-ignacio trae Node 18: instala el 22 con
+[nvm](https://github.com/nvm-sh/nvm), sin permisos de administrador y sin cambiar el Node que usan
+los demás en la cuenta (los scripts usan el 22 por su cuenta, `NODE_VERSION` en `config.env`):
+
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+```
+
+Cierra la terminal, vuelve a entrar y corre:
+
+```bash
+nvm install 22 && nvm alias default system && nvm run 22 --version
+``` Si `crontab -l` dice «no crontab for…», está
 bien: significa que cron existe y todavía no tienes tareas.
 
 Revisa que el puerto esté libre: `ss -tln | grep :8080` no debe mostrar nada (si lo muestra, elige
