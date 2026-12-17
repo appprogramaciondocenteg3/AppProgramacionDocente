@@ -4,7 +4,8 @@ Error en el bloque horario (columnas Día o Bloque) → se salta la fila complet
 que queda también sin Día ni Bloque; error en una celda de la clase → se salta solo esa
 clase (las 5 columnas de la sala). Los paralelos
 se leen en modo ``"v09"`` con ``leer_paralelo`` (decisión del equipo, V-09). La grilla
-limpia que se devuelve solo tiene ``str``, números, ``bool`` y ``None``.
+limpia que se devuelve solo tiene ``str``, números, ``bool`` y ``None``, y una sola fila por
+bloque: las de un bloque repetido se unen en la primera (ARQUITECTURA A14, Sesión 13c).
 specs/importacion/SPEC.md.
 """
 
@@ -20,12 +21,12 @@ from app.importacion.libro import (
 )
 from motor.catalogo import (
     ParaleloInvalido, columnas_de_sala, columnas_replica, es_externo, leer_paralelo, normalizar_dia, salas,
-    texto, validar_columnas,
+    es_reserva, texto, validar_columnas,
 )
 from motor.constantes import BLOQUES, BLOQUES_POR_DIA, DIAS, TOTAL_BLOQUES, etiqueta_bloque
 from motor.diagnosticos import TIPOS_HORAS
 from motor.formato import colapsar_espacios_js
-from motor.recursos import buscar_columna, nombre_comparable, paralelos_con_taller, profesores_de_clase
+from motor.recursos import buscar_columna, nombre_comparable, paralelos_con_taller, profesores_de_clase, separar_iniciales
 
 HOJA = "HorariosYSalas"
 ANCHO_SALA = 5
@@ -91,6 +92,7 @@ def leer_horarios(datos: Matriz, informe: Informe, siglas_con_guion: Sequence[st
     resultado = ResultadoHorarios(grilla)
     ocupadas: dict[tuple[int, int], str] = {}
     vistos: dict[int, int] = {}
+    repetidas: list[tuple[int, int]] = []  # (fila repetida, primera fila de ese bloque), desde 0
     for i in range(2, len(grilla)):
         fila = grilla[i]
         original = datos[i]
@@ -121,6 +123,7 @@ def leer_horarios(datos: Matriz, informe: Informe, siglas_con_guion: Sequence[st
             informe.avisar("advertencia", "bloque_repetido", HOJA, referencia(i, 2),
                            f"El bloque {etiqueta_bloque(id_b)} ya estaba en la fila {vistos[id_b]}: "
                            "se cargan las clases de las salas que esa fila no tenía.", texto_de_celda(bloque_v))
+            repetidas.append((i, vistos[id_b] - 1))
         else:
             vistos[id_b] = i + 1
             resultado.bloques.append(id_b)
@@ -136,7 +139,39 @@ def leer_horarios(datos: Matriz, informe: Informe, siglas_con_guion: Sequence[st
     _marcar_replicas(grilla, resultado, salas_replica, informe)
     _revisar_servicio(resultado, informe)
     _revisar_profesores(grilla, resultado, horas, informe)
+    _unir_repetidas(resultado, columnas, repetidas)  # al final: los avisos citan las filas del archivo
     return resultado
+
+
+def _unir_repetidas(resultado: ResultadoHorarios, columnas: list[int], repetidas: list[tuple[int, int]]) -> None:
+    """Pasa a la primera fila de cada bloque las clases y la disponibilidad de las repetidas (A14).
+
+    La fila repetida queda sin Día ni Bloque, como una fila saltada, y no se borra: así las demás
+    conservan la fila del archivo, y su sigla y su profesor siguen en el diccionario. Las salas no
+    chocan: ``_leer_clase`` ya vació las que estaban ocupadas.
+    """
+    grilla = resultado.grilla
+    disponibilidad = [c for c in (buscar_columna(grilla[1], t) for t in ("Disponibilidad", "Disponibilidad Agregados"))
+                      if c >= 0]
+    for i, primera in repetidas:
+        fila, destino = grilla[i], grilla[primera]
+        destino += [""] * (len(fila) - len(destino))
+        for c in columnas:
+            if not es_vacia(celda(fila, c)):
+                # Siempre las 5: el lector recorta las vacías del final, y con menos se correrían las demás salas.
+                destino[c:c + ANCHO_SALA] = [celda(fila, c + k) for k in range(ANCHO_SALA)]
+            _vaciar(fila, c)
+        for c in disponibilidad:
+            if c < len(fila):
+                ya = separar_iniciales(destino[c])
+                nuevas = [s for s in dict.fromkeys(separar_iniciales(fila[c])) if s not in ya]
+                if nuevas:
+                    destino[c] = ", ".join([texto(destino[c])] * bool(ya) + nuevas)
+                fila[c] = ""
+        fila[0] = fila[2] = ""
+    destino_de = {i + 1: primera + 1 for i, primera in repetidas}
+    for cl in resultado.clases:  # ``celda`` sigue siendo la del archivo
+        cl["fila"] = destino_de.get(cl["fila"], cl["fila"])
 
 
 def _limpiar_sueltas(grilla: Matriz, datos: Matriz, i: int, cols: Any, informe: Informe) -> None:
@@ -196,24 +231,34 @@ def _leer_clase(i: int, c: int, id_b: int, original: list[Any], fila: list[Any],
             saltar(_codigo_tipo(v), k, f"La celda {nombre} tiene un dato de otro tipo (fecha, número o verdadero/falso).")
             return
     t = texto(vals[0])
-    if t.upper().startswith("RESERV"):
+    ref = referencia(i, c)
+    reserva = es_reserva(t)
+    if reserva and (id_b, c) not in ocupadas:
+        ocupadas[(id_b, c)] = ref
         resultado.reservas += 1  # V-21: bloqueo de sala, no una clase (RC4)
+        return
+    if reserva:
+        _sala_doble(i, c, id_b, vals[0], fila, ocupadas, informe)
         return
     try:
         lectura = leer_paralelo(t, siglas_con_guion)
     except ParaleloInvalido as e:
         saltar("paralelo_invalido", 0, f"Paralelo mal escrito: {e.motivo}.")
         return
-    if lectura is None:
-        return  # B-04: vacía, de 6 caracteres o menos, o CLAVE PROTEGIDA
+    if lectura is None:  # B-04: de 6 caracteres o menos, o CLAVE PROTEGIDA: no es una clase, pero ocupa la sala
+        if (id_b, c) in ocupadas:
+            _sala_doble(i, c, id_b, vals[0], fila, ocupadas, informe)
+        else:
+            ocupadas[(id_b, c)] = ref
+        return
     actividad = texto(vals[1]).upper()
     if actividad not in TIPOS_HORAS:
         saltar("actividad_desconocida", 1,
                "Actividad desconocida (se espera CATEDRA, AYUDANTIA, TALLER o LABORATORIO).")
         return
-    ref = referencia(i, c)
     if (id_b, c) in ocupadas:
-        saltar("sala_doble", 0, f"Esa sala ya tiene una clase en {etiqueta_bloque(id_b)} (celda {ocupadas[(id_b, c)]}).")
+        _sala_doble(i, c, id_b, vals[0], fila, ocupadas, informe)
+        conteo.clasesSaltadas = (conteo.clasesSaltadas or 0) + 1
         return
     ocupadas[(id_b, c)] = ref
     conteo.clasesCargadas = (conteo.clasesCargadas or 0) + 1
@@ -223,6 +268,15 @@ def _leer_clase(i: int, c: int, id_b: int, original: list[Any], fila: list[Any],
         "servicio": lectura.servicio, "actividad": actividad, "profesores": texto(vals[2]),
         "replica": False,
     })
+
+
+def _sala_doble(i: int, c: int, id_b: int, valor: Any, fila: list[Any], ocupadas: Mapping[tuple[int, int], str],
+                informe: Informe) -> None:
+    """La sala ya está ocupada en el bloque por otra fila: vale la primera (A14)."""
+    informe.avisar("salto_clase", "sala_doble", HOJA, referencia(i, c),
+                   f"Esa sala ya está ocupada en {etiqueta_bloque(id_b)} (celda {ocupadas[(id_b, c)]}). "
+                   "Se saltó lo que dice esta celda.", texto_de_celda(valor))
+    _vaciar(fila, c)
 
 
 def _revisar_salas(grilla: Matriz, columnas: list[int], informe: Informe) -> list[dict[str, Any]]:
@@ -248,13 +302,14 @@ def _marcar_replicas(grilla: Matriz, resultado: ResultadoHorarios, salas_replica
                            f"La sala réplica «{replica}» de «{real}» no se usa: no está en la grilla "
                            + " ni ".join(f"«{n}»" for n in faltan) + ".")
     por_columna = {s["columna"] - 1: s["nombre"] for s in resultado.salas}
-    por_celda = {(cl["fila"], cl["columna"] - 1): cl for cl in resultado.clases}
+    # Por bloque y no por fila: la clase y su réplica pueden venir en las dos filas de un bloque repetido.
+    por_celda = {(cl["bloque"], cl["columna"] - 1): cl for cl in resultado.clases}
     pares = columnas_replica(grilla, {"salasReplica": dict(salas_replica)})["replica"]
     for cl in resultado.clases:
         cl["sala"] = por_columna.get(cl["columna"] - 1, "")
         real = pares.get(cl["columna"] - 1)
         if real is not None:
-            otra = por_celda.get((cl["fila"], real))
+            otra = por_celda.get((cl["bloque"], real))
             cl["replica"] = otra is not None and otra["paralelo"] == cl["paralelo"]
 
 

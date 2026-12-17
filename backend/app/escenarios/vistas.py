@@ -44,7 +44,8 @@ def reparto_visible(reparto: Mapping[str, Any] | None, ctx: Mapping[str, Any]
 
 def nombres_visibles(escenario: Escenario) -> dict[int, str]:
     """``{columna: nombre}`` (desde 0), numerado si se repite. Con una sala llamada como una palabra
-    de JS, que el motor no numera, los nombres tal cual: el escenario se tiene que poder leer."""
+    de JS, que el motor no numera, los nombres tal cual: el escenario se tiene que poder leer.
+    Salen de la grilla importada, aunque se haya editado."""
     try:
         return nombres_salas(escenario.datos["horarios"])
     except NotImplementedError:
@@ -52,7 +53,7 @@ def nombres_visibles(escenario: Escenario) -> dict[int, str]:
 
 
 def _entradas(escenario: Escenario, nombres: Mapping[int, str]) -> list[dict[str, Any]]:
-    grilla = escenario.datos["horarios"]
+    grilla = escenario.grilla
     reales = columnas_replica(grilla, escenario.config_motor)["replica"]
     salida = []
     for e in entradas_con_profesores(escenario.catalogo, escenario.recursos):

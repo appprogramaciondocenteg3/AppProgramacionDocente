@@ -118,8 +118,9 @@ def test_clases_y_filas_saltadas_quedan_vacias(resultado_a: Any) -> None:
         assert (g[i][0], g[i][2]) == ("", ""), i
     assert g[3][0] and g[3][2]  # la fila 4 solo perdió una clase: conserva su bloque
     assert g[9][13:18] == ["", "", "", "", ""]  # P10: número en Profesores
-    assert g[37][3:8] == ["", "", "", "", ""]  # D38: sala doble
-    assert g[37][18] == "EEE5005-1"  # otra sala de la fila repetida: se carga
+    assert g[10][3] == "CCC3003-1"  # D38 era sala doble: queda la clase de la fila 11
+    assert g[10][18:20] == ["EEE5005-1", "CATEDRA"]  # la otra sala de la fila 38 pasa a la 11
+    assert not any(g[37])  # y la fila repetida queda vacía (A14, Sesión 13c)
     assert g[3][13] == "IER010-100"  # la otra clase de la fila 4 sigue
     assert g[19][23] == ""  # X20: fecha en Disponibilidad
     assert g[4][26:28] == ["C", "CARLA ROJAS"]  # el diccionario no se toca aunque la fila se salte

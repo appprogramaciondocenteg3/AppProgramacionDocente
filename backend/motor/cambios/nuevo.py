@@ -2,6 +2,7 @@
 
 Funciones puras de PF_Nuevo (PF_Todo.gs). Crear el paralelo en CursosYProfes
 (``pfCrearParalelo``) es de la planilla y no se migra. Ver specs/cambios/SPEC.md.
+``validar_agregar`` (R-ASG-04) es de la Sesión 13c: specs/escenario-edicion/SPEC.md.
 """
 
 from __future__ import annotations
@@ -10,14 +11,15 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from motor.cambios.grilla import entero_js, estudiantes_de_celda, salas_libres
-from motor.catalogo import normalizacion_de, salas, texto
+from motor.cambios.grilla import entero_js, estudiantes_de_celda, fila_de_bloque, leer_celda, salas_libres
+from motor.catalogo import (ParaleloInvalido, columnas_de_sala, columnas_replica, construir_catalogo, es_reserva,
+                            normalizacion_de, normalizacion_de_config, salas, texto)
 from motor.catalogo.grilla import Grilla
 from motor.constantes import etiqueta_bloque
 from motor.formato import cortar_js, numero_js
 from motor.movimientos.analisis import NOMBRE_ACTIVIDAD
 from motor.movimientos.estado import sin_prototipo
-from motor.objeto_js import igual_estricto, indice_js, leer, ordenar_v8, verdadero
+from motor.objeto_js import PROTOTIPO, igual_estricto, indice_js, leer, ordenar_v8, verdadero
 
 
 def _numero_final(paralelo: str) -> float:
@@ -118,9 +120,58 @@ def paralelos_sin_horario(valores_d: Sequence[Any], clave: str, catalogo: Mappin
     return ordenar_v8(salida, lambda a, b: _resta(numero_js(a["numero"]), numero_js(b["numero"])), total=total)
 
 
+def validar_agregar(grilla: Grilla, config: Mapping[str, Any], p: Mapping[str, Any]) -> dict[str, Any]:
+    """¿Se puede agregar la clase? ``p`` = ``{paralelo, actividad, destino, columnaDestino}``
+    (``paralelo`` es el texto de la celda; ``columnaDestino``, base 1).
+
+    Las validaciones de R-ASG-04, en el orden del original: ``{error, codigo}`` con la primera
+    que falla, o ``{texto, paralelo, actividad, existente}`` para ``pendientes.agregar_clase``.
+    Suma tres que el original no tenía [PROP, Sesión 13c]: un paralelo mal escrito, una reserva,
+    y una asignatura fuera de la lista del semestre, que quedaría fuera de la simulación. No
+    revisa la clave protegida ni al profesor (specs/movimientos-confirmados, pregunta 4).
+
+    Origen: PF_Todo.gs › pfAgregarClase_ (solo las validaciones; la escritura no se migra)
+    """
+    def no(codigo: str, mensaje: str) -> dict[str, Any]:
+        return {"error": mensaje, "codigo": codigo}
+
+    escrito, norm = texto(p["paralelo"]), normalizacion_de_config(config)
+    try:
+        pid = norm.paralelo(escrito)
+    except ParaleloInvalido as e:
+        return no("paralelo_invalido", f"Paralelo mal escrito: {e.motivo}.")
+    if not pid or not norm.curso(pid):
+        return no("paralelo_invalido", "Falta el paralelo.")
+    if es_reserva(escrito) or any(x in escrito or x in pid for x in PROTOTIPO):
+        return no("paralelo_invalido", escrito + " no puede ser el nombre de un paralelo.")
+    cursos = config.get("paralelosCursos")
+    if verdadero(config.get("exigirParaleloEnCursos")) and cursos and pid not in cursos:
+        return no("paralelo_excluido", f"{escrito} no está en {config.get('hojaCursos')}: agrégalo ahí primero.")
+    if config.get("asignaturasSemestre") and norm.curso(pid) not in config["asignaturasSemestre"]:
+        return no("paralelo_excluido", f"{norm.curso(pid)} no está en la hoja de asignaturas del semestre: la clase "
+                                       "quedaría fuera de la simulación.")
+    actividad = texto(p["actividad"]).upper()
+    if actividad not in NOMBRE_ACTIVIDAD:
+        return no("movimiento_invalido", f"Actividad no reconocida: {texto(p['actividad'])}.")
+    destino, cd = p["destino"], p["columnaDestino"] - 1
+    fd = fila_de_bloque(grilla, destino)
+    if fd < 0:
+        return no("movimiento_invalido", "No encontré el bloque de destino en la hoja.")
+    if cd not in columnas_de_sala(grilla):
+        return no("sala_no_disponible", "La sala elegida no es válida.")
+    if cd in columnas_replica(grilla, config)["replica"]:
+        return no("sala_no_disponible", "Esa sala es una réplica de otra: elige una sala de verdad.")
+    if texto(leer_celda(grilla, fd, cd)):
+        return no("sala_no_disponible", f"La sala elegida ya está ocupada en {etiqueta_bloque(destino)}.")
+    bloques = construir_catalogo(grilla, config)["bloquesPorParalelo"].get(pid) or []
+    if destino in bloques:
+        return no("movimiento_invalido", f"{escrito} ya tiene una clase en {etiqueta_bloque(destino)}.")
+    return {"texto": escrito, "paralelo": pid, "actividad": actividad, "existente": bool(bloques)}
+
+
 def _resta(a: float, b: float) -> float:
     r = a - b
     return 0 if math.isnan(r) else r
 
 
-__all__ = ["paralelos_sin_horario", "propuesta_nuevo", "siguiente_numero"]
+__all__ = ["paralelos_sin_horario", "propuesta_nuevo", "siguiente_numero", "validar_agregar"]
