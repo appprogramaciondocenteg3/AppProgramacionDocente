@@ -52,13 +52,14 @@ def trabajo_inicial(grilla: Grilla, prediccion: Sequence[Any], config: Mapping[s
 def contexto_de_trabajo(trabajo: Mapping[str, Any], config: Mapping[str, Any]) -> dict[str, Any]:
     """Lo derivado de la grilla y la fotografía del trabajo: el contexto de ``pfContexto_``
     (catálogo, fotografía, índice, ocupación, bloques, **recursos de la grilla de ahora** y
-    configuración) más ``estado``, ``bloquesFoto``, ``replicas`` y ``busquedaLocal``.
+    configuración) más ``estado``, ``bloquesFoto``, ``replicas`` y ``busquedaLocal``. Si el trabajo
+    trae ``profesoresPorActividad`` (V-10, Sesión RC5), los recursos la usan; si no, el original.
 
     Origen: PF_App.html › reconstruir
     """
     grilla = trabajo["grilla"]
     cat = construir_catalogo(grilla, config)
-    rec = construir_recursos(grilla, cat, config.get("horasMallas"))
+    rec = construir_recursos(grilla, cat, config.get("horasMallas"), trabajo.get("profesoresPorActividad"))
     ctx = contexto(cat, trabajo["fotografia"], config, rec)
     for k in ("estado", "bloquesFoto", "replicas", "busquedaLocal"):
         ctx[k] = trabajo.get(k)
@@ -153,6 +154,11 @@ def deshacer(trabajo: Mapping[str, Any]) -> Trabajo:
                 foto.extend([None] * (i + 1 - len(foto)))
             foto[i] = r.get("antes")
         nuevo["fotografia"] = foto
+    if "profesoresPorActividad" in u:  # V-10 (Sesión RC5): la tabla de antes; None = no había
+        if u["profesoresPorActividad"] is None:
+            nuevo.pop("profesoresPorActividad", None)
+        else:
+            nuevo["profesoresPorActividad"] = u["profesoresPorActividad"]
     nuevo["estado"] = u.get("estado")
     n = u.get("nPendientes")
     quitar = 0 if igual_estricto(n, 0) else (n if verdadero(n) else 1)
