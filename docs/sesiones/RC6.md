@@ -16,6 +16,7 @@
 - `horas_por_bloque` es obligatorio y sin valor por defecto (`ValueError` si no es un número mayor que cero): Ignacio no dio el valor (pregunta 1 del SPEC).
 - Verificado: 9 casos a mano (specs/carga-profesor, «Criterios de aceptación») en `tests/test_carga.py`; suite completa en verde, sin tocar ninguna prueba ni esperado. No cambia nada de lo portado.
 - Pendiente: la comparación con la fórmula de la planilla real, fuera del repositorio («coincide» o «difiere en…» en el SPEC).
+- Revisión independiente (2026-12-17; specs/carga-profesor, «Revisión»): `horas_por_bloque` infinito también da `ValueError`. Queda una pregunta nueva para Ignacio (R1: con textos distintos en las clases de una actividad, ¿cada profesor suma solo su clase o toda la actividad?) y un aviso para la 13f (R3: armar el catálogo con la configuración del escenario, para que las reservas no sumen).
 
 ## Para las siguientes
 

@@ -42,7 +42,10 @@ COLUMNAS: Mapping[str, str] = {"CATEDRA": "catedra", "TALLER": "taller", "LABORA
 
 
 def _validar_horas(horas_por_bloque: object) -> None:
-    if isinstance(horas_por_bloque, bool) or not isinstance(horas_por_bloque, Real) or not horas_por_bloque > 0:
+    """Un número real, mayor que cero y finito (``json.loads`` acepta ``Infinity``, y la carga
+    en horas infinitas no se podría escribir en JSON; revisión de la RC6)."""
+    if (isinstance(horas_por_bloque, bool) or not isinstance(horas_por_bloque, Real)
+            or not horas_por_bloque > 0 or horas_por_bloque == float("inf")):
         raise ValueError(f"horas_por_bloque debe ser un número mayor que cero (llegó {horas_por_bloque!r}).")
 
 

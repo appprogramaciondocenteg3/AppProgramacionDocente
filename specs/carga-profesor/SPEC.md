@@ -5,7 +5,7 @@
 - Sesión y tipo: **RC6 · Carga del profesor** (`docs/sesiones/RC6.md`). Regla confirmada (V-19).
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación arma el horario y quiere ver cuántas horas le quedan a cada profesor, para no sobrecargar a uno ni dejar a otro con poco. La carga cambia al mover clases o al corregir el profesor de una actividad (RC5).
 - Estado: borrador del equipo. Lo marcado [PROP] es propuesta del equipo; las preguntas están al final.
-- Fecha y resultado de la revisión: pendiente (revisión independiente en otro chat). Comparación con la fórmula de la planilla real: pendiente, la hace un integrante fuera del repositorio (ver «Verificación de punta a punta»).
+- Fecha y resultado de la revisión: 2026-12-17, revisión independiente en otro chat: dos correcciones menores y una prueba más; cuatro observaciones, ninguna frena (ver «Revisión»). Comparación con la fórmula de la planilla real: pendiente, la hace un integrante fuera del repositorio (ver «Verificación de punta a punta»).
 
 ## Comportamiento actual y cambio solicitado
 
@@ -113,3 +113,26 @@ AAA1001-01 tiene taller (clase TALLER): ANA va a cátedra y laboratorio, BETO al
 - Hecho: `backend/motor/carga.py` (109 líneas) y `backend/tests/test_carga.py` (15 pruebas, los nueve casos).
 - Verificado: `pytest` completo, 1695 pruebas en verde y 1 omitida (la copia real, sin la variable), con Node para las de paridad en vivo; `tests/test_llamados_con_modo.py` en verde (`carga.py` pasa `normalizacion=` a `paralelos_con_taller`).
 - Pendiente: la comparación con la planilla real y la revisión independiente.
+
+## Revisión
+
+Revisión independiente (2026-12-17). Miró solo el cambio (el código antiguo no calcula la carga: no hay original que comparar) y el criterio de cierre de la ficha.
+
+- **El profesor de cada clase sale de lo que dejó la RC5:** `profesores_de_entrada` llama a `profesores_con_tabla` (RC5) y, si la tabla no nombra esa actividad, a `profesores_de_clase` con `paralelos_con_taller`: los mismos pasos que `construir_recursos` con `aplicar_tabla`. Comprobado por otro camino, fuera del repositorio: en 3000 grillas inventadas (con y sin tabla, `horasMallas`, salas réplica, nombres en minúsculas, «()» y tres nombres), la carga por profesor y actividad es igual a contar `entradasPorParalelo[p][i]["profesores"]` de `construir_recursos(…, tabla)`, la segunda fuente que ofrece la ficha de la RC5. Difiere de `profesores_por_actividad` solo en paralelos que la RC5 marca `textos_distintos` (R1). `recursos.py` y `profesor_actividad.py` no cambian.
+- **Una actividad compartida suma completa a cada profesor:** dos y tres nombres sin taller, y una tabla con dos o tres nombres sobre dos bloques: cada uno recibe todos los bloques, y las horas son bloques × horas por bloque, sin dividir (casos 1 y 2, y la prueba que agrega la revisión).
+- **Datos de las pruebas:** inventados (asignaturas `AAA1001`…`HHH8008`, nombres de pila, RUT 1 y 2). No se agregan archivos de datos y el SPEC no trae cifras ni nombres de la planilla.
+- **`tools/paridad/esperados/`:** la rama no cambia ningún archivo de `tools/` ni de `legacy/`, ni ninguna prueba que ya existía; `carga.py` es un módulo nuevo que nada de lo portado importa.
+- Los casos 1, 2, 3, 5 y 6 se volvieron a calcular a mano y dan lo del SPEC. `pytest`: 1697 pasan y 1 se salta (la copia real; 1695 antes de la revisión); `tools/revisar_documentos.py`, sin nada por corregir.
+
+Correcciones:
+
+- C1. `horas_por_bloque` infinito pasaba la validación (`inf > 0`) y daba horas infinitas, que no se pueden escribir en JSON (`json.loads` acepta `Infinity`). Ahora da `ValueError`, como NaN; se suma al caso 4.
+- C2. `docs/ARQUITECTURA.md` quedó con dos filas de `carga.py` (la que dejó la planificación y la de la sesión). Queda la de la sesión.
+- C3. La propuesta 3 no tenía caso. Prueba nueva, `test_revision_textos_distintos_y_compartida_por_tabla`: HHH8008-01, sin taller, con dos clases de cátedra «ANA» y «BETO» da 1 bloque a cada uno; con la tabla CATEDRA → ANA, BETO y ELISA, 2 bloques y 3 horas a cada uno (1,5 por bloque).
+
+Observaciones, sin corrección:
+
+- R1. **Falta una pregunta para Ignacio por la propuesta 3.** Si las clases de una actividad traen textos distintos, `profesores_por_actividad` muestra la actividad con todos los nombres, pero la carga le suma a cada uno solo los bloques de su clase. Si después alguien corrige esa actividad con los mismos nombres (`corregir_profesor`), la lista que se ve no cambia y cada profesor pasa a sumar todos los bloques. La regla confirmada dice que una actividad compartida suma completa a cada profesor que participa: ¿quien aparece en una sola de las clases participa de toda la actividad? La ficha dejó al SPEC decidir dos detalles, y este es un tercero. Propuesta: mantener la carga por clase (calza con los choques de profesor) y preguntarlo. No frena: la RC5 ya avisa esos paralelos en el informe de importación.
+- R2. Dos actividades del mismo paralelo en el mismo bloque (cátedra en una sala y laboratorio en otra, con el mismo profesor) suman dos bloques, y `profesorEnBloque` cuenta uno. Sigue de contar cada `(paralelo, bloque, actividad)`; va con la pregunta 2.
+- R3. La propuesta 7 dice que las reservas no suman. Eso vale si el catálogo se arma con `reservasComoBloqueo` (la configuración del escenario la trae); con la configuración por defecto una celda «RESERV…» con actividad y profesor es una clase y suma. La 13f tiene que armar el catálogo con la configuración del escenario.
+- R4. El criterio de cierre pide además la comparación con la fórmula de la planilla real, que esta revisión no puede hacer (no hay datos reales en el repositorio). Sigue pendiente, a cargo de un integrante.

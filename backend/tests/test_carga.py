@@ -88,7 +88,7 @@ def test_caso_3_horas_por_bloque(cat: dict[str, Any]) -> None:
     assert all(isinstance(h, int) for h in filas.values())
 
 
-@pytest.mark.parametrize("horas", [0, -1, "1.5", None, True, float("nan")])
+@pytest.mark.parametrize("horas", [0, -1, "1.5", None, True, float("nan"), float("inf")])
 def test_caso_4_horas_invalidas(cat: dict[str, Any], horas: Any) -> None:
     with pytest.raises(ValueError, match="horas_por_bloque"):
         carga_profesores(cat, horas_por_bloque=horas)
@@ -138,3 +138,25 @@ def test_caso_8_no_muta_ni_depende_del_orden_de_llamada(cat: dict[str, Any]) -> 
 def test_caso_9_grilla_vacia() -> None:
     cat = construir_catalogo(grilla_minima({}), config_por_defecto())
     assert carga_profesores(cat, horas_por_bloque=1.5) == []
+
+
+def test_revision_textos_distintos_y_compartida_por_tabla() -> None:
+    """Revisión de la RC6 (SPEC, «Revisión», R1): propuesta 3 y «compartida suma completa».
+
+    HHH8008-01, sin taller, con dos clases de cátedra y textos distintos («ANA» y «BETO»):
+    deducida, cada bloque suma solo al profesor de su clase (1 y 1). Si la tabla de la RC5
+    nombra a los tres en la cátedra, la actividad es compartida y los dos bloques suman
+    completos a cada uno (2, 2 y 2; con 1,5 horas por bloque, 3 horas cada uno, sin dividir).
+    """
+    grilla = grilla_minima({(3, 0): ["HHH8008-1", "CATEDRA", "ANA"], (4, 1): ["HHH8008-1", "CATEDRA", "BETO"]})
+    cat = construir_catalogo(grilla, config_por_defecto())
+    assert carga_profesores(cat, horas_por_bloque=1.5) == [
+        _f("ANA", 1, 0, 0, 1.5, "HHH8008-01"),
+        _f("BETO", 1, 0, 0, 1.5, "HHH8008-01"),
+    ]
+    tabla = {"HHH8008-01": {"CATEDRA": {"profesores": ["ANA", "BETO", "ELISA"], "origen": "editada"}}}
+    assert carga_profesores(cat, None, tabla, horas_por_bloque=1.5) == [
+        _f("ANA", 2, 0, 0, 3.0, "HHH8008-01"),
+        _f("BETO", 2, 0, 0, 3.0, "HHH8008-01"),
+        _f("ELISA", 2, 0, 0, 3.0, "HHH8008-01"),
+    ]
