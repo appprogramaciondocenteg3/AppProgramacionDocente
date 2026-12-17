@@ -54,7 +54,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13c2](sesiones/13c2.md) | Guardar y exportar | API | 13c | Espera decisión: MOCKUP 5 |
 | [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente (antes, lo de «Necesita antes» de su ficha) |
 | [13e](sesiones/13e.md) | Consultas que pide la interfaz | API | 13b2 | Pendiente |
-| [13f](sesiones/13f.md) | Profesores en la API: actividad y carga | API | RC5, RC6 | Pendiente |
+| [13f](sesiones/13f.md) | Profesores en la API: actividad y carga | API | RC5, RC6, 13c | Pendiente |
 
 ### Carril Edición
 
@@ -124,7 +124,7 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 
 - **En curso:** la **13c** (PR 52). No cambies su ficha ni sus dependencias mientras tanto.
 - **Interfaz:** no hay ninguna lista. Cuando esté la 13c entran la **16d** (mover una clase) y la **16f3** (editar desde Diagnósticos; puede ir en paralelo con la 16d); cuando esté la 13e, la **16c4** y la **16f2**. La 16c4, la 16d y la 16f2 tocan la página del horario y van de a una.
-- **Backend:** después de la 13c, la **13e** (ahora con tres puntos más, que pidió la 16f). Listas en el carril Libre, de a una: **RC6** (carga del profesor; con ella se abre la 13f y, después, la 16i) o RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha.
+- **Backend:** después de la 13c, la **13e** (ahora con tres puntos más, que pidió la 16f). Listas en el carril Libre, de a una: **RC6** (carga del profesor; con ella y la 13c se abre la 13f y, después, la 16i) o RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha.
 - **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar»), Rendimiento (D2) y Despliegue (D5).
 - **Lo más útil que puede hacer el equipo ahora:** terminar y revisar la 13c, que abre la 16d, la 16f3 y la 13e, y decidir MOCKUP 5, que frena guardar y exportar.
 
