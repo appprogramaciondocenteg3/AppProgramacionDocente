@@ -28,11 +28,13 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | | Funciones |
 |---|---|
 | Total | 537 |
-| Pendiente (motor o API) | 56 |
 | Con paridad | 209 |
+| Probada (interfaz) | 7 |
 | Probada, sin paridad en vivo (API) | 16 |
-| Pendiente (interfaz) | 95 |
 | Portada (interfaz) | 38 |
+| Portada (motor o API) | 0 |
+| Pendiente (interfaz) | 88 |
+| Pendiente (motor o API) | 56 |
 | No migrar | 119 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
@@ -237,7 +239,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfEscribirEstimacion_` | PF_Todo.gs:3266 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfResumenEstimacion_` | PF_Todo.gs:3316 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 8 [PROP]: frase sobre la columna Est. de la hoja) · Decisión 2026-12-10: V-22, la columna Est. no es necesaria; la app calcula la estimación por su cuenta |
 | `pfRestaurarEstimacion` | PF_Todo.gs:3323 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
-| `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: menú de Sheets; lo reemplaza el endpoint de regenerar de la Sesión 13, que llama a construir_fotografia; su mensaje es del resumen, Sesión 8) |
+| `pfRegenerarFotografia` | PF_Todo.gs:3344 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 7 [PROP]: menú de Sheets; lo reemplaza `POST /escenarios/{id}/fotografia`, Sesión 13c; su mensaje es del resumen, Sesión 8) |
 | `pfFijarReplicas_` | PF_Todo.gs:3371 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (plataforma Sheets) |
 | `pfDatosRegenerar` | PF_Todo.gs:3383 | PF_Io | — | §4.2, §4.4, §4.10 | no migrar (Sesión 13a: V-11, la interfaz no pide R; usarBusquedaLocal es configuración del escenario, 13b) |
 | `pfListaProfesores` | PF_Todo.gs:3390 | PF_Io | backend/app/escenarios/vistas.py | §4.2, §4.4, §4.10 | probada (Sesión 13b2: `profesores` de `GET /escenarios/{id}`) |
@@ -351,7 +353,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfProfesoresDeCursos_` | PF_Todo.gs:5144 | PF_App (servidor) | backend/app/importacion/listas.py › completar_con_cursos (profesoresCursos) | §4.10, §7.1 | probada (Sesión 13a: test_importacion.py) |
 | `pfLeerDirectorio_` | PF_Todo.gs:5163 | PF_App (servidor) | backend/app/importacion/hojas.py › leer_directorio | §4.10, §7.1 | probada (Sesión 13a: una fila sin nombre se salta con aviso; test_importacion.py) |
 | `pfDatosApp` | PF_Todo.gs:5182 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
-| `pfAgregarClase_` | PF_Todo.gs:5239 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
+| `pfAgregarClase_` | PF_Todo.gs:5239 | PF_App (servidor) | backend/motor/cambios/nuevo.py | §4.10, §7.1 | no migrar (plataforma Sheets); sus validaciones, en `validar_agregar` (Sesión 13c) |
 | `pfGuardarFotografiaApp` | PF_Todo.gs:5273 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
 | `pfCeldaDeClase_` | PF_Todo.gs:5294 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
 | `pfCambiarActividad_` | PF_Todo.gs:5306 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
@@ -395,7 +397,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `cargar` | PF_App.html:343 | PF_App.html (cliente) | frontend/src/app/horario/pages/horario-page/horario-page.ts | §4.12, §6 | pendiente (UI; Sesión 16c: el escenario y el primer semestre marcado. Faltan los cambios desde la última vez) |
 | `usarFotografia` | PF_App.html:391 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `filasPrediccion` | PF_App.html:403 | PF_App.html (cliente) | backend/app/ (decodificar `D.prediccion` es transporte, Sesión 13) | §4.12, §6 | pendiente (Sesión 11: el motor recibe las filas ya decodificadas, `prediccion`) |
-| `generarFotografia` | PF_App.html:418 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `generarFotografia` | PF_App.html:418 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI); su parte de servidor, en `app/escenarios/servicio.regenerar` (Sesión 13c) |
 | `guardarFotografia` | PF_App.html:453 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `pedirRegenerar` | PF_App.html:474 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `confirmarRegenerar` | PF_App.html:490 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |

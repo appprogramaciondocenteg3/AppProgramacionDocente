@@ -213,7 +213,7 @@ def test_un_cuerpo_ilegible_es_un_400(c, url) -> None:
 
 def test_la_marca_es_la_fecha_de_la_fotografia(c, tmp_path, monkeypatch) -> None:
     horas = iter(f"2026-12-01T00:00:{s:02}+00:00" for s in range(60))
-    monkeypatch.setattr(servicio, "_ahora", lambda: next(horas))
+    monkeypatch.setattr(servicio, "ahora", lambda: next(horas))
     u = crear_b(c)
     creado = _ok(c.get(u))["actualizado"]
     predecir(c, u, 1)

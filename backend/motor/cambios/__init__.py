@@ -40,7 +40,7 @@ from motor.cambios.mover import (
     validar_mover,
     validar_simulacion,
 )
-from motor.cambios.nuevo import paralelos_sin_horario, propuesta_nuevo, siguiente_numero
+from motor.cambios.nuevo import paralelos_sin_horario, propuesta_nuevo, siguiente_numero, validar_agregar
 from motor.cambios.pendientes import (
     Trabajo,
     agregar_clase,
@@ -74,5 +74,5 @@ __all__ = [
     "paralelos_sin_horario", "propuesta_nuevo", "repartir_de_nuevo", "resumen_de_trabajo", "salas_libres", "salas_mismo_bloque",
     "se_puede_invertir",
     "siguiente_numero", "simulacion_completa", "simular_agregar", "simular_completo", "simular_destino",
-    "trabajo_inicial", "validar_mover", "validar_origen", "validar_simulacion",
+    "trabajo_inicial", "validar_agregar", "validar_mover", "validar_origen", "validar_simulacion",
 ]
