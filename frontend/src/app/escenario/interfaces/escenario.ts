@@ -213,29 +213,196 @@ export interface Reserva {
   fila: number;
   columna: number;
   bloque: number;
+  /** El nombre de la sala en la grilla, sin numerar. */
+  sala: string;
   texto: string;
 }
 
+/** Una clase como la entregan los diagnósticos: `columna` desde 0, como en `Entrada`. */
+export interface ClaseDiagnostico {
+  paralelo: string;
+  bloque: number;
+  actividad: string;
+  profesor: string;
+  sala: string;
+  fila: number;
+  columna: number;
+  replica: boolean;
+}
+
+/** Dos asignaturas del mismo semestre y carrera en el mismo bloque, de todo el horario. */
+export interface ChoqueMallaTodos extends ChoqueMalla {
+  bloques: number[];
+  /** Cuántas combinaciones de paralelos de las dos no chocan. `null` si es `sinAlternativa`. */
+  combinaciones: { sinChoque: number; total: number } | null;
+}
+
+/** Una clase de un profesor en un bloque con conflicto. `columna` desde 0. */
+export interface ClaseProfesor {
+  paralelo: string;
+  actividad: string;
+  /** La celda Profesores tal como viene. */
+  texto: string;
+  conTaller: boolean;
+  columna: number;
+}
+
+export interface ConflictoProfesor {
+  /** El bloque (0 a 34). */
+  id: number;
+  clases: ClaseProfesor[];
+}
+
+/** Un cambio de sala dentro de un bloque que baja el sobrecupo. Columnas desde 0. */
+export interface CambioDistribucion {
+  id: number;
+  tipo: 'mover' | 'intercambio';
+  a: { e: ClaseDiagnostico; est: number; de: number; a: number };
+  /** Solo en un intercambio. */
+  b?: { e: ClaseDiagnostico; est: number; de: number; a: number };
+  /** Alumnos de más en el bloque, antes y después (matrícula de la planilla). */
+  antes: number;
+  despues: number;
+}
+
+/** Celdas de la grilla que no entran en la simulación, agrupadas por texto. */
+export interface GrupoFuera {
+  /** El título del grupo, que ya trae la hoja de asignaturas usada. */
+  tipo: string;
+  texto: string;
+  motivo: string;
+  curso: string;
+  celdas: { fila: number; columna: number; bloque: number }[];
+}
+
+/** Las horas de un paralelo contra las de MALLAS. */
+export interface HorasParalelo {
+  paralelo: string;
+  curso: string;
+  tipos: { tipo: string; tiene: number; debe: number }[];
+  faltan: number;
+  sobran: number;
+  /** Actividades que tiene y que la malla no pide. */
+  otras: string[];
+  /** El total calza, pero no por tipo. */
+  impar: boolean;
+  sinHorario: boolean;
+  /** «cátedra 2/4 · ayudantía 0/2»: las que tiene y las que pide la malla. */
+  texto: string;
+}
+
+/** Lo que dice la lista del semestre de las asignaturas del horario (`pfTextoFiltroAsignaturas_`). */
+export interface FiltroAsignaturas {
+  /** La hoja usada: «Asignaturas2027-1». */
+  hoja: string;
+  asignaturas: number;
+  /** Textos de la grilla que no están en la lista. Incluye las reservas. */
+  fuera: string[];
+  /** Paralelos de la grilla que no están en CursosYProfes, por asignatura. */
+  dudosos: { curso: string; paralelos: string[] }[];
+  /**
+   * Asignaturas de la lista sin paralelo en el horario. `pedidos`, en alumnos simulados: **se
+   * divide por `replicas`**. `null` sin predicción.
+   */
+  sinParalelo: { curso: string; pedidos: number; paralelosFuera: string[] }[] | null;
+}
+
 /**
- * Los diagnósticos que no necesitan elegir nada. No dependen de la predicción y **nada de esto se
- * divide por las réplicas**.
+ * Los diagnósticos que no necesitan elegir nada (`GET …/diagnosticos`). No dependen de la
+ * predicción y **nada de esto se divide por las réplicas**, salvo `filtro.sinParalelo[].pedidos`.
  */
 export interface Diagnosticos {
   version: number;
-  /** `noDisp`: sus clases en bloques donde no está disponible. */
-  profesores: { nombre: string; noDisp: { id: number; clases: { paralelo: string }[] }[] }[];
-  /** Clases sobre la capacidad de su sala y puestos que faltan, con la matrícula de la planilla. */
-  distribucion: { sobrecupo: { clases: number; alumnos: number } };
-  fuera: { reservas: Reserva[] };
-  /** Los paralelos cuyas horas no calzan con MALLAS. `impar`: el total calza, pero no por tipo. */
-  horas: {
-    paralelo: string;
-    faltan: number;
-    impar: boolean;
-    sinHorario: boolean;
-    /** «cátedra 2/4 · ayudantía 0/2»: las que tiene y las que pide la malla. */
-    texto: string;
+  /** `null` sin predicción. */
+  replicas: number | null;
+  /** Filtrados por las carreras pedidas, si se pidieron. */
+  malla: ChoqueMallaTodos[];
+  /** Solo los que tienen algún conflicto. `noDisp`: sus clases donde no está disponible. */
+  profesores: {
+    nombre: string;
+    dobles: ConflictoProfesor[];
+    noDisp: ConflictoProfesor[];
+    bloqueado: boolean;
   }[];
+  /** Las clases que piden A3, por bloque. Más de una en un bloque es un error. */
+  a3: { bloque: number; clases: ClaseDiagnostico[] }[];
+  /** Clases en una sala del pool (PISCIS) que caben en una sala propia libre del mismo bloque. */
+  salasPropias: {
+    sugerencias: {
+      e: ClaseDiagnostico;
+      /** Matrícula de la planilla (Est.). */
+      est: number;
+      /** `columna` desde 1, como en `Sala`. */
+      sala: { columna: number; nombre: string; capacidad: number | null; genesis: boolean };
+      cabe: boolean;
+      /** Cátedra o taller; si no, ayudantía o laboratorio. */
+      principal: boolean;
+    }[];
+    /** Las que tienen sala propia libre, pero más chica. */
+    piscisSinEspacio: number;
+  };
+  /** Con la matrícula de la planilla (Est.), no simulada. */
+  distribucion: {
+    sugerencias: CambioDistribucion[];
+    sobrecupo: { clases: number; alumnos: number };
+  };
+  fuera: { grupos: GrupoFuera[]; reservas: Reserva[] };
+  /** Los paralelos cuyas horas no calzan con MALLAS. */
+  horas: HorasParalelo[];
+  /** Paralelos de CursosYProfes sin ninguna clase en el horario. */
+  paralelosSinClases: string[];
+  /** `null` si no hay lista del semestre. */
+  filtro: FiltroAsignaturas | null;
+  /** Avisos si la grilla no tiene la forma esperada. */
+  avisosForma: string[];
+}
+
+/** La mejor combinación de paralelos, una por asignatura. */
+export interface Combinacion {
+  paralelos: string[];
+  choques: number;
+  /** Ventanas a la semana: no se divide. */
+  ventanas: number;
+}
+
+/** ¿Se pueden tomar juntas? (R-DIA-01). Cuenta combinaciones, no alumnos: nada se divide. */
+export interface Combinaciones {
+  version: number;
+  combinaciones: {
+    /** Las que entraron, en el orden de búsqueda. */
+    asignaturas: string[];
+    /** Las pedidas que no tienen paralelos en el horario: no entran. */
+    sinParalelos: string[];
+    total: number;
+    sinChoque: number;
+    /** La búsqueda se detuvo antes de terminar. */
+    cortado: boolean;
+    minChoques: number;
+    mejores: Combinacion[];
+    /** Solo si `sinChoque` es 0: pares que chocan con cualquier paralelo. */
+    siempreChocan?: { a: string; b: string }[];
+    /** Solo si `sinChoque` es 0: sin cuál de ellas sí se puede. */
+    sinEstaSePuede?: string[];
+  };
+}
+
+/** Qué hace la simulación con quienes llevan las dos asignaturas de un choque de malla. */
+export interface ChoqueMallaAlumnos {
+  version: number;
+  choque: ChoqueMalla & { bloques: number[] };
+  /** La frase completa, ya dividida por R. */
+  texto: string;
+  /** Partes de `texto` que van destacadas; `clase: 'peor'` en rojo. */
+  resaltados: { texto: string; clase: string | null }[];
+}
+
+/** El reparto de una asignatura. `reparto`: `null` si tiene un solo paralelo. */
+export interface RepartoAsignatura {
+  version: number;
+  replicas: number;
+  reparto: Reparto | null;
+  /** Una frase por paralelo, ya dividida por R. */
+  diagnosticos: Record<string, string>;
 }
 
 /** Las salas vacías de un bloque. Las réplicas no vienen. */

@@ -186,20 +186,12 @@
         />
 
         @if (d.catalogo.excluidas.length; as n) {
-          <details class="excluidas">
-            <summary>Celdas de la planilla que no están en la semana: {{ n }}</summary>
-            <p class="ayuda">Son de todo el horario: no dependen de lo que marques en la lista.</p>
-            @for (grupo of excluidas(); track grupo.titulo) {
-              <p>{{ grupo.titulo }}</p>
-              <ul>
-                @for (x of grupo.celdas; track $index) {
-                  <li>
-                    <b>{{ x.texto }}</b> · {{ x.lugar }}
-                  </li>
-                }
-              </ul>
-            }
-          </details>
+          <p class="excluidas ayuda">
+            Celdas de la planilla que no están en la semana: {{ n }}.
+            <a routerLink="/diagnosticos" [queryParams]="{ escenario: d.escenarioId }"
+              >Míralas en Diagnósticos</a
+            >.
+          </p>
         }
       </section>
 

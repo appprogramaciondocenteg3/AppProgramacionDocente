@@ -1,0 +1,43 @@
+@let f = fuera();
+@if (!f.grupos.length && !f.reservas.length) {
+  <p class="cero">Todas las celdas de la planilla entran en la semana.</p>
+}
+
+@if (f.grupos.length; as n) {
+  <h3>En HorariosYSalas pero no en la planilla · {{ n }}</h3>
+  <p>
+    Quedan fuera de la simulación. Son de todo el horario: no dependen de lo que marques en la
+    semana.
+  </p>
+  @for (t of tipos(); track t.tipo) {
+    <details open>
+      <summary>{{ t.tipo }} · {{ t.grupos.length }}</summary>
+      <ul class="filas">
+        @for (g of t.grupos; track g.texto) {
+          <li>
+            <b>{{ g.texto }}</b>&ngsp;
+            <span class="sub">
+              @if (nombres().get(g.curso); as nombre) {
+                {{ nombre }} ·
+              }
+              {{ bloques(g.celdas) }}
+            </span>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+}
+
+@if (f.reservas.length; as n) {
+  <h3>Reservas de sala · {{ n }}</h3>
+  <p>La sala queda ocupada en ese bloque: no se ofrece como libre.</p>
+  <ul class="filas">
+    @for (r of f.reservas; track $index) {
+      <li>
+        <b>{{ r.texto }}</b>&ngsp;
+        <span class="sub">{{ bloques([r]) }} · {{ r.sala }}</span>
+      </li>
+    }
+  </ul>
+}

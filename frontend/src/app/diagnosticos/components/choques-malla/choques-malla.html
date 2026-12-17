@@ -1,0 +1,117 @@
+@if (carreras().length > 1) {
+  <div class="carreras" role="group" aria-label="Filtrar por carrera">
+    <span class="sub">Carrera:</span>
+    @for (c of carreras(); track c) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="elegidas().includes(c)"
+        (click)="alternar(c)"
+      >
+        {{ c }}
+      </button>
+    }
+    @if (elegidas().length) {
+      <button type="button" class="chip" (click)="elegidas.set([])">Todas</button>
+    }
+  </div>
+}
+<p class="sub" role="status">
+  @if (actualizando()) {
+    Revisando…
+  } @else if (elegidas().length) {
+    Solo las de {{ elegidas().join(', ') }}.
+  }
+</p>
+
+@if (!malla().length) {
+  <p class="cero">Ninguna asignatura del mismo semestre coincide con otra en un bloque.</p>
+} @else {
+  <p>
+    Quien va al día con la malla debería poder tomar las dos. Si una de ellas tiene un solo
+    paralelo, no hay alternativa.
+    @if (!conPrediccion()) {
+      Con la predicción se puede ver qué hace la simulación con quienes llevan ambas.
+    }
+  </p>
+}
+
+@if (graves().length; as n) {
+  <h3>Sin alternativa · {{ n }}</h3>
+  <ul class="filas">
+    @for (x of graves(); track clave(x)) {
+      <ng-container
+        [ngTemplateOutlet]="fila"
+        [ngTemplateOutletContext]="{ $implicit: x, extra: unico(x) + ' tiene un solo paralelo' }"
+      />
+    }
+  </ul>
+}
+
+@if (leves().length; as n) {
+  <details>
+    <summary>Con alternativa · {{ n }}</summary>
+    <p class="sub">El alumno puede elegir otros paralelos.</p>
+    <ul class="filas">
+      @for (x of leves(); track clave(x)) {
+        <ng-container
+          [ngTemplateOutlet]="fila"
+          [ngTemplateOutletContext]="{
+            $implicit: x,
+            extra: x.combinaciones
+              ? x.combinaciones.sinChoque +
+                ' de ' +
+                x.combinaciones.total +
+                ' combinaciones no chocan'
+              : '',
+          }"
+        />
+      }
+    </ul>
+  </details>
+}
+
+<ng-template #fila let-x let-extra="extra">
+  <li>
+    <app-enlace-clase [escenario]="escenario()" [paralelo]="x.a" [bloque]="x.bloques[0]" />
+    y
+    <app-enlace-clase [escenario]="escenario()" [paralelo]="x.b" [bloque]="x.bloques[0]" />
+    <span class="sub">
+      semestre {{ x.semestre }} de {{ x.carreras.join(', ') }} ·
+      @for (b of x.bloques; track b) {
+        {{ nombreBloque(b) }}{{ $last ? '' : ', ' }}
+      }
+      · {{ extra }}
+    </span>
+    @if (conPrediccion()) {
+      @let consulta = alumnos()[clave(x)];
+      @if (!consulta) {
+        <button type="button" class="enlace" (click)="verAlumnos.emit({ a: x.a, b: x.b })">
+          ¿Qué pasa con los alumnos?
+        </button>
+      }
+      <div role="status">
+        @if (consulta?.estado === 'cargando') {
+          <p class="sub">Buscando quiénes llevan las dos…</p>
+        } @else if (consulta?.estado === 'falla') {
+          <p class="mal">{{ consulta.falla.mensaje }}</p>
+        } @else if (consulta?.estado === 'listo') {
+          <p class="frase">
+            @for (t of trozos(consulta.valor); track $index) {
+              @if (t.destacado) {
+                <b [class.peor]="t.peor">{{ t.texto }}</b>
+              } @else {
+                {{ t.texto }}
+              }
+            }
+          </p>
+        }
+      </div>
+      @if (consulta?.estado === 'falla') {
+        <button type="button" class="enlace" (click)="verAlumnos.emit({ a: x.a, b: x.b })">
+          Reintentar
+        </button>
+      }
+    }
+  </li>
+</ng-template>

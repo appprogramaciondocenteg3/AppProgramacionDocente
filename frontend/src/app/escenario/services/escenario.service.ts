@@ -3,7 +3,9 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { API_URL } from '../../shared/api-url';
 import {
+  ChoqueMallaAlumnos,
   Choques,
+  Combinaciones,
   Diagnosticos,
   Entrada,
   Escenario,
@@ -11,6 +13,7 @@ import {
   Prediccion,
   PrediccionGuardada,
   Respuesta,
+  RepartoAsignatura,
   RespuestaAnalisis,
   SalasLibres,
 } from '../interfaces/escenario';
@@ -68,9 +71,33 @@ export class EscenarioService {
     return responder(this.http.post<unknown>(url, clases ? { clases } : {}), sonChoques);
   }
 
-  /** Los diagnósticos de todo el horario. No necesitan la predicción. */
-  diagnosticos(id: string): Observable<Respuesta<Diagnosticos>> {
-    return responder(this.http.get<unknown>(`${this.url(id)}/diagnosticos`), sonDiagnosticos);
+  /**
+   * Los diagnósticos de todo el horario. No necesitan la predicción. Con `carreras`, los choques
+   * de malla son solo los de esas carreras.
+   */
+  diagnosticos(id: string, carreras: string[] = []): Observable<Respuesta<Diagnosticos>> {
+    const pedido = this.http.get<unknown>(`${this.url(id)}/diagnosticos`, {
+      params: { carreras },
+    });
+    return responder(pedido, sonDiagnosticos);
+  }
+
+  /** ¿Se pueden tomar juntas? Con muchas asignaturas y ninguna combinación libre, tarda segundos. */
+  combinaciones(id: string, asignaturas: string[]): Observable<Respuesta<Combinaciones>> {
+    const url = `${this.url(id)}/diagnosticos/combinaciones`;
+    return responder(this.http.get<unknown>(url, { params: { asignaturas } }), sonCombinaciones);
+  }
+
+  /** Qué hace la simulación con quienes llevan los dos paralelos de un choque de malla. */
+  mallaAlumnos(id: string, a: string, b: string): Observable<Respuesta<ChoqueMallaAlumnos>> {
+    const url = `${this.url(id)}/diagnosticos/malla`;
+    return responder(this.http.get<unknown>(url, { params: { a, b } }), esMallaAlumnos);
+  }
+
+  /** Cómo se reparten los alumnos de una asignatura entre sus paralelos. Necesita la predicción. */
+  reparto(id: string, asignatura: string): Observable<Respuesta<RepartoAsignatura>> {
+    const url = `${this.url(id)}/diagnosticos/reparto`;
+    return responder(this.http.get<unknown>(url, { params: { asignatura } }), esReparto);
   }
 
   /** Las salas vacías de un bloque. */
@@ -163,12 +190,57 @@ function sonChoques(cuerpo: unknown): cuerpo is Choques {
 function sonDiagnosticos(cuerpo: unknown): cuerpo is Diagnosticos {
   const d = cuerpo as Partial<Diagnosticos> | null;
   const sobrecupo = d?.distribucion?.sobrecupo;
+  const filtro = d?.filtro;
   return (
     typeof d?.version === 'number' &&
+    esCifraONull(d.replicas) &&
     typeof sobrecupo?.clases === 'number' &&
     typeof sobrecupo.alumnos === 'number' &&
-    [d.profesores, d.horas, d.fuera?.reservas].every(Array.isArray) &&
-    d.profesores!.every((p) => Array.isArray(p?.noDisp))
+    [
+      d.malla,
+      d.profesores,
+      d.a3,
+      d.salasPropias?.sugerencias,
+      d.distribucion?.sugerencias,
+      d.fuera?.grupos,
+      d.fuera?.reservas,
+      d.horas,
+      d.paralelosSinClases,
+      d.avisosForma,
+    ].every(Array.isArray) &&
+    d.profesores!.every((p) => Array.isArray(p?.noDisp) && Array.isArray(p.dobles)) &&
+    (filtro === null ||
+      ([filtro?.fuera, filtro?.dudosos].every(Array.isArray) &&
+        (filtro!.sinParalelo === null || Array.isArray(filtro!.sinParalelo))))
+  );
+}
+
+function sonCombinaciones(cuerpo: unknown): cuerpo is Combinaciones {
+  const c = cuerpo as Partial<Combinaciones> | null;
+  const r = c?.combinaciones;
+  return (
+    typeof c?.version === 'number' &&
+    typeof r?.total === 'number' &&
+    typeof r.sinChoque === 'number' &&
+    [r.asignaturas, r.sinParalelos, r.mejores].every(Array.isArray)
+  );
+}
+
+function esMallaAlumnos(cuerpo: unknown): cuerpo is ChoqueMallaAlumnos {
+  const m = cuerpo as Partial<ChoqueMallaAlumnos> | null;
+  return (
+    typeof m?.version === 'number' && typeof m.texto === 'string' && Array.isArray(m.resaltados)
+  );
+}
+
+function esReparto(cuerpo: unknown): cuerpo is RepartoAsignatura {
+  const r = cuerpo as Partial<RepartoAsignatura> | null;
+  return (
+    typeof r?.version === 'number' &&
+    typeof r.replicas === 'number' &&
+    (r.reparto === null || Array.isArray(r.reparto?.filas)) &&
+    typeof r.diagnosticos === 'object' &&
+    r.diagnosticos !== null
   );
 }
 

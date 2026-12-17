@@ -1,0 +1,152 @@
+@let d = diagnosticos();
+@switch (seccion()) {
+  @case ('a3') {
+    @if (!a3().length) {
+      <p class="cero">Ninguna clase pide la sala A3.</p>
+    } @else {
+      @if (dobles(); as n) {
+        <p class="aviso">
+          <b>{{ n === 1 ? 'Un bloque la pide' : n + ' bloques la piden' }} más de una vez:</b> la A3
+          es una sola sala.
+        </p>
+      }
+      <ul class="filas">
+        @for (b of a3(); track b.bloque) {
+          <li>
+            <b>{{ nombreBloque(b.bloque) }}</b>
+            @if (b.clases.length > 1) {
+              <span class="etiqueta roja">{{ b.clases.length }} veces</span>
+            }
+            <span class="sub">
+              @for (c of b.clases; track $index) {
+                <app-enlace-clase
+                  [escenario]="escenario()"
+                  [paralelo]="c.paralelo"
+                  [bloque]="b.bloque"
+                />
+                {{ nombreActividad(c.actividad).toLowerCase() }}{{ $last ? '' : ' · ' }}
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @case ('propias') {
+    @if (!d.salasPropias.sugerencias.length && !d.salasPropias.piscisSinEspacio) {
+      <p class="cero">Ningún curso propio en PISCIS tiene una sala propia libre en su bloque.</p>
+    } @else {
+      <p>Mismo bloque, sala IBC o SIB libre en la que cabe: no cambian los choques.</p>
+      @if (principales().length; as n) {
+        <h3>Cátedras y talleres · {{ n }}</h3>
+        <ul class="filas">
+          @for (s of principales(); track $index) {
+            <ng-container
+              [ngTemplateOutlet]="propia"
+              [ngTemplateOutletContext]="{ $implicit: s }"
+            />
+          }
+        </ul>
+      }
+      @if (otras().length; as n) {
+        <details>
+          <summary>Ayudantías y laboratorios · {{ n }}</summary>
+          <ul class="filas">
+            @for (s of otras(); track $index) {
+              <ng-container
+                [ngTemplateOutlet]="propia"
+                [ngTemplateOutletContext]="{ $implicit: s }"
+              />
+            }
+          </ul>
+        </details>
+      }
+      @if (d.salasPropias.piscisSinEspacio; as n) {
+        <p class="sub">
+          Otras {{ n }} tienen una sala propia libre en su bloque, pero más chica que el curso.
+        </p>
+      }
+      <ng-template #propia let-s>
+        <li>
+          <app-enlace-clase
+            [escenario]="escenario()"
+            [paralelo]="s.e.paralelo"
+            [bloque]="s.e.bloque"
+          />
+          {{ nombreActividad(s.e.actividad).toLowerCase() }}
+          <span class="sub">
+            {{ nombreBloque(s.e.bloque) }} · {{ sala(s.e.columna) }}
+            @if (s.est) {
+              · {{ s.est }} est.
+            }
+          </span>
+          <span class="sub">
+            → <b>{{ sala(s.sala.columna - 1) }}</b>
+            @if (s.sala.capacidad) {
+              · capacidad {{ s.sala.capacidad }}
+            }
+            @if (s.sala.genesis) {
+              · Génesis
+            }
+            @if (!s.cabe) {
+              · <span class="peor">más chica</span>
+            }
+          </span>
+        </li>
+      </ng-template>
+    }
+  }
+  @case ('distribucion') {
+    @let sobrecupo = d.distribucion.sobrecupo;
+    @if (!sobrecupo.clases && !d.distribucion.sugerencias.length) {
+      <p class="cero">Ninguna clase está sobre la capacidad de su sala.</p>
+    } @else {
+      <p>
+        @if (sobrecupo.clases) {
+          <span class="etiqueta roja">
+            {{ sobrecupo.clases }} {{ sobrecupo.clases === 1 ? 'clase' : 'clases' }} sobre la
+            capacidad
+          </span>
+          &ngsp;Faltan {{ sobrecupo.alumnos }} puestos en total, según la matrícula de la planilla
+          (Est.). Todavía no se puede ver a qué clases.
+        }
+      </p>
+      @if (d.distribucion.sugerencias.length; as n) {
+        <h3>Cambios en el mismo bloque que lo bajan · {{ n }}</h3>
+        <p class="sub">Génesis con Génesis; el resto entre ellas.</p>
+        <ul class="filas">
+          @for (o of d.distribucion.sugerencias; track $index) {
+            <li>
+              <span class="sub">{{ nombreBloque(o.id) }}</span>
+              @if (o.tipo === 'mover') {
+                <app-enlace-clase
+                  [escenario]="escenario()"
+                  [paralelo]="o.a.e.paralelo"
+                  [bloque]="o.id"
+                />
+                ({{ o.a.est }} est.): {{ sala(o.a.de) }} → {{ sala(o.a.a) }} (libre)
+              } @else if (o.b) {
+                Intercambiar
+                <app-enlace-clase
+                  [escenario]="escenario()"
+                  [paralelo]="o.a.e.paralelo"
+                  [bloque]="o.id"
+                />
+                ({{ o.a.est }} est., {{ sala(o.a.de) }}) con
+                <app-enlace-clase
+                  [escenario]="escenario()"
+                  [paralelo]="o.b.e.paralelo"
+                  [bloque]="o.id"
+                />
+                ({{ o.b.est }} est., {{ sala(o.b.de) }})
+              }
+              <span class="sub">Alumnos de más en el bloque: {{ o.antes }} → {{ o.despues }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="sub">No hay cambios dentro de un mismo bloque que lo mejoren.</p>
+      }
+    }
+  }
+}

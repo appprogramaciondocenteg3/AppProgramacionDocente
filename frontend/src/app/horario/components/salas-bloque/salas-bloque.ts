@@ -6,7 +6,7 @@ import {
   SalasLibres,
 } from '../../../escenario/interfaces/escenario';
 import { Carga } from '../../services/panel.service';
-import { nombreActividad, nombreBloque } from '../../utils/bloques';
+import { nombreActividad, nombreBloque } from '../../../shared/utils/bloques';
 import { salasDelBloque } from '../../utils/salas-bloque';
 
 /** Las salas de un bloque: qué clase ocupa cada una, cuáles están libres y cuáles reservadas. */

@@ -1,0 +1,90 @@
+@let d = diagnosticos();
+@if (seccion() === 'horas') {
+  @if (!d.horas.length && !d.paralelosSinClases.length) {
+    <p class="cero">
+      Las horas de todos los paralelos calzan con MALLAS. Si MALLAS no trae horas, aquí no se ve
+      nada.
+    </p>
+  }
+  @if (d.horas.length; as n) {
+    <p>Las horas que tiene cada paralelo / las que pide su malla.</p>
+    <ul class="filas">
+      @for (h of d.horas; track h.paralelo) {
+        <li>
+          @if (h.sinHorario) {
+            <b>{{ h.paralelo }}</b>
+          } @else {
+            <app-enlace-clase [escenario]="escenario()" [paralelo]="h.paralelo" />
+          }
+          @if (h.faltan) {
+            · <span class="peor">faltan {{ h.faltan | cifra }} h</span>
+          }
+          @if (h.sobran) {
+            · sobran {{ h.sobran | cifra }} h
+          }
+          <span class="sub">
+            @if (h.sinHorario) {
+              sin clases ·
+            }
+            {{ h.texto }}
+            @if (h.impar) {
+              · el total calza, pero no por tipo
+            }
+            @if (h.otras.length) {
+              · también tiene {{ h.otras.join(', ').toLowerCase() }}, que la malla no pide
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+  @if (d.paralelosSinClases.length; as n) {
+    <h3>Paralelos de CursosYProfes sin clases · {{ n }}</h3>
+    <p>{{ d.paralelosSinClases.join(' · ') }}</p>
+  }
+} @else {
+  @if (d.filtro; as f) {
+    <p>
+      Hoja usada: <b>{{ f.hoja }}</b>, con {{ f.asignaturas }}
+      {{ f.asignaturas === 1 ? 'asignatura' : 'asignaturas' }}.
+    </p>
+    @if (fueraDeLaLista().length; as n) {
+      <h3>En el horario pero no en la lista · {{ n }}</h3>
+      <p>{{ fueraDeLaLista().join(' · ') }}</p>
+    }
+    @if (f.dudosos.length; as n) {
+      <h3>Paralelos que no están en CursosYProfes · {{ n }}</h3>
+      <ul class="filas">
+        @for (x of f.dudosos; track x.curso) {
+          <li>
+            <b>{{ x.curso }}</b> <span class="sub">{{ x.paralelos.join(' · ') }}</span>
+          </li>
+        }
+      </ul>
+    }
+    <h3>En la lista pero sin paralelo en el horario</h3>
+    @if (f.sinParalelo === null) {
+      <p class="sub">Sin predicción no se sabe cuántos alumnos piden cada una.</p>
+    } @else if (!f.sinParalelo.length) {
+      <p class="cero">Todas las asignaturas de la lista tienen paralelo.</p>
+    } @else {
+      <ul class="filas">
+        @for (x of f.sinParalelo; track x.curso) {
+          <li>
+            <b>{{ x.curso }}</b>
+            <span class="sub">
+              la piden {{ pedidos(x.pedidos, d.replicas ?? 1) | cifra }} alumnos
+              @if (x.paralelosFuera.length) {
+                · paralelos fuera de la lista: {{ x.paralelosFuera.join(', ') }}
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="cero">
+      La planilla no trae lista de asignaturas del semestre: no hay con qué comparar.
+    </p>
+  }
+}

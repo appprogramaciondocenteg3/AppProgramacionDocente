@@ -1,0 +1,100 @@
+/* Lo común a las secciones de la pantalla Diagnósticos: el lenguaje del panel «Diagnóstico» del V4. */
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+p {
+  max-width: 90ch;
+  margin: 0 0 8px;
+}
+
+h3 {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--gris-f);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--suave);
+}
+
+.roja {
+  background: var(--rojo-f);
+  font-weight: 700;
+  color: var(--rojo-t);
+}
+
+.ocre {
+  background: var(--ocre-f);
+  color: var(--ocre-t);
+}
+
+.peor {
+  font-weight: 700;
+  color: var(--rojo-t);
+}
+
+.aviso {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-left: 4px solid var(--rojo);
+  border-radius: 6px;
+  background: var(--rojo-f);
+}
+
+ul.filas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.filas > li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+ul.filas > li:last-child {
+  border-bottom: 0;
+}
+
+small,
+.sub {
+  display: block;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+details {
+  margin: 8px 0 0;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+summary + * {
+  margin-top: 6px;
+}
+
+.cero {
+  margin: 0;
+  color: var(--suave);
+}
+
+@media (hover: none), (max-width: 700px) {
+  summary {
+    padding-block: 10px;
+  }
+}

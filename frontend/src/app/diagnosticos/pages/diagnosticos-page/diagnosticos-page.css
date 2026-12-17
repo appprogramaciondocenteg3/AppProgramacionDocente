@@ -1,0 +1,178 @@
+:host {
+  display: block;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.tarjeta {
+  padding: 16px 18px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.cabecera {
+  margin-bottom: 16px;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.fila .boton {
+  margin-left: auto;
+}
+
+h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--verde);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+h2:focus-visible {
+  outline: 2px solid var(--verde2);
+  outline-offset: 3px;
+}
+
+p {
+  max-width: 90ch;
+  margin: 6px 0;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--gris-f);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--suave);
+}
+
+.etiqueta.roja {
+  background: var(--rojo-f);
+  font-weight: 700;
+  color: var(--rojo-t);
+}
+
+.etiqueta.ocre {
+  background: var(--ocre-f);
+  font-weight: 700;
+  color: var(--ocre-t);
+}
+
+.etiqueta.neutra {
+  background: var(--verde-f);
+  color: var(--verde);
+}
+
+.avisos {
+  margin: 8px 0 0;
+  padding: 8px 10px 8px 28px;
+  border-left: 4px solid var(--rojo);
+  border-radius: 6px;
+  background: var(--rojo-f);
+}
+
+.cuerpo {
+  display: grid;
+  gap: 16px;
+}
+
+.secciones {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.indice .rotulo {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.indice ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.indice ul:last-child {
+  margin-bottom: 0;
+}
+
+.indice button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--linea);
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--tinta);
+}
+
+.indice button:hover {
+  background: var(--verde-f);
+}
+
+/* Bajo 1280 px el índice va arriba, en dos columnas que se envuelven. */
+@media (max-width: 1279px) {
+  .indice ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    column-gap: 16px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .cuerpo {
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .indice {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  :host {
+    padding: 10px;
+  }
+
+  .tarjeta {
+    padding: 14px;
+  }
+
+  .fila .boton {
+    margin-left: 0;
+  }
+
+  .indice button {
+    padding-block: 11px;
+  }
+}

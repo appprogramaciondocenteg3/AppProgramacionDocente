@@ -1,0 +1,176 @@
+<section class="tarjeta cabecera" aria-labelledby="titulo-pagina">
+  <div class="fila">
+    <h1 id="titulo-pagina">Diagnósticos</h1>
+    <span class="etiqueta">Todo el escenario</span>
+    @if (escenario()) {
+      <a class="boton" routerLink="/horario" [queryParams]="{ escenario: escenario() }">
+        Volver al horario
+      </a>
+    }
+  </div>
+  <p class="ayuda">
+    Lo que hay que revisar en todo el horario, aunque los filtros de la semana lo oculten. Cada
+    paralelo subrayado abre su clase en el horario.
+  </p>
+
+  @if (!escenario()) {
+    <p>Para ver los diagnósticos, primero importa la planilla.</p>
+    <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+  } @else {
+    <div role="status">
+      @if (cambiado()) {
+        <p class="mal">
+          El horario o su predicción cambiaron desde que abriste esta pantalla. Cárgala de nuevo
+          para ver sus diagnósticos.
+        </p>
+      } @else if (falla(); as f) {
+        <p class="mal">No se pudieron revisar los diagnósticos. {{ f.mensaje }}</p>
+      } @else if (!diagnosticos()) {
+        <p class="ayuda">Revisando todo el horario…</p>
+      } @else if (conPrediccion()) {
+        <p class="ayuda">Con la predicción: promedio de {{ diagnosticos()!.replicas }} réplicas.</p>
+      } @else {
+        <p class="ayuda">
+          Sin predicción: los controles que no dependen de los alumnos ya funcionan. Para el reparto
+          y los alumnos de un choque de malla,
+          <a routerLink="/prediccion" [queryParams]="{ escenario: escenario() }"
+            >genera la predicción</a
+          >.
+        </p>
+      }
+    </div>
+    @if (cambiado()) {
+      <button type="button" class="boton" (click)="cargar()">Cargar de nuevo</button>
+    } @else if (falla()) {
+      <button type="button" class="boton" (click)="datos() ? pedirDiagnosticos() : cargar()">
+        Reintentar
+      </button>
+    }
+    @if (diagnosticos()?.avisosForma?.length) {
+      <ul class="avisos">
+        @for (a of diagnosticos()!.avisosForma; track $index) {
+          <li>{{ a }}</li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+@if (datos(); as e) {
+  @if (diagnosticos(); as d) {
+    <div class="cuerpo">
+      <nav class="tarjeta indice" aria-label="Secciones de la pantalla">
+        <h2 class="rotulo">Controles</h2>
+        <ul>
+          @for (x of indice(); track x.id) {
+            <li>
+              <button type="button" (click)="irA(x.id)">
+                <span>{{ x.titulo }}</span>&ngsp;
+                <span class="etiqueta" [class]="x.tono">{{ x.cifra }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <h2 class="rotulo">Consultas</h2>
+        <ul>
+          <li>
+            <button type="button" (click)="irA('combinaciones')">¿Se pueden tomar juntas?</button>
+          </li>
+          <li>
+            <button type="button" (click)="irA('reparto')">Reparto entre paralelos</button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="secciones">
+        <section class="tarjeta" aria-labelledby="titulo-malla">
+          <h2 id="titulo-malla" tabindex="-1">Asignaturas del mismo semestre que coinciden</h2>
+          <app-choques-malla
+            [escenario]="e.escenarioId"
+            [catalogo]="e.catalogo"
+            [malla]="d.malla"
+            [carreras]="carrerasDisponibles()"
+            [elegidas]="carreras()"
+            (elegidasChange)="filtrarCarreras($event)"
+            [actualizando]="actualizando()"
+            [conPrediccion]="conPrediccion()"
+            [alumnos]="alumnosMalla()"
+            (verAlumnos)="verAlumnos($event)"
+          />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-profesores">
+          <h2 id="titulo-profesores" tabindex="-1">Profesores con conflicto de horario</h2>
+          <app-profesores [escenario]="e.escenarioId" [profesores]="d.profesores" />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-a3">
+          <h2 id="titulo-a3" tabindex="-1">Sala A3</h2>
+          <app-salas
+            seccion="a3"
+            [escenario]="e.escenarioId"
+            [diagnosticos]="d"
+            [salas]="e.salas"
+          />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-propias">
+          <h2 id="titulo-propias" tabindex="-1">Cursos en PISCIS que caben en una sala propia</h2>
+          <app-salas
+            seccion="propias"
+            [escenario]="e.escenarioId"
+            [diagnosticos]="d"
+            [salas]="e.salas"
+          />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-distribucion">
+          <h2 id="titulo-distribucion" tabindex="-1">Distribución por capacidad de salas</h2>
+          <app-salas
+            seccion="distribucion"
+            [escenario]="e.escenarioId"
+            [diagnosticos]="d"
+            [salas]="e.salas"
+          />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-fuera">
+          <h2 id="titulo-fuera" tabindex="-1">Fuera de la planilla</h2>
+          <app-fuera [fuera]="d.fuera" [asignaturas]="e.asignaturas" />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-horas">
+          <h2 id="titulo-horas" tabindex="-1">Horas distintas a MALLAS</h2>
+          <app-horas seccion="horas" [escenario]="e.escenarioId" [diagnosticos]="d" />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-lista">
+          <h2 id="titulo-lista" tabindex="-1">Lista de asignaturas del semestre</h2>
+          <app-horas seccion="lista" [escenario]="e.escenarioId" [diagnosticos]="d" />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-combinaciones">
+          <h2 id="titulo-combinaciones" tabindex="-1">¿Se pueden tomar juntas?</h2>
+          <app-combinaciones
+            [asignaturas]="conParalelos()"
+            [consulta]="combinaciones()"
+            (revisar)="revisarCombinaciones($event)"
+            (cancelar)="cancelarCombinaciones()"
+          />
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-reparto">
+          <h2 id="titulo-reparto" tabindex="-1">Reparto entre paralelos</h2>
+          <app-reparto
+            [escenario]="e.escenarioId"
+            [asignaturas]="conVariosParalelos()"
+            [elegida]="repartoElegido()"
+            [consulta]="reparto()"
+            [conPrediccion]="conPrediccion()"
+            (elegir)="verReparto($event)"
+          />
+        </section>
+      </div>
+    </div>
+  }
+}

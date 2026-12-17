@@ -1,0 +1,42 @@
+.carreras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.chip {
+  padding: 4px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--verde);
+  background: var(--verde);
+  color: var(--panel);
+  font-weight: 600;
+}
+
+.enlace {
+  margin-top: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--verde);
+}
+
+.frase {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid var(--borde);
+  border-radius: 6px;
+  background: var(--fondo);
+}

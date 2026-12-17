@@ -1,0 +1,77 @@
+@if (!conPrediccion()) {
+  <p class="cero">Sin predicción no se sabe cómo se reparten los alumnos.</p>
+} @else if (!asignaturas().length) {
+  <p class="cero">Ninguna asignatura tiene más de un paralelo.</p>
+} @else {
+  <label class="sub" for="reparto-asignatura">Asignatura con más de un paralelo</label>
+  <select id="reparto-asignatura" [value]="elegida()" (change)="alElegir($event)">
+    <option value="" [selected]="!elegida()">Elige una</option>
+    @for (a of asignaturas(); track a.asignatura) {
+      <option [value]="a.asignatura" [selected]="a.asignatura === elegida()">
+        {{ a.asignatura }} {{ a.nombre }}
+      </option>
+    }
+  </select>
+
+  <div role="status">
+    @if (consulta()?.estado === 'cargando') {
+      <p class="sub">Revisando el reparto…</p>
+    }
+  </div>
+  @if (consulta(); as c) {
+    @if (c.estado === 'falla') {
+      <p class="mal">No se pudo ver el reparto. {{ c.falla.mensaje }}</p>
+    }
+  }
+
+  @if (datos(); as d) {
+    @if (d.reparto; as reparto) {
+      <ul class="frases">
+        @for (f of frases(); track f[0]) {
+          <li class="frase">
+            <b>{{ f[0] }}</b>&ngsp;<span>{{ f[1] }}</span>
+          </li>
+        }
+      </ul>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Paralelo</th>
+              <th scope="col" class="num">Asignados</th>
+              <th scope="col" class="num">Les chocaría</th>
+              <th scope="col" class="num">Mejor opción para</th>
+              <th scope="col">Por qué</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of reparto.filas; track f.paralelo) {
+              <tr>
+                <td><app-enlace-clase [escenario]="escenario()" [paralelo]="f.paralelo" /></td>
+                <td class="num">{{ f.alumnos | cifra }}</td>
+                <td class="num">{{ f.chocarian | cifra }}</td>
+                <td class="num">{{ f.leConviene | cifra }}</td>
+                <td>
+                  @for (c of f.causas; track $index) {
+                    {{ $first ? 'chocaría con ' : '' }}{{ c.con }} ({{ c.bloques.join(', ') }}):
+                    {{ c.alumnos | cifra }} ·&ngsp;
+                  } @empty {
+                    sin choques ·&ngsp;
+                  }
+                  {{ f.ventanas | cifra }} ventanas en promedio
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">
+        Sobre los {{ reparto.total | cifra }} alumnos de {{ reparto.curso }}, promedio de
+        {{ d.replicas }} réplicas. «Les chocaría»: cuántos de ellos tendrían choque en ese paralelo,
+        con sus otros ramos como están.
+      </p>
+    } @else {
+      <p class="cero">Tiene un solo paralelo: no hay reparto.</p>
+    }
+  }
+}

@@ -1,0 +1,122 @@
+<p>Elige dos o más asignaturas: la API busca un paralelo de cada una que no choquen entre sí.</p>
+<div class="eleccion">
+  <label class="sub" for="buscar-combinacion">Buscar asignatura</label>
+  <input
+    id="buscar-combinacion"
+    type="search"
+    placeholder="Código o nombre"
+    [value]="buscar()"
+    (input)="escribir($event)"
+  />
+  <ul class="lista" aria-label="Asignaturas">
+    @for (a of visibles(); track a.asignatura) {
+      <li>
+        <label>
+          <input
+            type="checkbox"
+            [checked]="elegidas().includes(a.asignatura)"
+            (change)="alternar(a.asignatura)"
+          />
+          <b>{{ a.asignatura }}</b>&ngsp;{{ a.nombre }}
+          @if (a.semestre) {
+            <small>semestre {{ a.semestre }}</small>
+          }
+        </label>
+      </li>
+    } @empty {
+      <li class="sub">Ninguna asignatura con ese código o nombre.</li>
+    }
+  </ul>
+</div>
+<p class="elegidas">
+  @if (elegidas().length) {
+    Elegidas: <b>{{ elegidas().join(' · ') }}</b>
+  } @else {
+    Ninguna elegida.
+  }
+</p>
+<div class="acciones">
+  <button
+    type="button"
+    class="boton principal"
+    [attr.aria-disabled]="buscando() ? 'true' : null"
+    (click)="alRevisar()"
+  >
+    Revisar
+  </button>
+  @if (buscando()) {
+    <button type="button" class="boton" (click)="cancelar.emit()">Cancelar</button>
+  }
+</div>
+
+<div role="status">
+  @if (faltaElegir()) {
+    <p class="mal">Elige dos o más asignaturas distintas.</p>
+  }
+  @if (buscando()) {
+    <p><b>Buscando combinaciones…</b> Con muchas asignaturas puede tardar varios segundos.</p>
+    <progress aria-label="Buscando combinaciones"></progress>
+  }
+</div>
+
+@if (consulta(); as c) {
+  @if (c.estado === 'falla') {
+    <p class="mal">No se pudieron revisar. {{ c.falla.mensaje }}</p>
+  } @else if (c.estado === 'listo') {
+    @let r = c.valor.combinaciones;
+    <div class="resultado">
+      @if (r.sinChoque > 0) {
+        <p>
+          <b class="bien">Sí.</b> {{ r.sinChoque | cifra }} de {{ r.total | cifra }}
+          {{ r.total === 1 ? 'combinación' : 'combinaciones' }} de paralelos no
+          {{ r.sinChoque === 1 ? 'tiene' : 'tienen' }} choques{{
+            r.cortado ? ' (o más: la búsqueda se detuvo antes de terminar)' : ''
+          }}.
+        </p>
+      } @else {
+        <p>
+          <b class="peor">No.</b> Ninguna de las {{ r.total | cifra }} combinaciones queda sin
+          choques{{
+            r.minChoques
+              ? '; lo mínimo ' +
+                (r.minChoques === 1 ? 'es 1 choque' : 'son ' + r.minChoques + ' choques')
+              : ''
+          }}.
+        </p>
+        @if (r.siempreChocan?.length) {
+          <p>
+            Chocan con cualquier paralelo:
+            @for (x of r.siempreChocan; track $index) {
+              <b>{{ x.a }}</b> con <b>{{ x.b }}</b>{{ $last ? '.' : '; ' }}
+            }
+          </p>
+        }
+        @if (r.sinEstaSePuede?.length) {
+          <p>Sí se puede sin {{ r.sinEstaSePuede!.join(', o sin ') }}.</p>
+        }
+      }
+      @if (r.sinParalelos.length) {
+        <p class="sub">Sin horario (no entran): {{ r.sinParalelos.join(', ') }}.</p>
+      }
+      @if (r.mejores.length) {
+        <h3>Las mejores · {{ r.mejores.length }}</h3>
+        <ul class="filas">
+          @for (m of r.mejores; track $index) {
+            <li>
+              {{ m.paralelos.join(' · ') }}
+              <span class="sub">
+                @if (m.choques) {
+                  <span class="peor"
+                    >{{ m.choques }} {{ m.choques === 1 ? 'choque' : 'choques' }}</span
+                  >
+                  ·
+                }
+                {{ m.ventanas }} {{ m.ventanas === 1 ? 'ventana' : 'ventanas' }} a la semana
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+}

@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { nombreBloque } from '../../utils/bloques';
+import { nombreBloque } from '../../../shared/utils/bloques';
 
 /** En un bloque de la semana, el botón que muestra sus salas (R-UI-01, modo normal). */
 @Component({

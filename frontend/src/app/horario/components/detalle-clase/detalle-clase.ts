@@ -27,7 +27,7 @@ import {
   nombreBloque,
   nombreSala,
   salaConReplica,
-} from '../../utils/bloques';
+} from '../../../shared/utils/bloques';
 
 /** La pantalla solo pregunta por clases que tiene: si la API no las encuentra, el horario cambió. */
 const CLASE_QUE_YA_NO_ESTA = new Set([

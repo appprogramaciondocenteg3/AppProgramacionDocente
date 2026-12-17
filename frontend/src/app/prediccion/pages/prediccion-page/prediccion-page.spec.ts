@@ -154,7 +154,7 @@ describe('Predicción', () => {
     expect(pagina.querySelector('app-matriz-demanda')).toBeNull();
   });
 
-  it('al abrirla, la cabecera lleva a Predicción y a Horario con ese escenario', async () => {
+  it('al abrirla, la cabecera lleva a las pantallas con ese escenario', async () => {
     await abrirCon(SIN_PREDICCION);
     expect(TestBed.inject(EscenarioService).ultimo()).toBe('abc123');
     const marco = TestBed.createComponent(App);
@@ -168,6 +168,7 @@ describe('Predicción', () => {
       ['Importar', '/importar', null],
       ['Predicción', '/prediccion?escenario=abc123', 'page'],
       ['Horario', '/horario?escenario=abc123', null],
+      ['Diagnósticos', '/diagnosticos?escenario=abc123', null],
     ]);
   });
 
