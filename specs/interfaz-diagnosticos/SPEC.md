@@ -1,7 +1,7 @@
 # Pantalla Diagnósticos
 
 ## Encargo
-- Funcionalidad y responsable: la pantalla `/diagnosticos`, con todos los diagnósticos del escenario y dos consultas. <tu nombre>, con Claude.
+- Funcionalidad y responsable: la pantalla `/diagnosticos`, con todos los diagnósticos del escenario y dos consultas. Felipe Aguilera, con Claude.
 - Sesión: 16f (`docs/sesiones/16f.md`). Tipo: interfaz.
 - Usuario, situación y decisión: la coordinación quiere saber qué revisar en **todo** el horario antes de mover clases: asignaturas del mismo semestre que coinciden, profesores con dos clases a la vez, la A3 pedida dos veces, cursos en PISCIS que caben en una sala propia, sobrecupo, celdas que no entran en la simulación, horas que no calzan con MALLAS; y responder dos preguntas: «¿se pueden tomar juntas estas asignaturas?» y «¿por qué los alumnos se reparten así entre los paralelos?».
 - Estado: plan aprobado (2026-12-17). Lo marcado [PROP] es propuesta de esta sesión.
@@ -105,7 +105,7 @@ Hecha el 2026-12-17. Cambian `frontend/`, `fixtures/diagnosticos-demo/` y docume
 ### Hallazgos
 - **H1 (corregido).** Al cambiar las carreras del filtro de malla, el pedido anterior de `…/diagnosticos` seguía vivo: si llegaba después del nuevo, la pantalla mostraba la malla de otras carreras con los chips de las elegidas, y «Revisando…» se apagaba con la primera respuesta. Ahora `pedirDiagnosticos` corta el pedido anterior. Prueba nueva «al cambiar de carrera solo vale el último pedido de diagnósticos» (falla con el código anterior).
 - **H2 (corregido).** Si `/combinaciones`, `/reparto` o `/malla` respondían con otra `version`, la respuesta no se mostraba (bien), pero la consulta quedaba en «cargando»: la barra, «Buscando combinaciones…» y «Cancelar» seguían junto al aviso «cambiaron desde que abriste». Ahora, con otra versión, se cortan los pedidos pendientes y las consultas en espera se limpian (`dejarDeEsperar`). Prueba nueva «si la búsqueda trae otra versión, deja de decir que trabaja» (falla con el código anterior).
-- **H3 (documentación, no corregido).** El responsable de este SPEC («Encargo») y la primera línea de `docs/progreso/2026-12-17-16f.md` dicen «<tu nombre>»: hay que completarlos antes de fusionar. La revisión no los toca porque no sabe quién hizo la sesión.
+- **H3 (documentación, corregido).** El responsable de este SPEC («Encargo») y la primera línea de `docs/progreso/2026-12-17-16f.md` decían «<tu nombre>». Se completaron con Felipe Aguilera, a pedido del equipo.
 - Sin otros hallazgos: textos importados solo con interpolación (la prueba con `<img onerror>` pasa y no hay `innerHTML`), los enlaces a una clase (`clase`, `bloque` validado 0…34) y el resto de los criterios 1 a 8, que tienen prueba o verificación en el navegador según «Entrega». No se repitió el recorrido en el navegador; se miraron las capturas.
 
 Verificado: `npm test -- --watch=false`, 301 en verde (299 de la sesión y 2 de la revisión); `npm run build` sin avisos; Prettier; `python3 tools/revisar_documentos.py` sin nada por corregir.
