@@ -71,6 +71,7 @@ export class DiagnosticosPage {
 
   private pedidos: Subscription[] = [];
   private pedidoCombinaciones?: Subscription;
+  private pedidoDiagnosticos?: Subscription;
 
   protected readonly conPrediccion = computed(() => this.diagnosticos()?.replicas != null);
   protected readonly carrerasDisponibles = computed(() =>
@@ -160,7 +161,9 @@ export class DiagnosticosPage {
     if (!d) return;
     this.falla.set(null);
     this.actualizando.set(true);
-    this.pedir(
+    // Solo vale el último pedido: uno anterior que llegue después mostraría otras carreras.
+    this.pedidoDiagnosticos?.unsubscribe();
+    this.pedidoDiagnosticos = this.pedir(
       this.servicio.diagnosticos(d.escenarioId, this.carreras()),
       (diag) => {
         this.actualizando.set(false);
@@ -246,6 +249,7 @@ export class DiagnosticosPage {
       if (r.ok && version !== undefined && r.valor.version !== version) {
         this.actualizando.set(false);
         this.cambiado.set(true);
+        this.dejarDeEsperar();
       } else if (r.ok) {
         alResponder(r.valor);
       } else if (alFallar) {
@@ -256,6 +260,16 @@ export class DiagnosticosPage {
     });
     this.pedidos.push(s);
     return s;
+  }
+
+  /** Tras otra versión, nada sigue diciendo que trabaja: lo pendiente se corta. */
+  private dejarDeEsperar(): void {
+    this.cortar();
+    if (this.combinaciones()?.estado === 'cargando') this.combinaciones.set(null);
+    if (this.reparto()?.estado === 'cargando') this.reparto.set(null);
+    this.alumnosMalla.update((m) =>
+      Object.fromEntries(Object.entries(m).filter(([, c]) => c.estado !== 'cargando')),
+    );
   }
 
   private cortar(): void {

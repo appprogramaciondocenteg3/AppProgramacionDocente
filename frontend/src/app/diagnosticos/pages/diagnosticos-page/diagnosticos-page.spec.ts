@@ -396,6 +396,17 @@ describe('La pantalla Diagnósticos', () => {
     expect(texto('app-choques-malla')).toContain('Ninguna asignatura del mismo semestre coincide');
   });
 
+  it('al cambiar de carrera solo vale el último pedido de diagnósticos', async () => {
+    await abrirCon();
+    pulsar([...pagina.querySelectorAll('.chip')].find((b) => limpio(b) === 'INF'));
+    const primero = http.expectOne(esDiagnosticos);
+    pulsar([...pagina.querySelectorAll('.chip')].find((b) => limpio(b) === 'INF'));
+    expect(primero.cancelled).toBe(true);
+    http.expectOne(esDiagnosticos).flush(DIAGNOSTICOS);
+    harness.detectChanges();
+    expect(texto('app-choques-malla')).not.toContain('Solo las de INF.');
+  });
+
   it('una respuesta de otra versión no se muestra y ofrece cargar de nuevo', async () => {
     await abrir();
     http.expectOne(API).flush(ESCENARIO);
@@ -488,6 +499,19 @@ describe('La pantalla Diagnósticos', () => {
         sinEstaSePuede: ['CCC3003', 'LLL3303'],
       },
     };
+
+    it('si la búsqueda trae otra versión, deja de decir que trabaja', async () => {
+      await abrirCon();
+      marcar('CCC3003');
+      marcar('LLL3303');
+      pulsar(boton('Revisar'));
+      http.expectOne(esCombinaciones).flush({ ...RESULTADO, version: 3 });
+      harness.detectChanges();
+      expect(texto()).toContain('cambiaron desde que abriste');
+      expect(pagina.querySelector('app-combinaciones progress')).toBeNull();
+      expect(boton('Cancelar')).toBeUndefined();
+      expect(texto('app-combinaciones')).not.toContain('Ninguna de las');
+    });
 
     it('solo ofrece las asignaturas con paralelos y pide dos o más', async () => {
       await abrirCon();
