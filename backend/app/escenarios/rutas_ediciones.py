@@ -10,9 +10,7 @@ from pydantic import Field, StrictBool, StrictInt, StrictStr
 
 from app.escenarios import ediciones, servicio
 from app.escenarios.almacen import Almacen
-from app.escenarios.rutas_consultas import Bloque, Indice, Pedido, Sala
-
-Actividad = Literal["CATEDRA", "AYUDANTIA", "TALLER", "LABORATORIO"]
+from app.escenarios.rutas_consultas import Actividad, Bloque, Indice, Pedido, Sala
 
 
 class ClaseDelBloque(Pedido):

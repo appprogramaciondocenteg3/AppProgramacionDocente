@@ -275,7 +275,10 @@ def test_15_simular_agregar_es_lo_que_da_agregar(c, url) -> None:
 
 @pytest.mark.parametrize(("pedido", "estado", "codigo"), [
     ({"paralelo": "DDD4004-1", "actividad": "CATEDRA", "destino": 0, "salaDestino": 4}, 422, "sala_no_disponible"),
-    ({"paralelo": "DDD4004-1", "actividad": "CANTO", "destino": 2, "salaDestino": 4}, 422, "movimiento_invalido"),
+    # Una actividad que el cambio ``agregar`` no acepta es el 422 de FastAPI, como en ``/cambios`` (revisión, H1).
+    ({"paralelo": "DDD4004-1", "actividad": "CANTO", "destino": 2, "salaDestino": 4}, 422, None),
+    ({"paralelo": "DDD4004-1", "actividad": "ayudantia", "destino": 2, "salaDestino": 4}, 422, None),
+    ({"paralelo": "AAA1001-1", "actividad": "AYUDANTIA", "destino": 0}, 422, "movimiento_invalido"),  # ya tiene clase ahí
     ({"paralelo": "FIN100-1401", "actividad": "CATEDRA", "destino": 2, "salaDestino": 4}, 422, "paralelo_invalido"),
     ({"paralelo": "DDD4004-1", "actividad": "CATEDRA", "destino": 1}, 422, "sin_sala_libre"),
     ({"paralelo": "DDD4004-1", "actividad": "CATEDRA", "destino": 35}, 422, None),
@@ -304,3 +307,110 @@ def test_ninguna_consulta_nueva_sube_la_version(c, url) -> None:
               c.post(f"{url}/agregar/simular", json={"paralelo": "DDD4004-1", "actividad": "CATEDRA", "destino": 2})):
         assert _ok(r)["version"] == v
     assert _ok(c.get(url))["version"] == v
+
+
+# --- Revisión independiente (specs/consultas-interfaz, «Revisión») ---
+
+
+def _cambio(c, u, **cambio):
+    return c.post(f"{u}/cambios", json={"version": _ok(c.get(u))["version"], "cambio": cambio})
+
+
+def test_revision_simular_agregar_acepta_lo_mismo_que_el_cambio(c, url) -> None:
+    """H1: lo que se simula se puede aplicar tal cual, y lo que el cambio rechaza no se simula."""
+    for actividad in ("ayudantia", "Ayudantía", "CANTO", ""):
+        pedido = {"paralelo": "DDD4004-1", "actividad": actividad, "destino": 20, "salaDestino": 4}
+        assert c.post(f"{url}/agregar/simular", json=pedido).status_code == 422, actividad
+        assert _cambio(c, url, tipo="agregar", **pedido).status_code == 422, actividad
+    for actividad in ("CATEDRA", "AYUDANTIA", "TALLER", "LABORATORIO"):
+        pedido = {"paralelo": "DDD4004-1", "actividad": actividad, "destino": 20, "salaDestino": 4}
+        assert _ok(c.post(f"{url}/agregar/simular", json=pedido))["actividad"] == actividad
+
+
+def test_revision_las_consultas_nuevas_leen_la_grilla_editada(c) -> None:
+    """Cada dato nuevo que sale de la grilla cambia con una edición (la sesión lo probó en ``genesis-libres``)."""
+    u = _escenario(c, {(3, 17): [26]})  # CCC3003-1 con 26 en S3 (20), en Lu 3-4
+    simular = {"paralelo": "CCC3003-1", "actividad": "AYUDANTIA", "destino": 2, "salaDestino": 4}
+
+    def ahora():
+        e = _ok(c.get(u))
+        return {"est": {(x["fila"], x["columna"]): x["est"] for x in e["catalogo"]["entradas"]
+                        if x["paralelo"] == "CCC3003-01" and x["bloque"] in (1, 2)},
+                "sobrecupo": _ok(c.get(f"{u}/diagnosticos"))["distribucion"]["sobrecupoPorClase"],
+                "noPuedeEva": next(p["noPuede"] for p in e["profesores"] if p["sigla"] == "E"),
+                "pares": _ok(c.get(f"{u}/choques/pares"))["pares"],
+                "conClase": {x["bloque"]: x["alumnos"] for x in _ok(c.get(
+                    f"{u}/alumnos-con-clase", params={"asignaturas": ["CCC3003"]}))["porBloque"]},
+                "simular": c.post(f"{u}/agregar/simular", json=simular)}
+
+    a = ahora()
+    assert a["est"] == {(3, 13): 26}
+    assert a["sobrecupo"] == [{"paralelo": "CCC3003-01", "bloque": 1, "fila": 3, "columna": 13, "est": 26,
+                               "capacidad": 20, "faltan": 6}]
+    assert [(x["a"], x["b"], x["bloques"][0]["idBloque"]) for x in a["pares"]] == [("AAA1001-02", "CCC3003-01", 1)]
+    assert a["conClase"][1] == 4 and 2 not in a["conClase"] and 2 in a["noPuedeEva"]
+    assert a["simular"].status_code == 200
+
+    _ok(_cambio(c, u, tipo="mover", paralelo="CCC3003-01", bloqueDesde=1, destino=2, salaDestino=4))  # a Lu 5-6, S1 (40)
+    b = ahora()
+    assert b["est"] == {(4, 3): 26} and b["sobrecupo"] == [] and b["pares"] == []
+    assert b["conClase"][2] == 4 and b["conClase"][1] < 4
+    _error(b["simular"], 422, "sala_no_disponible")  # S1 ya está ocupada en Lu 5-6
+
+    _ok(_cambio(c, u, tipo="disponibilidad", sigla="E", bloque=2))
+    assert 2 not in ahora()["noPuedeEva"]
+
+    _ok(_cambio(c, u, tipo="sala", paralelo="CCC3003-01", bloque=2, columna=3, salaDestino=14))  # de vuelta a S3
+    d = ahora()
+    assert d["sobrecupo"] == [{"paralelo": "CCC3003-01", "bloque": 2, "fila": 4, "columna": 13, "est": 26,
+                               "capacidad": 20, "faltan": 6}]
+    _error(d["simular"], 422, "movimiento_invalido")  # S1 está libre, pero CCC3003-1 ya tiene clase en Lu 5-6
+
+
+def test_revision_candidatos_sin_prediccion_y_con_la_grilla_editada(c) -> None:
+    u = "/escenarios/" + importar(c, PLANILLA_A.read_bytes()).json()["escenarioId"]
+    sin_prediccion = _ok(c.get(f"{u}/agregar/candidatos"))
+    assert [x["paralelo"] for x in sin_prediccion["sinHorario"]] == ["BBB2002-02", "OTR7007-01"]
+    assert c.post(f"{u}/prediccion", json={"version": 1}).status_code == 200
+    con_prediccion = _ok(c.get(f"{u}/agregar/candidatos"))
+    assert {k: v for k, v in con_prediccion.items() if k != "version"} == \
+        {k: v for k, v in sin_prediccion.items() if k != "version"}
+    _ok(_cambio(c, u, tipo="agregar", paralelo="BBB2002-2", actividad="CATEDRA", destino=30, salaDestino=4))
+    r = _ok(c.get(f"{u}/agregar/candidatos"))
+    assert [x["paralelo"] for x in r["sinHorario"]] == ["OTR7007-01"]
+    suyo = next(x for x in r["faltanHoras"] if x["paralelo"] == "BBB2002-02")
+    assert (suyo["faltan"], suyo["totalFaltante"]) == ({"CATEDRA": 2, "LABORATORIO": 2}, 4)
+
+
+def test_revision_unidades_con_varias_replicas(c) -> None:
+    """Con R = 1 no se distingue un alumno simulado de uno ya dividido por R: aquí R = 4."""
+    u, replicas = crear_b(c), 4
+    assert predecir(c, u, 1, N_SIMULACIONES=replicas).status_code == 200
+    e = _ok(c.get(u))
+    resumen = e["fotografia"]["resumen"]
+    assert (resumen["replicas"], resumen["alumnos"]) == (replicas, 9)  # 36 alumnos simulados
+    pares = _ok(c.get(f"{u}/choques/pares"))
+    top = resumen["choquesTop"]
+    assert pares["replicas"] == replicas and top
+    # Alumnos simulados: divididos por R son los de choquesTop, par por par y bloque por bloque.
+    assert [(x["a"], x["b"], x["alumnos"] / replicas, [(b["idBloque"], b["alumnos"] / replicas) for b in x["bloques"]])
+            for x in pares["pares"]] == \
+        [(x["a"], x["b"], x["alumnos"], [(b["idBloque"], b["alumnos"]) for b in x["bloques"]]) for x in top]
+    assert all(isinstance(x["alumnos"], int) for x in pares["pares"])
+    con_clase = _ok(c.get(f"{u}/alumnos-con-clase", params={"asignaturas": ["CCC3003"]}))
+    assert (con_clase["replicas"], con_clase["total"]) == (replicas, 4 * replicas)  # 4 alumnos la piden
+    assert {"bloque": 1, "alumnos": 4 * replicas} in con_clase["porBloque"]
+    # Ya dividido por R: el «antes» es el resumen de la fotografía.
+    s = _ok(c.post(f"{u}/agregar/simular", json={"paralelo": "DDD4004-1", "actividad": "AYUDANTIA", "destino": 20}))
+    assert s["antes"] == resumen and s["despues"]["alumnos"] == 9
+    # Matrícula de la planilla: no depende de R.
+    assert {x["est"] for x in e["catalogo"]["entradas"]} == {20}
+
+
+def test_revision_el_tipo_de_directorio_llega_en_mayusculas(c) -> None:
+    """La importación deja el TIPO en mayúsculas, como ``pfLeerDirectorio_``: «agregado» sí cuenta
+    (pregunta 3 del SPEC). El DIRECTORIO manda sobre la columna de disponibilidad (E está en «Agregados»)."""
+    directorio = [["Profesor", "Correo", "Tipo"], ["Ana", "", "agregado"], ["EVA", "", "Profesor de planta"]]
+    u = "/escenarios/" + importar(c, planilla_b(DIRECTORIO=directorio)).json()["escenarioId"]
+    tipos = {p["sigla"]: p["tipo"] for p in _ok(c.get(u))["profesores"]}
+    assert tipos == {"A": "AGREGADO", "B": "PLANTA", "C": "PLANTA", "D": "PLANTA", "E": "PLANTA"}

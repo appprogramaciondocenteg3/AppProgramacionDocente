@@ -28,6 +28,7 @@ def _no_bool(v: Any) -> Any:
 Bloque = Annotated[int, BeforeValidator(_no_bool), Field(ge=0, le=34)]
 Indice = Annotated[int, BeforeValidator(_no_bool), Field(ge=0, le=_MAXIMO)]
 Sala = Annotated[int, BeforeValidator(_no_bool), Field(ge=1, le=_MAXIMO)]
+Actividad = Literal["CATEDRA", "AYUDANTIA", "TALLER", "LABORATORIO"]  # las del cambio ``agregar`` (13c)
 
 
 class Pedido(BaseModel):
@@ -61,8 +62,11 @@ class PedidoAnalisis(Pedido):
 
 
 class PedidoSimularAgregar(Pedido):
+    """Los campos del cambio ``agregar`` (``rutas_ediciones.Agregar``), con la sala opcional: lo que
+    aquí se simula se puede aplicar tal cual (revisión de la 13e, H1)."""
+
     paralelo: StrictStr
-    actividad: StrictStr
+    actividad: Actividad
     destino: Bloque
     salaDestino: Sala | None = None  # noqa: N815
 

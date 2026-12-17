@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación mira el panel de diagnóstico, el detalle de una clase, la predicción y Diagnósticos. Hoy ve un 0 que puede ser falta de datos, solo 10 pares de choques y el total del sobrecupo, sin saber qué clases son. Necesita los datos completos para decidir qué corregir.
 - Estado: acordada (plan aprobado el 2026-12-17). La forma de cada campo la decide este SPEC; las de los pedidos eran propuestas.
-- Fecha y resultado de la revisión: pendiente (revisión independiente en otro chat).
+- Fecha y resultado de la revisión: 2026-12-17, sin nada grave; una corrección (H1) y cinco pruebas más. Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 
@@ -26,7 +26,7 @@ Como «Unidades» de specs/escenario-consultas:
 | **Alumnos simulados: la interfaz divide por `replicas`** | `GET …/choques/pares`: `pares[].alumnos` y `pares[].bloques[].alumnos`. `GET …/alumnos-con-clase`: `total` y `porBloque[].alumnos` (el original divide por R; aquí no, como `/choques`) |
 | **Ya dividido por R** | `POST …/agregar/simular`: `antes`, `despues`, `delta` |
 | **No depende de R** | `deltaVentanas`, `deltaDesbalance` de `/agregar/simular`; horas de `/agregar/candidatos` |
-| **Matrícula de la planilla (Est.), no simulada** | `catalogo.entradas[].est`; en `distribucion.sobrecupoPorClase`, `est`, `capacidad` y `faltan` |
+| **Matrícula de la planilla (Est.), no simulada** | `catalogo.entradas[].est`; en `distribucion.sobrecupoPorClase`, `est` y `faltan` (los alumnos de más). `capacidad` son los cupos de la sala (fila 1 de la grilla). Ninguno se divide |
 
 ### Los quince puntos
 
@@ -64,7 +64,7 @@ Ejemplo (planilla A de `fixtures/importacion-a`, con predicción): `GET …/agre
 | `paralelosCursos` | CursosYProfes | `paralelosSinClases`, candidatos `sinHorario` |
 
 ### Errores
-Los de specs/escenario-consultas: `sin_fotografia` y `fotografia_desactualizada` (409) en `choques/pares`, `alumnos-con-clase` y `agregar/simular`; en `agregar/simular`, los códigos de `validar_agregar` (`paralelo_invalido`, `paralelo_excluido`, `movimiento_invalido`, `sala_no_disponible`) y `sin_sala_libre` si no se indica sala y el bloque no tiene ninguna libre. Un bloque fuera de 0…34 da el 422 de FastAPI.
+Los de specs/escenario-consultas: `sin_fotografia` y `fotografia_desactualizada` (409) en `choques/pares`, `alumnos-con-clase` y `agregar/simular`; en `agregar/simular`, los códigos de `validar_agregar` (`paralelo_invalido`, `paralelo_excluido`, `movimiento_invalido`, `sala_no_disponible`) y `sin_sala_libre` si no se indica sala y el bloque no tiene ninguna libre. Un bloque fuera de 0…34 da el 422 de FastAPI, y también una actividad que no sea `CATEDRA`, `AYUDANTIA`, `TALLER` o `LABORATORIO`, escrita así: es el mismo tipo del cambio `agregar` (revisión, H1).
 
 ### Módulos
 - `backend/motor/diagnosticos/pares.py` (nuevo): `choques_por_par`.
@@ -115,7 +115,7 @@ La lista completa no pasa de 1 s: no se recorta.
 ### Preguntas para el equipo
 1. La estimación por bloque de agregar (R-ASG-03, `estimarAgregar`, ya portada en `cambios.estimar_agregar`) tampoco tiene ruta, y la 16e la necesitará para pintar la semana antes de pinchar un bloque. ¿Se agrega en la 13e2 o en la misma 16e? No estaba en los quince puntos.
 2. ¿`choques/pares` debería poder limitarse a una selección de clases, como `POST …/choques`? Hoy es el horario entero.
-3. `tipoProfesor` lee el TIPO de DIRECTORIO por expresión regular, sin distinguir mayúsculas: «agregado» en minúsculas no es AGREGADO y cae a la columna de disponibilidad (comportamiento observado, se conserva). ¿Se corrige en una RC?
+3. `tipoProfesor` lee el TIPO de DIRECTORIO por expresión regular, sin distinguir mayúsculas: «agregado» en minúsculas no es AGREGADO y cae a la columna de disponibilidad (comportamiento observado, se conserva). ¿Se corrige en una RC? **Revisión (2026-12-17): no hace falta.** El caso no llega a la función: la importación deja el TIPO en mayúsculas (`leer_directorio`), igual que `pfLeerDirectorio_` en la app antigua, y con «agregado» en DIRECTORIO la API responde `AGREGADO` (ver «Revisión», O1).
 
 Para Ignacio no hay preguntas nuevas.
 
@@ -134,7 +134,27 @@ Para Ignacio no hay preguntas nuevas.
 - La interfaz de `main` contra esta API: `npm test -- --watch=false` sin cambios y el sitio completo (`app.sitio`) con la planilla A importada, en un navegador, sin errores en la consola.
 
 ## Entrega
-- `pytest`: 1 729 pruebas pasan (1 omitida: la copia real, solo en local), con las 46 nuevas de esta sesión.
+- `pytest`: 1 729 pruebas pasan (1 omitida: la copia real, solo en local), con las 46 nuevas de esta sesión. Tras la revisión: 1 736 pasan y 1 se salta (la copia real).
 - `run-tests-pf.js`: 292 afirmaciones, 0 fallas. `comparar-handoff.js`: 112 cifras. Esperados regenerados sin cambios.
 - Pruebas de la interfaz y su verificación contra la API: ver la entrada de progreso.
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha el 2026-12-17 (ver «Revisión»).
+
+## Revisión
+
+Hecha el 2026-12-17 en otro chat (`docs/progreso/2026-12-17-13e-revision.md`). Miró solo el cambio, los originales (`siglasPorTipo`, `tipoProfesor`, `alumnosConClase`, `htmlCombinaciones`, `pintarLateral`, `pfLeerDirectorio_` y `pfChoquesPrincipales_`) y el criterio de cierre de la ficha. No encontró nada grave.
+
+**Corregido**
+- **H1 (leve). `agregar/simular` aceptaba una actividad que el cambio `agregar` rechaza.** El pedido recibía la actividad como texto libre y `validar_agregar` la pasa a mayúsculas: «ayudantia» se simulaba (200) y el mismo pedido en `POST …/cambios` daba 422. Ahora los dos usan el mismo tipo (`Actividad`, que pasó de `rutas_ediciones.py` a `rutas_consultas.py`): lo que se simula se puede aplicar tal cual. Una actividad desconocida ya no da `movimiento_invalido` sino el 422 de FastAPI, como en `/cambios`. Prueba: `test_revision_simular_agregar_acepta_lo_mismo_que_el_cambio`, que falla sin el arreglo.
+
+**Comprobado, sin cambios**
+- **Ningún campo anterior cambió.** La misma secuencia de 133 pedidos (escenario B y planilla A; sin predicción, con ella, tras mover, tras agregar y tras deshacer; las rutas de la 13b, la 13b2 y la 13c) contra el código de `main` y el de la rama: los mismos estados HTTP y los mismos valores, con las claves en el mismo orden. Lo único distinto son las nueve claves nuevas de «Los quince puntos». La interfaz de `main`: `npm test -- --watch=false`, 301 pasan; compilada y servida con esta API (`app.sitio`), recorrida en Chromium con la planilla A (importar, predicción, horario, detalle de una clase, salas y Diagnósticos): 10 llamadas a la API, ninguna con error, y la consola sin errores.
+- **Toda consulta nueva lee la grilla editada.** En el código, todas parten de `e.grilla`, `e.catalogo` y `e.recursos`, que salen de la grilla editada. `e.datos["horarios"]` solo se usa para `salas[].genesis` y `hayDatos.capacidades`: la fila 1 de la grilla importada, de donde los diagnósticos ya leían las salas (`info_salas`) y que ningún cambio edita. La sesión lo probó en `genesis-libres`; la revisión lo probó por HTTP en `est`, `sobrecupoPorClase`, `noPuede`, `choques/pares`, `alumnos-con-clase`, `agregar/candidatos` y `agregar/simular`, tras mover, cambiar de sala, agregar una disponibilidad y agregar una clase (dos pruebas nuevas).
+- **Cada cifra nueva dice su unidad, y la unidad es la que dice.** Las pruebas de la sesión usan una réplica, y con R = 1 un alumno simulado y uno ya dividido son el mismo número. Con R = 4 y R = 5: `choques/pares` dividido por R es `choquesTop` par por par; `alumnos-con-clase` da 4 × R para una asignatura que piden 4 alumnos; el `antes` de `agregar/simular` es el resumen de la fotografía (ya dividido), y `est` no cambia. Prueba nueva con R = 4. En la tabla de unidades, `capacidad` estaba como matrícula: son los cupos de la sala; se aclaró.
+- **Paridad:** `tools/paridad/esperados/`, `legacy/`, `fixtures/` y `frontend/` no cambian en la rama, y los esperados se regeneran sin diferencias. `run-tests-pf.js` y `comparar-handoff.js` (112 cifras) pasan. `armar_analisis` sin `destinos` es el original. Las tres funciones portadas calzan con su original, leídas línea por línea; `genesis-libres` es la misma cuenta que la app antigua hace en la semana (`pfSalasLibres_` filtrado por Génesis).
+- **Tiempos**, por HTTP con el escenario B a 200 réplicas: `choques/pares` 0,009 s, `analisis` 0,70 s y 0,05 s sin destinos, `agregar/simular` 0,66 s. Coinciden con los de la sesión.
+
+**Observaciones, sin corrección**
+- O1. La pregunta 3 no aplica (está anotado en la pregunta): el TIPO de DIRECTORIO llega siempre en mayúsculas. Prueba: `test_revision_el_tipo_de_directorio_llega_en_mayusculas`.
+- O2. Las horas de `agregar/candidatos` salen en JSON como `4.0` y no `4`, igual que las del diagnóstico `horas`: para la interfaz es el mismo número.
+- O3. La entrada de progreso de la sesión (`docs/progreso/2026-12-17-13e.md`) tenía «<tu nombre>» donde va quien la hizo. A pedido de Felipe Aguilera, la revisión puso su nombre en esa primera línea; el resto de la entrada no cambia.
+
