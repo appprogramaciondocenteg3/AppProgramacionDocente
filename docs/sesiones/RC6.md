@@ -9,3 +9,22 @@
 - **Alcance:** horas por profesor: bloques de sus actividades por las horas de un bloque (parámetro configurable). Una actividad compartida suma completa a cada profesor. Jerarquizados y asociados igual. Sin actividades fuera de la grilla.
 - **Decide el SPEC:** los dos detalles [PROP] de R-PRO-07 (ayudantías y réplicas; laboratorio dividido).
 - **Cierre:** casos a mano. Un integrante compara con la fórmula de la planilla real fuera del repositorio y anota solo «coincide» o «difiere en…».
+
+## Qué dejó
+
+- `backend/motor/carga.py` (nuevo): `carga_profesores(catalogo, horas_mallas=None, tabla=None, *, horas_por_bloque)` → `[{profesor, catedra, taller, laboratorio, bloques, horas, paralelos}]`, ordenada por nombre en mayúsculas; y `profesores_de_entrada`, el profesor de una clase como lo pone `construir_recursos` (tabla de la RC5 si nombra la actividad; si no, «A, B»). Decide el SPEC [PROP]: ayudantías y réplicas no suman; cada `(paralelo, bloque, actividad)` cuenta una vez (laboratorio dividido, B-07); el profesor es el de cada clase, no la unión de la actividad; nombres sin distinguir mayúsculas.
+- `horas_por_bloque` es obligatorio y sin valor por defecto (`ValueError` si no es un número mayor que cero): Ignacio no dio el valor (pregunta 1 del SPEC).
+- Verificado: 9 casos a mano (specs/carga-profesor, «Criterios de aceptación») en `tests/test_carga.py`; suite completa en verde, sin tocar ninguna prueba ni esperado. No cambia nada de lo portado.
+- Pendiente: la comparación con la fórmula de la planilla real, fuera del repositorio («coincide» o «difiere en…» en el SPEC).
+
+## Para las siguientes
+
+- **Para la 13f:** `carga_profesores(construir_catalogo(trabajo["grilla"], config), config["horasMallas"], trabajo.get("profesoresPorActividad"), horas_por_bloque=…)`. El valor de `horas_por_bloque` lo pone la API (propuesta: una clave de la configuración, fuera de `config_por_defecto()` hasta que Ignacio lo diga); la sigla y el tipo (jerarquizado o asociado) se agregan con `recursos.sigla_de_profesor`, porque se calculan igual. `horas` viene sin redondear.
+- **Para la 16i:** cada fila trae `paralelos` para mostrar de dónde sale la cifra; un profesor sin clases que sumen no viene.
+
+## Preguntas que deja
+
+- specs/carga-profesor, pregunta 1 (Ignacio): ¿cuántas horas vale un bloque? Frena a la 13f solo para el valor inicial.
+- specs/carga-profesor, pregunta 2 (Ignacio): un profesor en dos paralelos del mismo bloque, ¿suma uno o dos? No frena.
+- specs/carga-profesor, pregunta 3 (Ignacio): ¿cuentan las clases de asignaturas que el filtro deja fuera del semestre? No frena.
+- specs/carga-profesor, pregunta 4 (equipo): ¿se juntan nombres parecidos («José» y «Jose»)? No frena.
