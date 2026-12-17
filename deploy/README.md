@@ -68,7 +68,12 @@ tareas.
 Revisa que el puerto esté libre: `ss -tln | grep :8080` no debe mostrar nada (si lo muestra, elige
 otro entre 8001 y 9000; **no** uses 5001 ni 8000).
 
-### 2. Dar acceso de lectura al repositorio (es privado)
+### 2. Dar acceso de lectura al repositorio
+
+> Desde el 2026-12-17 el repositorio es público. La instalación que ya existe usa la *deploy key* de
+> este paso y sigue funcionando: no hay que cambiarla. En una instalación nueva, este paso se puede
+> saltar y, en el paso 3, clonar con
+> `https://github.com/appprogramaciondocenteg3/AppProgramacionDocente.git`.
 
 Con una *deploy key*: una llave SSH que solo sirve para leer este repositorio.
 

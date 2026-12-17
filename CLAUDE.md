@@ -14,6 +14,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 ## Reglas
 - Responde en español.
 - Solo datos inventados (en fixtures/). Nunca datos reales de alumnos, profesores ni de la planilla en el repositorio ni en GitHub Pages.
+- **El repositorio es público** desde el 2026-12-17: lo autorizó Ignacio, porque el CI se quedó sin minutos en privado (ARQUITECTURA A16). Está decidido: no lo vuelvas a preguntar ni propongas volverlo privado. Todo lo que se sube lo ve cualquiera, también el historial, los mensajes de commit, los PR y sus comentarios: ahí no van datos reales, contraseñas, llaves, la dirección del servidor ni la URL de la app.
 - `legacy/` es de solo lectura (un hook lo impide): es la referencia del comportamiento actual.
 - Las reglas de negocio están en `docs/HANDOFF.md`. Léelo por secciones, no entero. Si una regla no está clara o choca con el código antiguo, no la inventes: anótala como pregunta para Ignacio en el SPEC.
 - Al documentar una regla, indica si es comportamiento observado, propuesta o decisión confirmada por Ignacio.

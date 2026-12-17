@@ -54,6 +54,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13c2](sesiones/13c2.md) | Guardar y exportar | API | 13c | Espera decisión: MOCKUP 5 |
 | [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente (antes, lo de «Necesita antes» de su ficha) |
 | [13e](sesiones/13e.md) | Consultas que pide la interfaz | API | 13b2 | Hecha y revisada (2026-12-17) |
+| [13e2](sesiones/13e2.md) | Consultas para mover y agregar | API | 13e, 13c | Pendiente |
 | [13f](sesiones/13f.md) | Profesores en la API: actividad y carga | API | RC5, RC6, 13c | Pendiente |
 
 ### Carril Edición
@@ -95,7 +96,8 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 | [16c3](sesiones/16c3.md) | Vistas de la semana y paneles plegables | Interfaz | 16b3 | Hecha y revisada (2026-12-16) |
 | [16c4](sesiones/16c4.md) | El panel y el detalle con las consultas nuevas | Interfaz | 13e | Pendiente |
 | [16d](sesiones/16d.md) | Mover una clase | Interfaz | 16c, 13b2, RC2, 13c, 16b3 | Hecha y revisada (2026-12-17) |
-| [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d, 13e | Pendiente |
+| [16d2](sesiones/16d2.md) | Mover con las consultas nuevas | Interfaz | 13e2 | Pendiente |
+| [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d, 13e, 13e2 | Pendiente |
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Hecha y revisada (2026-12-17) |
 | [16f2](sesiones/16f2.md) | Diagnósticos en la semana y en el detalle | Interfaz | 16f, 13e | Pendiente |
 | [16f3](sesiones/16f3.md) | Editar desde Diagnósticos | Interfaz | 16f, 13c | Pendiente |
@@ -116,16 +118,16 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 | [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
 | [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: falta solo la **16d**: la API ya mueve, deshace y regenera (13c, 2026-12-17). Rendimiento no la frena, pero mover tarda unos 5 s con todos los alumnos simulados, y verificar un destino, 11 a 12 s. (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: **cumplido**. Funciona en local desde la 16b (2026-12-15) y está publicada en el servidor desde el 2026-12-17, con datos inventados; falta probar con la planilla real, que espera el ingreso (13d) y el respaldo de los escenarios. (2) *Mover una clase*: **cumplido el 2026-12-17** (13c y 16d): se mueve, se deshace y se regenera desde la pantalla. Mover tarda unos 5 s con todos los alumnos simulados, y verificar un destino, 11 a 12 s (Rendimiento, D2). (3) El resto: las demás ediciones (16e), guardar y exportar (13c2 y 16g), profesores (13f y 16i) e ingreso (13d).
 
 ## Qué sigue
 
-(Lo mantiene la planificación. Al 2026-12-17, después de la 13c.)
+(Lo mantiene la planificación. Al 2026-12-17, después de la 16d, la 13e, la RC6 y Despliegue.)
 
-- **En curso:** Despliegue (PR 56, sin fusionar). No cambies su ficha mientras tanto.
-- **Interfaz, listas:** la **16d** (mover una clase; con ella se cumple el hito 2) y la **16f3** (editar desde Diagnósticos), que pueden ir en paralelo. Cuando esté la 13e entran la 16c4 y la 16f2; la 16e, después de la 16d y la 13e. La 16c4, la 16d, la 16e y la 16f2 tocan la página del horario y van de a una.
-- **Backend, listas:** la **13e** (quince datos que las pantallas pidieron a la API; abre la 16c4, la 16f2 y la 16e). En el carril Libre, de a una: **RC6** (carga del profesor; con ella se abre la 13f y, después, la 16i) o RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha. La 13e, la 13c2 y la 13f tocan los mismos archivos y van de a una.
+- **En curso:** ninguna.
+- **Interfaz, listas:** la **16c4** y la **16f2** (usan lo que entregó la 13e; las dos tocan la página del horario y van de a una) y la **16f3** (editar desde Diagnósticos), que puede ir en paralelo con cualquiera. Cuando esté la 13e2 entran la 16d2 y la 16e, que también tocan la página del horario.
+- **Backend, listas:** la **13e2** (cuatro consultas para mover y agregar; abre la 16d2 y la 16e) y la **13f** (profesores en la API; abre la 16i), de a una porque tocan los mismos archivos. En el carril Libre, la RC3. La 13d, si ya se sabe lo de «Necesita antes» de su ficha.
 - **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar») y Rendimiento (D2).
-- **Lo más útil que puede hacer el equipo ahora:** la 16d, que cierra el hito 2, y decidir MOCKUP 5, que frena guardar y exportar.
+- **Lo más útil que puede hacer el equipo ahora:** decidir MOCKUP 5, que frena guardar y exportar, y averiguar si el servidor permite el inicio de sesión institucional (13d): sin ingreso no se puede cargar la planilla real.
 
 Cómo cambió el plan hasta aquí: `docs/sesiones/HISTORIAL.md`.

@@ -14,7 +14,7 @@
 - **[PROP]** Sin nginx (no hay en la máquina ni permisos para instalarlo): las tareas del proxy que pedía la ficha las hace `sitio.py` (ver «Encargo de la ficha»).
 - **[PROP]** Cron del usuario, no systemd: no pide permisos de administrador. Cada 10 minutos y al encender, `iniciar.sh` levanta lo caído; no reinicia lo que corre.
 - **[PROP]** La actualización reinicia solo la app; el túnel sigue y **la URL no cambia**. Cambia solo si se reinicia la máquina o se cae el túnel.
-- **[PROP]** El repositorio es privado: el servidor lo lee con una *deploy key* de solo lectura. El servidor no hace commits.
+- **[PROP]** El servidor lee el repositorio con una *deploy key* de solo lectura y no hace commits. (Cuando se instaló, el repositorio era privado; es público desde el 2026-12-17, ARQUITECTURA A16, y la llave ya no es necesaria, pero sigue sirviendo.)
 
 ## Datos e interfaces
 - `backend/app/sitio.py › crear_sitio(carpeta_interfaz, carpeta_escenarios, tope)`: monta `crear_app` en `/api` (sus rutas no cambian) y la interfaz compilada en `/`. Una ruta sin extensión que no existe recibe `index.html` (rutas de Angular); `index.html` va con `cache-control: no-cache`. Para uvicorn, `app.sitio:sitio` con `INTERFAZ_DIR` y `ESCENARIOS_DIR`.
