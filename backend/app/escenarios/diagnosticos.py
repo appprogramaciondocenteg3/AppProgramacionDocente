@@ -42,7 +42,7 @@ def _filtro(e: Escenario) -> dict[str, Any] | None:
 
 
 def _fuera(e: Escenario, salas: Mapping[int, Mapping[str, Any]]) -> dict[str, Any]:
-    grilla = e.datos["horarios"]
+    grilla = e.grilla
     grupos = motor.fuera_de_planilla(e.catalogo, grilla, "v21")
     return {"grupos": [{"tipo": motor.tipo_fuera(g, e.config_motor, "v21"), **g} for g in grupos.values()],
             "reservas": motor.bloqueos_de_sala(e.catalogo, grilla, salas)}
@@ -51,8 +51,8 @@ def _fuera(e: Escenario, salas: Mapping[int, Mapping[str, Any]]) -> dict[str, An
 @admitido
 def generales(e: Escenario, carreras: Sequence[str]) -> dict[str, Any]:
     """Todos los que no necesitan elegir nada. Funcionan sin predicción."""
-    grilla, cat, cfg, rec = e.datos["horarios"], e.catalogo, e.config_motor, e.recursos
-    salas = motor.info_salas(grilla, cat)
+    grilla, cat, cfg, rec = e.grilla, e.catalogo, e.config_motor, e.recursos
+    salas = motor.info_salas(e.datos["horarios"], cat)  # la grilla cargada, no la editada
     horas = motor.revisar_horas(cat, cfg.get("horasMallas") or {}, cfg.get("paralelosCursos") or [])
     return {
         "replicas": None if e.prediccion is None else e.prediccion["replicas"],

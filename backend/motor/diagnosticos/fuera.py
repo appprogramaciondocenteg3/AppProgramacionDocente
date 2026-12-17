@@ -12,7 +12,7 @@ import re
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
-from motor.catalogo import columnas_de_sala, texto
+from motor.catalogo import columnas_de_sala, es_reserva, texto
 from motor.catalogo.grilla import celda
 from motor.cambios.grilla import fila_js, id_bloque_de_fila
 from motor.diagnosticos.comun import es_prestacion
@@ -26,7 +26,6 @@ MOTIVO_RESERVA = "reserva"  # el de ``grupos_de_bloqueos``; las excluidas traen 
 _XX = re.compile(r"-XX\Z")
 _OII = re.compile(r"OII")
 _RESERVA_O_PEDIDA = re.compile(r"^RESERV|PEDIDA", re.IGNORECASE | re.ASCII)
-_RESERVA = re.compile(r"RESERV", re.IGNORECASE | re.ASCII)
 
 
 def _modo(modo: str) -> None:
@@ -36,7 +35,7 @@ def _modo(modo: str) -> None:
 
 def es_bloqueo(texto_celda: str) -> bool:
     """V-21 (modo ``"v21"``): la celda Curso empieza por «RESERV» (sin distinguir mayúsculas)."""
-    return _RESERVA.match(texto_celda) is not None
+    return es_reserva(texto_celda)
 
 
 def fuera_de_planilla(catalogo: Mapping[str, Any], grilla: Sequence[Any], modo: str = "antiguo") -> dict[str, Any]:

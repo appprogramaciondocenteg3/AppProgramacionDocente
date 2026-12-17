@@ -10,6 +10,7 @@ ARQUITECTURA A10: el modo antiguo sigue por defecto en cada función.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -23,10 +24,21 @@ from motor.catalogo.normalizacion import (
     es_externo,
     normalizar_curso,
     normalizar_paralelo,
+    texto,
 )
 
 CLAVE_MODO = "modoNormalizacion"
 CLAVE_SIGLAS = "siglasConGuion"
+# Con ``True``, las celdas «RESERV…» (V-21) no son clases del catálogo (Sesión 13c). Ausente, como el original.
+CLAVE_RESERVAS = "reservasComoBloqueo"
+
+# /…/i de JS sin la bandera u: solo las letras ASCII cambian de caja.
+_RESERVA = re.compile(r"RESERV", re.IGNORECASE | re.ASCII)
+
+
+def es_reserva(celda: object) -> bool:
+    """V-21: la celda Curso empieza por «RESERV» (sin distinguir mayúsculas)."""
+    return _RESERVA.match(texto(celda)) is not None
 
 
 @dataclass(frozen=True)
@@ -104,5 +116,5 @@ def normalizacion_de(catalogo: Mapping[str, Any] | None) -> Normalizacion:
     return Normalizacion(dato["modo"], dato.get("siglasConGuion", SIGLAS_CON_GUION), dato.get("servicio", ()))
 
 
-__all__ = ["CLAVE_MODO", "CLAVE_SIGLAS", "NORMALIZACION_ANTIGUA", "Normalizacion", "normalizacion_de",
-           "normalizacion_de_config"]
+__all__ = ["CLAVE_MODO", "CLAVE_RESERVAS", "CLAVE_SIGLAS", "NORMALIZACION_ANTIGUA", "Normalizacion", "es_reserva",
+           "normalizacion_de", "normalizacion_de_config"]

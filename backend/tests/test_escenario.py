@@ -74,7 +74,8 @@ def test_importar_crea_el_escenario(c) -> None:
     previo = c.post("/importar", files={"archivo": ("p.xlsx", PLANILLA_A.read_bytes())}).json()
     assert (e["informe"], e["resumen"], e["cargada"]) == (previo["informe"], previo["resumen"], True)
     assert e["version"] == 1 and e["fotografia"] is None and e["avisos"] == []
-    assert e["configuracion"] == {"modoNormalizacion": "v09", "siglasConGuion": ["FIN100-14"], "usarBusquedaLocal": True}
+    assert e["configuracion"] == {"modoNormalizacion": "v09", "siglasConGuion": ["FIN100-14"],
+                                  "usarBusquedaLocal": True, "reservasComoBloqueo": True}
     cat = e["catalogo"]
     assert {"FIN100-14", "IER010"} <= set(cat["asignaturas"]) and "MAT1002-01" in cat["paralelos"]
     # Las listas del semestre filtran: ZZZ9999 y AAA1001-03 quedan fuera (README del fixture).

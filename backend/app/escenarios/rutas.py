@@ -15,6 +15,7 @@ from app.escenarios import servicio
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario
 from app.escenarios.rutas_consultas import agregar
+from app.escenarios.rutas_ediciones import agregar_ediciones
 from app.importacion import ResultadoImportacion
 
 _registro = logging.getLogger(__name__)
@@ -66,7 +67,8 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
     def configurar(id_escenario: str, cambio: CambioConfiguracion) -> dict[str, Any]:
         """Guarda la configuración y, si hay predicción, regenera la fotografía."""
         e = servicio.configurar(carpeta(), id_escenario, cambio.version, cambio.usarBusquedaLocal)
-        return {**base(e), "configuracion": e.configuracion, "fotografia": servicio.vista_fotografia(e)}
+        return {**base(e), "configuracion": e.configuracion, "fotografia": servicio.vista_fotografia(e),
+                "edicion": servicio.vista_edicion(e)}
 
     @rutas.get("/{id_escenario}/prediccion")
     def leer_prediccion(id_escenario: str) -> dict[str, Any]:
@@ -78,7 +80,8 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
         """Genera la predicción y la fotografía. Sin ``parametros`` usa los guardados."""
         e = servicio.predecir(carpeta(), id_escenario, pedido.version, pedido.parametros)
         return {**base(e), "parametros": servicio.parametros_de(e), "prediccion": servicio.vista_prediccion(e),
-                "fotografia": servicio.vista_fotografia(e), "avisos": servicio.avisos(e)}
+                "fotografia": servicio.vista_fotografia(e), "avisos": servicio.avisos(e),
+                "edicion": servicio.vista_edicion(e)}
 
     @rutas.get("/{id_escenario}/fotografia")
     def leer_fotografia(id_escenario: str) -> dict[str, Any]:
@@ -86,6 +89,7 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
         return {**base(e), "fotografia": servicio.vista_fotografia(e)}
 
     agregar(rutas, lambda id_escenario: carpeta().obtener(id_escenario))
+    agregar_ediciones(rutas, carpeta)
 
     @app.exception_handler(ErrorEscenario)
     async def responder_error(pedido: Request, error: ErrorEscenario) -> JSONResponse:

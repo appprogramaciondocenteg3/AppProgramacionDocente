@@ -63,7 +63,7 @@ def test_un_archivo_por_escenario_y_sin_temporales(tmp_path) -> None:
     predecir(c, urls[0], 1)
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(u.rsplit("/", 1)[1] + ".json" for u in urls)
     d = json.loads((tmp_path / (urls[0].rsplit("/", 1)[1] + ".json")).read_text(encoding="utf-8"))
-    assert (d["formato"], d["version"], d["prediccion"]["replicas"]) == (1, 2, 1)
+    assert (d["formato"], d["version"], d["prediccion"]["replicas"]) == (2, 2, 1)
     assert "PF1" not in json.dumps(d)
 
 
@@ -142,7 +142,7 @@ def test_los_errores_500_quedan_en_el_registro(tmp_path, monkeypatch, caplog) ->
     assert "AAA1001" not in caplog.text
 
 
-@pytest.mark.parametrize("contenido", [b"", b"{", b"[]", b'{"formato": 99}', b'{"formato": 1}', b"\xff\xfe"])
+@pytest.mark.parametrize("contenido", [b"", b"{", b"[]", b'{"formato": 99}', b'{"formato": 1}', b'{"formato": 2}', b"\xff\xfe"])
 def test_archivo_danado(tmp_path, contenido) -> None:
     id_ = "0" * 32
     (tmp_path / f"{id_}.json").write_bytes(contenido)

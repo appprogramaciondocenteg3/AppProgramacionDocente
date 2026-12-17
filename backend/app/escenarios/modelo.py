@@ -17,7 +17,8 @@ from motor.prediccion import matriz_prediccion
 from motor.recursos import construir_recursos
 from motor.vigencia import hash_filas, revisar_fotografia
 
-FORMATO = 1  # súbelo si cambia la forma del archivo
+FORMATO = 2  # súbelo si cambia la forma del archivo
+LEGIBLES = (1, FORMATO)  # el 1 (Sesión 13b) no tiene ``edicion``
 
 
 def utf8(texto: str) -> str:
@@ -48,6 +49,8 @@ class Escenario:
     - ``prediccion``: ``parametros`` y lo que devuelve ``generar_prediccion``; ``None`` si no hay.
     - ``fotografia``: ``alumnos`` (los paralelos de cada alumno simulado), ``bloquesFoto``,
       ``busquedaLocal``, ``origen`` y ``generada`` (su fecha); ``None`` si no hay predicción.
+    - ``edicion`` (Sesión 13c): ``horarios`` (la grilla editada), ``pendientes`` (los Cambios) y
+      ``pila`` (las entradas de deshacer, como las guarda ``ediciones``); ``None`` si nunca se editó.
     """
 
     id: str
@@ -58,10 +61,18 @@ class Escenario:
     importacion: dict[str, Any]
     prediccion: dict[str, Any] | None = None
     fotografia: dict[str, Any] | None = None
+    edicion: dict[str, Any] | None = None
 
     @property
     def datos(self) -> dict[str, Any]:
+        """Lo importado, que no cambia. La grilla de ahora es ``grilla``, no ``datos["horarios"]``."""
         return self.importacion["datos"]
+
+    @property
+    def grilla(self) -> list[list[Any]]:
+        """La grilla de ahora: la editada o, sin ediciones, la importada. Los nombres de las salas
+        salen de la importada (``salasInfo`` de la app antigua)."""
+        return self.datos["horarios"] if self.edicion is None else self.edicion["horarios"]
 
     @cached_property
     def config_motor(self) -> dict[str, Any]:
@@ -82,12 +93,12 @@ class Escenario:
 
     @cached_property
     def catalogo(self) -> Mapping[str, Any]:
-        return construir_catalogo(self.datos["horarios"], self.config_motor)
+        return construir_catalogo(self.grilla, self.config_motor)
 
     @cached_property
     def recursos(self) -> dict[str, Any]:
         """Profesores, disponibilidad y entradas por paralelo. No necesita la fotografía."""
-        return construir_recursos(self.datos["horarios"], self.catalogo, self.config_motor.get("horasMallas"))
+        return construir_recursos(self.grilla, self.catalogo, self.config_motor.get("horasMallas"))
 
     @cached_property
     def vigencia(self) -> dict[str, Any]:
@@ -105,15 +116,17 @@ class Escenario:
 
     @cached_property
     def trabajo(self) -> dict[str, Any] | None:
-        """El «trabajo» de ``motor.cambios`` sin cambios pendientes; ``None`` sin fotografía."""
+        """El «trabajo» de ``motor.cambios``; ``None`` sin fotografía. Su ``pila`` es la guardada:
+        ``ediciones.deshacer`` rearma la entrada antes de usarla."""
         if self.fotografia is None or self.prediccion is None:
             return None
-        foto = self.fotografia
-        return {"grilla": self.datos["horarios"], "fotografia": foto["alumnos"],
-                # Sin ediciones (13c), los bloques de ahora son los de la fotografía.
-                "estado": estado_desde_fotografia(foto["alumnos"], foto["bloquesFoto"], self.config_motor["ventanaIdeal"]),
+        foto, edicion = self.fotografia, self.edicion or {"pendientes": [], "pila": []}
+        return {"grilla": self.grilla, "fotografia": foto["alumnos"],
+                # Con los bloques de ahora, no con ``bloquesFoto``, como ``usarFotografia`` de la app antigua.
+                "estado": estado_desde_fotografia(foto["alumnos"], self.catalogo["bloquesPorParalelo"],
+                                                  self.config_motor["ventanaIdeal"]),
                 "bloquesFoto": foto["bloquesFoto"], "replicas": self.prediccion["replicas"],
-                "busquedaLocal": foto["busquedaLocal"], "pendientes": [], "pila": []}
+                "busquedaLocal": foto["busquedaLocal"], "pendientes": edicion["pendientes"], "pila": edicion["pila"]}
 
     @cached_property
     def contexto(self) -> dict[str, Any] | None:
@@ -128,7 +141,7 @@ class Escenario:
     def de_json(cls, contenido: str) -> Escenario:
         """El inverso de ``a_json``. ``ValueError`` si no es un escenario de este formato."""
         d = json.loads(contenido)
-        if not isinstance(d, Mapping) or d.get("formato") != FORMATO:
+        if not isinstance(d, Mapping) or d.get("formato") not in LEGIBLES:
             raise ValueError("no es un escenario de este formato")
         try:
             esc = cls(**{k: v for k, v in d.items() if k != "formato"})

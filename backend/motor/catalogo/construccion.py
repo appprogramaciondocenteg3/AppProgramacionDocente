@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from typing import Any, NotRequired, TypedDict
 
 from motor.catalogo.grilla import Grilla, bloque_valido, celda, columnas_de_sala, id_bloque
-from motor.catalogo.modo import Normalizacion, normalizacion_de_config
+from motor.catalogo.modo import CLAVE_RESERVAS, Normalizacion, es_reserva, normalizacion_de_config
 from motor.catalogo.normalizacion import ParaleloInvalido, leer_paralelo, normalizar_dia, texto
 from motor.catalogo.salas import columnas_replica
 from motor.config import config_por_defecto
@@ -101,6 +101,10 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
     (modo, siglas con guion y paralelos de servicio, que leen las demás funciones con
     ``normalizacion_de``) e ``invalidas`` (celdas con ``ParaleloInvalido``, que no se cargan).
 
+    Reservas de sala (V-21): con ``config["reservasComoBloqueo"]`` (Sesión 13c,
+    specs/escenario-edicion; ausente, como el original) una celda «RESERV…» nunca es una clase:
+    va a ``excluidas`` con motivo ``"asignatura"``, como cuando hay hoja de asignaturas.
+
     Lanza ``TypeError`` como el original si una asignatura es una clave del prototipo
     (``constructor-01``), y ``NotImplementedError`` con el paralelo ``__proto__``, que en
     JS contamina ``Object.prototype`` y cambia todos los paralelos (no se reproduce).
@@ -109,6 +113,7 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
     """
     cfg = config if config is not None else config_por_defecto()
     norm = normalizacion_de_config(cfg)
+    apartar_reservas = verdadero(cfg.get(CLAVE_RESERVAS))
     servicio: dict[str, bool] = {}
     invalidas: list[Invalida] = []
     asignaturas: list[str] = []
@@ -133,17 +138,26 @@ def construir_catalogo(datos: Grilla, config: Mapping[str, Any] | None = None) -
         bloque = id_bloque(dia, bloque_texto)
 
         for c in columnas:
+            reserva = apartar_reservas and es_reserva(celda(fila, c))
             try:
                 id_paralelo, de_servicio = _leer(norm, celda(fila, c))
             except ParaleloInvalido as e:
+                if reserva:
+                    continue
                 invalidas.append({"texto": e.texto, "motivo": e.motivo, "bloque": bloque, "fila": i, "columna": c})
                 continue
             if not id_paralelo:
                 continue
-            if de_servicio:
+            if de_servicio and not reserva:
                 servicio[id_paralelo] = True
             curso = norm.curso(id_paralelo)
             if not curso:
+                continue
+            if reserva:
+                excluidas.append({
+                    "paralelo": id_paralelo, "texto": texto(celda(fila, c)), "curso": curso,
+                    "bloque": bloque, "fila": i, "columna": c, "motivo": "asignatura",
+                })
                 continue
             for conjunto, motivo in ((permitidas, "asignatura"), (paralelos_ok, "paralelo")):
                 clave = curso if motivo == "asignatura" else id_paralelo

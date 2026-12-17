@@ -75,8 +75,8 @@ def test_generales_de_la_planilla_a(c) -> None:
     assert (f["hoja"], f["asignaturas"], f["dudosos"]) == (
         "Asignaturas2027-1", 8, [{"curso": "AAA1001", "paralelos": ["AAA1001-03"]}])
     assert f["sinParalelo"] == [{"curso": "OTR7007", "pedidos": 0, "paralelosFuera": []}]
-    (propia,) = d["salasPropias"]["sugerencias"]
-    assert (propia["e"]["paralelo"], propia["sala"]["nombre"]) == ("EEE5005-01", "IBC 2-C")
+    # EEE5005-01 venía en la segunda fila de Ma 3-4: IBC 2-C ya la ocupa CCC3003-01 (A14, Sesión 13c)
+    assert d["salasPropias"]["sugerencias"] == []
     assert d["distribucion"]["sobrecupo"] == {"clases": 0, "alumnos": 0} and d["avisosForma"] == []
 
 

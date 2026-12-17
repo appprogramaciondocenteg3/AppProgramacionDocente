@@ -29,27 +29,27 @@ Indice = Annotated[int, BeforeValidator(_no_bool), Field(ge=0, le=_MAXIMO)]
 Sala = Annotated[int, BeforeValidator(_no_bool), Field(ge=1, le=_MAXIMO)]
 
 
-class _Pedido(BaseModel):
+class Pedido(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Clase(_Pedido):
+class Clase(Pedido):
     fila: Indice
     columna: Indice
 
 
-class PedidoChoques(_Pedido):
+class PedidoChoques(Pedido):
     clases: list[Clase] | None = None
 
 
-class PedidoSugerencias(_Pedido):
+class PedidoSugerencias(Pedido):
     paralelo: StrictStr
     bloqueDesde: Bloque  # noqa: N815 — nombre de la API
     reubicar: StrictBool = True
     profesorSupuesto: StrictStr | None = None  # noqa: N815
 
 
-class PedidoAnalisis(_Pedido):
+class PedidoAnalisis(Pedido):
     paralelo: StrictStr
     bloque: Bloque | None = None
     fila: Indice | None = None
@@ -58,7 +58,7 @@ class PedidoAnalisis(_Pedido):
     profesorSupuesto: StrictStr | None = None  # noqa: N815
 
 
-class PedidoSimular(_Pedido):
+class PedidoSimular(Pedido):
     paralelo: StrictStr
     bloqueDesde: Bloque  # noqa: N815
     columna: Indice | None = None
@@ -66,6 +66,7 @@ class PedidoSimular(_Pedido):
     salaDestino: Sala | None = None  # noqa: N815
     forma: Literal["repartir", "afectados"] = "repartir"
     reubicar: StrictBool = True
+    profesorSupuesto: StrictStr | None = None  # noqa: N815
 
 
 def agregar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> None:
@@ -129,7 +130,7 @@ def agregar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> None:
         """Verifica un destino sin aplicarlo."""
         e = obtener(id_escenario)
         return con_base(e, consultas.simular(e, p.paralelo, p.bloqueDesde, p.columna, p.destino, p.salaDestino,
-                                             p.forma, p.reubicar))
+                                             p.forma, p.reubicar, p.profesorSupuesto))
 
     @rutas.get("/{id_escenario}/salas-libres")
     def salas_libres(id_escenario: str, bloque: Annotated[Bloque, Query()],

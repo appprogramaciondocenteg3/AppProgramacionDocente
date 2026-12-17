@@ -25,6 +25,7 @@ from motor.catalogo.normalizacion import (
 from motor.catalogo.modo import (
     NORMALIZACION_ANTIGUA,
     Normalizacion,
+    es_reserva,
     normalizacion_de,
     normalizacion_de_config,
 )
@@ -43,7 +44,7 @@ __all__ = [
     "MODOS_NORMALIZACION", "NORMALIZACION_ANTIGUA", "SIGLAS_CON_GUION",
     "Catalogo", "Entrada", "Excluida", "Invalida", "LecturaParalelo", "Normalizacion", "ParaleloInvalido", "Sala",
     "cambiar_ocupacion", "ceros", "claves_texto", "columnas_de_sala", "columnas_replica", "construir_catalogo",
-    "curso_desde_paralelo", "datos_filtro_asignaturas", "demanda_sin_paralelo", "es_externo", "es_marca_a3", "ids_bloques", "leer_paralelo", "leer_replicas",
+    "curso_desde_paralelo", "datos_filtro_asignaturas", "demanda_sin_paralelo", "es_externo", "es_marca_a3", "es_reserva", "ids_bloques", "leer_paralelo", "leer_replicas",
     "letra_columna", "normalizacion_de", "normalizacion_de_config", "normalizar_curso", "normalizar_dia",
     "normalizar_paralelo", "nota_excluida", "numero_columna",
     "ocupacion_completa", "ocupacion_desde_fotografia", "salas", "sumar_bloques", "sumar_ocupacion", "texto",
