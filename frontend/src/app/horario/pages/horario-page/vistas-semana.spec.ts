@@ -88,6 +88,7 @@ const ESCENARIO: Escenario = {
     aprobacion: null,
   },
   fotografia: null,
+  edicion: { pendientes: [], porDeshacer: 0 },
 };
 
 describe('Las vistas de la semana y los paneles', () => {
@@ -111,6 +112,7 @@ describe('Las vistas de la semana y los paneles', () => {
 
   afterEach(() => {
     pagina?.remove();
+    http.match((r) => r.url.endsWith('/vigencia')); // su prueba está en mover.spec.ts
     http.verify();
     vi.useRealTimers();
   });

@@ -94,6 +94,23 @@ p {
   color: var(--ocre-t);
 }
 
+.al-dia {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: var(--bien-f);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bien-t);
+}
+
+.hecho {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bien-f);
+  font-size: 13px;
+}
+
 .cifras [role='status'] {
   max-width: 60ch;
   font-size: 13px;
@@ -307,6 +324,18 @@ details ul {
     border-color: var(--verde);
     border-radius: 12px 12px 0 0;
     box-shadow: 0 -6px 20px rgb(24 52 58 / 18%);
+  }
+}
+
+/* Al elegir el destino en la semana, el panel deja verla. */
+@media (max-width: 1279.98px) {
+  .tablero.eligiendo {
+    --tapado: 36dvh;
+    padding-bottom: 34dvh;
+  }
+
+  .eligiendo .detalle {
+    max-height: 34dvh;
   }
 }
 

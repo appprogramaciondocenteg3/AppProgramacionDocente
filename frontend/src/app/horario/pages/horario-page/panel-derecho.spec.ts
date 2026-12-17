@@ -111,6 +111,7 @@ const ESCENARIO: Escenario = {
     aprobacion: null,
   },
   fotografia: null,
+  edicion: { pendientes: [], porDeshacer: 0 },
 };
 
 const PAR: ParConChoque = {
@@ -224,6 +225,7 @@ describe('El panel derecho sin una clase elegida', () => {
 
   afterEach(() => {
     pagina?.remove();
+    http.match((r) => r.url.endsWith('/vigencia')); // su prueba está en mover.spec.ts
     http.verify();
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -365,14 +367,14 @@ describe('El panel derecho sin una clase elegida', () => {
       expect(texto('.protegidas summary')).toBe('Clases en clave protegida · 1');
     });
 
-    it('con la predicción vencida no muestra ningún choque y ofrece generarla', async () => {
+    it('con la predicción vencida no muestra ningún choque y ofrece regenerarla', async () => {
       await abrir(CON_PREDICCION);
       responderDiagnosticos();
       expect(textos('.asunto')).toEqual([]); // todavía no se sabe si está al día
       responderChoques({ replicas: null, bloques: [] });
       expect(textos('.asunto')).toEqual([]);
       expect(texto('app-panel-diagnostico')).toContain('la predicción no está al día');
-      expect(boton('Generar predicción')).toBeTruthy();
+      expect(boton('Regenerar fotografía')).toBeTruthy();
     });
 
     it('sin choques lo dice', async () => {
@@ -423,9 +425,12 @@ describe('El panel derecho sin una clase elegida', () => {
       await abrir();
       responderDiagnosticos({ version: 1 });
       pulsar(boton('Generar predicción'));
-      http
-        .expectOne(`${API}/prediccion`)
-        .flush({ escenarioId: 'abc123', avisos: [], ...CON_PREDICCION });
+      http.expectOne(`${API}/prediccion`).flush({
+        escenarioId: 'abc123',
+        avisos: [],
+        edicion: ESCENARIO.edicion,
+        ...CON_PREDICCION,
+      });
       harness.detectChanges();
       responderDiagnosticos();
       responderChoques();

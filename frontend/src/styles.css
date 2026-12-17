@@ -68,6 +68,30 @@ button {
   white-space: nowrap;
 }
 
+/* Algo se está calculando. Siempre va junto a un texto que lo dice. */
+.giro {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: giro 0.9s linear infinite;
+}
+
+@keyframes giro {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro {
+    animation-duration: 4s;
+  }
+}
+
 /* «Ampliar», en el horario: la cabecera está fuera de la página. Al salir de ella, vuelve sola. */
 @media (min-width: 1280px) {
   app-root:has(.primera.ampliada) > header {

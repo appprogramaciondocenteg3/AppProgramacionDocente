@@ -94,6 +94,10 @@ dl.cifras dd {
   line-height: 1.3;
 }
 
+.mover {
+  margin-top: 12px;
+}
+
 [role='status'] {
   position: relative; /* el texto solo para lector queda dentro */
 }

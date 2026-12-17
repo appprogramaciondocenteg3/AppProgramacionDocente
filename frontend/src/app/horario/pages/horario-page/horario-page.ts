@@ -15,6 +15,8 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Choques, Entrada, Escenario, Falla } from '../../../escenario/interfaces/escenario';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
+import { nombreBloque } from '../../../shared/utils/bloques';
 import { ListaAvisos } from '../../../shared/components/lista-avisos/lista-avisos';
 import { BarraSemana } from '../../components/barra-semana/barra-semana';
 import { BarraCifras } from '../../components/barra-cifras/barra-cifras';
@@ -33,7 +35,11 @@ import {
 import { PanelDiagnostico } from '../../components/panel-diagnostico/panel-diagnostico';
 import { SalasBloque } from '../../components/salas-bloque/salas-bloque';
 import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
+import { BarraMover } from '../../components/mover/barra-mover/barra-mover';
+import { Movida, PanelMover } from '../../components/mover/panel-mover/panel-mover';
 import { Semana } from '../../components/semana/semana';
+import { CambiosService } from '../../services/cambios.service';
+import { MoverService } from '../../services/mover.service';
 import { PanelService } from '../../services/panel.service';
 import { VistaService } from '../../services/vista.service';
 
@@ -49,26 +55,35 @@ export const ESPERA_CHOQUES = 300;
   selector: 'app-horario',
   imports: [
     BarraCifras,
+    BarraMover,
     BarraSemana,
+    CifraPipe,
     DetalleClase,
     ListaAvisos,
     ListaLateral,
     PanelDiagnostico,
+    PanelMover,
     RouterLink,
     SalasBloque,
     Semana,
   ],
-  providers: [PanelService, VistaService],
+  providers: [CambiosService, MoverService, PanelService, VistaService],
   templateUrl: './horario-page.html',
   styleUrl: './horario-page.css',
   // Se registra antes que el del detalle, que está dentro: por eso este Esc va primero.
-  host: { '(document:keydown.escape)': 'alEscapar($event)' },
+  host: {
+    '(document:keydown.escape)': 'alEscapar($event)',
+    '(document:keydown)': 'alTeclear($event)',
+  },
 })
 export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
   private readonly inyector = inject(Injector);
   protected readonly vista = inject(VistaService);
   protected readonly panel = inject(PanelService);
+  protected readonly cambios = inject(CambiosService);
+  protected readonly mover = inject(MoverService);
+  protected readonly nombreBloque = nombreBloque;
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
   readonly escenario = input<string>();
@@ -167,6 +182,22 @@ export class HorarioPage {
    */
   protected readonly prediccionVencida = signal(false);
 
+  /** Por qué las cifras no están al día. */
+  protected readonly motivoVencida = signal('');
+  private readonly intentoVigencia = signal(0);
+  /** Lo último que se aplicó o se deshizo, hasta hacer otra cosa. */
+  protected readonly hecho = signal<Movida | 'deshecho' | 'regenerado' | null>(null);
+  /** Por qué no se puede mover la clase elegida. Vacío si se puede. */
+  protected readonly sinMover = computed(() => {
+    if (!this.datos()?.fotografia) return 'Para mover una clase hace falta la predicción.';
+    if (this.prediccionVencida()) return 'Regenera la fotografía para poder mover clases.';
+    if (this.cambiado() || this.cambios.conflicto())
+      return 'Carga el horario de nuevo para moverla.';
+    if (this.cambios.haciendo() || this.generando())
+      return 'Espera a que termine lo que está en curso.';
+    return '';
+  });
+
   /** Otra persona cambió el horario o su predicción: lo que se ve ya no es lo guardado. */
   protected readonly cambiado = signal(false);
 
@@ -184,6 +215,7 @@ export class HorarioPage {
   private readonly salas = viewChild(SalasBloque);
   private readonly botonDiagnostico = viewChild<ElementRef<HTMLElement>>('botonDiagnostico');
   private readonly cifras = viewChild<ElementRef<HTMLElement>>('cifras');
+  private readonly mensajeHecho = viewChild<ElementRef<HTMLElement>>('mensajeHecho');
   private readonly botonGenerar = viewChild<ElementRef<HTMLElement>>('botonGenerar');
 
   private readonly intento = signal(0);
@@ -231,6 +263,38 @@ export class HorarioPage {
       if (this.panel.cambiado()) this.cambiado.set(true);
       const choques = this.panel.choques().valor;
       if (choques) this.prediccionVencida.set(choques.replicas === null);
+      if (this.mover.cambiado()) this.cambiado.set(true);
+    });
+
+    // El estado de la fotografía (R-VIG), una vez por versión, y de nuevo si otra ruta avisa que venció.
+    const porVigencia = computed(
+      () => {
+        const d = this.datos();
+        return d?.fotografia ? { id: d.escenarioId, version: d.version } : null;
+      },
+      { equal: (a, b) => a?.id === b?.id && a?.version === b?.version },
+    );
+    effect((alCambiar) => {
+      const pedido = porVigencia();
+      this.intentoVigencia();
+      this.motivoVencida.set('');
+      if (!pedido) return;
+      const consulta = untracked(() =>
+        this.servicio.vigencia(pedido.id).subscribe((r) => {
+          if (!r.ok) return; // los choques también dicen si venció
+          if (r.valor.version !== pedido.version) return this.cambiado.set(true);
+          this.prediccionVencida.set(!r.valor.alDia);
+          this.motivoVencida.set(r.valor.motivo);
+        }),
+      );
+      alCambiar(() => consulta.unsubscribe());
+    });
+    effect(() => {
+      const vencida =
+        this.mover.vencida() || this.cambios.falla()?.codigo === 'fotografia_desactualizada';
+      if (!vencida) return;
+      this.prediccionVencida.set(true);
+      untracked(() => this.intentoVigencia.update((n) => n + 1));
     });
   }
 
@@ -244,7 +308,69 @@ export class HorarioPage {
     this.intentoChoques.update((n) => n + 1);
   }
 
+  protected entrarAMover(): void {
+    const clase = this.elegida();
+    if (!clase || this.sinMover()) return;
+    this.hecho.set(null);
+    this.vista.mostrarPanel();
+    this.mover.entrar(clase);
+  }
+
+  protected alMover(movida: Movida): void {
+    this.elegida.set(null);
+    this.avisarHecho(movida);
+  }
+
+  protected deshacer(): void {
+    if (!this.puedeDeshacer()) return;
+    this.hecho.set(null);
+    this.cambios.deshacer(() => this.avisarHecho('deshecho'));
+  }
+
+  protected readonly puedeDeshacer = computed(
+    () =>
+      this.cambios.porDeshacer() > 0 &&
+      !this.mover.clase() &&
+      !this.cambios.haciendo() &&
+      !this.cambios.conflicto() &&
+      !this.cambiado() &&
+      !this.generando(),
+  );
+
+  protected regenerar(): void {
+    if (this.generando() || this.cambios.haciendo()) return;
+    this.mover.cerrar();
+    this.hecho.set(null);
+    this.cambios.regenerar(() => {
+      this.prediccionVencida.set(false);
+      this.avisarHecho('regenerado');
+    });
+  }
+
+  /** El botón que se pulsó pudo desaparecer: el foco va al mensaje, si no está en otra parte. */
+  private avisarHecho(hecho: Movida | 'deshecho' | 'regenerado'): void {
+    this.cambiado.set(false); // una respuesta con la versión nueva pudo llegar antes: no era ajena
+    this.hecho.set(hecho);
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) this.mensajeHecho()?.nativeElement.focus();
+      },
+      { injector: this.inyector },
+    );
+  }
+
+  /** Ctrl + Z deshace, salvo al escribir: ahí deshace lo escrito. */
+  protected alTeclear(evento: KeyboardEvent): void {
+    if (!(evento.ctrlKey || evento.metaKey) || evento.shiftKey || evento.altKey) return;
+    if (evento.key?.toLowerCase() !== 'z' || evento.repeat) return;
+    if ((evento.target as Element).matches?.('input, textarea, select, [contenteditable]')) return;
+    if (!this.puedeDeshacer()) return;
+    evento.preventDefault();
+    this.deshacer();
+  }
+
   protected elegir(clase: Entrada): void {
+    this.hecho.set(null);
     this.vista.mostrarPanel();
     this.panel.bloque.set(null);
     this.panel.hoja.set(false);
@@ -263,6 +389,11 @@ export class HorarioPage {
     if (this.vista.ampliada()) {
       this.vista.ampliada.set(false);
       evento.preventDefault();
+      return;
+    }
+    if (this.mover.clase()) {
+      evento.preventDefault(); // el detalle vuelve, y este Esc no lo cierra
+      if (!this.cambios.haciendo()) this.mover.cerrar();
       return;
     }
     if (this.elegida() || (evento.target as Element).matches?.('input[type=search]')) return;
@@ -341,13 +472,15 @@ export class HorarioPage {
 
   protected generar(): void {
     const datos = this.datos();
-    if (!datos || this.generando()) return;
+    if (!datos || this.generando() || this.cambios.haciendo()) return;
+    this.mover.cerrar();
+    this.hecho.set(null);
     this.generando.set(true);
     this.fallaAlGenerar.set(null);
     this.prediccion = this.servicio.predecir(datos.escenarioId, datos.version).subscribe((r) => {
       this.generando.set(false);
       if (r.ok) {
-        const { version, fotografia, avisos } = r.valor;
+        const { version, fotografia, avisos, edicion } = r.valor;
         // El botón desaparece. Si la persona ya se movió a otra parte, el foco queda ahí.
         if (document.activeElement === this.botonGenerar()?.nativeElement) {
           this.cifras()?.nativeElement.focus();
@@ -355,7 +488,7 @@ export class HorarioPage {
         // Unos choques pedidos antes pudieron volver ya con la versión nueva: eso no era un cambio ajeno.
         this.cambiado.set(false);
         this.prediccionVencida.set(false);
-        this.datos.set({ ...datos, version, fotografia, avisos });
+        this.datos.set({ ...datos, version, fotografia, avisos, edicion });
       } else {
         this.fallaAlGenerar.set(r.falla);
       }
@@ -363,6 +496,9 @@ export class HorarioPage {
   }
 
   private leer(id: string | undefined): Subscription | undefined {
+    this.mover.cerrar();
+    this.cambios.limpiar();
+    this.hecho.set(null);
     this.datos.set(null);
     this.fallaAlLeer.set(null);
     this.fallaAlGenerar.set(null);

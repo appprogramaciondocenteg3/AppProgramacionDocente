@@ -149,3 +149,8 @@ button.linea:hover {
     padding-block: 12px;
   }
 }
+
+.cambios {
+  margin: 0;
+  padding-left: 20px;
+}

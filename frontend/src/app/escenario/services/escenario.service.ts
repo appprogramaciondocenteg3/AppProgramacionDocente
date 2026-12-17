@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { API_URL } from '../../shared/api-url';
 import {
   ChoqueMallaAlumnos,
@@ -16,8 +16,11 @@ import {
   RepartoAsignatura,
   RespuestaAnalisis,
   SalasLibres,
+  Simulacion,
+  Sugerencias,
+  Vigencia,
 } from '../interfaces/escenario';
-import { RESPUESTA_INESPERADA, leerFalla } from '../utils/falla';
+import { esEdicion, esEscenario, responder } from '../utils/responder';
 
 /** Lee y consulta un escenario guardado. Nunca lanza: los errores son un resultado. */
 @Injectable({ providedIn: 'root' })
@@ -100,10 +103,51 @@ export class EscenarioService {
     return responder(this.http.get<unknown>(url, { params: { asignatura } }), esReparto);
   }
 
-  /** Las salas vacías de un bloque. */
-  salasLibres(id: string, bloque: number): Observable<Respuesta<SalasLibres>> {
+  /** Las salas vacías de un bloque. Con la `columna` de una clase, primero su misma sala. */
+  salasLibres(id: string, bloque: number, columna?: number): Observable<Respuesta<SalasLibres>> {
     const url = `${this.url(id)}/salas-libres`;
-    return responder(this.http.get<unknown>(url, { params: { bloque } }), sonSalasLibres);
+    const params: Record<string, number> = columna === undefined ? { bloque } : { bloque, columna };
+    return responder(this.http.get<unknown>(url, { params }), sonSalasLibres);
+  }
+
+  /** ¿Las cifras son las del horario y la predicción de ahora? */
+  vigencia(id: string): Observable<Respuesta<Vigencia>> {
+    return responder(this.http.get<unknown>(`${this.url(id)}/vigencia`), esVigencia);
+  }
+
+  /** Los destinos de una clase, en orden y con los bloqueados al final. Puede tardar segundos. */
+  sugerencias(
+    id: string,
+    { paralelo, bloque }: Entrada,
+    profesorSupuesto?: string,
+  ): Observable<Respuesta<Sugerencias>> {
+    const pedido = { paralelo, bloqueDesde: bloque, ...(profesorSupuesto && { profesorSupuesto }) };
+    return responder(
+      this.http.post<unknown>(`${this.url(id)}/sugerencias`, pedido),
+      sonSugerencias,
+    );
+  }
+
+  /**
+   * Cómo quedaría el semestre con la clase en otro bloque. No guarda nada y puede tardar segundos.
+   * Va sin sala: las cifras dependen solo del bloque.
+   */
+  simular(
+    id: string,
+    { paralelo, bloque, columna }: Entrada,
+    destino: number,
+    forma: Simulacion['forma'],
+    profesorSupuesto?: string,
+  ): Observable<Respuesta<Simulacion>> {
+    const pedido = {
+      paralelo,
+      bloqueDesde: bloque,
+      columna,
+      destino,
+      forma,
+      ...(profesorSupuesto && { profesorSupuesto }),
+    };
+    return responder(this.http.post<unknown>(`${this.url(id)}/simular`, pedido), esSimulacion);
   }
 
   /** El análisis de una clase. Necesita la predicción. */
@@ -120,45 +164,12 @@ export class EscenarioService {
   }
 }
 
-function responder<T>(
-  pedido: Observable<unknown>,
-  esValido: (cuerpo: unknown) => cuerpo is T,
-): Observable<Respuesta<T>> {
-  return pedido.pipe(
-    map((cuerpo): Respuesta<T> =>
-      esValido(cuerpo)
-        ? { ok: true, valor: cuerpo }
-        : { ok: false, falla: { codigo: '', mensaje: RESPUESTA_INESPERADA } },
-    ),
-    catchError((e: HttpErrorResponse) => of<Respuesta<T>>({ ok: false, falla: leerFalla(e) })),
-  );
-}
-
-function esEscenario(cuerpo: unknown): cuerpo is Escenario {
-  const e = cuerpo as Partial<Escenario> | null;
-  return (
-    typeof e?.version === 'number' &&
-    [
-      e.catalogo?.entradas,
-      e.catalogo?.excluidas,
-      e.salas,
-      e.asignaturas,
-      e.profesores,
-      e.bloquesProtegidos,
-      e.avisos,
-      e.informe?.errores,
-      e.informe?.avisos,
-    ].every(Array.isArray) &&
-    !!e.catalogo?.cursoParalelos &&
-    (e.fotografia === null || Array.isArray(e.fotografia?.resumen?.choquesTop))
-  );
-}
-
 function esPrediccion(cuerpo: unknown): cuerpo is Prediccion {
   const p = cuerpo as Partial<Prediccion> | null;
   return (
     typeof p?.version === 'number' &&
     Array.isArray(p.avisos) &&
+    esEdicion(p.edicion) &&
     Array.isArray(p.fotografia?.resumen?.choquesTop)
   );
 }
@@ -247,6 +258,42 @@ function esReparto(cuerpo: unknown): cuerpo is RepartoAsignatura {
 function sonSalasLibres(cuerpo: unknown): cuerpo is SalasLibres {
   const s = cuerpo as Partial<SalasLibres> | null;
   return typeof s?.version === 'number' && Array.isArray(s.salas);
+}
+
+function esVigencia(cuerpo: unknown): cuerpo is Vigencia {
+  const v = cuerpo as Partial<Vigencia> | null;
+  return (
+    typeof v?.version === 'number' && typeof v.alDia === 'boolean' && typeof v.motivo === 'string'
+  );
+}
+
+function sonSugerencias(cuerpo: unknown): cuerpo is Sugerencias {
+  const s = cuerpo as Partial<Sugerencias> | null;
+  return (
+    typeof s?.version === 'number' &&
+    typeof s.replicas === 'number' &&
+    Array.isArray(s.sugerencias) &&
+    s.sugerencias.every(
+      (x) =>
+        typeof x?.idHasta === 'number' &&
+        typeof x.deltaAlumnosConChoque === 'number' &&
+        Array.isArray(x.conflictosDetallados),
+    )
+  );
+}
+
+function esSimulacion(cuerpo: unknown): cuerpo is Simulacion {
+  const s = cuerpo as Partial<Simulacion> | null;
+  return (
+    typeof s?.version === 'number' &&
+    [
+      s.delta,
+      s.deltaVentanas,
+      s.deltaDesbalance,
+      s.antes?.alumnosConChoque,
+      s.despues?.alumnosConChoque,
+    ].every((x) => typeof x === 'number')
+  );
 }
 
 function esCifraONull(valor: unknown): boolean {

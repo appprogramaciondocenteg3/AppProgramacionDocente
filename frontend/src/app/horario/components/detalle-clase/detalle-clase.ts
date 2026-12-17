@@ -42,11 +42,11 @@ const CON_PROFESOR = ['CATEDRA', 'TALLER', 'LABORATORIO'];
 const SIN_PROFESOR = 'sin profesor en la planilla';
 
 /**
- * El detalle de una clase, de solo lectura. Lo que ya se sabe se ve de inmediato; las cifras de
+ * El detalle de una clase, con el botón para moverla. Lo que ya se sabe se ve de inmediato; las cifras de
  * alumnos salen de `POST …/analisis`, que necesita la predicción y puede tardar. Vienen en alumnos
  * simulados: se dividen por las réplicas solo al mostrarlas.
  *
- * Origen: PF_App.html › pintarDetalleClase y htmlReparto (sin mover ni editar: 16d y 16e)
+ * Origen: PF_App.html › pintarDetalleClase y htmlReparto (mover va en `mover/`; las otras ediciones: 16e)
  */
 @Component({
   selector: 'app-detalle-clase',
@@ -62,6 +62,9 @@ export class DetalleClase {
   readonly clase = input.required<Entrada>();
   /** El horario guardado ya no es el que se ve: no hay cifras que mostrar. */
   readonly cambiado = input(false);
+  /** Por qué no se puede mover ahora. Vacío si se puede. */
+  readonly sinMover = input('');
+  readonly mover = output<void>();
   readonly cerrar = output<void>();
   /** Ir a otra clase: un paralelo y, si importa, su bloque. */
   readonly ir = output<{ paralelo: string; bloque?: number }>();
