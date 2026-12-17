@@ -25,3 +25,6 @@ dist/
 
 # Salida del comparador diferencial del resumen
 tools/paridad/diferencial-resumen/difs-*.txt
+
+# Despliegue: configuración propia de cada servidor
+deploy/config.env

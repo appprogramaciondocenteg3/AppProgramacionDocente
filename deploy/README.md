@@ -1,0 +1,149 @@
+# Despliegue en servidor-ignacio
+
+La app completa (interfaz y API) corre en **un solo proceso** en `127.0.0.1:8080` del servidor, y un
+túnel de Cloudflare le da una URL pública (`https://….trycloudflare.com`). Cada 12 horas trae lo
+nuevo de la rama `main` de GitHub y se reinicia; también se puede actualizar en el momento.
+Por qué así: el PDF de Ignacio «Cómo publicar una página web desde servidor-ignacio» (9-12-2026,
+lo tiene el equipo) y `specs/despliegue/SPEC.md`.
+
+| Qué | Cómo |
+|---|---|
+| Ver la URL y si todo está en pie | `deploy/estado.sh` |
+| Actualizar **ahora** (sin esperar las 12 h) | `deploy/actualizar.sh` |
+| Reinstalar y reiniciar aunque no haya nada nuevo | `deploy/actualizar.sh --forzar` |
+| Apagar la app y el túnel | `deploy/detener.sh` (cron los levanta en 10 min; para que no, `deploy/instalar-cron.sh --quitar`) |
+| Ver qué pasó en las actualizaciones | `tail -n 40 ~/programacion-docente-datos/estado/actualizar.log` |
+| Ver errores de la app | `tail -n 40 ~/programacion-docente-datos/estado/app.log` |
+
+Todos los comandos se corren desde la carpeta del repositorio en el servidor (`~/AppProgramacionDocente`).
+
+## Qué hace cada cosa
+
+- **Cada 10 minutos y al encender la máquina** (`iniciar.sh`): si la app o el túnel no están
+  corriendo, los levanta. Si ya corren, no hace nada.
+- **A las 04:17 y a las 16:17** (`actualizar.sh`): si hay commits nuevos en `main`, los trae,
+  instala el backend, compila la interfaz y reinicia **solo la app**. El túnel no se toca, así que
+  **la URL no cambia** con las actualizaciones.
+- **Si algo sale mal, sigue la versión anterior:** si la compilación falla, la app no se reinicia; si
+  la app nueva no arranca, vuelve sola al commit anterior. Queda anotado en `actualizar.log`.
+- **La URL cambia** solo si se reinicia la máquina o se cae el túnel. La URL vigente siempre está en
+  `deploy/estado.sh` (y en `~/programacion-docente-datos/estado/url.txt`).
+
+## Instalación (una vez)
+
+Necesitas una cuenta en el servidor (la da Ignacio) y entrar por SSH: `ssh <usuario>@<IP del servidor>`
+(la IP está en el PDF de Ignacio; los datos de acceso no van al repositorio).
+
+### 1. Revisar lo que hace falta
+
+```bash
+git --version && python3 --version && node --version && npm --version && cloudflared --version && crontab -l
+```
+
+Se necesita Python 3.12 o más nuevo (con `python3 -m venv`), Node 22 o más nuevo, y `cloudflared`
+(ya está instalado). Si falta Node, se puede instalar sin permisos de administrador con
+[nvm](https://github.com/nvm-sh/nvm): `nvm install 22`. Si `crontab -l` dice «no crontab for…», está
+bien: significa que cron existe y todavía no tienes tareas.
+
+Revisa que el puerto esté libre: `ss -tln | grep :8080` no debe mostrar nada (si lo muestra, elige
+otro entre 8001 y 9000; **no** uses 5001 ni 8000).
+
+### 2. Dar acceso de lectura al repositorio (es privado)
+
+Con una *deploy key*: una llave SSH que solo sirve para leer este repositorio.
+
+```bash
+ssh-keygen -t ed25519 -N "" -C "servidor-ignacio programacion-docente" -f ~/.ssh/programacion_docente
+```
+
+```bash
+cat ~/.ssh/programacion_docente.pub
+```
+
+En GitHub: repositorio → **Settings → Deploy keys → Add deploy key**. Pega la línea, ponle de
+título «servidor-ignacio» y deja **sin marcar** «Allow write access».
+
+Después, en el servidor, agrega esto a `~/.ssh/config` (créalo si no existe):
+
+```
+Host github-pd
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/programacion_docente
+  IdentitiesOnly yes
+```
+
+Si la red no deja salir el puerto 22 hacia GitHub (`ssh -T github-pd` se queda pegado), cambia
+`HostName github.com` por `HostName ssh.github.com` y agrega `Port 443`.
+
+### 3. Clonar y configurar
+
+```bash
+git clone git@github-pd:appprogramaciondocenteg3/AppProgramacionDocente.git ~/AppProgramacionDocente
+```
+
+```bash
+cd ~/AppProgramacionDocente && cp deploy/config.env.ejemplo deploy/config.env
+```
+
+Si usas otro puerto, cámbialo en `deploy/config.env`.
+
+### 4. Levantar todo y programar las actualizaciones
+
+```bash
+deploy/iniciar.sh && deploy/estado.sh
+```
+
+La primera vez tarda unos minutos (instala el backend y compila la interfaz). Al final,
+`estado.sh` muestra la **URL pública**: ábrela desde cualquier lugar.
+
+```bash
+deploy/instalar-cron.sh
+```
+
+Con eso queda permanente: se levanta sola si se cae o si se reinicia la máquina, y se actualiza cada
+12 horas.
+
+## Cuidados
+
+- **Sin contraseña por ahora** (decisión del equipo, 2026-12-17): cualquiera con la URL entra, y con
+  el id de un escenario puede verlo y cambiarlo. Mientras no esté el ingreso (Sesión 13d), **no
+  subas la planilla real**: usa solo datos inventados (`fixtures/`).
+- **Los escenarios guardados** quedan en `~/programacion-docente-datos/escenarios`, fuera del
+  repositorio. Cuando haya datos reales, respalda esa carpeta.
+- **Comparte la máquina con otros:** apaga solo lo tuyo (`deploy/detener.sh`). Nunca `pkill
+  cloudflared` a secas: cerraría el túnel de evaluAI.
+- **No edites código en el servidor:** los cambios van por GitHub. Si el servidor tiene cambios
+  propios, `actualizar.sh` se niega a actualizar y lo anota en el registro.
+- El túnel rápido de Cloudflare no tiene garantía de servicio. Para una URL fija hace falta un túnel
+  con nombre sobre un dominio propio (ver el PDF, «Límites y alternativas»).
+
+## Claude en el servidor
+
+Para pedirle cosas a Claude que corran en el servidor (ver el estado, actualizar ahora, revisar un
+error), se instala Claude Code en tu cuenta del servidor y se conecta con **Remote Control**. Así la
+sesión aparece en la app de Claude (o en claude.ai/code) y la manejan desde ahí.
+
+1. Instala Claude Code (sin permisos de administrador):
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+2. Inicia sesión una vez con la cuenta del equipo: corre `claude` en la carpeta del repositorio y
+   sigue el enlace que muestra (lo abres en tu navegador). Sal con `/exit`.
+
+3. Deja Remote Control corriendo aunque cierres la terminal, dentro de `tmux` (o `screen`):
+
+   ```bash
+   cd ~/AppProgramacionDocente && tmux new -s claude-pd 'claude remote-control'
+   ```
+
+   Para salir de tmux sin cerrarlo: `Ctrl+b` y luego `d`. Para volver: `tmux attach -t claude-pd`.
+
+4. En la app de Claude, la sesión del servidor aparece en la lista: escríbanle ahí («¿está en pie
+   la página?», «actualiza ahora», «¿por qué falló la última actualización?»).
+
+Claude en el servidor sigue `deploy/CLAUDE.md`: solo opera el despliegue y no cambia código. Los
+cambios al código se siguen haciendo en sesiones como hasta ahora, por GitHub; el servidor los
+toma en la siguiente actualización, o cuando se lo pidan.
