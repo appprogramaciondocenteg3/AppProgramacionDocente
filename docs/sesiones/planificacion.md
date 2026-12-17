@@ -50,7 +50,7 @@ No se vuelven a preguntar; están en `CLAUDE.md` y en `docs/ARQUITECTURA.md`:
 - El cálculo y las reglas de negocio viven en el motor en Python y no se duplican en Angular (A4, A12).
 - El diseño de la interfaz es el mockup V4; se toma el diseño, no su código ni sus cálculos (A13).
 - Una regla confirmada que cambia el comportamiento antiguo entra como modo aparte (A10).
-- Solo datos inventados en el repositorio.
+- Solo datos inventados en el repositorio, que es público desde el 2026-12-17 por autorización de Ignacio (A16). No se vuelve a preguntar.
 - En una refactorización, lo que solo mueve archivos va separado de lo que cambia el comportamiento.
 - Toda regla se documenta como comportamiento observado, propuesta o decisión confirmada, y se dice si la decisión es de Ignacio o del equipo.
 

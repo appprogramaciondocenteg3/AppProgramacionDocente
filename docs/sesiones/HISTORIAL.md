@@ -64,6 +64,10 @@ El detalle de cada una (funciones, decisiones y hallazgos de las revisiones) est
 
 Dos sesiones nuevas. La **13e** junta los pedidos de solo lectura que las pantallas hechas le dejaron a la API (cinco de la 16c2, cuatro de la 16c y uno de la 16h); antes estaban anotados en la 13c, que espera tres decisiones del equipo, y no dependen de ellas. La **16c4** hace que el panel, las salas del bloque y el detalle usen esos datos. El mismo día el equipo decidió las preguntas que frenaban la 13c (SPEC cambios 1, escenario-consultas 2 y movimientos-confirmados 5 y 6; la segunda quedó como ARQUITECTURA A14). La 13c se partió en dos: la **13c** con cambios, deshacer y regenerar, que ya no espera nada, y la **13c2** con guardar y exportar, que espera MOCKUP 5. Así mover una clase no depende de esa decisión. También se agregó la **13f**: la 16i dependía directo de la RC6, que es del motor, y ninguna sesión llevaba a la API el profesor por actividad ni la carga.
 
+## Qué cambió con la planificación del 2026-12-17 (tarde)
+
+El repositorio pasó a ser **público**: lo autorizó Ignacio cuando el CI se quedó sin minutos en privado (ARQUITECTURA A16). Se cumplió el hito 2, mover una clase (13c y 16d), y la app quedó publicada en el servidor con datos inventados (Despliegue; D5 pasó a ser A15). Dos sesiones nuevas: la **13e2**, con las cuatro consultas que pidieron la 16d y la 13e, y la **16d2**, que las muestra en el modo mover. La 16e pasa a depender de la 13e2.
+
 ## Estado del código al 2026-12-16
 
 Este párrafo encabezaba la hoja de ruta y cada sesión lo reescribía. Ya no se mantiene: las cifras de pruebas están en la entrada de progreso de cada sesión.
