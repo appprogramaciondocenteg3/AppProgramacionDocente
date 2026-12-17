@@ -123,4 +123,19 @@ Sin interfaz ni API en esta sesión. `cd backend && pytest tests/test_profesor_a
 
 ## Entrega
 - `pytest`: ver la entrada de progreso de la sesión (`docs/progreso/2026-12-17-RC5.md`).
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha (2026-12-17, otro chat; `docs/progreso/2026-12-17-RC5-revision.md`). Sin correcciones.
+
+## Revisión
+
+Miró solo el cambio, `PF_Todo.gs › pfRecursos_` y el criterio de cierre de la ficha.
+
+- **Sin la tabla, `construir_recursos` da lo mismo que antes:** el único cambio en la función es `if tabla:` antes de `aplicar_tabla`; con `None` o `{}` no se entra. `contexto_de_trabajo` pasa `trabajo.get("profesoresPorActividad")`, que es `None` en un trabajo sin correcciones. La paridad de `recursos` en vivo con Node (Node 22.23) sigue pasando sin cambios, y se comprobó además con `pf_fixture()` y `horasMallas` de la configuración por defecto que el JSON (con orden) es el mismo con `None`, `{}` y sin el argumento.
+- **Corregir no deja a un profesor con dos clases a la vez:** `revisar_ocupado` mira `profesorEnBloque` armado **con la tabla nueva**, así que cuenta las correcciones anteriores de otros paralelos y libera a quien una corrección sacó. Casos extra probados (fuera del repositorio): ANA deja la cátedra de AAA1001-01 y entonces puede tomar la de BBB2002-01 en el mismo bloque, y no puede volver; una corrección a «Quino» en CCC3003-01 bloquea «QUINO» en el taller de AAA1001-01 (mismo bloque, sin distinguir mayúsculas) y, deshecha, deja de bloquearlo; tras varias correcciones ningún nombre nuevo queda en dos paralelos del mismo bloque.
+- **`tools/paridad/esperados/`:** ningún archivo de `tools/` ni de `legacy/` cambia en la rama.
+- `pytest`: 1616 pasan y 1 se salta (la copia real); `tools/revisar_documentos.py`, sin nada por corregir.
+
+Observaciones, sin corrección (no son del criterio de cierre ni regresiones):
+
+- R1. `corregir_profesor` revisa solo «ocupado», no la disponibilidad (`no_disponible`) del profesor nuevo: la ficha pide solo lo de dos clases a la vez. Si la interfaz debe avisarlo al corregir, es de la 13f.
+- R2. El mismo profesor se reconoce solo con `upper()` (como `profesorEnBloque` del original): «Ána» y «ANA», o un espacio doble, cuentan como dos personas y no se bloquean. Igual que el comportamiento antiguo al mover.
+- R3. Un choque dentro del mismo paralelo (dos actividades suyas en el mismo bloque) no se revisa, como en `conflictos` del original (`otros_en` excluye el propio paralelo).
