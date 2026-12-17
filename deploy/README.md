@@ -31,6 +31,9 @@ Todos los comandos se corren desde la carpeta del repositorio en el servidor (`~
 
 ## Instalación (una vez)
 
+La cuenta `research` es **compartida** (también corre ahí el proxy de evaluAI, `~/gpt_bots`): no
+instales nada con `sudo`, no cambies lo que es de otros y apaga solo lo tuyo.
+
 Necesitas una cuenta en el servidor (la da Ignacio) y entrar por SSH: `ssh <usuario>@<IP del servidor>`
 (la IP está en el PDF de Ignacio; los datos de acceso no van al repositorio).
 
@@ -53,8 +56,14 @@ Cierra la terminal, vuelve a entrar y corre:
 
 ```bash
 nvm install 22 && nvm alias default system && nvm run 22 --version
-``` Si `crontab -l` dice «no crontab for…», está
-bien: significa que cron existe y todavía no tienes tareas.
+```
+
+Debe terminar mostrando `v22.…`. `node --version` sigue diciendo `v18…`, y está bien. Si el
+instalador de nvm avisa de módulos globales de `npm` (`mermaid-cli`, `localtunnel`), no los
+desinstales: son de otras personas y siguen funcionando con el Node del sistema.
+
+Si `crontab -l` dice «no crontab for…», está bien: significa que cron existe y todavía no tienes
+tareas.
 
 Revisa que el puerto esté libre: `ss -tln | grep :8080` no debe mostrar nada (si lo muestra, elige
 otro entre 8001 y 9000; **no** uses 5001 ni 8000).
@@ -144,16 +153,39 @@ sesión aparece en la app de Claude (o en claude.ai/code) y la manejan desde ah�
 2. Inicia sesión una vez con la cuenta del equipo: corre `claude` en la carpeta del repositorio y
    sigue el enlace que muestra (lo abres en tu navegador). Sal con `/exit`.
 
-3. Deja Remote Control corriendo aunque cierres la terminal, dentro de `tmux` (o `screen`):
+3. Deja Remote Control corriendo aunque cierres la terminal. servidor-ignacio no tiene `tmux` (y
+   sin `sudo` no se instala); se usa `screen`, que sí está. Se abre desde `deploy/` para que Claude
+   lea siempre `deploy/CLAUDE.md`:
 
    ```bash
-   cd ~/AppProgramacionDocente && tmux new -s claude-pd 'claude remote-control'
+   cd ~/AppProgramacionDocente/deploy && screen -S claude-pd claude remote-control
    ```
 
-   Para salir de tmux sin cerrarlo: `Ctrl+b` y luego `d`. Para volver: `tmux attach -t claude-pd`.
+   La primera vez pregunta si se activa Remote Control (`y`) y el *spawn mode*: elige **1,
+   same-dir**, para que las sesiones trabajen en la carpeta del despliegue (con `worktree`, cada
+   sesión tendría una copia aparte y no la app que corre). Cuando diga `✔︎ Connected`, sal sin
+   apagarlo: **Control+a**, suelta, y luego **d** (en Mac, Control, no Command). **No uses
+   Control+c**: lo apaga.
 
-4. En la app de Claude, la sesión del servidor aparece en la lista: escríbanle ahí («¿está en pie
-   la página?», «actualiza ahora», «¿por qué falló la última actualización?»).
+   - Si screen divide la pantalla en paneles (franjas grises), cierra la ventana de la Terminal: al
+     cortarse la conexión, screen se suelta solo y Claude sigue corriendo.
+   - Para revisar que siga vivo: `screen -ls` debe mostrar `claude-pd (Detached)`. Si dice
+     `(Attached)`, suéltalo con `screen -d claude-pd`. Para volver a verlo: `screen -r claude-pd`.
+   - Para abrirlo directo por detrás, sin entrar: `cd ~/AppProgramacionDocente/deploy && screen -dmS claude-pd claude remote-control`.
+
+4. Para que Remote Control vuelva solo si se reinicia la máquina (la app ya vuelve sola con
+   `instalar-cron.sh`), agrega esta tarea de cron:
+
+   ```bash
+   (crontab -l; echo "@reboot sleep 60 && screen -dmS claude-pd bash -lc 'cd ~/AppProgramacionDocente/deploy && claude remote-control' # claude-remote") | crontab -
+   ```
+
+   `crontab -l` debe mostrar cuatro líneas: las tres de `# programacion-docente` y esta, que termina
+   en `# claude-remote`. `instalar-cron.sh` no la toca.
+
+5. En la app de Claude (pestaña **Code**) o en claude.ai/code, al crear una sesión elige el entorno
+   **servidor-ignacio** y escríbanle ahí («¿está en pie la página y cuál es la URL?», «actualiza
+   ahora», «¿por qué falló la última actualización?»).
 
 Claude en el servidor sigue `deploy/CLAUDE.md`: solo opera el despliegue y no cambia código. Los
 cambios al código se siguen haciendo en sesiones como hasta ahora, por GitHub; el servidor los

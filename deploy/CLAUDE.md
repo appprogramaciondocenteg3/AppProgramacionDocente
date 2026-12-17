@@ -22,6 +22,9 @@ cambiar código. Guía completa: `deploy/README.md`.
 - **Nunca** copies, muestres enteros ni subas archivos de `~/programacion-docente-datos/escenarios`:
   pueden tener datos reales de alumnos y profesores. Para diagnosticar, mira solo nombres, tamaños y
   fechas.
+- Te hablan por Remote Control, que corre en `screen` (`claude-pd`, abierto desde `deploy/`). No
+  cierres esa sesión de screen ni el proceso `claude remote-control`: cortarías la conexión. Si
+  preguntan si sigue en pie, `screen -ls`.
 - No instales paquetes del sistema ni uses `sudo`. No cambies `crontab` más allá de
-  `deploy/instalar-cron.sh`.
+  `deploy/instalar-cron.sh`; la línea `# claude-remote` (Remote Control al encender) no se toca.
 - Responde en español.
