@@ -4,7 +4,7 @@ HANDOFF §4.5 (R-PRO-01…04) y §4.6 (R-MOV-04). Sesión 9; specs/vigencia-recu
 Reproduce el comportamiento **antiguo**, que es la referencia de paridad:
 
 - El texto de profesores «A, B» se lee con R-PRO-02 (cátedra y taller). V-10 (profesor por
-  actividad) no se implementa aquí: ver el SPEC, «Pendiente de respuesta de Ignacio».
+  actividad) está en ``profesor_actividad.py`` (Sesión RC5): ``construir_recursos(tabla=…)``.
 - Los conflictos son avisos (textos) en el orden del original. El tipo duro o blando de
   V-07 tampoco se implementa todavía.
 
@@ -159,13 +159,15 @@ def separar_iniciales(valor: object) -> list[str]:
 
 
 def construir_recursos(datos: Sequence[Any], catalogo: Mapping[str, Any],
-                       horas_mallas: Mapping[str, Any] | None = None) -> Recursos:
+                       horas_mallas: Mapping[str, Any] | None = None,
+                       tabla: Mapping[str, Mapping[str, Any]] | None = None) -> Recursos:
     """Índices de recursos (R-PRO-03): disponibilidad por bloque, diccionario sigla ↔ nombre,
     profesor ocupado por bloque, entradas por paralelo y paralelos con taller.
 
     ``disponibilidad[id][sigla]`` sale de las columnas «Disponibilidad» y «Disponibilidad
     Agregados»; el diccionario, de «sigla» y «profesor» desde la fila 3. No muta ``datos``
-    ni ``catalogo``.
+    ni ``catalogo``. ``tabla`` (V-10, Sesión RC5): la de ``profesor_actividad``; manda sobre
+    R-PRO-02 en las clases que nombra. Sin ella, el original.
 
     Origen: PF_Todo.gs › pfRecursos_
     """
@@ -216,6 +218,9 @@ def construir_recursos(datos: Sequence[Any], catalogo: Mapping[str, Any],
             continue
         copia = dict(it)
         copia["profesores"] = profesores_de_clase(it.get("profesor"), it.get("actividad"), leer(con_taller, paralelo))
+        if tabla:
+            from motor.profesor_actividad import aplicar_tabla  # aquí: ese módulo importa este
+            aplicar_tabla(copia, tabla)
         lista.append(copia)
         for profesor in copia["profesores"]:
             clave = texto_js(it["bloque"]) + "|" + profesor.upper()
