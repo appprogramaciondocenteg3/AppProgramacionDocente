@@ -1,0 +1,6 @@
+# 2026-12-17 · planificación · claude/dreamy-babbage-yohuox (después de las Sesiones RC4, 16c3 y 16c2)
+Solo documentos. No cambia `backend/`, `frontend/` ni `legacy/`.
+- Hecho: dos sesiones nuevas. La **13e** (API, solo lectura) junta los diez pedidos que la 16c, la 16c2 y la 16h le dejaron a la API; estaban en la 13c, que sigue frenada, y no dependen de sus decisiones. La **16c4** hace que el panel y el detalle los usen. «Qué sigue» al día: 16f en la interfaz; 13e, RC5 o RC3 y 13d en el backend. Las seis preguntas de la RC4 pasan a `docs/PREGUNTAS.md` (cuatro para Ignacio, dos para el equipo). Fichas 13c, 16c2, 16d y 16f, árbol del frontend, `README.md`, resumen del inventario e `HISTORIAL.md` al día.
+- Verificado: los PR 45 (RC4), 46 (16c3) y 47 (16c2) están fusionados con su revisión, y el CI de `main` pasa (6 de 6). Ninguna tocó `legacy/`, `fixtures/` ni `tools/paridad/esperados/`, y la 16c2 no cambió `backend/`. `python3 tools/revisar_documentos.py`: todo calza. El resumen de `docs/INVENTARIO.md` coincide con `tools/resumen_inventario.py`.
+- Sigue: 13e y 16f, en paralelo; RC5 si hay una tercera persona.
+- Bloqueado: la 13c sigue esperando tres respuestas del equipo; es lo único que falta para empezar el hito 2. Sin comprobar: nada.

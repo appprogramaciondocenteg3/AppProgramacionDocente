@@ -31,8 +31,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Pendiente (motor o API) | 56 |
 | Con paridad | 209 |
 | Probada, sin paridad en vivo (API) | 16 |
-| Pendiente (interfaz) | 96 |
-| Portada (interfaz) | 37 |
+| Pendiente (interfaz) | 95 |
+| Portada (interfaz) | 38 |
 | No migrar | 119 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |

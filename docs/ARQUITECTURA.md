@@ -61,8 +61,8 @@ src/app/
 │   └── interfaces/
 ├── horario/
 │   ├── pages/horario-page/
-│   ├── components/                barra-cifras/ · barra-semana/ · semana/ · lista-lateral/ · detalle-clase/ · (16c2) panel-diagnostico/ · (16d) panel-mover/
-│   ├── services/                  vista.service.ts (cómo se ve la semana; provisto en la página)
+│   ├── components/                barra-cifras/ · barra-semana/ · semana/ · lista-lateral/ · detalle-clase/ · panel-diagnostico/ · salas-bloque/ · boton-salas/ · (16d) panel-mover/
+│   ├── services/                  vista.service.ts (cómo se ve la semana) · panel.service.ts (qué va en el panel derecho); provistos en la página
 │   └── utils/                     bloques.ts · filtros.ts
 ├── prediccion/                    pages/prediccion-page/ · components/ · utils/
 ├── diagnosticos/                  (16f)
