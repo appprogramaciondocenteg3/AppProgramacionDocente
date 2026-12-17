@@ -50,7 +50,8 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13a](sesiones/13a.md) | Importación del XLSX | API | RC1 | Hecha (2026-12-15) |
 | [13b](sesiones/13b.md) | Escenario: importar, predicción, fotografía y persistencia | API | 13a, 14b, RC1b | Hecha (2026-12-15) |
 | [13b2](sesiones/13b2.md) | Vigencia, diagnósticos y sugerencias | API | 13b | Hecha (2026-12-15) |
-| [13c](sesiones/13c.md) | Edición, guardar y exportar | API | 13b, 11b | Espera decisión: SPEC cambios 1, escenario-consultas 2 y movimientos-confirmados 5 y 6 |
+| [13c](sesiones/13c.md) | Edición: cambios, deshacer y regenerar | API | 13b, 11b | Pendiente |
+| [13c2](sesiones/13c2.md) | Guardar y exportar | API | 13c | Espera decisión: MOCKUP 5 |
 | [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente (antes, lo de «Necesita antes» de su ficha) |
 | [13e](sesiones/13e.md) | Consultas que pide la interfaz | API | 13b2 | Pendiente |
 
@@ -95,7 +96,7 @@ La 16c4 y la 16d tocan la misma página y van de a una.
 | [16d](sesiones/16d.md) | Mover una clase | Interfaz | 16c, 13b2, RC2, 13c, 16b3 | Pendiente |
 | [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d | Pendiente |
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Pendiente |
-| [16g](sesiones/16g.md) | Guardar y exportar | Interfaz | 16d | Pendiente |
+| [16g](sesiones/16g.md) | Guardar y exportar | Interfaz | 16d, 13c2 | Pendiente |
 | [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha y revisada (2026-12-16) |
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, RC6, 16b3 | Pendiente |
 
@@ -112,15 +113,15 @@ La 16c4 y la 16d tocan la misma página y van de a una.
 | [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
 | [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan la 13c y la 16d, en ese orden (la 11b, la 13b2, la RC2, la 16c, la 16b2 y la 16b3 ya están hechas). La 13c espera tres decisiones; Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
+**Hitos.** (1) *Ver la semana con datos importados*: **funciona en local desde la 16b (2026-12-15)**, con datos inventados; falta el despliegue, que espera D5, y probar con la planilla real. (2) *Mover una clase*: faltan la **13c** y la 16d, en ese orden; desde el 2026-12-17 la 13c ya no espera ninguna decisión. Rendimiento no la frena, pero sin ella verificar un destino tarda 11 a 12 s con todas las réplicas. (3) El resto.
 
 ## Qué sigue
 
 (Lo mantiene la planificación. Al 2026-12-17.)
 
-- **Interfaz:** la 16b2, la 16b3, la 16h, la 16c3 y la 16c2 están hechas. Lista: **16f** (Diagnósticos, pantalla propia). La **16c4** entra cuando esté la 13e, y la 16d cuando esté la 13c; esas dos tocan la página del horario y van de a una.
-- **Backend, listas y en paralelo con la interfaz:** **13e** (los datos que las pantallas hechas pidieron a la API; solo lectura, no espera ninguna decisión); RC5 o RC3 (carril Libre, de a una; la RC6 sigue a la RC5 y abre la 16i); 13d, si ya se sabe lo de «Necesita antes» de su ficha. La 13e y la 13c tocan los mismos archivos y van de a una.
-- **Frenadas por una decisión:** la 13c (tres preguntas de `PREGUNTAS.md`; frena la 16d, la 16e y la 16g), Rendimiento (D2), Despliegue (D5) y la 16g (MOCKUP 5).
-- **Lo más útil que puede hacer el equipo ahora:** responder las tres preguntas que frenan la 13c. Es lo único que separa al proyecto del hito 2.
+- **Interfaz:** lista la **16f** (Diagnósticos, pantalla propia). La **16d** (mover una clase) entra cuando esté la 13c, y la **16c4** cuando esté la 13e; esas dos tocan la página del horario y van de a una.
+- **Backend, listas y en paralelo con la interfaz:** **13c** (edición; está en el camino del hito 2) y después **13e** (los datos que las pantallas hechas pidieron a la API): tocan los mismos archivos y van de a una. Además, RC5 o RC3 (carril Libre, de a una; la RC6 sigue a la RC5 y abre la 16i) y la 13d, si ya se sabe lo de «Necesita antes» de su ficha.
+- **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar»), Rendimiento (D2) y Despliegue (D5).
+- **Lo más útil que puede hacer el equipo ahora:** hacer la 13c y decidir MOCKUP 5, que es lo que frena guardar y exportar.
 
 Cómo cambió el plan hasta aquí: `docs/sesiones/HISTORIAL.md`.

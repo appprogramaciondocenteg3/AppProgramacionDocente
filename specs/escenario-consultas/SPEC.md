@@ -135,7 +135,7 @@ Además de los de specs/escenario. Un id de bloque fuera de 0…34, o una fila, 
 
 ### Preguntas para el equipo
 1. Un laboratorio en dos salas del mismo bloque da resultados distintos en las dos formas de simular, hasta la RC2 (V-24; specs/cambios, pregunta 3). ¿La 16d lo avisa mientras tanto? Propuesta: sí. **Ya no hace falta (Sesión RC2, 2026-12-16):** las dos salas se mueven juntas en las dos formas.
-2. (Revisión, H3) Con un bloque en dos filas de la grilla, `salas-libres` y `simular` miran solo la primera, como el original: una sala ocupada en la segunda sale libre. ¿Se miran todas las filas, se impide mover a ese bloque o solo se avisa? Hay que decidirlo antes de que la 13c aplique movimientos.
+2. (Revisión, H3) Con un bloque en dos filas de la grilla, `salas-libres` y `simular` miran solo la primera, como el original: una sala ocupada en la segunda sale libre. ¿Se miran todas las filas, se impide mover a ese bloque o solo se avisa? Hay que decidirlo antes de que la 13c aplique movimientos. **Decidido por el equipo (2026-12-17):** ninguna de las tres: **la importación une en una las filas de un bloque repetido** (ARQUITECTURA A14), y así el motor no cambia. Lo hace la 13c.
 3. (Revisión, H4) ¿Se pone un tope de asignaturas o de tiempo a las combinaciones? Con muchas y sin ninguna combinación libre tardan más de 10 s.
 4. (Revisión) `/simular` acepta como destino el mismo bloque (equivale a cambiar de sala). ¿Se permite?
 5. (Revisión) `/simular` acepta un curso de servicio, que no tiene sugerencias. ¿Se permite?
