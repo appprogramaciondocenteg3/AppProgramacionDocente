@@ -13,6 +13,7 @@ cuerpo = texto[texto.index("\n## ", texto.index("## Resumen") + 1):]
 
 ESTADOS = [  # (nombre en el resumen, cómo empieza la columna Estado)
     ("Con paridad", "con paridad"),
+    ("Probada (interfaz)", "probada (ui"),
     ("Probada, sin paridad en vivo (API)", "probada"),
     ("Portada (interfaz)", "portada (ui"),
     ("Portada (motor o API)", "portada"),
