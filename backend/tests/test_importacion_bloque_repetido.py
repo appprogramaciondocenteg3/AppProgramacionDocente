@@ -59,3 +59,16 @@ def test_las_salas_de_las_dos_filas_salen_ocupadas(tmp_path) -> None:
     c = cliente(tmp_path)
     u = "/escenarios/" + importar(c, planilla_minima(HorariosYSalas=_dos_filas({0: CLASE}, {1: OTRA}, 3))).json()["escenarioId"]
     assert [s["nombre"] for s in c.get(f"{u}/salas-libres?bloque=0").json()["salas"]] == ["S3"]
+
+
+def test_una_fila_repetida_mas_corta_que_su_sala_no_corre_las_demas() -> None:
+    """Revisión de la 13c, H1: el lector recorta las celdas vacías del final de cada fila."""
+    for corta in (["RESERVADO"], ["BBB2002-1", "CATEDRA"], ["BBB2002-1", "CATEDRA", "BETO"]):
+        g = _dos_filas({1: OTRA, 2: CLASE}, {0: corta}, 3)
+        g[1] += ["Disponibilidad", "sigla", "profesor"]
+        g[2] += [""] * (18 - len(g[2])) + ["A", "A", "ANA"]
+        d, _ = _leer(g)
+        fila = [x or "" for x in d.horarios[2]]
+        assert fila[3:8] == corta + [""] * (5 - len(corta))
+        assert (fila[8:13], fila[13:18], fila[18:]) == (OTRA, CLASE, ["A", "A", "ANA"])
+        assert all(d.horarios[x["fila"] - 1][x["columna"] - 1] == x["texto"] for x in d.clases)

@@ -5,7 +5,7 @@
 - Sesión: 13c (`docs/sesiones/13c.md`). Tipo: API.
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación mueve una clase, mira cómo queda el semestre y decide si la deja, la deshace o prueba otra cosa.
 - Estado: acordada en el plan de la sesión (modo plan, 2026-12-17). Las cinco decisiones del equipo son del 2026-12-17; lo marcado [PROP] lo decidió la sesión.
-- Fecha y resultado de la revisión: pendiente (otro chat).
+- Fecha y resultado de la revisión: 2026-12-17, otro chat, con una corrección (H1). Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 **App antigua [OBS]:** cada edición cambia la grilla en el navegador, queda en `pendientes` con su entrada en `pilaDeshacer` (R-GUA-01) y se escribe en la planilla al guardar.
@@ -130,3 +130,19 @@ Si se elige la columna de una réplica, se trabaja con la clase de la sala real,
 - **Con uvicorn** (Windows, Python 3.12): importar, predecir, mover y deshacer sobre `importacion-a`, en menos de 0,5 s cada uno.
 - **Tiempos con 675 alumnos inventados y 20 réplicas** (13.500 simulados, 5 asignaturas): predecir 4,8 s, mover 5,1 a 5,3 s, marcar A3 0,9 s, deshacer 1,1 s. El archivo pasa de 809 KB a 1.860 KB con seis movimientos, unos 175 KB cada uno.
 - **Límites conocidos:** mover reparte a todos y tarda lo mismo que repartir (Rendimiento, D2). La pila no tiene tope: el archivo crece con cada cambio que reparte.
+
+## Revisión
+
+Hecha el 2026-12-17 en otro chat (`docs/progreso/2026-12-17-13c-revision.md`). Miró solo el cambio, los originales (`pfAgregarClase_`, `pfRegenerarFotografia_`, `generarFotografia`, `elegirClase` y `deshacerUltimo`) y el criterio de cierre de la ficha.
+
+**Corregido**
+- **H1 (grave). Unir un bloque en dos filas podía perder clases.** El lector del XLSX recorta las celdas vacías del final de cada fila. Si la fila repetida terminaba antes que las 5 celdas de su última sala (una reserva, o una clase sin Est.), `_unir_repetidas` reemplazaba 5 celdas de la primera fila por menos, y todo lo que estaba a la derecha se corría: las clases de las otras salas, la disponibilidad, la sigla y el profesor. No salía ningún aviso. Ahora copia siempre las 5. Prueba: `test_una_fila_repetida_mas_corta_que_su_sala_no_corre_las_demas`, que falla sin el arreglo.
+
+**Comprobado, sin cambios**
+- **Mover usa siempre `"v07"`:** el único llamado a `mover_clase` en `app/` es el de `ediciones._mover`, con `modo="v07"` fijo y sin `excepcion`. Un `modo` en el pedido es un 422.
+- **La excepción de la clave protegida no se acepta:** `excepcion` completa (`autorizadoPor`, `fecha`, `motivo`) o nula, dentro del cambio o junto a `version`, y también `confirmar`, dan 422. Sin ella, el destino protegido da `clave_protegida` y la versión no sube.
+- **Un bloque en dos filas, con H1 corregido:** 150 planillas inventadas al azar, con el bloque en dos o tres filas de distinto largo. Cada clase y cada reserva queda en su sala de la primera fila o sale en el informe con `sala_doble`; las filas repetidas quedan sin Día, Bloque ni salas.
+- **Paridad:** ningún archivo de `tools/` (tampoco `tools/paridad/esperados/`), `legacy/` ni `fixtures/` cambia. Las expectativas que cambiaron son de la API y de la importación.
+
+**Observación, sin corrección**
+- O1. `agregar` deja poner una clase en un bloque de clave protegida (200, sin aviso). Es el comportamiento antiguo y sigue abierto (specs/movimientos-confirmados, pregunta 4, Ignacio). Mientras no se responda, agregar ahí y eliminar la clase de origen da lo mismo que el movimiento que `mover` bloquea.

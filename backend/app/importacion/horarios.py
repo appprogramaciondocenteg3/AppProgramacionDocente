@@ -158,7 +158,8 @@ def _unir_repetidas(resultado: ResultadoHorarios, columnas: list[int], repetidas
         destino += [""] * (len(fila) - len(destino))
         for c in columnas:
             if not es_vacia(celda(fila, c)):
-                destino[c:c + ANCHO_SALA] = fila[c:c + ANCHO_SALA]
+                # Siempre las 5: el lector recorta las vacías del final, y con menos se correrían las demás salas.
+                destino[c:c + ANCHO_SALA] = [celda(fila, c + k) for k in range(ANCHO_SALA)]
             _vaciar(fila, c)
         for c in disponibilidad:
             if c < len(fila):
