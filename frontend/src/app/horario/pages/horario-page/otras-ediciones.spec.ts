@@ -326,6 +326,9 @@ describe('Otras ediciones de una clase', () => {
     });
     expect(estado()).toContain('Eliminando la clase y repartiendo de nuevo a los alumnos');
     expect(texto('app-detalle-clase')).toContain('Espera a que termine lo que está en curso.');
+    // Mientras se reparte, elegir otra clase no cambia el detalle (revisión de la 16e).
+    pulsar(pagina.querySelector('button[data-celda="14-3"]')!);
+    expect(texto('app-detalle-clase h2')).toBe('CCC3003-01');
     responder(
       p,
       editado(3, null, [
