@@ -5,7 +5,7 @@
 - Sesión y tipo: **RC3 · Ventanas corregidas** (`docs/sesiones/RC3.md`). Regla confirmada (V-23).
 - Usuario, situación concreta y decisión que necesita tomar: la coordinación compara horarios por choques y ventanas (las dos cifras se muestran, V-12). Hoy un alumno con dos clases a la vez suma 1 choque **y** 7 ventanas: la cifra de ventanas se infla con algo que ya es un choque, y con tres clases a la vez suma 14. Además, una ventana ideal vacía o en 0 multiplica por un millón la razón de ventanas de la FO.
 - Estado: borrador del equipo. Lo marcado [PROP] es propuesta del equipo; las preguntas están al final.
-- Fecha y resultado de la revisión: pendiente (revisión independiente en otro chat).
+- Fecha y resultado de la revisión: 2026-12-18, revisión independiente en otro chat: sin errores y sin correcciones; tres observaciones, ninguna frena (ver «Revisión»).
 
 ## Comportamiento actual y cambio solicitado
 
@@ -121,3 +121,19 @@ No hay pantalla en esta sesión. `cd backend && pytest tests/test_ventanas_v23.p
 
 ## Entrega
 - 2026-12-18, Sesión RC3: `pytest` completo, 1829 pasan y 1 se salta (la copia real, solo en local); las 1759 de antes no cambiaron. Sin cambios en `tools/paridad/esperados/`, `backend/app/` ni `frontend/`.
+
+## Revisión
+2026-12-18, revisión independiente en otro chat. Miró solo el cambio, `PF_Todo.gs` (`pfVentanaCruda_`, `pfVentanaDia_`, `pfVentanaDeConteos_`, `pfUmbralVentana_`) y el criterio de cierre de la ficha RC3. Sin correcciones.
+
+Comprobado:
+
+- **El modo antiguo no cambió.** Además de la suite (1829 pasan y 1 se salta, como en la entrega), fuera del repositorio se compararon `ventana_cruda`, `ventana`, `ventana_dia`, `ventana_de_conteos` y `umbral_ventana` de esta rama, sin `modo_ventanas=`, con las de `main`: 20 000 casos al azar (bloques de −2 a 36 con repeticiones; ventanas ideales 4, 1, 2,5, `""`, `None`, 0, −1, `"4"`, `True` e ∞), todos iguales. En el modo antiguo `prep` no lleva `modoVentanas` y las dos huellas son las de antes. Que `ventana_de_conteos` calcule ahora el umbral antes del ciclo no cambia nada: las dos funciones son puras.
+- **En v23, dos clases en el mismo bloque son choque y no ventana.** `[0, 0]` da 0 ventanas y 1 choque (antiguo: 7); `[0, 0, 0]`, 0 y 2 (antiguo: 14); `[5, 5, 5, 5]`, 0 y 3 (antiguo: 21). `ventana_cruda`, la suma de `ventana_dia` y `ventana_de_conteos` dan lo mismo en todos los casos de la tabla del SPEC. El estado del caso «Estado y FO» sale como dice el SPEC (crudas 2, choques 2, histograma `{0: 1, 1: 2}`). Una ventana ideal `""`, 0, −1, `None`, 0,5, `"4"`, `True` o `NaN` lanza `VentanaIdealInvalida`, y un modo desconocido lanza `ValueError`.
+- **Ningún archivo de `tools/paridad/esperados/` cambió**, ni de `tools/`, `legacy/`, `backend/app/` o `frontend/`. Todos los llamados del motor a las funciones con modo lo pasan (búsqueda en el código, aparte de la prueba `CON_MODO_VENTANAS`). `tools/revisar_documentos.py`, sin nada por corregir.
+
+Observaciones, sin corrección:
+
+- R1. La API sigue en el modo antiguo: `app/escenarios/modelo.py` (`estado_desde_fotografia`) y `app/escenarios/diagnosticos.py` (las dos llamadas a `motor.combinaciones`) no pasan el modo. Está fuera de esta entrega y la ficha lo deja anotado para la 13e2 y la 13f.
+- R2. En v23 `razones` pasa la ventana ideal a `float`: con `ventanaIdeal` 4 el valor es el mismo, pero sale como `4.0` si alguna vez se serializa. La app no muestra la FO (V-12); conviene recordarlo si la Sesión 15 la expone.
+- R3. La pregunta 2 (en v23 la FO no castiga los choques) es real y la revisión la comparte: sin el 7, nada en la FO mira los choques. No frena esta sesión.
+
