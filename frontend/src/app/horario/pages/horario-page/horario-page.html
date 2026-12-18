@@ -262,6 +262,7 @@
           [destinos]="mover.clase() ? mover.destinos() : null"
           [destinoElegido]="mover.destino()"
           [simulando]="mover.simulando()"
+          [comunes]="mover.comunes()"
           (elegirDestino)="mover.elegir($event)"
           (elegir)="elegir($event)"
           (verSalas)="verSalas($event)"

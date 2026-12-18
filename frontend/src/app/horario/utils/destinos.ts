@@ -1,4 +1,5 @@
 import {
+  AlumnosEnComun,
   Conflicto,
   Entrada,
   Falla,
@@ -17,10 +18,14 @@ export interface Destino {
   motivo: string;
   /** La diferencia estimada de alumnos con choque, ya dividida por las réplicas. */
   estimado: number;
+  /** Cuántos alumnos con choque quedarían, estimado y ya dividido. `null` si la API no lo trae. */
+  quedarian: number | null;
   /** La simulación completa, repartiendo a todos. `null` si todavía no se verifica. */
   verificado: Simulacion | null;
   /** Cuántas salas libres tiene. `null` si todavía no se sabe. */
   libres: number | null;
+  /** Tiene salas libres, pero la API dice que en ninguna cabe la matrícula. Avisa, no bloquea. */
+  sinCupo: boolean;
   /** Lo que hay que aceptar para mover ahí: el profesor no está disponible. */
   avisos: Conflicto[];
 }
@@ -55,8 +60,11 @@ export function armarDestinos(clase: Entrada, entradas: Entrada[], c: Conocido):
       tipo: s.bloqueado || motivo ? 'bloqueado' : 'libre',
       motivo,
       estimado: s.deltaAlumnosConChoque / replicas,
+      quedarian:
+        typeof s.alumnosConChoqueDespues === 'number' ? s.alumnosConChoqueDespues / replicas : null,
       verificado: c.simulaciones.get(claveSimulacion(s.idHasta, 'repartir')) ?? null,
       libres: salas?.length ?? null,
+      sinCupo: !!salas?.length && salas.every((x) => x.cabe === false),
       avisos: s.conflictosDetallados.filter((x) => x.codigo === 'no_disponible'),
     };
   });
@@ -67,8 +75,10 @@ export function armarDestinos(clase: Entrada, entradas: Entrada[], c: Conocido):
     tipo: bloque === clase.bloque ? 'origen' : 'bloqueado',
     motivo: bloque === clase.bloque ? '' : `${clase.paralelo} ya tiene clase aquí`,
     estimado: 0,
+    quedarian: null,
     verificado: null,
     libres: null,
+    sinCupo: false,
     avisos: [],
   }));
   return [...posibles, ...propios];
@@ -79,8 +89,38 @@ export const diferencia = (d: Destino) => d.verificado?.delta ?? d.estimado;
 
 /** Como las celdas del V4: los avisos mandan sobre el efecto. Una diferencia que se lee «≈0» es igual. */
 export function efecto(d: Destino): 'aviso' | 'mejora' | 'peor' | 'igual' {
-  if (d.avisos.length) return 'aviso';
+  if (d.avisos.length || d.sinCupo) return 'aviso';
   const delta = diferencia(d);
   if (Math.abs(delta) < 0.05) return 'igual';
   return delta < 0 ? 'mejora' : 'peor';
+}
+
+/** Una clase que comparte alumnos con la que se mueve. `alumnos`, ya dividido por las réplicas. */
+export interface Comun {
+  paralelo: string;
+  alumnos: number;
+}
+
+/**
+ * Las clases de cada bloque que comparten alumnos con la que se mueve, en toda la semana: también
+ * las que el filtro no muestra. Divide por las réplicas aquí, una sola vez. Las réplicas de sala no
+ * se repiten: un paralelo va una vez por bloque.
+ *
+ * Origen: PF_App.html › pintarGrilla (modo mover, «⚠ n» con `mov.comunes`)
+ */
+export function comunesPorBloque(
+  entradas: Entrada[],
+  { comunes, replicas, paralelo }: AlumnosEnComun,
+): ReadonlyMap<number, Comun[]> {
+  const alumnos = new Map(comunes.map((c) => [c.paralelo, c.alumnos / replicas]));
+  const porBloque = new Map<number, Comun[]>();
+  for (const e of entradas) {
+    const n = alumnos.get(e.paralelo);
+    if (n === undefined || e.paralelo === paralelo) continue;
+    const lista = porBloque.get(e.bloque) ?? [];
+    if (lista.some((c) => c.paralelo === e.paralelo)) continue;
+    lista.push({ paralelo: e.paralelo, alumnos: n });
+    porBloque.set(e.bloque, lista);
+  }
+  return porBloque;
 }

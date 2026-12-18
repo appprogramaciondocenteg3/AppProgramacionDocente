@@ -24,7 +24,7 @@ import {
   nombreBloque,
   salaConReplica,
 } from '../../../shared/utils/bloques';
-import { Destino } from '../../utils/destinos';
+import { Comun, Destino } from '../../utils/destinos';
 import { CeldaDestino } from '../mover/destino/destino';
 import { ProfesorConClases, asignaturasPorParalelo, nombreComparable } from '../../utils/filtros';
 
@@ -64,6 +64,11 @@ export class Semana {
   readonly destinoElegido = input<number | null>(null);
   /** El destino que se está verificando. */
   readonly simulando = input<number | null>(null);
+  /**
+   * En el modo mover, las clases de cada bloque que comparten alumnos con la que se mueve, se vean o
+   * no. `null` mientras no se saben.
+   */
+  readonly comunes = input<ReadonlyMap<number, Comun[]> | null>(null);
   readonly elegir = output<Entrada>();
   readonly elegirDestino = output<number>();
   readonly verSalas = output<number>();
@@ -124,15 +129,25 @@ export class Semana {
     DIAS.map((_, d) => this.clases().filter((e) => diaDe(e.bloque) === d).length),
   );
 
-  /** El destino de cada bloque y los paralelos que se ven ahí. */
+  /**
+   * El destino de cada bloque, las clases que comparten alumnos con la que se mueve (aunque el
+   * filtro no las muestre) y los demás paralelos que se ven ahí.
+   */
   protected readonly porDestino = computed(() => {
     const destinos = this.destinos();
     if (!destinos) return null;
     const porBloque = new Map(destinos.map((d) => [d.bloque, d]));
-    return Array.from({ length: DIAS.length * BLOQUES.length }, (_, bloque) => ({
-      destino: porBloque.get(bloque) ?? null,
-      paralelos: [...new Set((this.porBloque().get(bloque) ?? []).map((e) => e.paralelo))],
-    }));
+    const comunes = this.comunes();
+    return Array.from({ length: DIAS.length * BLOQUES.length }, (_, bloque) => {
+      const enComun = comunes?.get(bloque) ?? [];
+      const rojos = new Set(enComun.map((c) => c.paralelo));
+      const visibles = (this.porBloque().get(bloque) ?? []).map((e) => e.paralelo);
+      return {
+        destino: porBloque.get(bloque) ?? null,
+        comunes: enComun,
+        paralelos: [...new Set(visibles)].filter((p) => !rojos.has(p)),
+      };
+    });
   });
 
   protected readonly filas = computed(() => {

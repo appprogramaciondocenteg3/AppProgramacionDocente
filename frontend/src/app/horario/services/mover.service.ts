@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription, from, mergeMap, tap } from 'rxjs';
 import {
+  AlumnosEnComun,
   Entrada,
   Escenario,
   Falla,
@@ -9,7 +10,7 @@ import {
   Sugerencias,
 } from '../../escenario/interfaces/escenario';
 import { EscenarioService } from '../../escenario/services/escenario.service';
-import { armarDestinos, claveSimulacion } from '../utils/destinos';
+import { armarDestinos, claveSimulacion, comunesPorBloque } from '../utils/destinos';
 import { nombreComparable } from '../utils/filtros';
 import { CambiosService } from './cambios.service';
 import { PanelService } from './panel.service';
@@ -40,6 +41,9 @@ export class MoverService {
   readonly clase = signal<Entrada | null>(null);
   readonly sugerencias = signal<Sugerencias | null>(null);
   readonly falla = signal<Falla | null>(null);
+  /** Con qué otras clases comparte alumnos. No espera a las sugerencias: responde al instante. */
+  readonly enComun = signal<AlumnosEnComun | null>(null);
+  readonly fallaEnComun = signal(false);
   /** Quién dictaría una clase sin profesor: una hipótesis para revisar los destinos. */
   readonly supuesto = signal('');
 
@@ -69,6 +73,8 @@ export class MoverService {
   private cola: { bloque: number; forma: Forma; deTanda: boolean }[] = [];
   private consultas = new Subscription();
   private simulacion?: Subscription;
+  /** El de `alumnos-en-comun`, aparte de `consultas`: lo corta otra clase, no otro profesor. */
+  private pedidoEnComun?: Subscription;
 
   readonly destinos = computed(() => {
     const clase = this.clase();
@@ -81,6 +87,12 @@ export class MoverService {
       simulaciones: this.simulaciones(),
       rechazados: this.rechazados(),
     });
+  });
+  /** Las clases de cada bloque que comparten alumnos con la que se mueve, ya divididas por R. */
+  readonly comunes = computed(() => {
+    const enComun = this.enComun();
+    const escenario = this.panel.escenario();
+    return enComun && escenario ? comunesPorBloque(escenario.catalogo.entradas, enComun) : null;
   });
   readonly elegido = computed(
     () => this.destinos().find((d) => d.bloque === this.destino()) ?? null,
@@ -131,7 +143,10 @@ export class MoverService {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cortar());
+    inject(DestroyRef).onDestroy(() => {
+      this.cortar();
+      this.pedidoEnComun?.unsubscribe();
+    });
   }
 
   entrar(clase: Entrada): void {
@@ -148,17 +163,30 @@ export class MoverService {
     this.cambiado.set(false);
     this.vencida.set(false);
     this.borrar();
+    this.olvidarEnComun();
     this.soltar();
   }
 
+  /**
+   * Revisa los destinos con otro profesor. Los alumnos en común no dependen del profesor: no se
+   * vuelven a pedir y las clases en rojo siguen a la vista.
+   */
   suponer(profesor: string): void {
     this.supuesto.set(profesor);
     this.soltar();
-    this.pedir();
+    this.pedirDestinos();
   }
 
-  /** Pide los destinos y, con ellos, las salas libres de cada bloque. */
+  /** Pide los alumnos en común, los destinos y, con ellos, las salas libres de cada bloque. */
   pedir(): void {
+    if (!this.clase() || !this.panel.escenario()) return;
+    this.olvidarEnComun();
+    this.pedirEnComun();
+    this.pedirDestinos();
+  }
+
+  /** Los destinos y, con ellos, las salas libres de cada bloque. */
+  private pedirDestinos(): void {
     const clase = this.clase();
     const escenario = this.panel.escenario();
     if (!clase || !escenario) return;
@@ -179,6 +207,32 @@ export class MoverService {
     );
   }
 
+  /**
+   * Con qué clases comparte alumnos. Va aparte de las sugerencias, que tardan: no las espera, y
+   * tiene su propio pedido, que `suponer` no corta.
+   */
+  pedirEnComun(): void {
+    const clase = this.clase();
+    const escenario = this.panel.escenario();
+    if (!clase || !escenario) return;
+    this.pedidoEnComun?.unsubscribe();
+    this.fallaEnComun.set(false);
+    this.pedidoEnComun = this.servicio
+      .alumnosEnComun(escenario.escenarioId, clase.paralelo)
+      .subscribe((r) => {
+        if (!r.ok) return this.fallaEnComun.set(true);
+        if (!this.esDeOtra(r.valor.version, escenario)) this.enComun.set(r.valor);
+      });
+  }
+
+  /** Corta el pedido de alumnos en común y borra la respuesta: otra clase u otra versión. */
+  private olvidarEnComun(): void {
+    this.pedidoEnComun?.unsubscribe();
+    this.pedidoEnComun = undefined;
+    this.enComun.set(null);
+    this.fallaEnComun.set(false);
+  }
+
   /** Las salas de los bloques que faltan. */
   pedirSalas(): void {
     const clase = this.clase();
@@ -195,18 +249,20 @@ export class MoverService {
         .pipe(
           mergeMap(
             (bloque) =>
-              this.servicio.salasLibres(escenario.escenarioId, bloque, clase.columna).pipe(
-                tap((r) => {
-                  if (!r.ok) {
-                    // La planilla puede no traer todos los bloques.
-                    if (NO_SE_PUEDE.has(r.falla.codigo)) this.rechazar(bloque, r.falla);
-                    else this.fallaSalas.set(true);
-                  } else if (!this.esDeOtra(r.valor.version, escenario)) {
-                    this.salas.update((m) => new Map(m).set(bloque, r.valor.salas));
-                    if (bloque === this.destino()) this.proponerSala();
-                  }
-                }),
-              ),
+              this.servicio
+                .salasLibres(escenario.escenarioId, bloque, clase.columna, clase.est)
+                .pipe(
+                  tap((r) => {
+                    if (!r.ok) {
+                      // La planilla puede no traer todos los bloques.
+                      if (NO_SE_PUEDE.has(r.falla.codigo)) this.rechazar(bloque, r.falla);
+                      else this.fallaSalas.set(true);
+                    } else if (!this.esDeOtra(r.valor.version, escenario)) {
+                      this.salas.update((m) => new Map(m).set(bloque, r.valor.salas));
+                      if (bloque === this.destino()) this.proponerSala();
+                    }
+                  }),
+                ),
             SALAS_A_LA_VEZ,
           ),
         )
@@ -293,9 +349,19 @@ export class MoverService {
     );
   }
 
+  /**
+   * La misma sala, si está libre. Si no, y se conoce la matrícula, la primera que la API ordena
+   * (de la más justa a la más holgada), si cabe y tiene capacidad: la API cuenta como que «cabe» una
+   * sala sin capacidad y la deja al final de esas. Sin matrícula no se propone, porque la primera
+   * sería la más chica.
+   */
   private proponerSala(): void {
-    const misma = this.salasLibres()?.find((s) => s.misma);
-    if (misma && this.sala() === null) this.sala.set(misma.columna);
+    if (this.sala() !== null) return;
+    const salas = this.salasLibres() ?? [];
+    const [primera] = salas;
+    const cabeSeguro = this.clase()?.est != null && primera?.cabe && primera.capacidad !== null;
+    const propuesta = salas.find((s) => s.misma) ?? (cabeSeguro ? primera : null);
+    if (propuesta) this.sala.set(propuesta.columna);
   }
 
   private encolar(bloque: number): void {

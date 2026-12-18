@@ -13,7 +13,7 @@ import { nombreActividad, nombreBloque } from '../../../../shared/utils/bloques'
 import { CambiosService } from '../../../services/cambios.service';
 import { MoverService } from '../../../services/mover.service';
 import { PanelService } from '../../../services/panel.service';
-import { diferencia, efecto } from '../../../utils/destinos';
+import { Destino, diferencia, efecto } from '../../../utils/destinos';
 
 /** Los destinos que se sugieren. Los demás se eligen en la semana. */
 const SUGERIDOS = 4;
@@ -54,12 +54,16 @@ export class PanelMover {
   protected readonly actividad = computed(() =>
     nombreActividad(this.mover.clase()!.actividad).toLowerCase(),
   );
-  protected readonly sugeridos = computed(() =>
-    this.mover
-      .destinos()
-      .filter((d) => d.tipo === 'libre')
-      .slice(0, SUGERIDOS),
-  );
+  /**
+   * Los primeros destinos posibles, en el orden de la API, pero con los que tienen aviso (el
+   * profesor no está disponible o ninguna sala libre alcanza) después de los demás, como el V4 y
+   * como dice la ayuda. La API no mira la capacidad al ordenar.
+   */
+  protected readonly sugeridos = computed(() => {
+    const libres = this.mover.destinos().filter((d) => d.tipo === 'libre');
+    const conAviso = (d: Destino) => efecto(d) === 'aviso';
+    return [...libres.filter((d) => !conAviso(d)), ...libres.filter(conAviso)].slice(0, SUGERIDOS);
+  });
   protected readonly bloqueados = computed(() =>
     this.mover.destinos().filter((d) => d.tipo === 'bloqueado'),
   );
@@ -70,8 +74,8 @@ export class PanelMover {
     const { antes, despues } = s;
     return [
       ['Alumnos con choque', antes.alumnosConChoque, despues.alumnosConChoque, s.delta],
-      // La API no trae esta diferencia.
-      ['Choques', antes.choques, despues.choques, null],
+      // Un servidor anterior a la 13e2 no trae esta diferencia: queda vacía.
+      ['Choques', antes.choques, despues.choques, s.deltaChoques ?? null],
       ['Ventanas por alumno', antes.ventanasPorAlumno, despues.ventanasPorAlumno, s.deltaVentanas],
       ['Desbalance entre paralelos', antes.desbalance, despues.desbalance, s.deltaDesbalance],
     ].map(([nombre, antes, despues, delta]) => ({
@@ -82,16 +86,25 @@ export class PanelMover {
     }));
   });
 
-  /** Las salas libres del destino, con su nombre y su capacidad. */
+  /**
+   * Las salas libres del destino, en el orden de la API (R-MOV-07), con su nombre, su capacidad y
+   * si cabe la matrícula. `cabe` lo decide la API: aquí no se compara.
+   */
   protected readonly salas = computed(() => {
     const todas = this.panel.escenario()?.salas ?? [];
-    return (this.mover.salasLibres() ?? []).map(({ columna, misma }) => {
+    return (this.mover.salasLibres() ?? []).map(({ columna, misma, capacidad, cabe }) => {
       const sala = todas.find((s) => s.columna === columna);
+      const cupo = capacidad ?? sala?.capacidad ?? null;
+      const noCabe = cabe === false;
       return {
         columna,
+        capacidad: cupo,
+        noCabe,
+        // «(no cabe)» junto a la capacidad: al final, la lista lo corta.
         texto: [
           sala?.nombreVisible ?? `Sala ${columna}`,
-          sala?.capacidad ? `capacidad ${sala.capacidad}` : 'sin capacidad en la planilla',
+          (cupo ? `capacidad ${cupo}` : 'sin capacidad en la planilla') +
+            (noCabe ? ' (no cabe)' : ''),
           misma && 'la misma de ahora',
         ]
           .filter(Boolean)
@@ -99,6 +112,11 @@ export class PanelMover {
       };
     });
   });
+
+  /** La sala elegida, para decir si cabe la matrícula (Est.) de la clase. */
+  protected readonly salaElegida = computed(
+    () => this.salas().find((s) => s.columna === this.mover.sala()) ?? null,
+  );
 
   protected readonly profesores = computed(() =>
     [...(this.panel.escenario()?.profesores ?? [])].sort((a, b) =>
