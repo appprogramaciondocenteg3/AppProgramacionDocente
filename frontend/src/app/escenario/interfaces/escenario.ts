@@ -137,8 +137,12 @@ export interface Escenario {
 
 /** Los cambios hechos en la app, ya guardados en el servidor. */
 export interface Edicion {
-  /** En orden. `texto` dice qué se hizo, listo para mostrar. */
-  pendientes: { texto: string }[];
+  /**
+   * En orden. Se muestran con `textoPendiente` (`escenario/utils/cambio.ts`): `texto` dice qué se
+   * hizo, salvo en el cambio `profesores`, donde es lo que se escribe en la planilla y lo que se
+   * hizo va en `descripcion`.
+   */
+  pendientes: { texto: string; descripcion?: string }[];
   /** Cuántas veces se puede deshacer. No es el largo de `pendientes`. */
   porDeshacer: number;
 }
@@ -495,6 +499,25 @@ export interface SalaLibre {
   columna: number;
   /** La misma sala de la clase por la que se preguntó. */
   misma: boolean;
+}
+
+/** Lo que se le puede ofrecer a una clase (`GET …/ediciones`, 13c). */
+export interface OpcionesEdicion {
+  version: number;
+  /** Las salas vacías de su bloque, sin réplicas, ordenadas como en R-MOV-07. */
+  salasMismoBloque: SalaMismoBloque[];
+  /** Tiene cátedra y taller con profesores distintos: se pueden invertir (R-EDI-05). */
+  puedeInvertir: boolean;
+}
+
+export interface SalaMismoBloque {
+  /** Desde 1, como en `Sala`: es el `salaDestino` del cambio `sala`. */
+  columna: number;
+  nombre: string;
+  capacidad: number | null;
+  genesis: boolean;
+  /** Le cabe la matrícula de la planilla (Est.) de la clase, o no se sabe. */
+  cabe: boolean;
 }
 
 /** El estado de la fotografía contra el horario y la predicción de ahora (R-VIG). */

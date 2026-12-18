@@ -25,6 +25,8 @@ export class BarraEdicion {
   readonly bloqueado = input(false);
   /** El horario cambió en otra ventana (409 de versión): se dice aquí, junto al botón pulsado. */
   readonly cambiado = input(false);
+  /** Tras un cambio no llegaron los diagnósticos nuevos: la lista que se ve es de antes. */
+  readonly listaVieja = input(false);
 
   readonly deshacer = output();
   readonly cargar = output();

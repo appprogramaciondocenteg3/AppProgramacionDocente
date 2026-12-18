@@ -10,6 +10,7 @@ import {
   Diagnosticos,
   Entrada,
   Escenario,
+  OpcionesEdicion,
   ParametrosEscritos,
   Prediccion,
   PrediccionGuardada,
@@ -114,6 +115,17 @@ export class EscenarioService {
     const url = `${this.url(id)}/salas-libres`;
     const params: Record<string, number> = columna === undefined ? { bloque } : { bloque, columna };
     return responder(this.http.get<unknown>(url, { params }), sonSalasLibres);
+  }
+
+  /** Lo que se le puede ofrecer a una clase: sus salas libres en el mismo bloque y si se pueden
+   * invertir sus profesores (`GET …/ediciones`). */
+  opcionesEdicion(
+    id: string,
+    { paralelo, bloque, columna }: Entrada,
+  ): Observable<Respuesta<OpcionesEdicion>> {
+    const url = `${this.url(id)}/ediciones`;
+    const params = { paralelo, bloque, columna };
+    return responder(this.http.get<unknown>(url, { params }), sonOpcionesEdicion);
   }
 
   /** ¿Las cifras son las del horario y la predicción de ahora? */
@@ -285,6 +297,15 @@ function esReparto(cuerpo: unknown): cuerpo is RepartoAsignatura {
 function sonSalasLibres(cuerpo: unknown): cuerpo is SalasLibres {
   const s = cuerpo as Partial<SalasLibres> | null;
   return typeof s?.version === 'number' && Array.isArray(s.salas);
+}
+
+function sonOpcionesEdicion(cuerpo: unknown): cuerpo is OpcionesEdicion {
+  const o = cuerpo as Partial<OpcionesEdicion> | null;
+  return (
+    typeof o?.version === 'number' &&
+    Array.isArray(o.salasMismoBloque) &&
+    typeof o.puedeInvertir === 'boolean'
+  );
 }
 
 function esVigencia(cuerpo: unknown): cuerpo is Vigencia {

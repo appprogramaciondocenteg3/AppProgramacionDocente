@@ -8,6 +8,7 @@ import {
 } from '../../../escenario/interfaces/escenario';
 import { RouterLink } from '@angular/router';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
+import { textoPendiente } from '../../../escenario/utils/cambio';
 import { Carga } from '../../services/panel.service';
 import { nombreActividad, nombreBloque } from '../../../shared/utils/bloques';
 
@@ -48,6 +49,7 @@ export class PanelDiagnostico {
   readonly cerrar = output<void>();
 
   protected readonly nombreBloque = nombreBloque;
+  protected readonly textoPendiente = textoPendiente;
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
 
   /** Se pidió ver todos los pares, no solo los primeros. */

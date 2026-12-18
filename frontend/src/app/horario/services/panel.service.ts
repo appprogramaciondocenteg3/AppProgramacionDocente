@@ -15,13 +15,21 @@ interface Clave {
   id: string;
   version: number;
   bloque?: number;
+  /** La celda de la clase elegida. */
+  clase?: Entrada;
 }
 const igual = (x: Clave | null, y: Clave | null) =>
-  x?.id === y?.id && x?.version === y?.version && x?.bloque === y?.bloque;
+  x?.id === y?.id &&
+  x?.version === y?.version &&
+  x?.bloque === y?.bloque &&
+  x?.clase?.paralelo === y?.clase?.paralelo &&
+  x?.clase?.fila === y?.clase?.fila &&
+  x?.clase?.columna === y?.clase?.columna;
 
 /**
  * El panel derecho: la clase elegida y, sin ninguna, el diagnóstico del escenario o las salas de un
- * bloque. Lo provee la página del horario. Solo pide lo que se va a ver, una vez por versión.
+ * bloque, y lo que se puede editar de la clase. Lo provee la página del horario. Solo pide lo que se
+ * va a ver, una vez por versión.
  */
 @Injectable()
 export class PanelService {
@@ -74,11 +82,24 @@ export class PanelService {
     },
     ({ id, bloque }) => this.servicio.salasLibres(id, bloque!),
   );
+  /**
+   * Lo que se puede editar de la clase elegida: sus salas en el bloque y si se invierte. Sin la
+   * fotografía no se pide: la API no acepta cambios (409 `sin_fotografia`).
+   */
+  private readonly pedidoOpciones = this.consultar(
+    () => {
+      const horario = this.horario();
+      const clase = this.elegida();
+      return horario && clase && this.escenario()?.fotografia ? { ...horario, clase } : null;
+    },
+    ({ id, clase }) => this.servicio.opcionesEdicion(id, clase!),
+  );
   private readonly pedidos = [
     this.pedidoDiagnosticos,
     this.pedidoChoques,
     this.pedidoPares,
     this.pedidoLibres,
+    this.pedidoOpciones,
   ];
 
   readonly diagnosticos = this.pedidoDiagnosticos.carga;
@@ -87,6 +108,7 @@ export class PanelService {
   /** Todos los pares con choque, en alumnos simulados. */
   readonly pares = this.pedidoPares.carga;
   readonly libres = this.pedidoLibres.carga;
+  readonly opciones = this.pedidoOpciones.carga;
 
   /** Una respuesta trajo otra versión: el horario guardado ya no es el que se ve. */
   readonly cambiado = computed(() => this.pedidos.some((p) => p.otraVersion()));

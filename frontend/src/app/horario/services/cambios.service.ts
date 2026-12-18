@@ -2,12 +2,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Entrada, Escenario, Falla, Respuesta } from '../../escenario/interfaces/escenario';
 import { EdicionesService } from '../../escenario/services/ediciones.service';
+import { ConflictoCambio, enviarCambio } from '../../escenario/utils/cambio';
 import { PanelService } from './panel.service';
 
-export type Accion = 'mover' | 'deshacer' | 'regenerar';
-
-/** Por qué hay que cargar el horario de nuevo: lo cambió otra persona, o se perdió la respuesta. */
-export type Conflicto = 'version' | 'incierto';
+/** `editar`: sala, tipo, A3 o profesores, al momento. `eliminar` reparte a todos, como mover. */
+export type Accion = 'mover' | 'deshacer' | 'regenerar' | 'editar' | 'eliminar';
 
 /** Una disponibilidad que se acepta al mover. */
 export interface Aceptada {
@@ -27,7 +26,7 @@ export class CambiosService {
   /** Lo que se está haciendo: mientras dura, no se pide otra cosa. */
   readonly haciendo = signal<Accion | null>(null);
   readonly falla = signal<(Falla & { accion: Accion }) | null>(null);
-  readonly conflicto = signal<Conflicto | null>(null);
+  readonly conflicto = signal<ConflictoCambio | null>(null);
 
   readonly porDeshacer = computed(() => this.panel.escenario()?.edicion.porDeshacer ?? 0);
 
@@ -69,6 +68,24 @@ export class CambiosService {
     if (!this.haciendo()) paso(inicial, 0);
   }
 
+  /**
+   * Una edición de la clase elegida (specs/interfaz-otras-ediciones). Si la clase cambia de sala,
+   * `columna` es la de su celda nueva, para que siga elegida; al eliminarla, el detalle se cierra.
+   */
+  editar(
+    accion: 'editar' | 'eliminar',
+    pedido: (e: Escenario) => Observable<Respuesta<Escenario>>,
+    listo: (antes: Escenario, ahora: Escenario) => void,
+    columna?: number,
+  ): void {
+    const base = this.panel.escenario();
+    if (!base || this.haciendo()) return;
+    this.pedir(accion, pedido(base), (e) => {
+      this.poner(e, columna);
+      listo(base, e);
+    });
+  }
+
   deshacer(listo: () => void): void {
     this.simple('deshacer', (e) => this.ediciones.deshacer(e), listo);
   }
@@ -97,17 +114,22 @@ export class CambiosService {
     });
   }
 
-  /** El horario nuevo, con la misma clase elegida si sigue en su celda. */
-  private poner(e: Escenario): void {
+  /**
+   * El horario nuevo, con la misma clase elegida si sigue en su celda (o en `columna`, si se pasó).
+   * Si cambió de sala (al deshacer un cambio de sala), la sigue cuando es la única del paralelo en
+   * ese bloque.
+   */
+  private poner(e: Escenario, columna?: number): void {
     const antes = this.panel.elegida();
     this.panel.escenario.set(e);
+    if (!antes) return;
+    const mismas = e.catalogo.entradas.filter(
+      (x) => x.paralelo === antes.paralelo && x.fila === antes.fila && !x.replica,
+    );
+    const donde = columna ?? antes.columna;
     this.panel.elegida.set(
-      (antes &&
-        e.catalogo.entradas.find(
-          (x) =>
-            x.paralelo === antes.paralelo && x.fila === antes.fila && x.columna === antes.columna,
-        )) ??
-        null,
+      mismas.find((x) => x.columna === donde) ??
+        (columna === undefined && mismas.length === 1 ? mismas[0] : null),
     );
   }
 
@@ -118,16 +140,13 @@ export class CambiosService {
     bien: (e: Escenario) => void,
     mal: () => void = () => undefined,
   ): void {
-    const de = this.panel.escenario();
     this.haciendo.set(accion);
     this.falla.set(null);
-    pedido.subscribe((r) => {
-      if (this.panel.escenario() !== de) return;
+    enviarCambio(pedido, this.panel.escenario, (r) => {
       this.haciendo.set(null);
-      if (r.ok) return bien(r.valor);
+      if (r.tipo === 'bien') return bien(r.escenario);
       mal();
-      if (r.falla.codigo === 'version_desactualizada') this.conflicto.set('version');
-      else if (!r.falla.codigo) this.conflicto.set('incierto');
+      if (r.tipo === 'conflicto') this.conflicto.set(r.conflicto);
       else this.falla.set({ ...r.falla, accion });
     });
   }

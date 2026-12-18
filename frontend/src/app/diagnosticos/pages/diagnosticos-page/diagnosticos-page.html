@@ -190,6 +190,7 @@
       [aviso]="aviso()"
       [bloqueado]="edicionBloqueada()"
       [cambiado]="cambiado()"
+      [listaVieja]="!!falla() && diagnosticos()?.version !== e.version"
       (deshacer)="deshacer()"
       (cargar)="cargar()"
     />

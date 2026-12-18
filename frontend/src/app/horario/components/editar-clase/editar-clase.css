@@ -1,0 +1,119 @@
+/* Las otras ediciones de una clase, bajo «Mover esta clase» (Sesión 16e). */
+:host {
+  display: block;
+  margin-top: 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--linea);
+}
+
+h3 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--suave);
+}
+
+p {
+  margin: 6px 0 0;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 8px;
+}
+
+.rotulo {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.boton.chico {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.boton.peligro:not([aria-disabled='true']) {
+  border-color: var(--rojo-t);
+  color: var(--rojo-t);
+}
+
+.boton.peligro:not([aria-disabled='true']):hover {
+  background: var(--rojo-f);
+}
+
+.nota {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--ocre-f);
+  color: var(--ocre-t);
+  font-size: 12px;
+}
+
+.salas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sala {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 9px;
+  border: 1px solid var(--borde);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sala:not([aria-disabled='true']):hover {
+  border-color: var(--verde);
+  background: var(--verde-f);
+}
+
+.sala.chica {
+  border-style: dashed;
+}
+
+.sala span {
+  color: var(--suave);
+}
+
+.sala .no-cabe {
+  color: var(--ocre-t);
+}
+
+.sala[aria-disabled='true'] {
+  background: var(--gris-f);
+  color: var(--bloq-t);
+  cursor: default;
+}
+
+.pregunta {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--rojo-t);
+}
+
+.estado {
+  position: relative; /* el texto solo para lector queda dentro */
+}
+
+@media (hover: none), (max-width: 700px) {
+  .boton.chico,
+  .sala {
+    padding: 8px 12px;
+  }
+}
