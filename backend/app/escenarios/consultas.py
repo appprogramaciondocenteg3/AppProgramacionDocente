@@ -14,8 +14,8 @@ from typing import Any, ParamSpec, TypeVar
 from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
 from app.escenarios.vistas import nombres_visibles, reparto_visible, resumen_visible
 from motor.cambios import (
-    fila_de_bloque, id_bloque_de_fila, resumen_de_trabajo, salas_libres, simular_destino,
-    validar_simulacion,
+    fila_de_bloque, id_bloque_de_fila, replicas_o_uno, resumen_de_trabajo, salas_libres, validar_simulacion,
+    verificar_destino,
 )
 from motor.catalogo import (
     columnas_replica, ids_bloques, normalizacion_de, nota_excluida, salas, texto, validar_columnas,
@@ -25,7 +25,8 @@ from motor.constantes import etiqueta_bloque
 from motor.diagnosticos import alumnos_con_clase, armar_analisis, chocan_entre, choques_de_malla, choques_por_par
 from motor.formato import orden_utf16_js
 from motor.movimientos import (
-    conflictos_detallados, resumen_tras_movimiento, sugerencias_detalladas, ubicar_paralelo,
+    alumnos_con_choque, alumnos_en_comun, con_quedarian, conflictos_detallados, resumen_tras_movimiento,
+    sugerencias_detalladas, ubicar_paralelo,
 )
 from motor.prediccion import matriz_prediccion
 
@@ -109,14 +110,17 @@ def choques(e: Escenario, clases: Sequence[tuple[int, int]] | None) -> dict[str,
 @admitido
 def sugerencias(e: Escenario, paralelo: str, desde: int, reubicar: bool, profesor: str | None) -> dict[str, Any]:
     """Todos los destinos, con los bloqueados al final (R-MOV-05, V-07). Un curso de servicio no tiene
-    (pfArmarAnalisis_)."""
+    (pfArmarAnalisis_). Desde la Sesión 13e2, ``alumnosConChoqueAhora`` y, en cada destino,
+    ``alumnosConChoqueDespues`` (alumnos simulados, ya sumados)."""
     _exigir_clase(e, paralelo, desde)
     ctx = contexto_vigente(e)
     externo = normalizacion_de(e.catalogo).externo(paralelo)
+    ahora = alumnos_con_choque(ctx["estado"])
     lista = [] if externo else sugerencias_detalladas(
         ctx["estado"], ctx, paralelo, desde, _TODOS, {"reubicar": reubicar, "profesorSupuesto": _supuesto(profesor)},
         modo="v07")
-    return {"replicas": ctx["replicas"], "externo": externo, "sugerencias": lista}
+    return {"replicas": ctx["replicas"], "externo": externo, "sugerencias": con_quedarian(lista, ahora),
+            "alumnosConChoqueAhora": ahora}
 
 
 @admitido
@@ -208,16 +212,17 @@ def simular(e: Escenario, paralelo: str, desde: int, columna: int | None, destin
     ctx = contexto_vigente(e)
     assert e.trabajo is not None and e.prediccion is not None
     inicio = time.perf_counter()
-    reubicados = None
     if forma == "repartir":
-        r = simular_destino(e.grilla, v, paralelo, destino, matriz_prediccion(e.prediccion["asignaciones"]),
-                            e.config_motor, ctx["busquedaLocal"], ctx["replicas"], sala, nombres_visibles(e),
-                            clases=v["clases"])
-        assert r is not None  # con la sala elegida, siempre hay resultado
+        # Las cifras de simular_destino(clases=…) y, además, cuántos cambian de paralelo (Sesión 13e2).
+        r = verificar_destino(e.grilla, v["clases"], paralelo, destino,
+                              matriz_prediccion(e.prediccion["asignaciones"]), e.config_motor, ctx["busquedaLocal"], ctx["replicas"], ctx["fotografia"],
+                              nombres_visibles(e))
         antes, despues = r["antes"], r["despues"]
+        reubicados, cambian = None, r["cambian"] / replicas_o_uno(ctx["replicas"])
     else:
         tras = resumen_tras_movimiento(ctx, paralelo, desde, destino, reubicar)
         antes, despues, reubicados = resumen_de_trabajo(e.trabajo, ctx), tras["resumen"], tras["reubicados"]
+        cambian = None
     segundos = round(time.perf_counter() - inicio, 3)
     norm = normalizacion_de(e.catalogo)
     return {"forma": forma, "antes": resumen_visible(antes, norm), "despues": resumen_visible(despues, norm),
@@ -226,7 +231,9 @@ def simular(e: Escenario, paralelo: str, desde: int, columna: int | None, destin
             "deltaDesbalance": despues["desbalance"] - antes["desbalance"],
             "reubicados": reubicados, "salaDestino": sala, "segundos": segundos,
             "bloqueado": v["bloqueado"], "motivo": v["motivo"],
-            "salasDestino": [{"columna": x["columna"], "salaDestino": x["columnaDestino"] + 1} for x in v["clases"]]}
+            "salasDestino": [{"columna": x["columna"], "salaDestino": x["columnaDestino"] + 1} for x in v["clases"]],
+            # Sesión 13e2: ya divididos por R; cambianDeParalelo solo con «repartir» (reubicados sigue null ahí)
+            "deltaChoques": despues["choques"] - antes["choques"], "cambianDeParalelo": cambian}
 
 
 @admitido
@@ -275,3 +282,17 @@ def con_clase(e: Escenario, asignaturas: Sequence[str]) -> dict[str, Any]:
     return {"replicas": ctx["replicas"], "total": r["total"],
             "porBloque": [{"bloque": b, "alumnos": n} for b, n in r["porBloque"].items()],
             "sinParalelos": [a for a in distintas if a not in conocidas]}
+
+
+# --- Sesión 13e2 (specs/consultas-mover) ---
+
+
+@admitido
+def en_comun(e: Escenario, paralelo: str) -> dict[str, Any]:
+    """Los alumnos simulados que ``paralelo`` comparte con cada otro paralelo (solo los que tienen
+    alguno, en el orden del catálogo): los que chocarían si su clase cae en el bloque del otro."""
+    exigir_paralelo(e, paralelo)
+    ctx = contexto_vigente(e)
+    comunes = alumnos_en_comun(ctx["indice"], e.catalogo["paralelos"], paralelo)
+    return {"replicas": ctx["replicas"], "paralelo": paralelo,
+            "comunes": [{"paralelo": q, "alumnos": n} for q, n in comunes.items()]}

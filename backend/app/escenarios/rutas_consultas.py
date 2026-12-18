@@ -184,3 +184,17 @@ def agregar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> None:
         """Verifica agregar una clase sin aplicarlo (R-ASG-03)."""
         e = obtener(id_escenario)
         return con_base(e, consultas_agregar.simular(e, p.paralelo, p.actividad, p.destino, p.salaDestino))
+
+    # --- Sesión 13e2 (specs/consultas-mover) ---
+
+    @rutas.get("/{id_escenario}/alumnos-en-comun")
+    def alumnos_en_comun(id_escenario: str, paralelo: str) -> dict[str, Any]:
+        """Los alumnos que el paralelo comparte con cada otro, en alumnos simulados."""
+        e = obtener(id_escenario)
+        return con_base(e, consultas.en_comun(e, paralelo))
+
+    @rutas.get("/{id_escenario}/agregar/estimacion")
+    def estimacion_agregar(id_escenario: str, paralelo: str) -> dict[str, Any]:
+        """La estimación por bloque de agregar una clase al paralelo (R-ASG-03), ya dividida por R."""
+        e = obtener(id_escenario)
+        return con_base(e, consultas_agregar.estimacion(e, paralelo))
