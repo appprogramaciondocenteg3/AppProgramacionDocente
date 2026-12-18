@@ -469,6 +469,9 @@ export class HorarioPage {
   }
 
   protected elegir(clase: Entrada): void {
+    // Mientras se elimina (reparte, segundos), como al mover: otra clase mostraría esa espera como
+    // suya y su detalle se cerraría al llegar la respuesta (revisión de la 16e).
+    if (this.cambios.haciendo() === 'eliminar') return;
     this.hecho.set(null);
     if (clase !== this.elegida()) this.aplicado.set('');
     if (this.fallaEdicion()) this.cambios.falla.set(null); // era de la clase anterior
