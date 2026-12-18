@@ -101,3 +101,10 @@ Hecha el 2026-12-18 en otro chat (`docs/progreso/2026-12-18-16c4-revision.md`). 
 - O1. Si `choques` dice que la predicción está al día y `choques/pares` responde después con el 409 (otra pestaña generó o cambió algo entre los dos pedidos), el panel queda en «Buscando los pares de clases con choque…» sin error ni «Reintentar»: `fallaPares` calla ese 409 a propósito. Es una carrera poco probable y se arregla recargando; si la 16f2 toca ese pedido, conviene que ese caso diga que la predicción cambió.
 - O2. Los pares dicen «N con choque» y el V4 «N alumnos»: viene de la 16c2, no de este cambio.
 
+### Revisión de planificación (2026-12-18)
+
+Segunda lectura, después de fusionar (`docs/progreso/2026-12-18-planificacion.md`). Una corrección:
+
+- **P1 (alta, corregida). Generar desde la pantalla Predicción fallaba con el servidor real.** `esPrediccionGuardada` pasó a exigir `parametrosPorDefecto`, que la API entregaba en `GET …/prediccion` y no en el `POST`: la predicción se generaba y se guardaba, pero la pantalla decía «El servidor respondió algo que esta pantalla no reconoce», y el segundo intento daba 409. Las pruebas no lo veían porque sus respuestas del `POST` están escritas a mano con ese campo, y el recorrido de la sesión no generó desde esa pantalla. Corregido en la API, que ahora lo entrega también en el `POST` (`backend/app/escenarios/rutas.py`), con una prueba que exige que el `POST` traiga todo lo del `GET` (`backend/tests/test_consultas_interfaz.py`). Reproducido antes y comprobado después en un navegador, con `fixtures/importacion-a`.
+
+Sin corregir, para la 16f2 (su ficha): el salto de una línea de sobrecupo abre la primera clase del paralelo en ese bloque, que puede no ser la de esa sala si la clase ocupa dos; con la predicción vencida, `choques/pares` se vuelve a pedir y responde 409 cada vez que el panel vuelve a verse; y la pantalla Diagnósticos conserva tres textos de «mientras tanto» que los puntos 2 y 5 de la 13e ya permiten cambiar. Para el equipo (`docs/PREGUNTAS.md`): la ficha no dice «faltan N puestos» ni distingue «no puede en…» de «no hay datos», y la fila de una réplica muestra el Est. de la sala real.

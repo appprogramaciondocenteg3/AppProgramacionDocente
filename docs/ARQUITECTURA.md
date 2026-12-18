@@ -66,7 +66,7 @@ src/app/
 │   ├── services/                  vista.service.ts (cómo se ve la semana) · panel.service.ts (qué va en el panel derecho) · cambios.service.ts (aplicar y deshacer) · mover.service.ts (el modo mover); provistos en la página
 │   └── utils/                     bloques.ts · filtros.ts
 ├── prediccion/                    pages/prediccion-page/ · components/ · utils/
-├── diagnosticos/                  (16f)
+├── diagnosticos/                  pages/diagnosticos-page/ · components/ (uno por diagnóstico y barra-edicion/) · interfaces/ · utils/
 └── profesores/                    (16i)
 ```
 
