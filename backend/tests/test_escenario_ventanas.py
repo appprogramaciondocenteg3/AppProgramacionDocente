@@ -175,6 +175,18 @@ def test_ventana_ideal_invalida_es_un_error_de_datos(c, url, tmp_path, v) -> Non
         assert "ventana ideal" in _error(r, 422, "ventana_ideal_invalida")
 
 
+def test_revision_ventana_ideal_invalida_al_escribir_no_cambia_el_archivo(c, url, tmp_path) -> None:
+    """Revisión de la Sesión 13g: también las rutas que escriben responden el 422, y el archivo queda igual."""
+    c2 = alterar(tmp_path, url, lambda d: d["configuracion"].update(ventanaIdeal=0))
+    archivo = tmp_path / (url.rsplit("/", 1)[1] + ".json")
+    antes = archivo.read_text(encoding="utf-8")
+    for r in (predecir(c2, url, 2), c2.post(f"{url}/fotografia", json={"version": 2}),
+              c2.patch(f"{url}/configuracion", json={"version": 2, "usarBusquedaLocal": False}),
+              c2.post(f"{url}/simular", json=SACA_EL_CHOQUE)):
+        _error(r, 422, "ventana_ideal_invalida")
+    assert archivo.read_text(encoding="utf-8") == antes
+
+
 def test_ventana_ideal_en_el_modo_antiguo_no_es_error(tmp_path) -> None:
     """El modo antiguo la reemplaza por 4 en las ventanas del alumno (R-MET-02 [OBS])."""
     c, url = b_antiguo(tmp_path)

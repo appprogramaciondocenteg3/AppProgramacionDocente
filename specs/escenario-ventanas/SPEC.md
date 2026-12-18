@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación mira las ventanas por alumno para decidir dónde mover una clase. Hasta ahora, dos clases en el mismo bloque sumaban 7 ventanas además del choque: un alumno con un choque parecía tener un horario lleno de huecos, y sacar la clase del choque «ahorraba» 7 ventanas que no existían.
 - Estado: acordada (la regla es [CONF Ignacio 2026-12-14], V-23; lo que decide este SPEC va marcado [PROP]).
-- Fecha y resultado de la revisión: pendiente (revisión independiente en otro chat).
+- Fecha y resultado de la revisión: 2026-12-18, revisión independiente en otro chat: sin hallazgos que frenen; se agrega una prueba (ver «Revisión»).
 
 ## Comportamiento actual y cambio solicitado
 
@@ -103,6 +103,17 @@ Las pruebas que comparan con esperados del modo antiguo (G-06, G-07, G-09 a G-12
 
 ## Verificación de punta a punta
 Con el servidor y la interfaz levantados, importar `fixtures/importacion-a/planilla.xlsx` y generar la predicción: el panel muestra 2,33 ventanas por alumno (antes 4,67) y el mismo alumno con choque. Abrir un escenario importado antes de esta sesión: se abre sin error con las cifras de antes.
+
+## Revisión
+Revisión independiente (2026-12-18), en otro chat, desde la rama de la sesión (`9109f40`). Miró solo el cambio (`git diff origin/main...`), el motor que llama la API y el criterio de cierre de la ficha. No hay función antigua nueva: V-23 cambia el comportamiento antiguo, y las pruebas con esperados G-xx siguen comparando en el modo antiguo.
+
+- **El modo sale solo de la configuración.** Los tres llamados que lo recibían por parámetro (`modelo.py` y las dos combinaciones de `diagnosticos.py`) lo leen con `modo_ventanas_de_config(e.config_motor)`. Lo demás que usa la API ya lo leía: `trabajo_inicial` y la simulación (`motor/cambios`), los movimientos (`motor/movimientos`, que además rehacen la preparación si cambia el modo), el reparto y la asignación de la fotografía. El cambio de nombre a `combinaciones_de` hace falta: el detector reconoce el llamado por su nombre, y `diagnosticos.combinaciones(e, …)` en `rutas_consultas.py` habría sido marcado.
+- **Las pruebas nuevas prueban el cambio.** Con la API de `main` (`backend/app/` de `main` y las pruebas de la rama) fallan 25 de `test_escenario_ventanas.py`, `test_consultas_mover.py` y `test_ventanas_v23.py`, entre ellas el detector en `app/`. El SPEC dice 9; la diferencia son las de la estimación y las que usan `b_antiguo`, que en `main` no tiene clave que borrar. No cambia la conclusión.
+- **Las cifras de `fixtures/importacion-a`**, medidas de nuevo fuera del repositorio con la planilla importada y la predicción por defecto: 7/3 ≈ 2,33 en v23 y, tras quitar `modoVentanas` y regenerar, 14/3 ≈ 4,67; 1 choque y 1 alumno con choque en los dos. Del resumen solo cambia `ventanasPorAlumno`, como dice la tabla.
+- **`VentanaIdealInvalida`** hereda de `ValueError`, pero los dos `except ValueError` de la API no la alcanzan: en `ediciones._disponibilidad` el trabajo (y su `estado`) ya se armó en `_editar`, y en `servicio.predecir` solo envuelven los parámetros y `generar_prediccion`, que no cuenta ventanas. Las pruebas de la sesión solo leían; se agrega `test_revision_ventana_ideal_invalida_al_escribir_no_cambia_el_archivo`: `POST …/prediccion`, `POST …/fotografia`, `PATCH …/configuracion` y `POST …/simular` responden 422 `ventana_ideal_invalida` y el archivo guardado no cambia.
+- **Los escenarios anteriores [PROP]:** de acuerdo con dejarlos en el modo antiguo. Importar siempre crea un escenario nuevo (`servicio.crear`), así que «reimportando quedan en v23» es cierto. `PATCH …/configuracion` solo acepta `usarBusquedaLocal`: no hay cómo cambiar el modo por la API.
+- **Observaciones, sin corregir (no frenan):** R1. `_leer_paralelo` (`agregar.py`) repite la lectura del paralelo de `validar_agregar` (`motor/cambios/nuevo.py`) en vez de compartirla, y con «hola» su mensaje («hola no se puede leer como un paralelo.») no es el de `agregar/simular` («Falta el paralelo.»), aunque la tabla de errores diga «Mensajes de `validar_agregar`»; el código es el mismo. R2. El detector de `test_ventanas_v23.py` busca los llamados por su nombre: un import con alias o un `getattr` se le escapan, como no se le escapan al de `test_llamados_con_modo.py` (RC1b, H2). Viene de la RC3; hoy ningún archivo de `app/` lo hace. R3. Con la ventana ideal inválida, `GET …/vigencia` responde 200 (la huella no valida, a propósito desde la RC3); no muestra cifras.
+- `pytest`: 1 902 pasan y 1 se salta (la copia real; 1 901 antes de la revisión). `tools/revisar_documentos.py`, sin nada por corregir. No se volvió a levantar la interfaz.
 
 ## Entrega
 - `pytest` (backend): 1901 pasan, 1 se salta. Sin los cambios de la API, 9 pruebas nuevas fallan (resumen, combinaciones, movimiento, ventana ideal y el detector).
