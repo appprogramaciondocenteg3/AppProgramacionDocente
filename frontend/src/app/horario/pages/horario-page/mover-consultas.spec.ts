@@ -297,6 +297,32 @@ describe('Mover con las consultas nuevas', () => {
       expect(pagina.querySelector('.comunes')).toBeNull();
     });
 
+    it('al suponer un profesor no se piden de nuevo ni se borran', async () => {
+      await entrar(undefined, {
+        catalogo: {
+          ...ESCENARIO.catalogo,
+          entradas: [{ ...CLASE, profesores: [] }, ...ESCENARIO.catalogo.entradas.slice(1)],
+        },
+      });
+      const elegirProfesor = pagina.querySelector<HTMLSelectElement>(
+        'app-panel-mover .campo select',
+      )!;
+      elegirProfesor.value = 'EVA LUNA';
+      elegirProfesor.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      expect(http.match((r) => r.url === `${API}/alumnos-en-comun`)).toEqual([]);
+      // Mientras se piden los destinos otra vez, las clases en rojo siguen a la vista.
+      expect(limpio(celda(12))).toContain('DDD4004-01 2 alumnos en común');
+      const p = pedido('sugerencias');
+      expect(p.request.body).toMatchObject({ profesorSupuesto: 'EVA LUNA' });
+      responder(p, SUGERENCIAS);
+      responderSalas();
+      expect(textos('app-semana td .comunes li')).toEqual([
+        'EEE5005-01 1 alumno en común',
+        'DDD4004-01 2 alumnos en común',
+      ]);
+    });
+
     it('si falla, el modo sigue y se pregunta de nuevo', async () => {
       await abrir();
       pulsar(boton('Mover esta clase'));
@@ -338,6 +364,16 @@ describe('Mover con las consultas nuevas', () => {
       expect(textos('.sugerido .alerta')).toEqual([
         'Ninguna sala libre alcanza para su matrícula (Est.)',
       ]);
+    });
+
+    it('entre los sugeridos, los que tienen aviso van después de los demás', async () => {
+      // La API pone primero Mi 1 - 2, pero ahí no cabe la matrícula.
+      await entrar((b) => (b === 14 ? [libre(9, 25, false)] : [libre(4, 40, true)]));
+      expect(textos('.sugerido b')).toEqual(['Lunes 3 - 4', 'Lunes 5 - 6', 'Miércoles 1 - 2']);
+      expect(textos('.sugerido .alerta')).toEqual([
+        'Ninguna sala libre alcanza para su matrícula (Est.)',
+      ]);
+      expect(pagina.querySelectorAll('.sugerido')[2].textContent).toContain('Ninguna sala libre');
     });
   });
 

@@ -13,7 +13,7 @@ import { nombreActividad, nombreBloque } from '../../../../shared/utils/bloques'
 import { CambiosService } from '../../../services/cambios.service';
 import { MoverService } from '../../../services/mover.service';
 import { PanelService } from '../../../services/panel.service';
-import { diferencia, efecto } from '../../../utils/destinos';
+import { Destino, diferencia, efecto } from '../../../utils/destinos';
 
 /** Los destinos que se sugieren. Los demás se eligen en la semana. */
 const SUGERIDOS = 4;
@@ -54,12 +54,16 @@ export class PanelMover {
   protected readonly actividad = computed(() =>
     nombreActividad(this.mover.clase()!.actividad).toLowerCase(),
   );
-  protected readonly sugeridos = computed(() =>
-    this.mover
-      .destinos()
-      .filter((d) => d.tipo === 'libre')
-      .slice(0, SUGERIDOS),
-  );
+  /**
+   * Los primeros destinos posibles, en el orden de la API, pero con los que tienen aviso (el
+   * profesor no está disponible o ninguna sala libre alcanza) después de los demás, como el V4 y
+   * como dice la ayuda. La API no mira la capacidad al ordenar.
+   */
+  protected readonly sugeridos = computed(() => {
+    const libres = this.mover.destinos().filter((d) => d.tipo === 'libre');
+    const conAviso = (d: Destino) => efecto(d) === 'aviso';
+    return [...libres.filter((d) => !conAviso(d)), ...libres.filter(conAviso)].slice(0, SUGERIDOS);
+  });
   protected readonly bloqueados = computed(() =>
     this.mover.destinos().filter((d) => d.tipo === 'bloqueado'),
   );

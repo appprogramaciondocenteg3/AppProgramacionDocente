@@ -73,6 +73,8 @@ export class MoverService {
   private cola: { bloque: number; forma: Forma; deTanda: boolean }[] = [];
   private consultas = new Subscription();
   private simulacion?: Subscription;
+  /** El de `alumnos-en-comun`, aparte de `consultas`: lo corta otra clase, no otro profesor. */
+  private pedidoEnComun?: Subscription;
 
   readonly destinos = computed(() => {
     const clase = this.clase();
@@ -141,7 +143,10 @@ export class MoverService {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cortar());
+    inject(DestroyRef).onDestroy(() => {
+      this.cortar();
+      this.pedidoEnComun?.unsubscribe();
+    });
   }
 
   entrar(clase: Entrada): void {
@@ -158,23 +163,35 @@ export class MoverService {
     this.cambiado.set(false);
     this.vencida.set(false);
     this.borrar();
+    this.olvidarEnComun();
     this.soltar();
   }
 
+  /**
+   * Revisa los destinos con otro profesor. Los alumnos en común no dependen del profesor: no se
+   * vuelven a pedir y las clases en rojo siguen a la vista.
+   */
   suponer(profesor: string): void {
     this.supuesto.set(profesor);
     this.soltar();
-    this.pedir();
+    this.pedirDestinos();
   }
 
-  /** Pide los destinos y, con ellos, las salas libres de cada bloque. */
+  /** Pide los alumnos en común, los destinos y, con ellos, las salas libres de cada bloque. */
   pedir(): void {
+    if (!this.clase() || !this.panel.escenario()) return;
+    this.olvidarEnComun();
+    this.pedirEnComun();
+    this.pedirDestinos();
+  }
+
+  /** Los destinos y, con ellos, las salas libres de cada bloque. */
+  private pedirDestinos(): void {
     const clase = this.clase();
     const escenario = this.panel.escenario();
     if (!clase || !escenario) return;
     this.cortar();
     this.borrar();
-    this.pedirEnComun();
     this.consultas.add(
       this.servicio
         .sugerencias(escenario.escenarioId, clase, this.supuesto() || undefined)
@@ -190,18 +207,30 @@ export class MoverService {
     );
   }
 
-  /** Con qué clases comparte alumnos. Va aparte de las sugerencias, que tardan: no las espera. */
+  /**
+   * Con qué clases comparte alumnos. Va aparte de las sugerencias, que tardan: no las espera, y
+   * tiene su propio pedido, que `suponer` no corta.
+   */
   pedirEnComun(): void {
     const clase = this.clase();
     const escenario = this.panel.escenario();
     if (!clase || !escenario) return;
+    this.pedidoEnComun?.unsubscribe();
     this.fallaEnComun.set(false);
-    this.consultas.add(
-      this.servicio.alumnosEnComun(escenario.escenarioId, clase.paralelo).subscribe((r) => {
+    this.pedidoEnComun = this.servicio
+      .alumnosEnComun(escenario.escenarioId, clase.paralelo)
+      .subscribe((r) => {
         if (!r.ok) return this.fallaEnComun.set(true);
         if (!this.esDeOtra(r.valor.version, escenario)) this.enComun.set(r.valor);
-      }),
-    );
+      });
+  }
+
+  /** Corta el pedido de alumnos en común y borra la respuesta: otra clase u otra versión. */
+  private olvidarEnComun(): void {
+    this.pedidoEnComun?.unsubscribe();
+    this.pedidoEnComun = undefined;
+    this.enComun.set(null);
+    this.fallaEnComun.set(false);
   }
 
   /** Las salas de los bloques que faltan. */
@@ -410,8 +439,6 @@ export class MoverService {
   private borrar(): void {
     this.sugerencias.set(null);
     this.falla.set(null);
-    this.enComun.set(null);
-    this.fallaEnComun.set(false);
     this.salas.set(new Map());
     this.fallaSalas.set(false);
     this.simulaciones.set(new Map());
