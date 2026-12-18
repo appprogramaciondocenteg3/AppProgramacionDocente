@@ -674,6 +674,40 @@ describe('La pantalla Diagnósticos', () => {
       expect(boton('Cambiar a IBC 2-C')).toBeUndefined();
     });
 
+    it('si no llegan los diagnósticos nuevos, la lista de antes no deja aplicar', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      http.expectOne(esCambio).flush(despues(3, ['EEE5005-01: sala PISCIS → IBC 2-C']));
+      harness.detectChanges();
+      http
+        .expectOne(esDiagnosticos)
+        .flush({ codigo: '', mensaje: '' }, { status: 503, statusText: 'x' });
+      harness.detectChanges();
+      expect(barra()).toContain('No llegó la lista nueva');
+      expect(boton('Aplicar')!.getAttribute('aria-disabled')).toBe('true');
+      pulsar(boton('Aplicar'));
+      http.expectNone(esCambio);
+
+      pulsar(boton('Reintentar'));
+      http.expectOne(esDiagnosticos).flush({ ...DIAGNOSTICOS, version: 3 });
+      harness.detectChanges();
+      expect(barra()).not.toContain('No llegó la lista nueva');
+      expect(boton('Aplicar')!.getAttribute('aria-disabled')).toBeNull();
+    });
+
+    it('cada botón que se repite dice su bloque o su paralelo', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      const nombre = (b: Element | undefined) => b?.getAttribute('aria-label');
+      expect(nombre(boton('Cambiar a IBC 2-C'))).toBe(
+        'Cambiar a IBC 2-C: EEE5005-01 en Martes 3 - 4',
+      );
+      expect(nombre(boton('Aplicar'))).toMatch(/^Aplicar en \S+ \d+ - \d+: /);
+      const marcar = [...pagina.querySelectorAll('app-fuera button.enlace')].map(nombre);
+      expect(
+        marcar.every((n) => n?.startsWith('Marcar todos: ') || n === 'Marcar todas las reservas'),
+      ).toBe(true);
+    });
+
     it('aplica una distribución: a una sala libre o intercambiando', async () => {
       const intercambio = {
         id: 6,

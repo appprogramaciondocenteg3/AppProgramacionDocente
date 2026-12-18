@@ -14,8 +14,14 @@
   @for (t of tipos(); track t.tipo) {
     <details open>
       <summary>{{ t.tipo }} · {{ t.grupos.length }}</summary>
-      <button type="button" class="enlace" (click)="marcarTodos('fuera', textos(t.grupos))">
-        {{ todos('fuera', textos(t.grupos)) ? 'Desmarcar' : 'Marcar' }} todos
+      @let todosFuera = todos('fuera', textos(t.grupos));
+      <button
+        type="button"
+        class="enlace"
+        [attr.aria-label]="(todosFuera ? 'Desmarcar' : 'Marcar') + ' todos: ' + t.tipo"
+        (click)="marcarTodos('fuera', textos(t.grupos))"
+      >
+        {{ todosFuera ? 'Desmarcar' : 'Marcar' }} todos
       </button>
       <ul class="filas">
         @for (g of t.grupos; track g.texto) {
@@ -47,8 +53,14 @@
   <h3>Reservas de sala · {{ n }}</h3>
   <p>La sala queda ocupada en ese bloque: no se ofrece como libre.</p>
   @if (reservas().length > 1) {
-    <button type="button" class="enlace" (click)="marcarTodos('reservas', textos(reservas()))">
-      {{ todos('reservas', textos(reservas())) ? 'Desmarcar' : 'Marcar' }} todas
+    @let todasReservas = todos('reservas', textos(reservas()));
+    <button
+      type="button"
+      class="enlace"
+      [attr.aria-label]="(todasReservas ? 'Desmarcar' : 'Marcar') + ' todas las reservas'"
+      (click)="marcarTodos('reservas', textos(reservas()))"
+    >
+      {{ todasReservas ? 'Desmarcar' : 'Marcar' }} todas
     </button>
   }
   <ul class="filas">

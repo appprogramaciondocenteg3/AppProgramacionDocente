@@ -24,6 +24,7 @@ import {
 } from '../../../escenario/interfaces/escenario';
 import { EdicionesService } from '../../../escenario/services/ediciones.service';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { enviarCambio, textoPendiente } from '../../../escenario/utils/cambio';
 import { BarraEdicion } from '../../components/barra-edicion/barra-edicion';
 import { ChoquesMalla, clavePar } from '../../components/choques-malla/choques-malla';
 import { Combinaciones } from '../../components/combinaciones/combinaciones';
@@ -97,9 +98,18 @@ export class DiagnosticosPage {
   protected readonly conPrediccion = computed(() => this.diagnosticos()?.replicas != null);
   /** Los cambios exigen la fotografía (409 `sin_fotografia`). */
   protected readonly conFotografia = computed(() => !!this.datos()?.fotografia);
-  /** Los botones de las secciones no envían nada: falta la fotografía, se espera o cambió. */
+  /**
+   * Los botones de las secciones no envían nada: falta la fotografía, se espera o cambió. Tampoco si
+   * la lista que se ve es de otra versión (falló el pedido que sigue a un cambio: revisión de
+   * planificación de la 16f3): sus sugerencias pueden ya no valer.
+   */
   protected readonly edicionBloqueada = computed(
-    () => !this.conFotografia() || !!this.haciendo() || this.actualizando() || this.cambiado(),
+    () =>
+      !this.conFotografia() ||
+      !!this.haciendo() ||
+      this.actualizando() ||
+      this.cambiado() ||
+      this.diagnosticos()?.version !== this.datos()?.version,
   );
   protected readonly carrerasDisponibles = computed(() =>
     [...new Set(this.datos()?.asignaturas.flatMap((a) => a.carreras) ?? [])].sort(),
@@ -293,9 +303,8 @@ export class DiagnosticosPage {
 
   /**
    * Manda un cambio con la versión que se ve y, si sale bien, pone el escenario nuevo y pide sus
-   * diagnósticos. Lee la respuesta como `CambiosService` del horario (A11): una versión vieja es
+   * diagnósticos. La respuesta se lee como en el horario (`enviarCambio`, A11): una versión vieja es
    * «el horario cambió», sin respuesta no se sabe si quedó, y lo demás es el mensaje de la API.
-   * No se corta al cargar de nuevo: el servidor lo aplica igual, y la respuesta ya no se muestra.
    */
   private editar(
     accion: Haciendo,
@@ -306,22 +315,19 @@ export class DiagnosticosPage {
     this.haciendo.set(accion);
     this.aviso.set(null);
     this.barra()?.enfocar();
-    pedido(antes).subscribe((r) => {
-      if (this.datos() !== antes) return;
+    enviarCambio(pedido(antes), this.datos, (r) => {
       this.haciendo.set(null);
-      if (!r.ok) {
-        if (r.falla.codigo === 'version_desactualizada') this.cambiado.set(true);
-        else if (!r.falla.codigo) this.aviso.set({ tipo: 'incierto' });
-        else this.aviso.set({ tipo: 'falla', accion, mensaje: r.falla.mensaje });
-        return;
-      }
-      const e = r.valor;
-      if (e.version === antes.version) {
+      if (r.tipo === 'conflicto') {
+        if (r.conflicto === 'version') this.cambiado.set(true);
+        else this.aviso.set({ tipo: 'incierto' });
+      } else if (r.tipo === 'falla') {
+        this.aviso.set({ tipo: 'falla', accion, mensaje: r.falla.mensaje });
+      } else if (r.escenario.version === antes.version) {
         this.aviso.set({ tipo: 'sinCambio' });
-        return;
+      } else {
+        this.aviso.set(avisoDe(accion, antes, r.escenario));
+        this.ponerEscenario(r.escenario);
       }
-      this.aviso.set(avisoDe(accion, antes, e));
-      this.ponerEscenario(e);
     });
   }
 
@@ -395,12 +401,13 @@ export class DiagnosticosPage {
 /** El aviso de un cambio: el texto del pendiente que se agregó o, al deshacer, del que se quitó. */
 function avisoDe(accion: Haciendo, antes: Escenario, ahora: Escenario): AvisoEdicion {
   if (accion === 'aplicar') {
-    const nuevo = ahora.edicion.pendientes.at(-1)?.texto;
+    const ultimo = ahora.edicion.pendientes.at(-1);
+    const nuevo = ultimo && textoPendiente(ultimo);
     return { tipo: 'aplicado', texto: nuevo ?? 'el cambio quedó en el horario.' };
   }
   const quitado =
     ahora.edicion.pendientes.length < antes.edicion.pendientes.length
-      ? antes.edicion.pendientes.at(-1)?.texto
+      ? antes.edicion.pendientes.map(textoPendiente).at(-1)
       : undefined;
   return { tipo: 'deshecho', texto: quitado ?? 'el último cambio.' };
 }

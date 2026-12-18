@@ -215,7 +215,7 @@
     <h3>Cambios aplicados · {{ cambios.length }}</h3>
     <ol class="cambios">
       @for (c of cambios; track $index) {
-        <li>{{ c.texto }}</li>
+        <li>{{ textoPendiente(c) }}</li>
       }
     </ol>
   }
