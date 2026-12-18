@@ -80,7 +80,9 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
     def predecir(id_escenario: str, pedido: PedidoPrediccion) -> dict[str, Any]:
         """Genera la predicción y la fotografía. Sin ``parametros`` usa los guardados."""
         e = servicio.predecir(carpeta(), id_escenario, pedido.version, pedido.parametros)
+        # ``parametrosPorDefecto``, como en el GET: la pantalla Predicción lee las dos respuestas igual.
         return {**base(e), "parametros": servicio.parametros_de(e), "prediccion": servicio.vista_prediccion(e),
+                "parametrosPorDefecto": servicio.parametros_por_defecto(),
                 "fotografia": servicio.vista_fotografia(e), "avisos": servicio.avisos(e),
                 "edicion": servicio.vista_edicion(e)}
 

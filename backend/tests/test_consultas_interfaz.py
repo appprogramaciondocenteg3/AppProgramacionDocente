@@ -181,6 +181,17 @@ def test_10_parametros_por_defecto(c) -> None:
     assert despues["parametros"]["N_SIMULACIONES"] == 1 != despues["parametrosPorDefecto"]["N_SIMULACIONES"]
 
 
+def test_10_generar_responde_todo_lo_que_trae_leer(c) -> None:
+    """La pantalla Predicción lee con la misma guarda el GET y el POST con parámetros: lo que trae el
+    primero tiene que venir en el segundo (revisión de planificación de la 16c4, 2026-12-18)."""
+    u = crear_b(c)
+    leida = _ok(c.get(f"{u}/prediccion"))
+    generada = _ok(predecir(c, u, 1))
+    assert set(leida) <= set(generada)
+    assert generada["parametrosPorDefecto"] == leida["parametrosPorDefecto"]
+    assert _ok(c.get(f"{u}/prediccion")) == {k: generada[k] for k in leida}
+
+
 # --- 11. Combinaciones de asignaturas sin carrera en común ---
 
 
