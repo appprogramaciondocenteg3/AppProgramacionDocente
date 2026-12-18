@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación mira el panel del horario para decidir qué corregir. Hasta ahora veía solo 10 pares de choques («puede haber otros»), el sobrecupo en total sin saber de qué clases, «No disponible» en una réplica vacía y un 0 que podía ser falta de datos. Ahora ve la lista completa, cada clase con sobrecupo con su salto, la réplica dicha como tal y «sin datos» cuando la planilla no trae lo que el control necesita.
 - Estado: acordada (plan aprobado el 2026-12-18). Lo marcado [PROP] es propuesta de esta sesión.
-- Fecha y resultado de la revisión: pendiente.
+- Fecha y resultado de la revisión: 2026-12-18, sin hallazgos que corregir; dos observaciones. Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 - [OBS] `pintarDetalleResumen`, `pintarDetalleBloque` y `pintarDetalleClase` (PF_App.html) calculaban en el navegador lo que aquí pide la API (13e, specs/consultas-interfaz). La ventana de parámetros de la app antigua tiene «Valores por defecto» (`obtenerValoresPorDefectoPrediccion`).
@@ -85,4 +85,19 @@ Ninguna nueva.
 - `npm test -- --watch=false`: 337 pruebas pasan (331 en `main`; 6 más: 2 del panel, 2 del detalle y 2 de la predicción; en el panel, dos pruebas que miraban los 10 de `choquesTop` y «solo cursos de servicio» se reescribieron para la lista completa, y las demás se ajustaron a los campos nuevos y al pedido de pares). `npm run build`, bien.
 - Recorrido: sin errores de consola; el cuerpo de `/analisis` lleva `"destinos": false`; las cifras coinciden con el JSON de la API (par «1 con choque» con 20 réplicas; sobrecupo «faltan 15», Est. 55). «Sin datos» no se pudo ver con los fixtures (todos traen los datos): lo cubre la prueba 4.
 - Comparación con el V4 (`capturas/`): el panel sigue su orden (choques, «Otros controles» plegados con su cifra, nota a Diagnósticos); las salas del bloque, su lista de sala, tipo y capacidad con la clase y su Est.; la ficha, sus filas («Matrícula de la planilla (Est.)»). Diferencias: el V4 no tiene «Ver los N pares restantes» (su demo tiene dos), ni «sin datos», ni «faltan N puestos» fuera de la ficha; la ficha no lo muestra ([PROP] arriba).
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha el 2026-12-18. Ver «Revisión».
+
+## Revisión
+
+Hecha el 2026-12-18 en otro chat (`docs/progreso/2026-12-18-16c4-revision.md`). Miró solo el cambio, el mockup V4 y el criterio de cierre de la ficha, con tres preguntas: la unidad de cada cifra, «faltan datos» frente a un 0, y si algo se calcula en el navegador. No encontró nada que corregir: el código no cambia.
+
+**Comprobado, sin cambios**
+- **Cada cifra usa la unidad de specs/consultas-interfaz.** Se dividen por `replicas` solo `pares[].alumnos` y `pares[].bloques[].alumnos`, una vez, en `PanelDiagnostico.pares` (los choques por bloque, como antes, en `bloques`). No se dividen `entradas[].est` (salas del bloque y ficha), `sobrecupoPorClase[].est`, `.capacidad` y `.faltan`, ni `sobrecupo.alumnos`. Por HTTP, con `fixtures/importacion-a` y `fixtures/diagnosticos-demo` a 20 réplicas: `choques/pares` dividido por R es `choquesTop` par por par (2 y 1 en `diagnosticos-demo`), y `sobrecupoPorClase` da `AAA1001-02`, bloque 6, Est. 55, capacidad 40, faltan 15, lo mismo que la captura `1440-panel-sobrecupo.png`. Las pruebas usan R = 7, donde un número sin dividir no pasaría.
+- **«Faltan datos» no se ve como un 0.** Los tres controles que dependen de la planilla (sobrecupo, profesor no disponible, horas que faltan) miran `hayDatos` antes de escribir «· 0»; la nota de «no revisa N salas» solo sale con `capacidades`. En la ficha, sin Est. no hay fila, y sin columnas de disponibilidad `noPuede` llega vacío y no se dice nada. La sesión no pudo verlo en el navegador; la revisión sí: el escenario B sin columnas de disponibilidad ni capacidades (la grilla de `test_5_hay_datos`), importado en `app.sitio` y abierto en Chromium a 1440×900, muestra los tres «· sin datos» con su motivo, ningún «· 0» salvo «Clases en clave protegida» (que no depende de la planilla), y la consola sin errores.
+- **Nada se calcula en el navegador.** Lo único que se hace con las cifras es dividir por las réplicas (la regla del proyecto) y el ancho del medidor. El sobrecupo por clase, `faltan`, el tipo del profesor, `noPuede`, Génesis y la réplica vienen de la API; el navegador solo busca la sala o el profesor por fila, columna o nombre y da formato (`nombreBloque`, `cifra`). La ficha no resta Est. y capacidad ([PROP] de arriba). «Valores por defecto» pone `parametrosPorDefecto` tal cual.
+- **Criterio de cierre:** `npm test -- --watch=false`, 337 pasan; `npm run build`, bien; `python3 tools/revisar_documentos.py`, sin nada por corregir. Capturas a los tres anchos junto al V4: el panel sigue su orden y sus etiquetas.
+
+**Observaciones, sin corrección**
+- O1. Si `choques` dice que la predicción está al día y `choques/pares` responde después con el 409 (otra pestaña generó o cambió algo entre los dos pedidos), el panel queda en «Buscando los pares de clases con choque…» sin error ni «Reintentar»: `fallaPares` calla ese 409 a propósito. Es una carrera poco probable y se arregla recargando; si la 16f2 toca ese pedido, conviene que ese caso diga que la predicción cambió.
+- O2. Los pares dicen «N con choque» y el V4 «N alumnos»: viene de la 16c2, no de este cambio.
+
