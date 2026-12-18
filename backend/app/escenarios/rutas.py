@@ -9,9 +9,9 @@ from typing import Annotated, Any
 from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
-from app.escenarios import servicio
+from app.escenarios import profesores, servicio
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario
 from app.escenarios.rutas_consultas import agregar
@@ -27,7 +27,15 @@ Importar = Callable[[UploadFile, "str | None"], Awaitable["ResultadoImportacion 
 class CambioConfiguracion(BaseModel):
     model_config = ConfigDict(extra="forbid")  # siglasConGuion no se edita: que no se ignore en silencio
     version: StrictInt
-    usarBusquedaLocal: StrictBool  # noqa: N815 — nombre de la API
+    usarBusquedaLocal: StrictBool | None = None  # noqa: N815 — nombre de la API
+    # Sesión 13f: las horas que vale un bloque, para la carga (sin valor por defecto: RC6, pregunta 1)
+    horasPorBloque: Annotated[float, Field(strict=True, gt=0, allow_inf_nan=False)] | None = None  # noqa: N815
+
+    @model_validator(mode="after")
+    def _alguno(self) -> CambioConfiguracion:
+        if self.usarBusquedaLocal is None and self.horasPorBloque is None:
+            raise ValueError("Indica usarBusquedaLocal u horasPorBloque.")
+        return self
 
 
 class PedidoPrediccion(BaseModel):
@@ -67,7 +75,8 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
     @rutas.patch("/{id_escenario}/configuracion")
     def configurar(id_escenario: str, cambio: CambioConfiguracion) -> dict[str, Any]:
         """Guarda la configuración y, si hay predicción, regenera la fotografía."""
-        e = servicio.configurar(carpeta(), id_escenario, cambio.version, cambio.usarBusquedaLocal)
+        e = servicio.configurar(carpeta(), id_escenario, cambio.version, cambio.usarBusquedaLocal,
+                                cambio.horasPorBloque)
         return {**base(e), "configuracion": e.configuracion, "fotografia": servicio.vista_fotografia(e),
                 "edicion": servicio.vista_edicion(e)}
 
@@ -91,6 +100,18 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
     def leer_fotografia(id_escenario: str) -> dict[str, Any]:
         e = carpeta().obtener(id_escenario)
         return {**base(e), "fotografia": servicio.vista_fotografia(e)}
+
+    @rutas.get("/{id_escenario}/profesores")
+    def leer_profesores(id_escenario: str) -> dict[str, Any]:
+        """El profesor de cada actividad de cada paralelo, con su origen, y los casos dudosos (V-10)."""
+        e = carpeta().obtener(id_escenario)
+        return {**base(e), "actividades": profesores.actividades(e), "dudosos": profesores.dudosos(e)}
+
+    @rutas.get("/{id_escenario}/profesores/carga")
+    def leer_carga(id_escenario: str) -> dict[str, Any]:
+        """La carga de cada profesor (V-19). Sin ``horasPorBloque``, las horas son ``null``."""
+        e = carpeta().obtener(id_escenario)
+        return {**base(e), "horasPorBloque": profesores.horas_por_bloque(e), "carga": profesores.carga(e)}
 
     agregar(rutas, lambda id_escenario: carpeta().obtener(id_escenario))
     agregar_ediciones(rutas, carpeta)

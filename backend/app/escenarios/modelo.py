@@ -9,11 +9,13 @@ from functools import cached_property
 from typing import Any
 
 from motor.cambios import contexto_de_trabajo
-from motor.catalogo import construir_catalogo
+from motor.cambios.profesores import CLAVE_TABLA
+from motor.catalogo import construir_catalogo, normalizacion_de
 from motor.config import config_por_defecto
 from motor.metricas import estado_desde_fotografia, modo_ventanas_de_config
 from motor.movimientos import cambios_desde_foto
 from motor.prediccion import matriz_prediccion
+from motor.profesor_actividad import Tabla, tabla_desde_hoja
 from motor.recursos import construir_recursos
 from motor.vigencia import hash_filas, revisar_fotografia
 
@@ -52,6 +54,7 @@ class Escenario:
       ``busquedaLocal``, ``origen`` y ``generada`` (su fecha); ``None`` si no hay predicción.
     - ``edicion`` (Sesión 13c): ``horarios`` (la grilla editada), ``pendientes`` (los Cambios) y
       ``pila`` (las entradas de deshacer, como las guarda ``ediciones``); ``None`` si nunca se editó.
+      Desde la Sesión 13f, ``profesoresPorActividad`` si se corrigió un profesor (ver ``tabla_profesores``).
     """
 
     id: str
@@ -97,9 +100,25 @@ class Escenario:
         return construir_catalogo(self.grilla, self.config_motor)
 
     @cached_property
+    def tabla_profesores(self) -> Tabla | None:
+        """La tabla de profesores por actividad (V-10, Sesión 13f): lo que manda sobre lo deducido.
+
+        La de la edición si trae la clave (también ``None``: después de deshacer), y si no, la de la
+        hoja «ProfesoresPorActividad» importada; ``None`` sin hoja ni correcciones.
+        specs/escenario-profesores/SPEC.md.
+        """
+        if self.edicion is not None and CLAVE_TABLA in self.edicion:
+            tabla: Tabla | None = self.edicion[CLAVE_TABLA]
+            return tabla
+        filas = self.datos.get("profesores_por_actividad")
+        return None if filas is None else tabla_desde_hoja(filas, normalizacion_de(self.catalogo))
+
+    @cached_property
     def recursos(self) -> dict[str, Any]:
-        """Profesores, disponibilidad y entradas por paralelo. No necesita la fotografía."""
-        return construir_recursos(self.grilla, self.catalogo, self.config_motor.get("horasMallas"))
+        """Profesores, disponibilidad y entradas por paralelo, con la tabla de profesores. No necesita
+        la fotografía."""
+        return construir_recursos(self.grilla, self.catalogo, self.config_motor.get("horasMallas"),
+                                  self.tabla_profesores)
 
     @cached_property
     def vigencia(self) -> dict[str, Any]:
@@ -122,7 +141,8 @@ class Escenario:
         if self.fotografia is None or self.prediccion is None:
             return None
         foto, edicion = self.fotografia, self.edicion or {"pendientes": [], "pila": []}
-        return {"grilla": self.grilla, "fotografia": foto["alumnos"],
+        tabla = {} if self.tabla_profesores is None else {CLAVE_TABLA: self.tabla_profesores}
+        return {**tabla, "grilla": self.grilla, "fotografia": foto["alumnos"],
                 # Con los bloques de ahora, no con ``bloquesFoto``, como ``usarFotografia`` de la app antigua.
                 "estado": estado_desde_fotografia(foto["alumnos"], self.catalogo["bloquesPorParalelo"],
                                                   self.config_motor["ventanaIdeal"],
