@@ -5,6 +5,7 @@ import { API_URL } from '../../shared/api-url';
 import {
   ChoqueMallaAlumnos,
   Choques,
+  ChoquesPares,
   Combinaciones,
   Diagnosticos,
   Entrada,
@@ -72,6 +73,11 @@ export class EscenarioService {
     const clases = visibles?.map(({ fila, columna }) => ({ fila, columna }));
     const url = `${this.url(id)}/choques`;
     return responder(this.http.post<unknown>(url, clases ? { clases } : {}), sonChoques);
+  }
+
+  /** Todos los pares con choque del horario, en alumnos simulados. Necesita la predicción al día. */
+  pares(id: string): Observable<Respuesta<ChoquesPares>> {
+    return responder(this.http.get<unknown>(`${this.url(id)}/choques/pares`), sonPares);
   }
 
   /**
@@ -154,7 +160,14 @@ export class EscenarioService {
   analizar(id: string, clase: Entrada): Observable<Respuesta<RespuestaAnalisis>> {
     const { paralelo, bloque, fila, columna } = clase;
     return responder(
-      this.http.post<unknown>(`${this.url(id)}/analisis`, { paralelo, bloque, fila, columna }),
+      // Sin los destinos: esta pantalla no los usa y son lo que más tarda (Sesión 13e).
+      this.http.post<unknown>(`${this.url(id)}/analisis`, {
+        paralelo,
+        bloque,
+        fila,
+        columna,
+        destinos: false,
+      }),
       esAnalisis,
     );
   }
@@ -180,6 +193,7 @@ function esPrediccionGuardada(cuerpo: unknown): cuerpo is PrediccionGuardada {
   return (
     typeof c?.version === 'number' &&
     !!c.parametros?.INGRESOS &&
+    !!c.parametrosPorDefecto?.INGRESOS &&
     (p === null ||
       (typeof p?.texto === 'string' &&
         [p.etiquetas, p.resumen?.encabezado, p.resumen?.totales, p.resumen?.matriz].every(
@@ -198,6 +212,16 @@ function sonChoques(cuerpo: unknown): cuerpo is Choques {
   );
 }
 
+function sonPares(cuerpo: unknown): cuerpo is ChoquesPares {
+  const c = cuerpo as Partial<ChoquesPares> | null;
+  return (
+    typeof c?.version === 'number' &&
+    typeof c.replicas === 'number' &&
+    Array.isArray(c.pares) &&
+    c.pares.every((p) => typeof p?.alumnos === 'number' && Array.isArray(p.bloques))
+  );
+}
+
 function sonDiagnosticos(cuerpo: unknown): cuerpo is Diagnosticos {
   const d = cuerpo as Partial<Diagnosticos> | null;
   const sobrecupo = d?.distribucion?.sobrecupo;
@@ -207,7 +231,10 @@ function sonDiagnosticos(cuerpo: unknown): cuerpo is Diagnosticos {
     esCifraONull(d.replicas) &&
     typeof sobrecupo?.clases === 'number' &&
     typeof sobrecupo.alumnos === 'number' &&
+    typeof d.hayDatos === 'object' &&
+    d.hayDatos !== null &&
     [
+      d.distribucion?.sobrecupoPorClase,
       d.malla,
       d.profesores,
       d.a3,

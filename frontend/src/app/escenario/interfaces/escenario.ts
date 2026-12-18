@@ -26,6 +26,11 @@ export interface Entrada {
   replica: boolean;
   /** En una réplica, la `columna` de su sala real. */
   columnaReal: number | null;
+  /**
+   * Matrícula de la planilla (Est.) de su celda: **no se divide** por las réplicas. `null` si la
+   * celda no trae un número positivo.
+   */
+  est: number | null;
 }
 
 /** Una celda que no entra en la semana: no está en las listas del semestre, o es una reserva. */
@@ -57,6 +62,10 @@ export interface Sala {
   capacidad: number | null;
   /** Una sala que se pide al sistema central (PISCIS). */
   pool: boolean;
+  /** Marcada «GENESIS» en la planilla. */
+  genesis: boolean;
+  /** Si es la réplica de otra sala, la `columna` (desde 1) de esa sala real. */
+  replicaDe: number | null;
 }
 
 /** Lo que se sabe de una asignatura. Los textos que faltan llegan vacíos. */
@@ -71,6 +80,13 @@ export interface Asignatura {
 export interface Profesor {
   sigla: string;
   nombre: string;
+  /** Vacío si no se sabe. */
+  tipo: 'PLANTA' | 'AGREGADO' | '';
+  /**
+   * Bloques de la grilla donde no está disponible. Vacío también si la planilla no trae las columnas
+   * de disponibilidad (`Diagnosticos.hayDatos.disponibilidad`).
+   */
+  noPuede: number[];
 }
 
 /** Cifras por semestre: **ya vienen divididas por las réplicas**. Solo se les da formato. */
@@ -188,6 +204,8 @@ export interface PrediccionGuardada {
   version: number;
   parametros: Parametros;
   prediccion: ResultadoPrediccion | null;
+  /** Los que usa el motor si no se cambia nada: los del botón «Valores por defecto». */
+  parametrosPorDefecto: Parametros;
 }
 
 /** Dos asignaturas del mismo semestre y de una misma carrera en el mismo bloque. */
@@ -354,6 +372,8 @@ export interface Diagnosticos {
   distribucion: {
     sugerencias: CambioDistribucion[];
     sobrecupo: { clases: number; alumnos: number };
+    /** Cada clase con sobrecupo, en el orden del catálogo. Su suma de `faltan` es `sobrecupo.alumnos`. */
+    sobrecupoPorClase: ClaseConSobrecupo[];
   };
   fuera: { grupos: GrupoFuera[]; reservas: Reserva[] };
   /** Los paralelos cuyas horas no calzan con MALLAS. */
@@ -364,6 +384,55 @@ export interface Diagnosticos {
   filtro: FiltroAsignaturas | null;
   /** Avisos si la grilla no tiene la forma esperada. */
   avisosForma: string[];
+  /**
+   * Si la planilla trae lo que necesita cada control: con `false`, un control vacío no quiere decir
+   * que esté bien (specs/consultas-interfaz, «Qué dato usa cada control»).
+   */
+  hayDatos: HayDatos;
+}
+
+export interface HayDatos {
+  /** Columnas de disponibilidad: «Profesor no disponible» y `Profesor.noPuede`. */
+  disponibilidad: boolean;
+  /** Horas en MALLAS: «Horas que faltan». */
+  horasMallas: boolean;
+  /** Alguna sala con capacidad: «Sala con sobrecupo». */
+  capacidades: boolean;
+  semestres: boolean;
+  carreras: boolean;
+  listaSemestre: boolean;
+  paralelosCursos: boolean;
+}
+
+/** Matrícula de la planilla y cupos de la sala: **nada se divide** por las réplicas. */
+export interface ClaseConSobrecupo {
+  paralelo: string;
+  bloque: number;
+  /** Índices desde 0, como en `Entrada`. */
+  fila: number;
+  columna: number;
+  est: number;
+  capacidad: number;
+  /** Alumnos de más. */
+  faltan: number;
+}
+
+/**
+ * Todos los pares de paralelos con choque (`GET …/choques/pares`), también los de dos cursos de
+ * servicio. Las cifras van en **alumnos simulados**: se dividen por `replicas`.
+ */
+export interface ChoquesPares {
+  version: number;
+  replicas: number;
+  pares: {
+    a: string;
+    b: string;
+    /** El mayor de sus bloques. */
+    alumnos: number;
+    /** Los dos son cursos de servicio: no salen en `choquesTop`. */
+    servicio: boolean;
+    bloques: { idBloque: number; alumnos: number }[];
+  }[];
 }
 
 /** La mejor combinación de paralelos, una por asignatura. */

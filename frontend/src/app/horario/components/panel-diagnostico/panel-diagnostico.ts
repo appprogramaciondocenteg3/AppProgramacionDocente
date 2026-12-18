@@ -1,17 +1,25 @@
-import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
-import { Choques, Diagnosticos, Entrada, Escenario } from '../../../escenario/interfaces/escenario';
+import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
+import {
+  Choques,
+  ChoquesPares,
+  Diagnosticos,
+  Entrada,
+  Escenario,
+} from '../../../escenario/interfaces/escenario';
 import { RouterLink } from '@angular/router';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { Carga } from '../../services/panel.service';
 import { nombreActividad, nombreBloque } from '../../../shared/utils/bloques';
 
-/** Los pares que trae el resumen de la API, como máximo. */
-const TOPE_PARES = 10;
+/** Los pares que se ven antes de pedir el resto. */
+const PRIMEROS_PARES = 10;
+/** Los pares se piden con la predicción al día: si no lo está, ya lo dicen los choques. */
+const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualizada']);
 
 /**
  * El diagnóstico de todo el escenario, aunque los filtros oculten sus clases: dónde chocan los
- * alumnos y otros controles. Los pares vienen divididos por las réplicas; los choques por bloque, en
- * alumnos simulados; el sobrecupo es matrícula de la planilla.
+ * alumnos y otros controles. Los pares y los choques por bloque vienen en alumnos simulados (se
+ * dividen por las réplicas aquí, una vez); el sobrecupo es matrícula de la planilla y no se divide.
  *
  * Origen: PF_App.html › pintarDetalleResumen (el resto de sus secciones: 16f)
  */
@@ -25,6 +33,8 @@ export class PanelDiagnostico {
   readonly escenario = input.required<Escenario>();
   /** Los de todo el horario. */
   readonly choques = input.required<Carga<Choques>>();
+  /** Todos los pares con choque, en alumnos simulados. */
+  readonly todosLosPares = input.required<Carga<ChoquesPares>>();
   readonly diagnosticos = input.required<Carga<Diagnosticos>>();
   /** El horario guardado ya no es el que se ve: no hay respuesta que esperar. */
   readonly cambiado = input(false);
@@ -40,12 +50,37 @@ export class PanelDiagnostico {
   protected readonly nombreBloque = nombreBloque;
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
 
-  /** Vacío hasta saber, por los choques, que la predicción está al día. */
+  /** Se pidió ver todos los pares, no solo los primeros. */
+  protected readonly verTodos = signal(false);
+
+  /**
+   * Divididos por las réplicas. Vacío hasta saber, por los choques, que la predicción está al día.
+   * `null` mientras no lleguen.
+   */
   protected readonly pares = computed(() => {
-    const resumen = this.escenario().fotografia?.resumen;
-    return resumen && this.choques().valor?.replicas ? resumen.choquesTop : [];
+    if (!this.choques().valor?.replicas) return [];
+    const respuesta = this.todosLosPares().valor;
+    if (!respuesta) return null;
+    const { replicas, pares } = respuesta;
+    return pares.map((par) => ({
+      ...par,
+      alumnos: par.alumnos / replicas,
+      bloques: par.bloques.map((b) => ({ ...b, alumnos: b.alumnos / replicas })),
+    }));
   });
-  protected readonly puedeHaberMas = computed(() => this.pares().length >= TOPE_PARES);
+  protected readonly paresVisibles = computed(() => {
+    const pares = this.pares() ?? [];
+    return this.verTodos() ? pares : pares.slice(0, PRIMEROS_PARES);
+  });
+  protected readonly paresOcultos = computed(
+    () => (this.pares()?.length ?? 0) - this.paresVisibles().length,
+  );
+  /** Una falla de los pares que no sea la de la predicción vencida, que ya se explica. */
+  protected readonly fallaPares = computed(() => {
+    const falla = this.todosLosPares().falla;
+    return falla && !SIN_PREDICCION_AL_DIA.has(falla.codigo) ? falla : null;
+  });
+  protected readonly fallaChoques = computed(() => this.choques().falla ?? this.fallaPares());
 
   protected readonly bloques = computed(() => {
     const { bloques = [], replicas = null } = this.choques().valor ?? {};
@@ -68,6 +103,15 @@ export class PanelDiagnostico {
     ),
   );
 
+  /** Las clases con sobrecupo, con la sala donde están. Matrícula y cupos: no se dividen. */
+  protected readonly sobrecupo = computed(() => {
+    const { entradas } = this.escenario().catalogo;
+    return (this.diagnosticos().valor?.distribucion.sobrecupoPorClase ?? []).map((x) => ({
+      ...x,
+      sala: entradas.find((e) => e.fila === x.fila && e.columna === x.columna)?.salaVisible ?? '',
+    }));
+  });
+
   protected readonly protegidas = computed(() => {
     const { catalogo, bloquesProtegidos } = this.escenario();
     return catalogo.entradas
@@ -86,6 +130,10 @@ export class PanelDiagnostico {
 
   enfocar(): void {
     this.titulo().nativeElement.focus();
+  }
+
+  protected alternarTodos(): void {
+    this.verTodos.update((v) => !v);
   }
 
   protected alReintentar(): void {
