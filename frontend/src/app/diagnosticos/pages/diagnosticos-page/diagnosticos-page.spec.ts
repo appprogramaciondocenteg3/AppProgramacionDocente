@@ -769,7 +769,8 @@ describe('La pantalla Diagnósticos', () => {
       pedido.flush(despues(6, ['Uno'], 1));
       harness.detectChanges();
       expect(barra()).toContain('Se deshizo: Dos');
-      expect(boton('Deshacer (1)')).toBeDefined();
+      // Mientras llegan los diagnósticos nuevos, «Deshacer» tampoco envía.
+      expect(boton('Deshacer (1)')!.getAttribute('aria-disabled')).toBe('true');
       http.expectOne(esDiagnosticos).flush({ ...DIAGNOSTICOS, version: 6 });
       harness.detectChanges();
       expect(texto()).not.toContain('cambiaron desde que abriste');
@@ -787,6 +788,28 @@ describe('La pantalla Diagnósticos', () => {
       harness.detectChanges();
       expect(texto()).not.toContain('cambiaron desde que abriste');
       expect(texto('app-choques-malla')).not.toContain('Revisando');
+    });
+
+    it('una consulta que ya ve el cambio, antes de su respuesta, no deja el aviso', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      const cambio = http.expectOne(esCambio);
+      // Mientras se aplica se puede consultar; el servidor ya aplicó y responde con la versión 3.
+      pulsar(boton('¿Qué pasa con los alumnos?'));
+      http
+        .expectOne((p) => p.url === `${API}/diagnosticos/malla`)
+        .flush({
+          version: 3,
+          choque: DIAGNOSTICOS.malla[0],
+          texto: 'Coinciden.',
+          resaltados: [],
+        });
+      cambio.flush(despues(3, ['Uno']));
+      harness.detectChanges();
+      http.expectOne(esDiagnosticos).flush({ ...DIAGNOSTICOS, version: 3 });
+      harness.detectChanges();
+      expect(texto()).not.toContain('cambiaron desde que abriste');
+      expect(boton('Deshacer (1)')!.getAttribute('aria-disabled')).not.toBe('true');
     });
 
     it('un 409 de versión no pisa nada y ofrece cargar de nuevo', async () => {

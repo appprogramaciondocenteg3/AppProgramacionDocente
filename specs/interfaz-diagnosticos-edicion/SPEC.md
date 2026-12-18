@@ -85,4 +85,12 @@ Unidades: nada nuevo que dividir. La matrícula (Est.) de salas y distribución 
 ## Entrega
 - `npm test -- --watch=false`: 343 pruebas en verde (12 nuevas). `npm run build` sin avisos de tamaño.
 - De punta a punta con el backend real (pasos 1 a 7), y capturas en `capturas/`.
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha (2026-12-18), abajo.
+
+## Revisión
+Revisión independiente (2026-12-18, Felipe Aguilera), sobre el cambio y el criterio de cierre de la ficha 16f3.
+
+- **Se cumple:** tras aplicar y tras deshacer se piden los diagnósticos con la versión nueva y no queda «El horario cambió» (criterios 1 y 4); deshacer manda la versión vigente y dice qué se quitó; un 409 `version_desactualizada` deja todo como estaba y lo explica con el aviso fijo «El horario o su predicción cambiaron…» y «Cargar de nuevo»; un 422 muestra el `mensaje` de la API. Nada se calcula en el navegador: `primerasDelBloque` y `reservasPorTexto` solo agrupan lo que llega, y el texto de la barra es el `texto` del pendiente. Las columnas cuadran con la API: la sala propia ya viene en base 1 (`salas_libres`) y el destino de la distribución (`a`, base 0) se suma 1, como pide `salaDestino`.
+- **H1 (corregido):** si mientras se aplicaba un cambio se abría una consulta (p. ej. «¿Qué pasa con los alumnos?») y el servidor la respondía con la versión nueva antes que al propio cambio, la página marcaba `cambiado`, y la respuesta del cambio no lo quitaba: quedaba «El horario cambió» y todos los botones bloqueados. `ponerEscenario` ahora pone `cambiado` en falso: la respuesta del cambio es la versión vigente. Prueba nueva, que falla sin la corrección.
+- **H2 (corregido, menor):** «Deshacer» se veía activo mientras llegaban los diagnósticos nuevos, pero `editar` lo ignoraba sin decir nada. La barra recibe ahora `edicionBloqueada()`, como los botones de las secciones; la prueba de deshacer lo comprueba.
+- **Sin comprobar en la revisión:** el recorrido de punta a punta en el navegador (se miraron las capturas de la sesión) y los lectores de pantalla.

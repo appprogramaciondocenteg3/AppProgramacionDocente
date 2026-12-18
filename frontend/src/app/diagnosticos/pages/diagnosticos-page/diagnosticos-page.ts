@@ -325,9 +325,14 @@ export class DiagnosticosPage {
     });
   }
 
-  /** El escenario de una edición: lo que se consultó era de la versión anterior y se cierra. */
+  /**
+   * El escenario de una edición: lo que se consultó era de la versión anterior y se cierra. La
+   * respuesta del cambio es la versión vigente: si una consulta hecha mientras se aplicaba ya traía
+   * esa versión y marcó «cambió», el aviso se quita (revisión de la 16f3).
+   */
   private ponerEscenario(e: Escenario): void {
     this.cortar();
+    this.cambiado.set(false);
     this.pedidoCombinaciones?.unsubscribe();
     this.alumnosMalla.set({});
     this.combinaciones.set(null);

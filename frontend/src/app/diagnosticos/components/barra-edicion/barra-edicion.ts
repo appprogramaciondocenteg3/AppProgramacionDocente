@@ -20,7 +20,8 @@ export class BarraEdicion {
   readonly porDeshacer = input.required<number>();
   readonly haciendo = input<Haciendo | null>(null);
   readonly aviso = input<AvisoEdicion | null>(null);
-  /** Mientras se aplica algo o el horario cambió en otra ventana. */
+  /** Lo mismo que los botones de las secciones: sin fotografía, mientras se aplica algo o se piden
+   * los diagnósticos, o si el horario cambió en otra ventana. */
   readonly bloqueado = input(false);
 
   readonly deshacer = output();

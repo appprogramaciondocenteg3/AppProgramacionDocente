@@ -188,7 +188,7 @@
       [porDeshacer]="e.edicion.porDeshacer"
       [haciendo]="haciendo()"
       [aviso]="aviso()"
-      [bloqueado]="!!haciendo() || cambiado()"
+      [bloqueado]="edicionBloqueada()"
       (deshacer)="deshacer()"
       (cargar)="cargar()"
     />
