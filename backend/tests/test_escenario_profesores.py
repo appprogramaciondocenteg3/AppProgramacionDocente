@@ -175,6 +175,25 @@ def test_otro_cambio_despues_conserva_la_tabla(tmp_path: Path) -> None:
     assert _de(c.get(f"{url}/profesores").json()["actividades"], "AAA1001-01")["profesores"] == ["EVA"]
 
 
+def test_la_tabla_sigue_tras_regenerar_y_predecir(tmp_path: Path) -> None:
+    """Revisión: regenerar (con ``horasPorBloque`` en el mismo PATCH) y otra predicción conservan la
+    corrección, y después se sigue pudiendo deshacer."""
+    c, url = _b_predicho(tmp_path)
+    assert _corregir(c, url, 2, "AAA1001-01", ["EVA"]).status_code == 200
+    usar = not c.get(url).json()["configuracion"]["usarBusquedaLocal"]
+    r = c.patch(f"{url}/configuracion", json={"version": 3, "usarBusquedaLocal": usar, "horasPorBloque": 2})
+    assert r.status_code == 200, r.text
+    assert r.json()["configuracion"]["horasPorBloque"] == 2 and r.json()["edicion"]["porDeshacer"] == 2
+    assert _de(c.get(f"{url}/profesores").json()["actividades"], "AAA1001-01")["profesores"] == ["EVA"]
+    assert predecir(c, url, 4).status_code == 200  # la regeneración sale de la pila; la corrección no
+    assert _de(c.get(f"{url}/profesores").json()["actividades"], "AAA1001-01")["origen"] == "editada"
+    r = c.post(f"{url}/deshacer", json={"version": 5})
+    assert r.status_code == 200, r.text
+    assert r.json()["edicion"] == {"pendientes": [], "porDeshacer": 0}
+    assert _de(c.get(f"{url}/profesores").json()["actividades"], "AAA1001-01")["origen"] == "deducida"
+    assert c.get(f"{url}/profesores/carga").json()["horasPorBloque"] == 2
+
+
 def test_errores_al_corregir(tmp_path: Path) -> None:
     c, url = _b_predicho(tmp_path)
     casos = [("AAA1001-01", ["ANA"], "AYUDANTIA", "profesor_invalido"),
