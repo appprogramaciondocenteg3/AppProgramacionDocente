@@ -76,7 +76,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
-| [RC3](sesiones/RC3.md) | Ventanas corregidas | Regla confirmada | — | Pendiente |
+| [RC3](sesiones/RC3.md) | Ventanas corregidas | Regla confirmada | — | Hecha y revisada (2026-12-18) |
 | [RC5](sesiones/RC5.md) | Profesor por actividad | Regla confirmada | — | Hecha y revisada (2026-12-17) |
 | [RC6](sesiones/RC6.md) | Carga del profesor | Regla confirmada | RC5 | Hecha y revisada (2026-12-17) |
 | [Rendimiento](sesiones/rendimiento.md) | Verificación de destinos más rápida | Operación | — | Espera decisión: D2 |
@@ -94,7 +94,7 @@ La 16c4, la 16d y la 16f2 tocan la misma página y van de a una.
 | [16c](sesiones/16c.md) | Lista lateral y detalle | Interfaz | 16b, 13b2 | Hecha y revisada (2026-12-16) |
 | [16c2](sesiones/16c2.md) | Panel de diagnóstico y salas del bloque | Interfaz | 16b3 | Hecha y revisada (2026-12-16) |
 | [16c3](sesiones/16c3.md) | Vistas de la semana y paneles plegables | Interfaz | 16b3 | Hecha y revisada (2026-12-16) |
-| [16c4](sesiones/16c4.md) | El panel y el detalle con las consultas nuevas | Interfaz | 13e | Pendiente |
+| [16c4](sesiones/16c4.md) | El panel y el detalle con las consultas nuevas | Interfaz | 13e | Hecha y revisada (2026-12-18) |
 | [16d](sesiones/16d.md) | Mover una clase | Interfaz | 16c, 13b2, RC2, 13c, 16b3 | Hecha y revisada (2026-12-17) |
 | [16d2](sesiones/16d2.md) | Mover con las consultas nuevas | Interfaz | 13e2 | Pendiente |
 | [16e](sesiones/16e.md) | Otras ediciones y agregar clase | Interfaz | 16d, 13e, 13e2 | Pendiente |

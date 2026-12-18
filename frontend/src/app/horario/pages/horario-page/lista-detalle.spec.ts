@@ -42,6 +42,7 @@ const entrada = (datos: Partial<Entrada>): Entrada => ({
   columna: 3,
   replica: false,
   columnaReal: null,
+  est: null,
   salaVisible: 'IBC 2-C',
   pideA3: false,
   profesores: [],
@@ -141,16 +142,56 @@ const ESCENARIO: Escenario = {
     }),
   ],
   profesores: [
-    { sigla: 'A', nombre: 'ANA PEREZ' },
-    { sigla: 'E', nombre: 'EVA LUNA' },
+    { sigla: 'A', nombre: 'ANA PEREZ', tipo: '', noPuede: [] },
+    { sigla: 'E', nombre: 'EVA LUNA', tipo: '', noPuede: [] },
   ],
   bloquesProtegidos: [24],
   salas: [
-    { columna: 4, nombre: 'IBC 2-C', nombreVisible: 'IBC 2-C', capacidad: 40, pool: false },
-    { columna: 9, nombre: 'IBC 2-B', nombreVisible: 'IBC 2-B', capacidad: 30, pool: false },
-    { columna: 14, nombre: 'LAB 1', nombreVisible: 'LAB 1', capacidad: 25, pool: false },
-    { columna: 19, nombre: 'PISCIS', nombreVisible: 'PISCIS 1', capacidad: null, pool: true },
-    { columna: 24, nombre: 'PISCIS', nombreVisible: 'PISCIS 2', capacidad: null, pool: true },
+    {
+      columna: 4,
+      nombre: 'IBC 2-C',
+      nombreVisible: 'IBC 2-C',
+      capacidad: 40,
+      pool: false,
+      genesis: false,
+      replicaDe: null,
+    },
+    {
+      columna: 9,
+      nombre: 'IBC 2-B',
+      nombreVisible: 'IBC 2-B',
+      capacidad: 30,
+      pool: false,
+      genesis: false,
+      replicaDe: null,
+    },
+    {
+      columna: 14,
+      nombre: 'LAB 1',
+      nombreVisible: 'LAB 1',
+      capacidad: 25,
+      pool: false,
+      genesis: false,
+      replicaDe: null,
+    },
+    {
+      columna: 19,
+      nombre: 'PISCIS',
+      nombreVisible: 'PISCIS 1',
+      capacidad: null,
+      pool: true,
+      genesis: false,
+      replicaDe: null,
+    },
+    {
+      columna: 24,
+      nombre: 'PISCIS',
+      nombreVisible: 'PISCIS 2',
+      capacidad: null,
+      pool: true,
+      genesis: false,
+      replicaDe: null,
+    },
   ],
   avisos: [],
   informe: {
@@ -568,7 +609,7 @@ describe('La lista y el detalle', () => {
     it('un profesor sale con su nombre de la tabla, y una clase en dos salas cuenta una vez', () => {
       const e: Escenario = {
         ...ESCENARIO,
-        profesores: [{ sigla: 'P', nombre: 'JOSÉ PEÑA' }],
+        profesores: [{ sigla: 'P', nombre: 'JOSÉ PEÑA', tipo: '', noPuede: [] }],
         catalogo: {
           ...ESCENARIO.catalogo,
           entradas: [
@@ -947,7 +988,7 @@ describe('La lista y el detalle', () => {
       responderAnalisis();
     });
 
-    it('pide el análisis de esa celda y divide sus cifras por las réplicas', async () => {
+    it('pide el análisis de esa celda, sin los destinos, y divide sus cifras por las réplicas', async () => {
       await abrirClase();
       const pedido = http.expectOne(`${API}/analisis`);
       expect(pedido.request.body).toEqual({
@@ -955,6 +996,7 @@ describe('La lista y el detalle', () => {
         bloque: 8,
         fila: 10,
         columna: 3,
+        destinos: false, // la pantalla no los usa
       });
       pedido.flush({ version: 2, replicas: 20, analisis: ANALISIS });
       harness.detectChanges();
@@ -1030,6 +1072,39 @@ describe('La lista y el detalle', () => {
       pulsar(boton('Semestre 2'));
       pulsar(clase(2, 18));
       expect(pares('app-detalle-clase dl div')[2]).toBe('Sala PISCIS 1');
+    });
+
+    it('dice el Est. de la planilla, si la sala es Génesis y el tipo del profesor y dónde no puede', async () => {
+      const { catalogo, salas, profesores } = ESCENARIO;
+      await abrirClase({
+        ...CON_PREDICCION,
+        catalogo: {
+          ...catalogo,
+          entradas: catalogo.entradas.map((e) =>
+            e.paralelo === 'CCC3003-01' && e.bloque === 8 ? { ...e, est: 41 } : e,
+          ),
+        },
+        salas: salas.map((s) => (s.columna === 4 ? { ...s, genesis: true } : s)),
+        profesores: profesores.map((p) =>
+          p.nombre === 'EVA LUNA' ? { ...p, tipo: 'AGREGADO' as const, noPuede: [8, 24] } : p,
+        ),
+      });
+      expect(pares('app-detalle-clase dl div')).toEqual([
+        'Bloque Martes 3 - 4',
+        'Actividad Cátedra',
+        'Sala IBC 2-C · Génesis · capacidad 40',
+        'Matrícula de la planilla (Est.) 41', // no se divide por las réplicas
+        'Profesor EVA LUNA agregado · no puede en Martes 3 - 4, Jueves 7 - 8',
+        'En la celda «CCC3003-1»',
+      ]);
+      responderAnalisis();
+    });
+
+    it('sin tipo ni bloques donde no puede, del profesor no agrega nada', async () => {
+      await abrirClase();
+      expect(pares('app-detalle-clase dl div')[3]).toBe('Profesor EVA LUNA');
+      expect(detalle().querySelector('.quien')).toBeNull();
+      responderAnalisis();
     });
 
     describe('quién dicta el paralelo', () => {
@@ -1219,6 +1294,7 @@ describe('La lista y el detalle', () => {
         bloque: 8,
         fila: 37,
         columna: 23,
+        destinos: false,
       });
     });
 
@@ -1380,8 +1456,18 @@ describe('La lista y el detalle', () => {
       asignaturas: [
         asignatura(HTML, { nombre: HTML, semestre: HTML, carreras: [HTML], tipo: HTML }),
       ],
-      profesores: [{ sigla: HTML, nombre: HTML }],
-      salas: [{ columna: 4, nombre: HTML, nombreVisible: HTML, capacidad: null, pool: false }],
+      profesores: [{ sigla: HTML, nombre: HTML, tipo: '', noPuede: [] }],
+      salas: [
+        {
+          columna: 4,
+          nombre: HTML,
+          nombreVisible: HTML,
+          capacidad: null,
+          pool: false,
+          genesis: false,
+          replicaDe: null,
+        },
+      ],
     });
     const malla = [{ a: HTML, b: HTML, semestre: HTML, carreras: [HTML], sinAlternativa: true }];
     responderChoques({

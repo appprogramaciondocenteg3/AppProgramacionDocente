@@ -8,6 +8,8 @@ import {
 
 export interface SalaDelBloque {
   sala: Sala;
+  /** Si es una réplica, su sala real. */
+  real: Sala | null;
   /** Las clases que la ocupan. De una réplica, `clase` es la de su sala real. */
   clases: { clase: Entrada; replica: boolean }[];
   reservada: boolean;
@@ -49,6 +51,8 @@ export function salasDelBloque(
     const ocupada = clases.length > 0 || textos.length > 0 || reservada;
     return {
       sala,
+      real:
+        sala.replicaDe === null ? null : (salas.find((s) => s.columna === sala.replicaDe) ?? null),
       clases,
       reservada,
       textos,

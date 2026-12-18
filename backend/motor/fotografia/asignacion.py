@@ -26,7 +26,7 @@ from motor.catalogo import (ParaleloInvalido, ceros, claves_texto, normalizacion
 from motor.config import config_por_defecto
 from motor.constantes import TOTAL_BLOQUES
 from motor.formato import largo_js, numero_js
-from motor.metricas import ventana_de_conteos
+from motor.metricas import VENTANAS_ANTIGUO, modo_ventanas_de_config, ventana_de_conteos
 from motor.objeto_js import (PROTOTIPO, clave_js, en_objeto, indice_js, leer, ordenar_claves, recorrer_js,
                               verdadero)
 
@@ -256,14 +256,15 @@ def backtrack(cursos: Sequence[object], curso_paralelos: Mapping[str, Any],
 def busqueda_local(cursos: Sequence[object], asignacion: MutableMapping[str, Any],
                    conteos: MutableSequence[Any], ocupacion: MutableMapping[str, Any],
                    curso_paralelos: Mapping[str, Any], bloques_por_paralelo: Mapping[str, Any],
-                   ventana_ideal: object, rnd: Callable[[], float]) -> None:
+                   ventana_ideal: object, rnd: Callable[[], float], *,
+                   modo_ventanas: str = VENTANAS_ANTIGUO) -> None:
     """Mejora local de las ventanas del alumno, sin agregar choques (R-FOT-03).
 
     Baraja los cursos con ``rnd`` (consume ``len(cursos) − 1`` números) y, mientras
     haya mejora, prueba para cada curso los otros paralelos en el orden del catálogo:
     salta los que caen en un bloque ya ocupado y acepta el primero que baja
     **estrictamente** la ventana penalizada. Cambia ``asignacion``, ``conteos`` y
-    ``ocupacion`` en el sitio.
+    ``ocupacion`` en el sitio. ``modo_ventanas``: el de ``motor.metricas.modo`` (RC3).
 
     Origen: PF_Todo.gs › pfBusquedaLocal_
     """
@@ -276,7 +277,7 @@ def busqueda_local(cursos: Sequence[object], asignacion: MutableMapping[str, Any
             id_actual = leer(asignacion, k)
             if not verdadero(id_actual):
                 continue
-            v_actual = ventana_de_conteos(conteos, ventana_ideal)
+            v_actual = ventana_de_conteos(conteos, ventana_ideal, modo_ventanas=modo_ventanas)
             bloques_actuales = _bloques(bloques_por_paralelo, id_actual)
             sumar_bloques(conteos, bloques_actuales, -1)
             candidatos = curso_paralelos.get(k) if verdadero(curso_paralelos.get(k)) else []
@@ -288,7 +289,7 @@ def busqueda_local(cursos: Sequence[object], asignacion: MutableMapping[str, Any
                 if any((i := _indice_conteo(b)) is not None and conteos[i] > 0 for b in bn):
                     continue
                 sumar_bloques(conteos, bn, 1)
-                if ventana_de_conteos(conteos, ventana_ideal) < v_actual:
+                if ventana_de_conteos(conteos, ventana_ideal, modo_ventanas=modo_ventanas) < v_actual:
                     asignacion[k] = id_nuevo
                     sumar_ocupacion(ocupacion, id_actual, -1)
                     sumar_ocupacion(ocupacion, id_nuevo, 1)
@@ -306,7 +307,7 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
 
     Ignora los cursos sin paralelos, ordena el resto (estable) por cantidad de
     paralelos, elige con ``backtrack`` y, si ``config["usarBusquedaLocal"]``, mejora
-    las ventanas. Suma al alumno en ``ocupacion`` (en el sitio; sus claves pasan a
+    las ventanas (en el modo de ``config["modoVentanas"]``, RC3). Suma al alumno en ``ocupacion`` (en el sitio; sus claves pasan a
     texto, convención de la Sesión 5, y quedan en el orden de JS) y devuelve los paralelos en el orden de los
     cursos ordenados. Es la misma pieza que usa la reubicación tras mover una clase.
 
@@ -339,7 +340,8 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
 
     if verdadero(config.get("usarBusquedaLocal")):
         busqueda_local(cursos, asignacion, conteos, ocupacion, curso_paralelos,
-                       bloques_por_paralelo, config.get("ventanaIdeal"), rnd)
+                       bloques_por_paralelo, config.get("ventanaIdeal"), rnd,
+                       modo_ventanas=modo_ventanas_de_config(config))
 
     # Un paralelo nuevo, o claves que no eran texto (revisión, H2): vuelven al orden de JS.
     if convertidas or len(ocupacion) != antes:

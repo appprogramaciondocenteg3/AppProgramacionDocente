@@ -32,6 +32,9 @@
           <button type="button" class="enlace" (click)="elegir.emit(x.clase)">
             {{ x.clase.paralelo }} {{ corta(x.clase) }}
           </button>
+          @if (x.clase.est !== null) {
+            <small>Est. {{ x.clase.est }}</small>
+          }
           @if (x.replica) {
             <small>réplica</small>
           }
@@ -49,6 +52,8 @@
         }
         @if (s.libre) {
           <span class="etiqueta libre">Libre</span>
+        } @else if (s.libre === false && s.real) {
+          <span class="etiqueta">Réplica de {{ s.real.nombreVisible }}</span>
         } @else if (s.libre === false) {
           <span class="etiqueta">No disponible</span>
         }
@@ -57,7 +62,5 @@
   }
 </ul>
 @if (algunaNoDisponible()) {
-  <p class="ayuda nota">
-    No disponible: es la réplica de otra sala, o su celda tiene un texto que no es una clase.
-  </p>
+  <p class="ayuda nota">No disponible: su celda tiene un texto que no es una clase.</p>
 }

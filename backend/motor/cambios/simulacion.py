@@ -18,7 +18,7 @@ from motor.catalogo import construir_catalogo, ocupacion_completa
 from motor.catalogo.grilla import Grilla
 from motor.fotografia import construir_fotografia, cursos_por_alumno
 from motor.formato import texto_js
-from motor.metricas import bloques_de_alumno, choques, estado_desde_fotografia
+from motor.metricas import bloques_de_alumno, choques, estado_desde_fotografia, modo_ventanas_de_config
 from motor.movimientos.estado import sin_prototipo
 from motor.objeto_js import verdadero
 from motor.resumen import armar_resumen
@@ -46,7 +46,8 @@ def simulacion_completa(grilla: Grilla, prediccion: Sequence[Any], config: Mappi
     cfg = config_de_simulacion(config, busqueda_local)
     cat = construir_catalogo(grilla, cfg)
     foto = construir_fotografia(cursos_por_alumno(prediccion, cat, cfg), cat, cfg)["fotografia"]
-    est = estado_desde_fotografia(foto, cat["bloquesPorParalelo"], cfg.get("ventanaIdeal"))
+    est = estado_desde_fotografia(foto, cat["bloquesPorParalelo"], cfg.get("ventanaIdeal"),
+                                 modo_ventanas=modo_ventanas_de_config(cfg))
     ocupacion = ocupacion_completa(cat, foto)
     resumen = armar_resumen(cat, ocupacion, est, replicas_o_uno(replicas), busqueda_local, LIMITE_RESUMEN, foto)
     return {"config": cfg, "catalogo": cat, "fotografia": foto, "estado": est, "ocupacion": ocupacion,
@@ -92,7 +93,8 @@ def repartir_de_nuevo(catalogo: Mapping[str, Any], prediccion: Sequence[Any], co
     bpp = catalogo["bloquesPorParalelo"]
     return {
         "fotografia": nueva,
-        "estado": estado_desde_fotografia(nueva, bpp, config.get("ventanaIdeal")),
+        "estado": estado_desde_fotografia(nueva, bpp, config.get("ventanaIdeal"),
+                                          modo_ventanas=modo_ventanas_de_config(config)),
         "bloquesFoto": {p: list(b) for p, b in bpp.items()},
         "cambian": cambian,
     }

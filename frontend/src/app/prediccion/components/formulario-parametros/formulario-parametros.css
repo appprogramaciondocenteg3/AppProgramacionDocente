@@ -76,3 +76,9 @@ details .campos {
   margin: 2px 0 0 26px;
   font-size: 13px;
 }
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -37,6 +37,7 @@ const entrada = (paralelo: string, bloque: number, columna = 3): Entrada => ({
   columna,
   replica: false,
   columnaReal: null,
+  est: null,
 });
 const asignatura = (sigla: string, semestre: string, carreras = ['ICI']) => ({
   asignatura: sigla,
@@ -51,6 +52,8 @@ const sala = (columna: number, nombre: string, capacidad: number | null, pool = 
   nombreVisible: nombre,
   capacidad,
   pool,
+  genesis: false,
+  replicaDe: null,
 });
 const ESCENARIO: Escenario = {
   escenarioId: 'abc123',
@@ -195,6 +198,7 @@ const DIAGNOSTICOS: Diagnosticos = {
     ],
     // 21 puestos: matrícula de la planilla, no se divide por las 4 réplicas.
     sobrecupo: { clases: 1, alumnos: 21 },
+    sobrecupoPorClase: [],
   },
   fuera: {
     grupos: [
@@ -249,6 +253,15 @@ const DIAGNOSTICOS: Diagnosticos = {
     sinParalelo: [{ curso: 'OTR7007', pedidos: 6, paralelosFuera: [] }],
   },
   avisosForma: [],
+  hayDatos: {
+    disponibilidad: true,
+    horasMallas: true,
+    capacidades: true,
+    semestres: true,
+    carreras: true,
+    listaSemestre: true,
+    paralelosCursos: true,
+  },
 };
 
 const SIN_PREDICCION: Diagnosticos = {

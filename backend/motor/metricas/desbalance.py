@@ -12,6 +12,7 @@ from typing import Any
 
 from motor.config import config_por_defecto
 from motor.formato import numero_js
+from motor.metricas.modo import VENTANAS_V23, modo_ventanas_de_config, validar_ventana_ideal
 from motor.metricas.numeros import _cuadrado, _dividir, _max_js, _numero, pow_js
 from motor.objeto_js import clave_js, leer, verdadero
 
@@ -91,12 +92,16 @@ def razones(catalogo: Mapping[str, Any], ocupacion: Mapping[str, Any], estado: M
     """Los dos factores de la FO y su producto (R-MET-06). La app no la muestra (V-12).
 
     ``ratioVentana`` usa ``ventanaIdeal`` tal cual, no ``umbral_ventana``: con ``""``,
-    0 o negativo el divisor es 1e-6 [OBS].
+    0 o negativo el divisor es 1e-6 [OBS]. Con ``config["modoVentanas"] == "v23"`` (RC3) la
+    ventana ideal se valida (``VentanaIdealInvalida`` si no es un número de al menos 1); el
+    estado debe venir calculado en el mismo modo.
 
     Origen: PF_Todo.gs › pfRazones_
     """
     cfg = config if verdadero(config) else config_por_defecto()
     cv_ideal, alfa, v_ideal = _campo(cfg, "cvIdeal"), _campo(cfg, "alfa"), _campo(cfg, "ventanaIdeal")
+    if modo_ventanas_de_config(cfg) == VENTANAS_V23:
+        v_ideal = float(validar_ventana_ideal(cfg.get("ventanaIdeal")))
     suma_real: float = 0
     suma_ideal: float = 0
     for a in catalogo["asignaturas"]:

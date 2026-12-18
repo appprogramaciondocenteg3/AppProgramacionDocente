@@ -27,15 +27,34 @@
       @if (d.salaDeLaGrilla) {
         <span class="ayuda">(pedida; en la planilla, {{ d.salaDeLaGrilla }})</span>
       }
+      @if (d.genesis) {
+        · Génesis
+      }
       @if (d.capacidad) {
         · capacidad {{ d.capacidad }}
       }
     </dd>
   </div>
+  @if (clase().est !== null) {
+    <div>
+      <dt>Matrícula de la planilla (Est.)</dt>
+      <dd>{{ clase().est }}</dd>
+    </div>
+  }
   @if (d.profesores; as p) {
     <div>
       <dt>{{ p.varios ? 'Profesores' : 'Profesor' }}</dt>
-      <dd>{{ p.texto }}</dd>
+      <dd>
+        {{ p.texto }}
+        @for (q of quienes(); track q.nombre) {
+          <small class="quien">
+            {{ quienes().length > 1 || p.varios ? q.nombre + ': ' : '' }}{{ q.tipo }}
+            @if (q.noPuede.length) {
+              {{ q.tipo ? '·' : '' }} no puede en {{ q.noPuede.join(', ') }}
+            }
+          </small>
+        }
+      </dd>
     </div>
   }
   <div>

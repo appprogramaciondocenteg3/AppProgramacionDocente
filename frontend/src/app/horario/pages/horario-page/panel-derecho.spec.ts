@@ -9,11 +9,13 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../../app.routes';
 import {
   Choques,
+  ChoquesPares,
   Diagnosticos,
   Entrada,
   Escenario,
   Fotografia,
   ParConChoque,
+  Sala,
 } from '../../../escenario/interfaces/escenario';
 import { API_URL } from '../../../shared/api-url';
 import { ESPERA_CHOQUES } from './horario-page';
@@ -38,6 +40,7 @@ const entrada = (paralelo: string, datos: Partial<Entrada>): Entrada => ({
   columna: 3,
   replica: false,
   columnaReal: null,
+  est: null,
   ...datos,
 });
 const asignatura = (sigla: string, semestre: string) => ({
@@ -47,12 +50,20 @@ const asignatura = (sigla: string, semestre: string) => ({
   carreras: ['ICI'],
   tipo: 'NORMAL',
 });
-const sala = (columna: number, nombre: string, capacidad: number | null, pool = false) => ({
+const sala = (
+  columna: number,
+  nombre: string,
+  capacidad: number | null,
+  datos: Partial<Sala> = {},
+): Sala => ({
   columna,
   nombre,
   nombreVisible: nombre,
   capacidad,
-  pool,
+  pool: false,
+  genesis: false,
+  replicaDe: null,
+  ...datos,
 });
 const ESCENARIO: Escenario = {
   escenarioId: 'abc123',
@@ -61,7 +72,7 @@ const ESCENARIO: Escenario = {
     entradas: [
       entrada('AAA1001-01', {}),
       entrada('AAA1001-01', { columna: 8, replica: true, columnaReal: 3, salaVisible: 'IBC 2-B' }),
-      entrada('CCC3003-01', { bloque: 8, fila: 10 }),
+      entrada('CCC3003-01', { bloque: 8, fila: 10, est: 41 }),
       // El mismo bloque, en otra fila de la planilla: la API no la mira al buscar salas libres.
       entrada('EEE5005-01', { bloque: 8, fila: 37, columna: 18, salaVisible: 'Sala grande' }),
       entrada('CCC3003-01', { bloque: 24, fila: 26, actividad: 'TALLER' }),
@@ -97,9 +108,9 @@ const ESCENARIO: Escenario = {
   bloquesProtegidos: [24],
   salas: [
     sala(4, 'IBC 2-C', 40),
-    sala(9, 'IBC 2-B', 40),
-    sala(14, 'LAB 1', null),
-    sala(19, 'Sala grande', null, true),
+    sala(9, 'IBC 2-B', 40, { replicaDe: 4 }),
+    sala(14, 'LAB 1', null, { genesis: true }),
+    sala(19, 'Sala grande', null, { pool: true }),
   ],
   avisos: [],
   informe: {
@@ -135,6 +146,21 @@ const fotografia = (choquesTop: ParConChoque[]): Fotografia => ({
 });
 const CON_PREDICCION: Partial<Escenario> = { version: 2, fotografia: fotografia([PAR]) };
 
+/** Todos los pares, en alumnos simulados: con 7 réplicas, 21 son 3. */
+const par = (a: string, b: string, alumnos: number, datos = {}) => ({
+  a,
+  b,
+  alumnos,
+  servicio: false,
+  bloques: [{ idBloque: 8, bloque: 'Martes 3 - 4', alumnos }],
+  ...datos,
+});
+const PARES: ChoquesPares = {
+  version: 2,
+  replicas: 7,
+  pares: [par('CCC3003-01', 'EEE5005-01', 21)],
+};
+
 // Con 7 réplicas, en desorden: 21 alumnos simulados son 3, y 35 son 5.
 const CHOQUES: Choques = {
   version: 2,
@@ -164,12 +190,21 @@ const VACIOS: Diagnosticos = {
   profesores: [],
   a3: [],
   salasPropias: { sugerencias: [], piscisSinEspacio: 0 },
-  distribucion: { sugerencias: [], sobrecupo: { clases: 0, alumnos: 0 } },
+  distribucion: { sugerencias: [], sobrecupo: { clases: 0, alumnos: 0 }, sobrecupoPorClase: [] },
   fuera: { grupos: [], reservas: [] },
   horas: [],
   paralelosSinClases: [],
   filtro: null,
   avisosForma: [],
+  hayDatos: {
+    disponibilidad: true,
+    horasMallas: true,
+    capacidades: true,
+    semestres: true,
+    carreras: true,
+    listaSemestre: true,
+    paralelosCursos: true,
+  },
 };
 const claseProfesor = (paralelo: string) => ({
   paralelo,
@@ -191,7 +226,31 @@ const DIAGNOSTICOS: Diagnosticos = {
       bloqueado: false,
     },
   ],
-  distribucion: { sugerencias: [], sobrecupo: { clases: 2, alumnos: 21 } },
+  // Matrícula de la planilla y cupos de la sala: no se dividen.
+  distribucion: {
+    sugerencias: [],
+    sobrecupo: { clases: 2, alumnos: 21 },
+    sobrecupoPorClase: [
+      {
+        paralelo: 'CCC3003-01',
+        bloque: 8,
+        fila: 10,
+        columna: 3,
+        est: 41,
+        capacidad: 40,
+        faltan: 1,
+      },
+      {
+        paralelo: 'EEE5005-01',
+        bloque: 8,
+        fila: 37,
+        columna: 18,
+        est: 60,
+        capacidad: 40,
+        faltan: 20,
+      },
+    ],
+  },
   fuera: {
     grupos: [],
     reservas: [{ fila: 11, columna: 13, bloque: 9, sala: 'LAB 1', texto: 'RESERVADO DECANATO' }],
@@ -270,8 +329,19 @@ describe('El panel derecho sin una clase elegida', () => {
   /** Los de todo el horario: sin `clases`. Los de lo visible son otro pedido. */
   const deTodos = () =>
     http.expectOne((p) => p.url === `${API}/choques` && !('clases' in (p.body as object)));
-  const responderChoques = (datos: Partial<Choques> = {}) => {
+  /** Los de todo el horario son dos pedidos: por bloque y por par. Vencida, los pares dan 409. */
+  const responderChoques = (
+    datos: Partial<Choques> = {},
+    pares: Partial<ChoquesPares> | 'vencida' = {},
+  ) => {
     deTodos().flush({ ...CHOQUES, ...datos });
+    const pedido = http.expectOne(`${API}/choques/pares`);
+    if (pares === 'vencida')
+      pedido.flush(
+        { codigo: 'fotografia_desactualizada', mensaje: 'La fotografía está desactualizada.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    else pedido.flush({ ...PARES, ...pares });
     harness.detectChanges();
   };
   const responderLibres = (bloque: number, columnas: number[], version = 2) => {
@@ -290,7 +360,7 @@ describe('El panel derecho sin una clase elegida', () => {
   const analisis = () => http.expectOne(`${API}/analisis`).request.body;
 
   describe('el diagnóstico', () => {
-    it('muestra los pares tal como vienen y divide por las réplicas los bloques, de más a menos', async () => {
+    it('divide por las réplicas los pares y los bloques, de más a menos', async () => {
       await abrirListo();
       expect(textos('.asunto .fila')).toEqual(['Martes 3 - 4 3 con choque']);
       expect(textos('.asunto .par')).toEqual(['CCC3003-01 × EEE5005-01']);
@@ -315,23 +385,45 @@ describe('El panel derecho sin una clase elegida', () => {
       expect(textos('app-semana .clase b')).toContain('CCC3003-01');
     });
 
-    it('un par que choca en varios bloques es una fila, y avisa si puede haber más de diez', async () => {
+    it('un par que choca en varios bloques es una fila; se ven todos, primero diez', async () => {
       const bloques = [
-        { idBloque: 8, alumnos: 3 },
-        { idBloque: 24, alumnos: 1 },
+        { idBloque: 8, bloque: 'Martes 3 - 4', alumnos: 21 },
+        { idBloque: 24, bloque: 'Jueves 7 - 8', alumnos: 7 },
       ];
-      await abrirListo({
-        version: 2,
-        fotografia: fotografia([{ ...PAR, bloques }, ...Array(9).fill(PAR)]),
-      });
+      await abrir(CON_PREDICCION);
+      responderDiagnosticos();
+      responderChoques(
+        {},
+        {
+          pares: [
+            par('CCC3003-01', 'EEE5005-01', 21, { bloques }),
+            ...Array.from({ length: 11 }, (_, i) => par('AAA1001-01', `X${i}`, 7)),
+          ],
+        },
+      );
+      expect(texto('app-panel-diagnostico h3')).toBe('Choques entre clases · 12');
       expect(texto('.asunto')).toContain('Martes 3 - 4, Jueves 7 - 8');
       expect(texto('.asunto')).toContain('Chocan en 2 bloques');
-      expect(texto('app-panel-diagnostico')).toContain('puede haber otros');
+      expect(textos('.asunto').length).toBe(10);
+      expect(texto('app-panel-diagnostico')).not.toContain('puede haber otros');
+
+      const todos = boton('Ver los 2 pares restantes');
+      expect(todos.getAttribute('aria-expanded')).toBe('false');
+      pulsar(todos);
+      expect(textos('.asunto').length).toBe(12);
+      expect(textos('.asunto .fila').at(-1)).toBe('Martes 3 - 4 1 con choque');
+      expect(todos.getAttribute('aria-expanded')).toBe('true');
+      expect(limpio(todos)).toBe('Ver solo los 10 con más alumnos');
     });
 
     it('los otros controles: el sobrecupo no se divide y cada clase tiene su salto', async () => {
       await abrirListo();
-      expect(texto('.sobrecupo')).toContain('Sala con sobrecupo · 2 Faltan 21 puestos');
+      expect(texto('.sobrecupo summary')).toBe('Sala con sobrecupo · 2');
+      expect(texto('.sobrecupo .ayuda')).toContain('faltan 21 puestos en total');
+      expect(textos('.sobrecupo .linea')).toEqual([
+        'CCC3003-01 · Martes 3 - 4 · faltan 1 IBC 2-C: Est. 41, capacidad 40',
+        'EEE5005-01 · Martes 3 - 4 · faltan 20 Sala grande: Est. 60, capacidad 40',
+      ]);
       expect(texto('.no-disponible')).toBe(
         'Profesor no disponible · 1 CCC3003-01 · Jueves 7 - 8 · EVA LUNA',
       );
@@ -348,6 +440,36 @@ describe('El panel derecho sin una clase elegida', () => {
 
       pulsar(pagina.querySelector('.no-disponible button')!);
       expect(analisis()).toMatchObject({ paralelo: 'CCC3003-01', bloque: 24 });
+      pulsar(boton('Cerrar'));
+      pulsar(pagina.querySelectorAll('.sobrecupo .linea')[1]);
+      expect(analisis()).toMatchObject({ paralelo: 'EEE5005-01', bloque: 8, fila: 37 });
+    });
+
+    it('distingue «no hay casos» de «no hay datos para saberlo»', async () => {
+      await abrir();
+      responderDiagnosticos({
+        version: 1,
+        profesores: [],
+        horas: [],
+        distribucion: {
+          sugerencias: [],
+          sobrecupo: { clases: 0, alumnos: 0 },
+          sobrecupoPorClase: [],
+        },
+        hayDatos: {
+          ...VACIOS.hayDatos,
+          disponibilidad: false,
+          horasMallas: false,
+          capacidades: false,
+        },
+      });
+      expect(textos('.sin-datos')).toEqual([
+        'Sala con sobrecupo · sin datos La planilla no trae la capacidad de ninguna sala.',
+        'Profesor no disponible · sin datos La planilla no trae las columnas de disponibilidad de los profesores.',
+        'Horas que faltan · sin datos MALLAS no trae las horas de las asignaturas.',
+      ]);
+      expect(texto('app-panel-diagnostico')).not.toContain('· 0');
+      expect(texto('app-panel-diagnostico')).not.toContain('no revisa');
     });
 
     it('sin predicción lo dice, no pide los choques y los otros controles funcionan', async () => {
@@ -356,7 +478,11 @@ describe('El panel derecho sin una clase elegida', () => {
         version: 1,
         profesores: [],
         horas: [],
-        distribucion: { sugerencias: [], sobrecupo: { clases: 0, alumnos: 0 } },
+        distribucion: {
+          sugerencias: [],
+          sobrecupo: { clases: 0, alumnos: 0 },
+          sobrecupoPorClase: [],
+        },
       });
       expect(texto('app-panel-diagnostico')).toContain('Sin predicción no se pueden detectar');
       expect(textos('.cero')).toEqual([
@@ -371,25 +497,45 @@ describe('El panel derecho sin una clase elegida', () => {
       await abrir(CON_PREDICCION);
       responderDiagnosticos();
       expect(textos('.asunto')).toEqual([]); // todavía no se sabe si está al día
-      responderChoques({ replicas: null, bloques: [] });
+      responderChoques({ replicas: null, bloques: [] }, 'vencida');
       expect(textos('.asunto')).toEqual([]);
       expect(texto('app-panel-diagnostico')).toContain('la predicción no está al día');
+      expect(pagina.querySelector('app-panel-diagnostico .mal')).toBeNull(); // el 409 no es una falla
+      expect(pagina.querySelector('app-panel-diagnostico .boton:not(.cabecera .boton)')).toBeNull();
       expect(boton('Regenerar fotografía')).toBeTruthy();
     });
 
     it('sin choques lo dice', async () => {
       await abrir({ version: 2, fotografia: fotografia([]) });
       responderDiagnosticos();
-      responderChoques({ bloques: [] });
+      responderChoques({ bloques: [] }, { pares: [] });
       expect(texto('app-panel-diagnostico')).toContain('Sin choques en esta predicción');
     });
 
-    it('si solo chocan cursos de servicio, que no vienen por par, lo dice', async () => {
+    it('los pares entre dos cursos de servicio también salen, y se dicen como tales', async () => {
       await abrir({ version: 2, fotografia: fotografia([]) });
       responderDiagnosticos();
-      responderChoques();
-      expect(texto('app-panel-diagnostico')).toContain('Solo hay choques entre cursos de servicio');
+      responderChoques({}, { pares: [par('SSS1001-01', 'SSS2002-01', 35, { servicio: true })] });
+      expect(textos('.asunto .par')).toEqual(['SSS1001-01 × SSS2002-01 cursos de servicio']);
+      expect(textos('.asunto .fila')).toEqual(['Martes 3 - 4 5 con choque']);
       expect(textos('.por-bloque .linea').length).toBe(2);
+    });
+
+    it('si fallan los pares, lo dice y se reintenta solo eso', async () => {
+      await abrir(CON_PREDICCION);
+      responderDiagnosticos();
+      deTodos().flush(CHOQUES);
+      http
+        .expectOne(`${API}/choques/pares`)
+        .flush({ codigo: 'x', mensaje: 'Se cayó.' }, { status: 500, statusText: 'Error' });
+      harness.detectChanges();
+      expect(texto('app-panel-diagnostico .mal')).toBe(
+        'No se pudieron calcular los choques. Se cayó.',
+      );
+      pulsar(boton('Reintentar'));
+      http.expectOne(`${API}/choques/pares`).flush(PARES);
+      harness.detectChanges();
+      expect(textos('.asunto').length).toBe(1);
     });
 
     it('si algo falla, dice el motivo y se reintenta solo eso', async () => {
@@ -458,12 +604,14 @@ describe('El panel derecho sin una clase elegida', () => {
       pulsar(boton(MARTES));
       expect(filas()[3]).not.toContain('Libre');
       responderLibres(8, [19]);
+      // El Est. es la matrícula de la planilla: no se divide.
       expect(filas()).toEqual([
-        'IBC 2-C capacidad 40 CCC3003-01 cát',
-        'IBC 2-B capacidad 40 No disponible',
-        `LAB 1 sin capacidad en la planilla ${HTML} no está en la semana`,
+        'IBC 2-C capacidad 40 CCC3003-01 cát Est. 41',
+        'IBC 2-B capacidad 40 Réplica de IBC 2-C',
+        `LAB 1 Génesis · sin capacidad en la planilla ${HTML} no está en la semana`,
         'Sala grande se pide · sin capacidad en la planilla EEE5005-01 cát',
       ]);
+      expect(pagina.querySelector('app-salas-bloque .nota')).toBeNull();
       expect(pagina.querySelector('app-salas-bloque img')).toBeNull();
       expect(document.activeElement).toBe(pagina.querySelector('app-salas-bloque h2'));
       expect(boton(MARTES).getAttribute('aria-pressed')).toBe('true');
@@ -475,7 +623,7 @@ describe('El panel derecho sin una clase elegida', () => {
       responderLibres(9, [4, 19]);
       expect(filas().map((f) => f!.split(' ').at(-1))).toEqual([
         'Libre',
-        'disponible',
+        '2-C',
         'Reservada',
         'Libre',
       ]);
@@ -526,7 +674,7 @@ describe('El panel derecho sin una clase elegida', () => {
       expect(filas()[1]).toBe('IBC 2-B capacidad 40');
       pulsar(boton('Reintentar'));
       responderLibres(8, []);
-      expect(filas()[1]).toContain('No disponible');
+      expect(filas()[1]).toContain('Réplica de IBC 2-C');
     });
 
     it('un bloque elegido cierra el detalle de la clase, y al revés', async () => {

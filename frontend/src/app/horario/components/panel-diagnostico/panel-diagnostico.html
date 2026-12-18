@@ -6,14 +6,14 @@
   }
 </div>
 
-<h3>Choques entre clases{{ pares().length ? ' · ' + pares().length : '' }}</h3>
+<h3>Choques entre clases{{ pares()?.length ? ' · ' + pares()!.length : '' }}</h3>
 <div role="status">
   @if (!escenario().fotografia) {
     <p class="ayuda">
       Sin predicción no se pueden detectar choques de alumnos: genérala arriba. Los controles que no
       dependen de los alumnos ya funcionan.
     </p>
-  } @else if (choques().falla; as f) {
+  } @else if (fallaChoques(); as f) {
     <p class="mal">No se pudieron calcular los choques. {{ f.mensaje }}</p>
   } @else if (choques().valor; as c) {
     @if (c.replicas === null) {
@@ -21,19 +21,19 @@
         Los choques no se muestran: la predicción no está al día con el horario. Genérala de nuevo
         arriba.
       </p>
-    } @else if (pares().length) {
-      <p class="ayuda">
-        @if (puedeHaberMas()) {
-          Los {{ pares().length }} con más alumnos; puede haber otros.
-        } @else {
-          De más a menos alumnos.
-        }
-        Pincha uno para ir a la clase.
+    } @else if (pares(); as lista) {
+      @if (lista.length) {
+        <p class="ayuda">De más a menos alumnos. Pincha uno para ir a la clase.</p>
+      } @else {
+        <p class="ayuda">Sin choques en esta predicción.</p>
+      }
+    } @else if (cambiado()) {
+      <p class="mal">
+        El horario o su predicción cambiaron desde que lo abriste. Cárgalo de nuevo para ver sus
+        choques.
       </p>
-    } @else if (!bloques().length) {
-      <p class="ayuda">Sin choques en esta predicción.</p>
     } @else {
-      <p class="ayuda">Solo hay choques entre cursos de servicio: míralos por bloque.</p>
+      <p class="ayuda">Buscando los pares de clases con choque…</p>
     }
   } @else if (cambiado()) {
     <p class="mal">
@@ -45,7 +45,7 @@
   }
 </div>
 
-@for (par of pares(); track $index) {
+@for (par of paresVisibles(); track $index) {
   <button
     type="button"
     class="asunto"
@@ -59,11 +59,30 @@
       </b>
       <span class="etiqueta roja">{{ par.alumnos | cifra }} con choque</span>
     </span>
-    <span class="par">{{ par.a }} × {{ par.b }}</span>
+    <span class="par">
+      {{ par.a }} × {{ par.b }}
+      @if (par.servicio) {
+        <span class="etiqueta">cursos de servicio</span>
+      }
+    </span>
     @if (par.bloques.length > 1) {
       <small>Chocan en {{ par.bloques.length }} bloques: mover uno no basta.</small>
     }
-    <span class="medidor"><i [style.width.%]="(100 * par.alumnos) / pares()[0].alumnos"></i></span>
+    <span class="medidor"><i [style.width.%]="(100 * par.alumnos) / pares()![0].alumnos"></i></span>
+  </button>
+}
+@if (paresOcultos() || verTodos()) {
+  <button
+    type="button"
+    class="boton todos"
+    [attr.aria-expanded]="verTodos()"
+    (click)="alternarTodos()"
+  >
+    @if (verTodos()) {
+      Ver solo los 10 con más alumnos
+    } @else {
+      Ver los {{ paresOcultos() }} pares restantes
+    }
   </button>
 }
 
@@ -71,8 +90,7 @@
   <details class="por-bloque">
     <summary>Todos los bloques con choque · {{ n }}</summary>
     <p class="ayuda">
-      Alumnos con dos o más clases a la vez, también entre dos cursos de servicio, que no salen en
-      la lista de pares. Pincha un bloque para ver sus salas.
+      Alumnos con dos o más clases a la vez en cada bloque. Pincha un bloque para ver sus salas.
     </p>
     @for (b of bloques(); track b.bloque) {
       <button type="button" class="linea" (click)="verBloque.emit(b.bloque)">
@@ -92,15 +110,30 @@
 </div>
 
 @if (diagnosticos().valor; as d) {
-  @let sobrecupo = d.distribucion.sobrecupo;
-  @if (sobrecupo.clases) {
+  @if (sobrecupo().length; as n) {
     <details class="sobrecupo">
-      <summary>Sala con sobrecupo · {{ sobrecupo.clases }}</summary>
+      <summary>Sala con sobrecupo · {{ n }}</summary>
       <p class="ayuda">
-        Faltan {{ sobrecupo.alumnos | cifra }} puestos en total, según la matrícula de la planilla
-        (Est.). Todavía no se puede ver a qué clases.
+        Según la matrícula de la planilla (Est.) y la capacidad de la sala: faltan
+        {{ d.distribucion.sobrecupo.alumnos | cifra }} puestos en total.
       </p>
+      @for (x of sobrecupo(); track $index) {
+        <button
+          type="button"
+          class="linea"
+          (click)="ir.emit({ paralelo: x.paralelo, bloque: x.bloque })"
+        >
+          {{ x.paralelo }} · {{ nombreBloque(x.bloque) }} · faltan {{ x.faltan | cifra }}
+          <small>{{ x.sala }}: Est. {{ x.est | cifra }}, capacidad {{ x.capacidad | cifra }}</small>
+        </button>
+      }
     </details>
+  } @else if (!d.hayDatos.capacidades) {
+    <div class="cero sin-datos">
+      <p>Sala con sobrecupo · sin datos</p>
+      &ngsp;
+      <small>La planilla no trae la capacidad de ninguna sala.</small>
+    </div>
   } @else {
     <p class="cero">Sala con sobrecupo · 0</p>
   }
@@ -118,6 +151,12 @@
         </button>
       }
     </details>
+  } @else if (!d.hayDatos.disponibilidad) {
+    <div class="cero sin-datos">
+      <p>Profesor no disponible · sin datos</p>
+      &ngsp;
+      <small>La planilla no trae las columnas de disponibilidad de los profesores.</small>
+    </div>
   } @else {
     <p class="cero">Profesor no disponible · 0</p>
   }
@@ -137,7 +176,7 @@
   <p class="cero">Clases en clave protegida · 0</p>
 }
 
-@if (diagnosticos().valor) {
+@if (diagnosticos().valor; as d) {
   @if (horas().length; as n) {
     <details class="horas">
       <summary>Horas que faltan · {{ n }} {{ n === 1 ? 'paralelo' : 'paralelos' }}</summary>
@@ -155,16 +194,20 @@
         }
       }
     </details>
+  } @else if (!d.hayDatos.horasMallas) {
+    <div class="cero sin-datos">
+      <p>Horas que faltan · sin datos</p>
+      &ngsp;
+      <small>MALLAS no trae las horas de las asignaturas.</small>
+    </div>
   } @else {
     <p class="cero">Horas que faltan · 0</p>
   }
-  <p class="ayuda nota">
-    Un 0 también puede ser un dato que falta en la planilla: la disponibilidad de los profesores o
-    las horas de MALLAS.
-    @if (sinCapacidad(); as n) {
-      El sobrecupo no revisa {{ n === 1 ? 'una sala' : n + ' salas' }} sin capacidad.
-    }
-  </p>
+  @if (d.hayDatos.capacidades && sinCapacidad(); as n) {
+    <p class="ayuda nota">
+      El sobrecupo no revisa {{ n === 1 ? 'una sala' : n + ' salas' }} sin capacidad en la planilla.
+    </p>
+  }
 }
 
 @if (escenario().edicion.pendientes; as cambios) {
@@ -185,6 +228,6 @@
   >.
 </p>
 
-@if (choques().falla || diagnosticos().falla) {
+@if (fallaChoques() || diagnosticos().falla) {
   <button type="button" class="boton" (click)="alReintentar()">Reintentar</button>
 }

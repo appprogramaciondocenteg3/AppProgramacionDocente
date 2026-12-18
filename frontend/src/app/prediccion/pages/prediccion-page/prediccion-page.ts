@@ -59,6 +59,8 @@ export class PrediccionPage {
     return campo === null ? null : { campo, mensaje: falla.mensaje };
   });
 
+  protected readonly aEscritos = aEscritos;
+
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly intento = signal(0);
   private prediccion?: Subscription;

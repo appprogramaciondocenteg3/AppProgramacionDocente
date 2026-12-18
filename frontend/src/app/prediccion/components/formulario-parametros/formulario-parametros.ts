@@ -36,6 +36,8 @@ export class FormularioParametros {
   readonly error = input<ErrorDeCampo | null>(null);
   readonly generando = input(false);
   readonly generar = output<void>();
+  /** Volver a los valores por defecto que entrega la API. No genera. */
+  readonly porDefecto = output<void>();
 
   protected readonly replicas = REPLICAS;
   protected readonly avanzados = AVANZADOS;

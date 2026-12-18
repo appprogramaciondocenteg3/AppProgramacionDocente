@@ -14,7 +14,7 @@ from typing import Any
 
 from motor.catalogo import ceros
 from motor.constantes import BLOQUES_POR_DIA, TOTAL_BLOQUES, TOTAL_DIAS
-from motor.metricas import penalizar_ventana, umbral_ventana, ventana_dia
+from motor.metricas import VENTANAS_ANTIGUO, modo_ventanas_de_config, penalizar_ventana, umbral_ventana, ventana_dia
 from motor.movimientos.estado import bloques_de, id_numerico, sin_prototipo
 from motor.objeto_js import clave_js, igual_estricto, indice_js, verdadero
 
@@ -45,11 +45,16 @@ def preparar_movimiento(contexto: Mapping[str, Any], paralelo: str, bloque_desde
     El original cuenta en ``fuera`` los bloques fuera de 0…34 y nunca usa la cifra [OBS]:
     no se porta. ``bloque_desde`` debe ser un número (``id_numerico``).
 
+    Con ``config["modoVentanas"] == "v23"`` (RC3) las ventanas se cuentan en ese modo y
+    ``prep`` lleva además ``modoVentanas``, que ``metricas_tras_mover`` respeta. En el modo
+    antiguo esa clave no está, y ``prep`` es igual al del original.
+
     Origen: PF_Todo.gs › pfPrepararMovimiento_
     """
     id_numerico(bloque_desde, "bloque_desde")
     bpp = contexto["bloquesPorParalelo"]
-    umbral = umbral_ventana(contexto["config"].get("ventanaIdeal"))
+    modo = modo_ventanas_de_config(contexto["config"])
+    umbral = umbral_ventana(contexto["config"].get("ventanaIdeal"), modo_ventanas=modo)
     k = clave_js(paralelo)
     sin_prototipo(contexto["indice"], k, "paralelo")
     afectados = contexto["indice"].get(k) or []
@@ -68,7 +73,7 @@ def preparar_movimiento(contexto: Mapping[str, Any], paralelo: str, bloque_desde
                 if i is not None:
                     conteos[i] += 1
         choques = sum(n - 1 for n in conteos if n > 1)
-        dias = [ventana_dia(conteos, d * BLOQUES_POR_DIA) for d in range(TOTAL_DIAS)]
+        dias = [ventana_dia(conteos, d * BLOQUES_POR_DIA, modo_ventanas=modo) for d in range(TOTAL_DIAS)]
         cruda: float = 0
         for v in dias:
             cruda += v
@@ -77,10 +82,13 @@ def preparar_movimiento(contexto: Mapping[str, Any], paralelo: str, bloque_desde
             "antes": {"choques": choques, "ventanaCruda": cruda, "ventana": penalizar_ventana(cruda, umbral)},
         })
     actuales = bloques_de(bpp, paralelo)
-    return {
+    prep: Preparacion = {
         "paralelo": paralelo, "desde": bloque_desde, "umbral": umbral, "alumnos": alumnos,
         "quitar": any(igual_estricto(b, bloque_desde) for b in actuales), "bloquesActuales": actuales,
     }
+    if modo != VENTANAS_ANTIGUO:
+        prep["modoVentanas"] = modo
+    return prep
 
 
 def metricas_tras_mover(al: Mapping[str, Any], prep: Mapping[str, Any], hasta: object) -> dict[str, float]:
@@ -114,13 +122,14 @@ def metricas_tras_mover(al: Mapping[str, Any], prep: Mapping[str, Any], hasta: o
             choques += 1
         c[i_hasta] += 1
 
+    modo = prep.get("modoVentanas", VENTANAS_ANTIGUO)  # RC3
     cruda = al["antes"]["ventanaCruda"]
     d_desde = math.floor(i_desde / BLOQUES_POR_DIA) if i_desde is not None else -1
     d_hasta = math.floor(i_hasta / BLOQUES_POR_DIA) if i_hasta is not None else -1
     if d_desde >= 0:
-        cruda += ventana_dia(c, d_desde * BLOQUES_POR_DIA) - al["dias"][d_desde]
+        cruda += ventana_dia(c, d_desde * BLOQUES_POR_DIA, modo_ventanas=modo) - al["dias"][d_desde]
     if d_hasta >= 0 and d_hasta != d_desde:
-        cruda += ventana_dia(c, d_hasta * BLOQUES_POR_DIA) - al["dias"][d_hasta]
+        cruda += ventana_dia(c, d_hasta * BLOQUES_POR_DIA, modo_ventanas=modo) - al["dias"][d_hasta]
 
     if i_hasta is not None:
         c[i_hasta] -= 1
