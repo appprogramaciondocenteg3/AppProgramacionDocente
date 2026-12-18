@@ -23,6 +23,8 @@ export class BarraEdicion {
   /** Lo mismo que los botones de las secciones: sin fotografía, mientras se aplica algo o se piden
    * los diagnósticos, o si el horario cambió en otra ventana. */
   readonly bloqueado = input(false);
+  /** El horario cambió en otra ventana (409 de versión): se dice aquí, junto al botón pulsado. */
+  readonly cambiado = input(false);
 
   readonly deshacer = output();
   readonly cargar = output();

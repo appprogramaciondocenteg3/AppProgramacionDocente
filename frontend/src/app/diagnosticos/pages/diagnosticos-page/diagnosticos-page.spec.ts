@@ -824,6 +824,10 @@ describe('La pantalla Diagnósticos', () => {
       harness.detectChanges();
       expect(texto()).toContain('cambiaron desde que abriste');
       expect(boton('Cargar de nuevo')).toBeDefined();
+      // El aviso de arriba puede quedar fuera de la vista: la barra, donde está el foco, lo repite.
+      expect(barra()).toContain('El horario cambió en otra ventana: no se aplicó nada.');
+      pulsar(pagina.querySelector<HTMLButtonElement>('app-barra-edicion button')!);
+      http.expectOne(API);
       http.expectNone(esDiagnosticos);
     });
 

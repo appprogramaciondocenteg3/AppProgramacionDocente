@@ -3,6 +3,10 @@
     <span class="ayuda"><i class="giro"></i> Aplicando el cambio…</span>
   } @else if (haciendo() === 'deshacer') {
     <span class="ayuda"><i class="giro"></i> Deshaciendo el último cambio…</span>
+  } @else if (cambiado()) {
+    <span class="mal">
+      El horario cambió en otra ventana: no se aplicó nada. Carga de nuevo para ver cómo está.
+    </span>
   } @else if (aviso(); as a) {
     @switch (a.tipo) {
       @case ('aplicado') {
@@ -45,7 +49,7 @@
     >
   }
 </div>
-@if (aviso()?.tipo === 'incierto') {
+@if (cambiado() || aviso()?.tipo === 'incierto') {
   <button type="button" class="boton" (click)="cargar.emit()">Cargar de nuevo</button>
 }
 <button
