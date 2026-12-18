@@ -13,6 +13,7 @@ from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
 from app.escenarios.vistas import reparto_visible
 from motor import diagnosticos as motor
 from motor.catalogo import datos_filtro_asignaturas, demanda_sin_paralelo, normalizacion_de, validar_columnas
+from motor.metricas import modo_ventanas_de_config
 from motor.prediccion import matriz_prediccion
 
 
@@ -23,7 +24,8 @@ def _malla(e: Escenario, carreras: Sequence[str]) -> list[dict[str, Any]]:
     for x in motor.choques_de_malla_todos(e.catalogo, e.config_motor, {c: True for c in carreras}):
         comb = None
         if not x["sinAlternativa"]:
-            r = motor.combinaciones(e.catalogo, [norm.curso(x["a"]), norm.curso(x["b"])])
+            r = motor.combinaciones(e.catalogo, [norm.curso(x["a"]), norm.curso(x["b"])],
+                                    modo_ventanas=modo_ventanas_de_config(e.config_motor))
             comb = {"sinChoque": r["sinChoque"], "total": r["total"]}
         salida.append({**x, "combinaciones": comb})
     return salida
@@ -90,14 +92,18 @@ def hay_datos(e: Escenario) -> dict[str, bool]:
 
 
 @admitido
-def combinaciones(e: Escenario, asignaturas: Sequence[str]) -> dict[str, Any]:
+def combinaciones_de(e: Escenario, asignaturas: Sequence[str]) -> dict[str, Any]:
     """Combinaciones de un paralelo por asignatura (R-DIA-01). Una repetida cuenta una vez y una
-    desconocida va a ``sinParalelos``, también una palabra de JS, que el motor no reproduce."""
+    desconocida va a ``sinParalelos``, también una palabra de JS, que el motor no reproduce.
+
+    No se llama ``combinaciones``, como la del motor, para que ``tests/test_ventanas_v23.py`` no la
+    confunda con ella (Sesión 13g)."""
     distintas = [utf8(a) for a in dict.fromkeys(asignaturas)]
     if len(distintas) < 2:
         raise ErrorEscenario(422, "pocas_asignaturas", "Elige dos o más asignaturas distintas.")
     conocidas = [a for a in distintas if a in e.catalogo["cursoParalelos"]]
-    return {"combinaciones": {**motor.combinaciones(e.catalogo, conocidas),
+    modo = modo_ventanas_de_config(e.config_motor)  # las ventanas de ``mejores`` (V-23)
+    return {"combinaciones": {**motor.combinaciones(e.catalogo, conocidas, modo_ventanas=modo),
                               "sinParalelos": [a for a in distintas if a not in conocidas],
                               "sinCarreraComun": motor.sin_carrera_comun(e.config_motor, conocidas)}}
 

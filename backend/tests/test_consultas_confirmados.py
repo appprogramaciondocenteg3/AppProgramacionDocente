@@ -78,7 +78,8 @@ def test_laboratorio_en_dos_salas_igual_en_las_dos_formas(c) -> None:
     u = _con_laboratorio(c)
     r = {f: _ok(c.post(f"{u}/simular", json={**LAB, "forma": f})) for f in ("repartir", "afectados")}
     for x in r.values():
-        assert tuple(x["despues"][k] for k in CIFRAS) == (1, 1, 16 / 9, 0.5)
+        # V-23 (Sesión 13g): el choque ya no suma 7 ventanas; en el modo antiguo eran 16 / 9.
+        assert tuple(x["despues"][k] for k in CIFRAS) == (1, 1, 9 / 9, 0.5)
         assert x["salasDestino"] == [{"columna": 8, "salaDestino": 14}, {"columna": 13, "salaDestino": 9}]
         assert x["salaDestino"] == 14
     otra = _ok(c.post(f"{u}/simular", json={**LAB, "columna": 13, "salaDestino": 4}))

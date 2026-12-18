@@ -17,6 +17,7 @@ from app.escenarios.modelo import ErrorEscenario, Escenario
 from app.escenarios.rutas_consultas import agregar
 from app.escenarios.rutas_ediciones import agregar_ediciones
 from app.importacion import ResultadoImportacion
+from motor.metricas import VentanaIdealInvalida
 
 _registro = logging.getLogger(__name__)
 
@@ -101,5 +102,13 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
             _registro.error("%s en %s %s: %s: %s", error.cuerpo["codigo"], pedido.method, pedido.url.path,
                             type(causa).__name__, causa)
         return JSONResponse(status_code=error.estado, content=error.cuerpo)
+
+    @app.exception_handler(VentanaIdealInvalida)
+    async def responder_ventana_ideal(pedido: Request, error: VentanaIdealInvalida) -> JSONResponse:
+        """Un dato del escenario, no un fallo del servidor (V-23, Sesión 13g). Hoy ninguna ruta deja
+        cambiar la ventana ideal: solo llega así si el archivo guardado la trae mal."""
+        return JSONResponse(status_code=422, content={
+            "codigo": "ventana_ideal_invalida",
+            "mensaje": "La ventana ideal del escenario tiene que ser un número de al menos 1."})
 
     app.include_router(rutas)

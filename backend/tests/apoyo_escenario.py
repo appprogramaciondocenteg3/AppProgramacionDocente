@@ -62,3 +62,18 @@ def alterar(carpeta: Path, url: str, cambio: Callable[[dict[str, Any]], None]) -
     cambio(d)
     archivo.write_text(json.dumps(d), encoding="utf-8")
     return cliente(carpeta)
+
+
+def sin_modo_ventanas(d: dict[str, Any]) -> None:
+    """Para ``alterar``: el escenario como se guardaba antes de la Sesión 13g, sin ``modoVentanas``
+    (las ventanas en el modo antiguo, el de los esperados G-xx)."""
+    del d["configuracion"]["modoVentanas"]
+
+
+def b_antiguo(carpeta: Path) -> tuple[TestClient, str]:
+    """El escenario B con su predicción, guardado antes de la Sesión 13g: sus cifras son las de G-06,
+    G-09 a G-12. Devuelve el cliente (otra aplicación sobre ``carpeta``) y la url."""
+    url = crear_b(cliente(carpeta))
+    c = alterar(carpeta, url, sin_modo_ventanas)
+    assert predecir(c, url, 1).status_code == 200
+    return c, url

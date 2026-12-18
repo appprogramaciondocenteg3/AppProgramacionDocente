@@ -10,7 +10,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from apoyo_escenario import alterar, cliente, crear_b, importar, leer_b, planilla_b, predecir
+from apoyo_escenario import alterar, b_antiguo, cliente, crear_b, importar, leer_b, planilla_b, predecir
 from apoyo_importacion import PLANILLA_A
 from app.escenarios import consultas, instalar
 from app.escenarios.almacen import Almacen
@@ -153,7 +153,8 @@ def test_numero_real_en_todas_las_respuestas(c) -> None:
 
 
 @pytest.mark.parametrize("caso,reubicar", [("G-09", False), ("G-10", True)])
-def test_sugerencias_del_escenario_b(c, url, esperado, caso, reubicar) -> None:
+def test_sugerencias_del_escenario_b(tmp_path, esperado, caso, reubicar) -> None:
+    c, url = b_antiguo(tmp_path)  # G-09 y G-10 son del modo antiguo de las ventanas (Sesión 13g)
     r = _ok(c.post(f"{url}/sugerencias", json={**CCC, "reubicar": reubicar}))
     resultado = esperado(caso)["resultado"]
     assert [{k: s[k] for k in resultado[0]} for s in r["sugerencias"][:5]] == resultado
@@ -191,7 +192,8 @@ def test_profesor_supuesto(c) -> None:
 # --- Análisis ---
 
 
-def test_analisis_del_escenario_b(c, url, esperado) -> None:
+def test_analisis_del_escenario_b(tmp_path, esperado) -> None:
+    c, url = b_antiguo(tmp_path)  # G-09, en el modo antiguo de las ventanas (Sesión 13g)
     r = _ok(c.post(f"{url}/analisis", json={"paralelo": "CCC3003-01", "fila": 3, "columna": 13, "reubicar": False}))
     a = r["analisis"]
     assert a["origen"] == {"fila": 3, "columna": 13, "sala": "S3", "actividad": "CATEDRA"}
@@ -212,7 +214,8 @@ def test_analisis_ubica_la_clase(c, url, pedido, bloque) -> None:
 
 
 @pytest.mark.parametrize("mejora,clave", [(True, "conMejoraLocal"), (False, "sinMejoraLocal")])
-def test_simular_del_escenario_b(c, url, esperado, mejora, clave) -> None:
+def test_simular_del_escenario_b(tmp_path, esperado, mejora, clave) -> None:
+    c, url = b_antiguo(tmp_path)  # G-11, en el modo antiguo de las ventanas (Sesión 13g)
     if not mejora:
         c.patch(f"{url}/configuracion", json={"version": 2, "usarBusquedaLocal": False})
     r = _ok(c.post(f"{url}/simular", json={**CCC, "destino": 14, "salaDestino": 14}))

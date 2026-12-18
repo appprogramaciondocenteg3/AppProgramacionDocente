@@ -29,10 +29,11 @@ def test_reiniciar_recupera_la_version_y_las_cifras(tmp_path) -> None:
     otra = cliente(tmp_path)  # una aplicación nueva, sin nada en memoria
     despues = _todo(otra, url)
     assert despues == antes
-    assert despues[0]["version"] == 3 and despues[2]["fotografia"]["resumen"]["ventanasPorAlumno"] == 1.3333333333333333
-    # Y se sigue trabajando desde ahí, con las mismas cifras que sin reiniciar (G-06).
+    # V-23 (Sesión 13g): B tiene un choque; en el modo antiguo, (5 + 7) / 9 y (4 + 7) / 9 (G-07 y G-06).
+    assert despues[0]["version"] == 3 and despues[2]["fotografia"]["resumen"]["ventanasPorAlumno"] == 5 / 9
+    # Y se sigue trabajando desde ahí, con las mismas cifras que sin reiniciar.
     r = otra.patch(f"{url}/configuracion", json={"version": 3, "usarBusquedaLocal": True})
-    assert r.json()["version"] == 4 and r.json()["fotografia"]["resumen"]["ventanasPorAlumno"] == 1.2222222222222223
+    assert r.json()["version"] == 4 and r.json()["fotografia"]["resumen"]["ventanasPorAlumno"] == 4 / 9
 
 
 def test_reiniciar_con_la_planilla_a(tmp_path) -> None:

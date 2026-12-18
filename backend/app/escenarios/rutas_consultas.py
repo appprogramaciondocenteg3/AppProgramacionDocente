@@ -111,7 +111,7 @@ def agregar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> None:
     def combinaciones(id_escenario: str, asignaturas: Annotated[list[str], Query()]) -> dict[str, Any]:
         """¿Se pueden tomar juntas estas asignaturas?"""
         e = obtener(id_escenario)
-        return con_base(e, diagnosticos.combinaciones(e, asignaturas))
+        return con_base(e, diagnosticos.combinaciones_de(e, asignaturas))
 
     @rutas.get("/{id_escenario}/diagnosticos/malla")
     def malla(id_escenario: str, a: str, b: str) -> dict[str, Any]:
