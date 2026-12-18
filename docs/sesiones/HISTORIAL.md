@@ -68,6 +68,10 @@ Dos sesiones nuevas. La **13e** junta los pedidos de solo lectura que las pantal
 
 El repositorio pasó a ser **público**: lo autorizó Ignacio cuando el CI se quedó sin minutos en privado (ARQUITECTURA A16). Se cumplió el hito 2, mover una clase (13c y 16d), y la app quedó publicada en el servidor con datos inventados (Despliegue; D5 pasó a ser A15). Dos sesiones nuevas: la **13e2**, con las cuatro consultas que pidieron la 16d y la 13e, y la **16d2**, que las muestra en el modo mover. La 16e pasa a depender de la 13e2.
 
+## Qué cambió con la planificación del 2026-12-18
+
+Después de la 16c4, la 16f3, la 13e2 y la RC3, que la planificación leyó de nuevo una por una. Dos sesiones nuevas. La **13g** enciende en la API las ventanas corregidas (V-23): la RC3 las dejó en el motor y le encargó a «la primera que toque `backend/app/escenarios/`» conectarlas, pero ninguna sesión lo tenía en su ficha; lleva además dos pendientes menores de la 13e2 (una prueba con más de una réplica y un paralelo mal escrito en `agregar/estimacion`). La **16e2** (agregar una clase) se separó de la 16e, que queda con las ediciones del detalle y con subir a `escenario/` lo que `CambiosService` y Diagnósticos repiten (regla 4 de A12; propuesta de la planificación, pregunta abierta al equipo). La revisión encontró y corrigió una falla que ya estaba en `main`: generar desde la pantalla Predicción no funcionaba con el servidor real (specs/interfaz-consultas-nuevas, «Revisión de planificación»). Los demás hallazgos, menores, quedaron en las fichas de la 16d2, la 16e, la 16f2 y la 13g.
+
 ## Estado del código al 2026-12-16
 
 Este párrafo encabezaba la hoja de ruta y cada sesión lo reescribía. Ya no se mantiene: las cifras de pruebas están en la entrada de progreso de cada sesión.

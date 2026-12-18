@@ -42,6 +42,7 @@ Todo va en un PR corto que se fusiona el mismo día. **Un cambio de orden o de d
 - Antes de entregarlo, comprueba que la ficha esté al día con `main` y que sus dependencias estén hechas.
 - Sesiones de interfaz: nombra la pantalla del V4 que le toca y pide capturas a 1440×900, 1366×768 y 390 px.
 - La revisión es otro mensaje, para otro chat: «Revisión independiente de la Sesión `<id>`, rama `<rama del PR>`. Mira solo el cambio, el original y el criterio de cierre de su ficha. En tu entrada de progreso, quien la hizo soy yo, `<nombre>`. Al terminar, sube tu commit a esa rama: tienes mi permiso (`git push origin HEAD:<rama del PR>`, sin forzar).»
+- Revisión de una sesión de interfaz: agrega «Levanta el servidor y usa en el navegador cada botón que el cambio toca, y cada pantalla que lee una respuesta cuya guarda cambió: las pruebas responden con datos escritos a mano.» La 16c4 pasó sus pruebas y su revisión con «Generar predicción» roto contra el servidor real (2026-12-18).
 
 ## Criterios ya fijados
 

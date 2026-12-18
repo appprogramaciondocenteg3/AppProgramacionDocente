@@ -1,0 +1,12 @@
+# 2026-12-18 · planificación · claude/dreamy-babbage-yohuox (después de la 16c4, la 16f3, la 13e2 y la RC3)
+Documentos y una corrección en `backend/app/escenarios/rutas.py` con su prueba. No cambia `frontend/src/`, `backend/motor/` ni `legacy/`.
+- Hecho:
+  - **Segunda lectura de las cuatro sesiones**, una por una, contra su ficha, su SPEC y el código. Ninguna tocó `legacy/` ni `tools/paridad/esperados/`; el modo antiguo sigue por defecto en todo lo que tocó la RC3; sin `innerHTML`; las unidades de la 16c4 y la 13e2 están bien.
+  - **Corrección (16c4):** generar desde la pantalla Predicción fallaba con el servidor real, porque la pantalla exigía `parametrosPorDefecto` y el `POST …/prediccion` no lo traía. Ahora lo trae, con una prueba que falla sin el cambio (specs/interfaz-consultas-nuevas, «Revisión de planificación»).
+  - **Sesiones nuevas:** 13g (las ventanas de V-23 en la API, que nadie tenía en su ficha) y 16e2 (agregar una clase, separada de la 16e). La 16e sube primero a `escenario/` lo que `CambiosService` y Diagnósticos repiten (propuesta; pregunta al equipo).
+  - **Hallazgos menores** repartidos en las fichas de la 16d2, la 16e, la 16f2 y la 13g. Las fichas de la 16g y la 16i tienen ahora sus secciones de cierre.
+  - **Preguntas:** entran ventanas-corregidas 1 y 2 (Ignacio) e interfaz-diagnosticos-edicion 1 y propuesta 3, consultas-mover 1 y 2 e interfaz-consultas-nuevas (equipo).
+  - «Qué sigue», hitos, `README.md`, resumen del inventario, árbol del frontend, `HISTORIAL.md`, `frontend/CLAUDE.md` (una línea sobre las guardas) y la guía de planificación (qué pedir en la revisión de una sesión de interfaz).
+- Verificado: los PR 63 (16f3), 64 (RC3), 65 (16c4) y 66 (13e2) están fusionados, cada uno con su revisión, y el CI de `main` pasa (6 de 6). En local, sobre `main`: `pytest`, 1869 pasan y 1 se omite; `npm test`, 350 pasan; `npm run build`. La falla de la predicción, reproducida en un navegador con `fixtures/importacion-a` antes de corregir y comprobada después (generar dos veces y «Valores por defecto»). `python3 tools/revisar_documentos.py`: todo calza.
+- Sigue: 16e, 16d2 y 16f2 (de a una) en la interfaz; 13f y 13g (de a una) en el backend.
+- Bloqueado: la 13c2 y la 16g esperan MOCKUP 5; la 13d, saber si el servidor permite el inicio de sesión institucional. Sin comprobar: los hallazgos menores salen de leer el código, no de ejecutarlo; lectores de pantalla; los tiempos por HTTP con todos los alumnos simulados.
