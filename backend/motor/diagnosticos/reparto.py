@@ -13,7 +13,7 @@ from typing import Any
 from motor.catalogo import normalizacion_de
 from motor.constantes import etiqueta_bloque
 from motor.formato import cortar_js, fmt, numero_js, orden_utf16_js, redondear_js, texto_js
-from motor.metricas import ventana_cruda
+from motor.metricas import modo_ventanas_de_config, ventana_cruda
 from motor.movimientos import cambios_desde_foto
 from motor.movimientos.estado import bloques_de, sin_prototipo
 from motor.objeto_js import clave_js, ordenar_claves, ordenar_numeros, ordenar_v8, verdadero
@@ -46,6 +46,7 @@ def por_que_reparto(contexto: Mapping[str, Any], curso: str) -> dict[str, Any] |
     Origen: PF_Todo.gs › pfPorQueReparto_
     """
     norm = normalizacion_de(contexto["catalogo"])  # el modo del catálogo (Sesión RC1b)
+    modo_ventanas = modo_ventanas_de_config(contexto.get("config"))  # RC3
     cp = contexto["catalogo"].get("cursoParalelos")
     paralelos = sorted(_lista(cp if verdadero(cp) else {}, curso, "asignatura"), key=orden_utf16_js)
     if len(paralelos) < 2:
@@ -93,7 +94,7 @@ def por_que_reparto(contexto: Mapping[str, Any], curso: str) -> dict[str, Any] |
                 c = fila["causas"].setdefault(otro, {"alumnos": 0, "bloques": {}})
                 c["alumnos"] += 1
                 c["bloques"].update(bloques)
-            v = ventana_cruda(bloques_otros + list(bq))
+            v = ventana_cruda(bloques_otros + list(bq), modo_ventanas=modo_ventanas)
             choques.append(n_choques)
             ventanas.append(v)
             fila["sumaVentanas"] += v

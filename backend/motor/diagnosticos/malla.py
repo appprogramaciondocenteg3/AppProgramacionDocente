@@ -16,6 +16,7 @@ from motor.catalogo import normalizacion_de
 from motor.diagnosticos.combinaciones import combinaciones
 from motor.diagnosticos.comun import SIN_CARRERA, carreras_de, semestre_de
 from motor.formato import fmt, numero_js, orden_utf16_js
+from motor.metricas import VENTANAS_ANTIGUO
 from motor.movimientos.estado import sin_prototipo
 from motor.objeto_js import clave_js, igual_estricto, ordenar_claves, ordenar_v8, verdadero
 from motor.timsort_v8 import ordenar_v8_completo
@@ -151,7 +152,8 @@ def texto_choque_malla(x: Mapping[str, Any], fotografia: Sequence[Any], catalogo
         resaltados.append({"texto": negrita, "clase": None})
         t += negrita + " "
     else:
-        comb = combinaciones(catalogo, [ca, cb])
+        # Solo usa sinChoque y total, que no dependen de cómo se cuentan las ventanas (RC3).
+        comb = combinaciones(catalogo, [ca, cb], modo_ventanas=VENTANAS_ANTIGUO)
         t += ("Hay alternativa: " + fmt(comb["sinChoque"]) + " de " + fmt(comb["total"])
               + " combinaciones de paralelos no chocan. ")
     if not ambos:

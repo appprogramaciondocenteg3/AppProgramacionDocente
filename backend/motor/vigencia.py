@@ -26,6 +26,7 @@ from typing import Any
 from motor.catalogo.modo import normalizacion_de_config
 from motor.catalogo.normalizacion import texto
 from motor.formato import base36_js, largo_js, orden_utf16_js, texto_js, unidades_utf16
+from motor.metricas.modo import CLAVE_MODO_VENTANAS, VENTANAS_V23
 from motor.objeto_js import clave_js, igual_estricto, indice_js, largo_valor_js, stringify_js, verdadero
 
 # Lo que la configuración aporta a la huella, en el orden del original.
@@ -104,6 +105,7 @@ def huella_config_foto(config: Mapping[str, Any]) -> str:
     Fuera del modo antiguo de la normalización (``modoNormalizacion``; Sesión RC1b), la fila
     suma el modo y la lista de siglas con guion: cambiarlos pide regenerar. En modo antiguo
     (clave ausente o ``"antiguo"``) la huella es la del original.
+    Con ``modoVentanas`` en ``"v23"`` (Sesión RC3) la fila suma ``"v23"`` al final.
 
     Origen: PF_Todo.gs › pfHuellaConfigFoto_
     """
@@ -111,6 +113,8 @@ def huella_config_foto(config: Mapping[str, Any]) -> str:
     norm = normalizacion_de_config(config)
     if not norm.es_antigua:
         fila += [norm.modo, ",".join(norm.siglas_con_guion)]  # String(lista) de JS
+    if config.get(CLAVE_MODO_VENTANAS) == VENTANAS_V23:
+        fila.append(VENTANAS_V23)  # RC3: la mejora local cuenta las ventanas en otro modo
     return hash_filas([fila])
 
 
@@ -170,8 +174,13 @@ def huella_estado(catalogo: Mapping[str, Any], marca_fotografia: object, config:
     ``"PF_ESTADO|" + hash_texto(JSON.stringify(bloquesPorParalelo) + "|" + marca + "|" + V)``.
     En la web puede servir de clave de una caché del estado en memoria (D2, D3).
 
+    Con ``config["modoVentanas"] == "v23"`` (RC3) se agrega ``"|v23"`` al final de V: el estado
+    cambia con el modo. En el modo antiguo la huella es la del original.
+
     Origen: PF_Todo.gs › pfHuellaEstado_
     """
     ventana = texto_js(config["ventanaIdeal"]) if "ventanaIdeal" in config else "undefined"
+    if config.get(CLAVE_MODO_VENTANAS) == VENTANAS_V23:  # sin validar: una huella no lanza
+        ventana += "|" + VENTANAS_V23
     return "PF_ESTADO|" + hash_texto(
         stringify_js(catalogo["bloquesPorParalelo"]) + "|" + texto(marca_fotografia) + "|" + ventana)
