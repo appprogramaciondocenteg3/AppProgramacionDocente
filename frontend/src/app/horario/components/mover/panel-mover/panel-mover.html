@@ -25,6 +25,11 @@
   <button type="button" class="boton" (click)="mover.pedir()">Reintentar</button>
 }
 
+@if (mover.fallaEnComun()) {
+  <p class="mal">No se pudo saber qué clases comparten alumnos con esta.</p>
+  <button type="button" class="boton" (click)="mover.pedirEnComun()">Preguntar de nuevo</button>
+}
+
 @if (mover.fallaSalas()) {
   <p class="mal">No se pudieron leer las salas libres de algunos bloques.</p>
   <button type="button" class="boton" (click)="mover.pedirSalas()">Leer las salas de nuevo</button>
@@ -113,11 +118,21 @@
       @if (mover.forma() === 'afectados') {
         <p class="ayuda">
           @if (mover.vista()?.reubicados; as n) {
-            Cambiarían de paralelo {{ n | cifra }} alumnos.
+            @let texto = n | cifra;
+            Cambiarían de paralelo {{ texto }} {{ texto === '1' ? 'alumno' : 'alumnos' }}.
           } @else if (mover.vista()) {
             Ningún alumno cambiaría de paralelo.
           }
           Es solo para comparar: al aplicar se reparte de nuevo a todos.
+        </p>
+      } @else if (mover.vista()?.cambianDeParalelo != null) {
+        <p class="ayuda">
+          @if (mover.vista()!.cambianDeParalelo; as n) {
+            @let texto = n | cifra;
+            Cambiarían de paralelo {{ texto }} {{ texto === '1' ? 'alumno' : 'alumnos' }}.
+          } @else {
+            Ningún alumno cambiaría de paralelo.
+          }
         </p>
       }
     </fieldset>
@@ -137,14 +152,30 @@
         <span class="ayuda">Leyendo las salas libres…</span>
       }
     </label>
-    <p class="ayuda">
-      @if (mover.enVariasSalas()) {
+    @if (salaElegida(); as s) {
+      @let est = mover.clase()!.est;
+      @if (est === null) {
+        <p class="ayuda">
+          La planilla no trae la matrícula (Est.) de esta clase: revisa la capacidad antes de
+          aplicar.
+        </p>
+      } @else if (s.capacidad === null) {
+        <p class="ayuda">La planilla no trae la capacidad de esa sala. Est. {{ est }}.</p>
+      } @else if (s.noCabe) {
+        <p class="no-cabe">
+          <b>No cabe: Est. {{ est }}, capacidad {{ s.capacidad }}.</b> Se puede aplicar igual;
+          quedará con sobrecupo.
+        </p>
+      } @else {
+        <p class="ayuda">Cabe: Est. {{ est }}, capacidad {{ s.capacidad }}.</p>
+      }
+    }
+    @if (mover.enVariasSalas()) {
+      <p class="ayuda">
         La clase ocupa más de una sala: se mueven juntas. Las otras van a su misma sala si está
         libre; si no, a otra del bloque.
-      }
-      La app todavía no compara la capacidad con la matrícula de la clase: revísala antes de
-      aplicar.
-    </p>
+      </p>
+    }
 
     @if (mover.porAceptar().length) {
       <div class="caja ocre">
@@ -231,6 +262,8 @@
         <small>
           @if (d.verificado; as v) {
             {{ v.despues.alumnosConChoque | cifra }} con choque · ✓ verificado
+          } @else if (d.quedarian !== null) {
+            {{ d.quedarian | cifra }} con choque · ≈ estimado
           } @else {
             alumnos con choque · ≈ estimado
           }
@@ -240,6 +273,9 @@
         </small>
         @if (d.avisos.length) {
           <small class="alerta">{{ d.avisos[0].texto }}</small>
+        }
+        @if (d.sinCupo) {
+          <small class="alerta">Ninguna sala libre alcanza para su matrícula (Est.)</small>
         }
       </button>
     } @empty {

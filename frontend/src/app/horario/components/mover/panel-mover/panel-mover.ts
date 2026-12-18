@@ -70,8 +70,8 @@ export class PanelMover {
     const { antes, despues } = s;
     return [
       ['Alumnos con choque', antes.alumnosConChoque, despues.alumnosConChoque, s.delta],
-      // La API no trae esta diferencia.
-      ['Choques', antes.choques, despues.choques, null],
+      // Un servidor anterior a la 13e2 no trae esta diferencia: queda vacía.
+      ['Choques', antes.choques, despues.choques, s.deltaChoques ?? null],
       ['Ventanas por alumno', antes.ventanasPorAlumno, despues.ventanasPorAlumno, s.deltaVentanas],
       ['Desbalance entre paralelos', antes.desbalance, despues.desbalance, s.deltaDesbalance],
     ].map(([nombre, antes, despues, delta]) => ({
@@ -82,16 +82,25 @@ export class PanelMover {
     }));
   });
 
-  /** Las salas libres del destino, con su nombre y su capacidad. */
+  /**
+   * Las salas libres del destino, en el orden de la API (R-MOV-07), con su nombre, su capacidad y
+   * si cabe la matrícula. `cabe` lo decide la API: aquí no se compara.
+   */
   protected readonly salas = computed(() => {
     const todas = this.panel.escenario()?.salas ?? [];
-    return (this.mover.salasLibres() ?? []).map(({ columna, misma }) => {
+    return (this.mover.salasLibres() ?? []).map(({ columna, misma, capacidad, cabe }) => {
       const sala = todas.find((s) => s.columna === columna);
+      const cupo = capacidad ?? sala?.capacidad ?? null;
+      const noCabe = cabe === false;
       return {
         columna,
+        capacidad: cupo,
+        noCabe,
+        // «(no cabe)» junto a la capacidad: al final, la lista lo corta.
         texto: [
           sala?.nombreVisible ?? `Sala ${columna}`,
-          sala?.capacidad ? `capacidad ${sala.capacidad}` : 'sin capacidad en la planilla',
+          (cupo ? `capacidad ${cupo}` : 'sin capacidad en la planilla') +
+            (noCabe ? ' (no cabe)' : ''),
           misma && 'la misma de ahora',
         ]
           .filter(Boolean)
@@ -99,6 +108,11 @@ export class PanelMover {
       };
     });
   });
+
+  /** La sala elegida, para decir si cabe la matrícula (Est.) de la clase. */
+  protected readonly salaElegida = computed(
+    () => this.salas().find((s) => s.columna === this.mover.sala()) ?? null,
+  );
 
   protected readonly profesores = computed(() =>
     [...(this.panel.escenario()?.profesores ?? [])].sort((a, b) =>

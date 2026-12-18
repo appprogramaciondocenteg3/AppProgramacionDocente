@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from '../../shared/api-url';
 import {
+  AlumnosEnComun,
   ChoqueMallaAlumnos,
   Choques,
   ChoquesPares,
@@ -110,11 +111,27 @@ export class EscenarioService {
     return responder(this.http.get<unknown>(url, { params: { asignatura } }), esReparto);
   }
 
-  /** Las salas vacías de un bloque. Con la `columna` de una clase, primero su misma sala. */
-  salasLibres(id: string, bloque: number, columna?: number): Observable<Respuesta<SalasLibres>> {
+  /**
+   * Las salas vacías de un bloque. Con la `columna` de una clase, primero su misma sala; con
+   * `estudiantes` (la matrícula, Est.), cada una dice si `cabe` y van primero las que caben.
+   */
+  salasLibres(
+    id: string,
+    bloque: number,
+    columna?: number,
+    estudiantes?: number | null,
+  ): Observable<Respuesta<SalasLibres>> {
     const url = `${this.url(id)}/salas-libres`;
-    const params: Record<string, number> = columna === undefined ? { bloque } : { bloque, columna };
+    const params: Record<string, number> = { bloque };
+    if (columna !== undefined) params['columna'] = columna;
+    if (typeof estudiantes === 'number') params['estudiantes'] = estudiantes;
     return responder(this.http.get<unknown>(url, { params }), sonSalasLibres);
+  }
+
+  /** Cuántos alumnos comparte un paralelo con cada otro. Responde al instante (13e2). */
+  alumnosEnComun(id: string, paralelo: string): Observable<Respuesta<AlumnosEnComun>> {
+    const url = `${this.url(id)}/alumnos-en-comun`;
+    return responder(this.http.get<unknown>(url, { params: { paralelo } }), sonAlumnosEnComun);
   }
 
   /** Lo que se le puede ofrecer a una clase: sus salas libres en el mismo bloque y si se pueden
@@ -297,6 +314,16 @@ function esReparto(cuerpo: unknown): cuerpo is RepartoAsignatura {
 function sonSalasLibres(cuerpo: unknown): cuerpo is SalasLibres {
   const s = cuerpo as Partial<SalasLibres> | null;
   return typeof s?.version === 'number' && Array.isArray(s.salas);
+}
+
+function sonAlumnosEnComun(cuerpo: unknown): cuerpo is AlumnosEnComun {
+  const a = cuerpo as Partial<AlumnosEnComun> | null;
+  return (
+    typeof a?.version === 'number' &&
+    typeof a.replicas === 'number' &&
+    Array.isArray(a.comunes) &&
+    a.comunes.every((c) => typeof c?.paralelo === 'string' && typeof c.alumnos === 'number')
+  );
 }
 
 function sonOpcionesEdicion(cuerpo: unknown): cuerpo is OpcionesEdicion {

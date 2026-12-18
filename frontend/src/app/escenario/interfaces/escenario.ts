@@ -497,8 +497,16 @@ export interface SalasLibres {
 export interface SalaLibre {
   /** Desde 1, como en `Sala`. */
   columna: number;
+  nombre: string;
+  capacidad: number | null;
+  genesis: boolean;
   /** La misma sala de la clase por la que se preguntó. */
   misma: boolean;
+  /**
+   * Le cabe la matrícula (`estudiantes`) que se mandó, o no se sabe (sin `estudiantes` o sin
+   * capacidad). Lo decide la API (R-MOV-07): la pantalla no compara.
+   */
+  cabe: boolean;
 }
 
 /** Lo que se le puede ofrecer a una clase (`GET …/ediciones`, 13c). */
@@ -542,6 +550,11 @@ export interface Sugerencia {
   conflictosDetallados: Conflicto[];
   bloqueado: boolean;
   motivo: string | null;
+  /**
+   * Cuántos alumnos con choque quedarían, estimado (13e2). **Alumnos simulados: se divide por
+   * `replicas`.** Opcional: un servidor anterior no lo trae.
+   */
+  alumnosConChoqueDespues?: number;
 }
 
 /** Los destinos de una clase, en el orden en que se ofrecen (R-MOV-05), los bloqueados al final. */
@@ -551,6 +564,19 @@ export interface Sugerencias {
   /** Un curso de servicio: no tiene sugerencias. */
   externo: boolean;
   sugerencias: Sugerencia[];
+  /** Alumnos con algún choque hoy, en alumnos simulados (13e2). */
+  alumnosConChoqueAhora?: number;
+}
+
+/**
+ * Cuántos alumnos comparte un paralelo con cada otro (`GET …/alumnos-en-comun`, 13e2). Solo los
+ * que comparten alguno. **`alumnos`, en alumnos simulados: se divide por `replicas`.**
+ */
+export interface AlumnosEnComun {
+  version: number;
+  replicas: number;
+  paralelo: string;
+  comunes: { paralelo: string; alumnos: number }[];
 }
 
 type CifrasSimulacion = Pick<
@@ -571,6 +597,10 @@ export interface Simulacion {
   deltaDesbalance: number;
   /** Solo en «afectados». */
   reubicados: number | null;
+  /** La diferencia de choques (13e2). Opcional: un servidor anterior no la trae. */
+  deltaChoques?: number;
+  /** Cuántos alumnos cambian de paralelo con «repartir» (13e2); `null` con «afectados». */
+  cambianDeParalelo?: number | null;
 }
 
 /**

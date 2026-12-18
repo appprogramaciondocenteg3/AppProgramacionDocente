@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CifraPipe } from '../../../../shared/pipes/cifra.pipe';
-import { Destino, diferencia, efecto } from '../../../utils/destinos';
+import { Comun, Destino, diferencia, efecto } from '../../../utils/destinos';
 
 /** Un bloque de la semana en el modo mover: qué pasaría si la clase se moviera ahí. */
 @Component({
@@ -12,8 +12,10 @@ import { Destino, diferencia, efecto } from '../../../utils/destinos';
 export class CeldaDestino {
   /** `null` mientras no se conoce. */
   readonly destino = input.required<Destino | null>();
-  /** Los paralelos que se ven en el bloque. */
+  /** Los paralelos que se ven en el bloque, sin los de `comunes`. */
   readonly paralelos = input<string[]>([]);
+  /** Las clases del bloque que comparten alumnos con la que se mueve, se vean o no. */
+  readonly comunes = input<Comun[]>([]);
   readonly elegido = input(false);
   /** Se está verificando. */
   readonly simulando = input(false);

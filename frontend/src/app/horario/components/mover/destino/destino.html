@@ -1,3 +1,14 @@
+@if (comunes().length) {
+  <ul class="comunes">
+    @for (c of comunes(); track c.paralelo) {
+      <li>
+        <b>{{ c.paralelo }}</b>&ngsp;
+        @let n = c.alumnos | cifra;
+        <span>{{ n }} {{ n === '1' ? 'alumno' : 'alumnos' }} en común</span>
+      </li>
+    }
+  </ul>
+}
 @if (paralelos().length) {
   <p class="clases">{{ paralelos().join(' · ') }}</p>
 }
@@ -30,6 +41,10 @@
           <b class="cifra">{{ v.despues.alumnosConChoque | cifra }}</b>&ngsp;
           <b class="diferencia">({{ v.delta | cifra: 'signo' }})</b>&ngsp;
           <span class="verificado">✓ verificado</span>
+        } @else if (d.quedarian !== null) {
+          <b class="cifra">≈ {{ d.quedarian | cifra }}</b
+          >&ngsp;
+          <b class="diferencia">({{ d.estimado | cifra: 'signo' }})</b>
         } @else {
           <b class="cifra diferencia">≈ {{ d.estimado | cifra: 'signo' }}</b>
         }
@@ -44,6 +59,9 @@
         </small>
         @if (d.avisos.length) {
           <small class="alerta">⚠ Profesor no disponible</small>
+        }
+        @if (d.sinCupo) {
+          <small class="alerta">⚠ Ninguna sala libre alcanza</small>
         }
       </button>
     }

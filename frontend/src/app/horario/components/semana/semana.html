@@ -51,6 +51,7 @@
               <app-destino
                 [destino]="b.destino"
                 [paralelos]="b.paralelos"
+                [comunes]="b.comunes"
                 [elegido]="celda.id === destinoElegido()"
                 [simulando]="celda.id === simulando()"
                 (elegir)="elegirDestino.emit($event)"
