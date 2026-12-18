@@ -1,6 +1,8 @@
 @let f = fuera();
 @if (!f.grupos.length && !f.reservas.length) {
   <p class="cero">Todas las celdas de la planilla entran en la semana.</p>
+} @else {
+  <p>Marca lo que quieras borrar de la grilla. Se borra todo junto y se puede deshacer.</p>
 }
 
 @if (f.grupos.length; as n) {
@@ -12,16 +14,28 @@
   @for (t of tipos(); track t.tipo) {
     <details open>
       <summary>{{ t.tipo }} · {{ t.grupos.length }}</summary>
+      <button type="button" class="enlace" (click)="marcarTodos('fuera', textos(t.grupos))">
+        {{ todos('fuera', textos(t.grupos)) ? 'Desmarcar' : 'Marcar' }} todos
+      </button>
       <ul class="filas">
         @for (g of t.grupos; track g.texto) {
           <li>
-            <b>{{ g.texto }}</b>&ngsp;
-            <span class="sub">
-              @if (nombres().get(g.curso); as nombre) {
-                {{ nombre }} ·
-              }
-              {{ bloques(g.celdas) }}
-            </span>
+            <label class="marcar">
+              <input
+                type="checkbox"
+                [checked]="marcado('fuera', g.texto)"
+                (change)="alternar('fuera', g.texto)"
+              />
+              <span>
+                <b>{{ g.texto }}</b>&ngsp;
+                <span class="sub">
+                  @if (nombres().get(g.curso); as nombre) {
+                    {{ nombre }} ·
+                  }
+                  {{ bloques(g.celdas) }}
+                </span>
+              </span>
+            </label>
           </li>
         }
       </ul>
@@ -32,12 +46,48 @@
 @if (f.reservas.length; as n) {
   <h3>Reservas de sala · {{ n }}</h3>
   <p>La sala queda ocupada en ese bloque: no se ofrece como libre.</p>
+  @if (reservas().length > 1) {
+    <button type="button" class="enlace" (click)="marcarTodos('reservas', textos(reservas()))">
+      {{ todos('reservas', textos(reservas())) ? 'Desmarcar' : 'Marcar' }} todas
+    </button>
+  }
   <ul class="filas">
-    @for (r of f.reservas; track $index) {
+    @for (r of reservas(); track r.texto) {
       <li>
-        <b>{{ r.texto }}</b>&ngsp;
-        <span class="sub">{{ bloques([r]) }} · {{ r.sala }}</span>
+        <label class="marcar">
+          <input
+            type="checkbox"
+            [checked]="marcado('reservas', r.texto)"
+            (change)="alternar('reservas', r.texto)"
+          />
+          <span>
+            <b>{{ r.texto }}</b>&ngsp;
+            @for (c of r.celdas; track $index) {
+              <span class="sub">{{ bloques([c]) }} · {{ c.sala }}</span>
+            }
+          </span>
+        </label>
       </li>
     }
   </ul>
+}
+
+@if (f.grupos.length || f.reservas.length) {
+  <div class="acciones">
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="bloqueado() || !cuantos() || null"
+      (click)="borrar()"
+    >
+      Eliminar
+      {{
+        cuantos() === 1
+          ? 'el marcado'
+          : cuantos()
+            ? 'los ' + cuantos() + ' marcados'
+            : 'los marcados'
+      }}
+    </button>
+  </div>
 }

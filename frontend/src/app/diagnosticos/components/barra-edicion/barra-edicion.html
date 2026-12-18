@@ -1,0 +1,65 @@
+<div class="mensaje" #estado tabindex="-1" role="status">
+  @if (haciendo() === 'aplicar') {
+    <span class="ayuda"><i class="giro"></i> Aplicando el cambio…</span>
+  } @else if (haciendo() === 'deshacer') {
+    <span class="ayuda"><i class="giro"></i> Deshaciendo el último cambio…</span>
+  } @else if (cambiado()) {
+    <span class="mal">
+      El horario cambió en otra ventana: no se aplicó nada. Carga de nuevo para ver cómo está.
+    </span>
+  } @else if (aviso(); as a) {
+    @switch (a.tipo) {
+      @case ('aplicado') {
+        <span class="bien">Aplicado:</span> {{ a.texto }}
+      }
+      @case ('deshecho') {
+        <span class="bien">Se deshizo:</span> {{ a.texto }}
+      }
+      @case ('sinCambio') {
+        <span>El horario ya estaba así: no cambió nada.</span>
+      }
+      @case ('falla') {
+        <span class="mal">
+          No se pudo {{ a.accion === 'aplicar' ? 'aplicar el cambio' : 'deshacer' }}.
+          {{ a.mensaje }}
+        </span>
+      }
+      @case ('incierto') {
+        <span class="mal">
+          No llegó la respuesta: no se sabe si el cambio quedó guardado. Carga de nuevo para ver el
+          horario como está.
+        </span>
+      }
+    }
+  } @else if (!conFotografia()) {
+    <span>
+      Para cambiar el horario desde aquí,
+      <a [routerLink]="['/prediccion']" [queryParams]="{ escenario: escenario() }"
+        >genera la predicción</a
+      >.
+    </span>
+  } @else if (aplicados()) {
+    <span class="ayuda">
+      {{ aplicados() === 1 ? 'Un cambio aplicado' : aplicados() + ' cambios aplicados' }} en este
+      escenario.
+    </span>
+  } @else {
+    <span class="ayuda"
+      >Los cambios de esta pantalla quedan en «Deshacer», como en el horario.</span
+    >
+  }
+</div>
+@if (cambiado() || aviso()?.tipo === 'incierto') {
+  <button type="button" class="boton" (click)="cargar.emit()">Cargar de nuevo</button>
+}
+<button
+  type="button"
+  class="boton"
+  [attr.aria-disabled]="bloqueado() || !porDeshacer() || null"
+  (click)="pulsarDeshacer()"
+>
+  Deshacer
+  @if (porDeshacer(); as n) {
+    ({{ n }})
+  }
+</button>

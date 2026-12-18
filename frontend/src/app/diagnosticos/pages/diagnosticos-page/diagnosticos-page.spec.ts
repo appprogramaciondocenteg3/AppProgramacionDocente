@@ -606,4 +606,286 @@ describe('La pantalla Diagnósticos', () => {
     expect(texto('app-reparto')).toContain('AAA1001-01 -1 tiene más alumnos');
     expect(texto('app-reparto')).toContain('Sobre los 10 alumnos de AAA1001');
   });
+
+  describe('editar desde aquí', () => {
+    const CON_FOTO: Escenario = {
+      ...ESCENARIO,
+      fotografia: {
+        resumen: {
+          alumnos: 20,
+          alumnosConChoque: 2,
+          porcentajeConChoque: 10,
+          choques: 2,
+          ventanasPorAlumno: 1,
+          desbalance: 0,
+          choquesTop: [],
+        },
+        replicas: 4,
+        busquedaLocal: false,
+      },
+    };
+    const esCambio = (p: HttpRequest<unknown>) => p.url === `${API}/cambios`;
+    const despues = (
+      version: number,
+      textos: string[],
+      porDeshacer = textos.length,
+    ): Escenario => ({
+      ...CON_FOTO,
+      version,
+      edicion: { pendientes: textos.map((texto) => ({ texto })), porDeshacer },
+    });
+    const barra = () => texto('app-barra-edicion');
+    const casilla = (nombre: string) =>
+      [...pagina.querySelectorAll<HTMLLabelElement>('app-fuera label')]
+        .find((l) => limpio(l).startsWith(nombre))!
+        .querySelector('input')!;
+
+    it('aplica una sala propia y pide los diagnósticos de la versión nueva', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      const pedido = http.expectOne(esCambio);
+      expect(pedido.request.method).toBe('POST');
+      expect(pedido.request.body).toEqual({
+        version: 2,
+        cambio: {
+          tipo: 'sala',
+          paralelo: 'EEE5005-01',
+          bloque: 8,
+          columna: 18,
+          salaDestino: 4,
+        },
+      });
+      expect(barra()).toContain('Aplicando el cambio');
+      // Mientras tanto, los demás botones no mandan nada.
+      pulsar(boton('Aplicar'));
+      expect(document.activeElement?.closest('app-barra-edicion')).not.toBeNull();
+
+      pedido.flush(despues(3, ['EEE5005-01: Ma 3 - 4, sala PISCIS → IBC 2-C']));
+      harness.detectChanges();
+      expect(barra()).toContain('Aplicado: EEE5005-01: Ma 3 - 4, sala PISCIS → IBC 2-C');
+      expect(boton('Deshacer (1)')).toBeDefined();
+      http.expectOne(esDiagnosticos).flush({
+        ...DIAGNOSTICOS,
+        version: 3,
+        salasPropias: { sugerencias: [], piscisSinEspacio: 0 },
+      });
+      harness.detectChanges();
+      expect(texto()).not.toContain('cambiaron desde que abriste');
+      expect(boton('Cambiar a IBC 2-C')).toBeUndefined();
+    });
+
+    it('aplica una distribución: a una sala libre o intercambiando', async () => {
+      const intercambio = {
+        id: 6,
+        tipo: 'intercambio' as const,
+        a: { e: clase('AAA1001-02', 6), est: 55, de: 3, a: 13 },
+        b: { e: clase('KKK1101-01', 6, 13), est: 20, de: 13, a: 3 },
+        antes: 15,
+        despues: 0,
+      };
+      const conDos: Diagnosticos = {
+        ...DIAGNOSTICOS,
+        distribucion: {
+          ...DIAGNOSTICOS.distribucion,
+          sugerencias: [
+            ...DIAGNOSTICOS.distribucion.sugerencias,
+            intercambio,
+            { ...intercambio, id: 9 },
+          ],
+        },
+      };
+      await abrirCon(conDos, CON_FOTO);
+      const seccion = pagina.querySelector('app-salas[seccion=distribucion]')!;
+      const aplicar = [...seccion.querySelectorAll('button')];
+      // La segunda del bloque 6 supone aplicada la primera: no se aplica sola.
+      expect(aplicar.length).toBe(2);
+      expect(limpio(seccion)).toContain('Después del cambio anterior de este bloque.');
+
+      pulsar(aplicar[0]);
+      expect(http.expectOne(esCambio).request.body).toEqual({
+        version: 2,
+        cambio: { tipo: 'sala', paralelo: 'AAA1001-02', bloque: 6, columna: 3, salaDestino: 9 },
+      });
+    });
+
+    it('el intercambio lleva las dos clases con sus columnas', async () => {
+      const conIntercambio: Diagnosticos = {
+        ...DIAGNOSTICOS,
+        distribucion: {
+          ...DIAGNOSTICOS.distribucion,
+          sugerencias: [
+            {
+              id: 6,
+              tipo: 'intercambio',
+              a: { e: clase('AAA1001-02', 6), est: 55, de: 3, a: 13 },
+              b: { e: clase('KKK1101-01', 6, 13), est: 20, de: 13, a: 3 },
+              antes: 15,
+              despues: 0,
+            },
+          ],
+        },
+      };
+      await abrirCon(conIntercambio, CON_FOTO);
+      pulsar(boton('Aplicar'));
+      expect(http.expectOne(esCambio).request.body).toEqual({
+        version: 2,
+        cambio: {
+          tipo: 'intercambio',
+          bloque: 6,
+          a: { paralelo: 'AAA1001-02', columna: 3 },
+          b: { paralelo: 'KKK1101-01', columna: 13 },
+        },
+      });
+    });
+
+    it('borra en un solo cambio lo marcado fuera de la planilla y las reservas', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      const eliminar = () => [...pagina.querySelectorAll('app-fuera button.boton')][0];
+      expect(limpio(eliminar())).toBe('Eliminar los marcados');
+      pulsar(eliminar());
+      http.expectNone(esCambio);
+
+      pulsar(boton('Marcar todos'));
+      expect(casilla('AAA1001-3').checked).toBe(true);
+      pulsar(casilla('RESERVADO DECANATO'));
+      pulsar(casilla(HTML));
+      expect(limpio(eliminar())).toBe('Eliminar los 3 marcados');
+      pulsar(eliminar());
+      const pedido = http.expectOne(esCambio);
+      expect(pedido.request.body).toEqual({
+        version: 2,
+        cambio: {
+          tipo: 'eliminarVarios',
+          fuera: ['AAA1001-3', HTML],
+          reservas: ['RESERVADO DECANATO'],
+        },
+      });
+      pedido.flush(despues(3, ['Se eliminan de la grilla 2 cursos']));
+      harness.detectChanges();
+      http.expectOne(esDiagnosticos).flush({
+        ...DIAGNOSTICOS,
+        version: 3,
+        fuera: { grupos: [DIAGNOSTICOS.fuera.grupos[0]], reservas: [] },
+      });
+      harness.detectChanges();
+      // Lo borrado ya no está; lo que queda sigue marcado.
+      expect(casilla(HTML).checked).toBe(true);
+      expect(limpio(eliminar())).toBe('Eliminar el marcado');
+    });
+
+    it('deshace con la versión nueva y vuelve a pedir los diagnósticos', async () => {
+      await abrirCon({ ...DIAGNOSTICOS, version: 5 }, despues(5, ['Uno', 'Dos'], 2));
+      pulsar(boton('Deshacer (2)'));
+      const pedido = http.expectOne(`${API}/deshacer`);
+      expect(pedido.request.body).toEqual({ version: 5 });
+      expect(barra()).toContain('Deshaciendo');
+      pedido.flush(despues(6, ['Uno'], 1));
+      harness.detectChanges();
+      expect(barra()).toContain('Se deshizo: Dos');
+      // Mientras llegan los diagnósticos nuevos, «Deshacer» tampoco envía.
+      expect(boton('Deshacer (1)')!.getAttribute('aria-disabled')).toBe('true');
+      http.expectOne(esDiagnosticos).flush({ ...DIAGNOSTICOS, version: 6 });
+      harness.detectChanges();
+      expect(texto()).not.toContain('cambiaron desde que abriste');
+    });
+
+    it('una edición cierra lo consultado, que era de la versión anterior', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('¿Qué pasa con los alumnos?'));
+      const malla = http.expectOne((p) => p.url === `${API}/diagnosticos/malla`);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      http.expectOne(esCambio).flush(despues(3, ['Uno']));
+      harness.detectChanges();
+      expect(malla.cancelled).toBe(true);
+      http.expectOne(esDiagnosticos).flush({ ...DIAGNOSTICOS, version: 3 });
+      harness.detectChanges();
+      expect(texto()).not.toContain('cambiaron desde que abriste');
+      expect(texto('app-choques-malla')).not.toContain('Revisando');
+    });
+
+    it('una consulta que ya ve el cambio, antes de su respuesta, no deja el aviso', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      const cambio = http.expectOne(esCambio);
+      // Mientras se aplica se puede consultar; el servidor ya aplicó y responde con la versión 3.
+      pulsar(boton('¿Qué pasa con los alumnos?'));
+      http
+        .expectOne((p) => p.url === `${API}/diagnosticos/malla`)
+        .flush({
+          version: 3,
+          choque: DIAGNOSTICOS.malla[0],
+          texto: 'Coinciden.',
+          resaltados: [],
+        });
+      cambio.flush(despues(3, ['Uno']));
+      harness.detectChanges();
+      http.expectOne(esDiagnosticos).flush({ ...DIAGNOSTICOS, version: 3 });
+      harness.detectChanges();
+      expect(texto()).not.toContain('cambiaron desde que abriste');
+      expect(boton('Deshacer (1)')!.getAttribute('aria-disabled')).not.toBe('true');
+    });
+
+    it('un 409 de versión no pisa nada y ofrece cargar de nuevo', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      http
+        .expectOne(esCambio)
+        .flush(
+          { codigo: 'version_desactualizada', mensaje: 'El escenario cambió.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      harness.detectChanges();
+      expect(texto()).toContain('cambiaron desde que abriste');
+      expect(boton('Cargar de nuevo')).toBeDefined();
+      // El aviso de arriba puede quedar fuera de la vista: la barra, donde está el foco, lo repite.
+      expect(barra()).toContain('El horario cambió en otra ventana: no se aplicó nada.');
+      pulsar(pagina.querySelector<HTMLButtonElement>('app-barra-edicion button')!);
+      http.expectOne(API);
+      http.expectNone(esDiagnosticos);
+    });
+
+    it('un 422 muestra el mensaje de la API y deja seguir', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      http
+        .expectOne(esCambio)
+        .flush(
+          { codigo: 'sala_no_disponible', mensaje: 'Esa sala no está libre en Ma 3 - 4.' },
+          { status: 422, statusText: 'Unprocessable Entity' },
+        );
+      harness.detectChanges();
+      expect(barra()).toContain(
+        'No se pudo aplicar el cambio. Esa sala no está libre en Ma 3 - 4.',
+      );
+      pulsar(boton('Cambiar a IBC 2-C'));
+      http.expectOne(esCambio);
+    });
+
+    it('si se pierde la respuesta no se sabe si quedó: ofrece cargar de nuevo', async () => {
+      await abrirCon(DIAGNOSTICOS, CON_FOTO);
+      pulsar(boton('Cambiar a IBC 2-C'));
+      http.expectOne(esCambio).error(new ProgressEvent('error'));
+      harness.detectChanges();
+      expect(barra()).toContain('no se sabe si el cambio quedó guardado');
+      pulsar([...pagina.querySelectorAll('app-barra-edicion button')][0]);
+      http.expectOne(API).flush(despues(3, ['Uno']));
+      harness.detectChanges();
+      http.expectOne(esDiagnosticos).flush({ ...DIAGNOSTICOS, version: 3 });
+      harness.detectChanges();
+      expect(barra()).not.toContain('no se sabe');
+      expect(boton('Deshacer (1)')).toBeDefined();
+    });
+
+    it('sin fotografía los botones no envían y la barra lleva a generarla', async () => {
+      await abrirCon();
+      expect(boton('Cambiar a IBC 2-C')!.getAttribute('aria-disabled')).toBe('true');
+      pulsar(boton('Cambiar a IBC 2-C'));
+      pulsar(boton('Aplicar'));
+      http.expectNone(esCambio);
+      expect(barra()).toContain('genera la predicción');
+      expect(pagina.querySelector('app-barra-edicion a')!.getAttribute('href')).toBe(
+        '/prediccion?escenario=abc123',
+      );
+    });
+  });
 });

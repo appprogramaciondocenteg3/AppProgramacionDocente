@@ -121,6 +121,8 @@
             [escenario]="e.escenarioId"
             [diagnosticos]="d"
             [salas]="e.salas"
+            [bloqueado]="edicionBloqueada()"
+            (aplicarPropia)="aplicarPropia($event)"
           />
         </section>
 
@@ -131,12 +133,19 @@
             [escenario]="e.escenarioId"
             [diagnosticos]="d"
             [salas]="e.salas"
+            [bloqueado]="edicionBloqueada()"
+            (aplicarDistribucion)="aplicarDistribucion($event)"
           />
         </section>
 
         <section class="tarjeta" aria-labelledby="titulo-fuera">
           <h2 id="titulo-fuera" tabindex="-1">Fuera de la planilla</h2>
-          <app-fuera [fuera]="d.fuera" [asignaturas]="e.asignaturas" />
+          <app-fuera
+            [fuera]="d.fuera"
+            [asignaturas]="e.asignaturas"
+            [bloqueado]="edicionBloqueada()"
+            (eliminar)="eliminarFuera($event)"
+          />
         </section>
 
         <section class="tarjeta" aria-labelledby="titulo-horas">
@@ -172,5 +181,17 @@
         </section>
       </div>
     </div>
+    <app-barra-edicion
+      [escenario]="e.escenarioId"
+      [conFotografia]="conFotografia()"
+      [aplicados]="e.edicion.pendientes.length"
+      [porDeshacer]="e.edicion.porDeshacer"
+      [haciendo]="haciendo()"
+      [aviso]="aviso()"
+      [bloqueado]="edicionBloqueada()"
+      [cambiado]="cambiado()"
+      (deshacer)="deshacer()"
+      (cargar)="cargar()"
+    />
   }
 }

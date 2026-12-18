@@ -8,10 +8,12 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import {
+  CambioDistribucion,
   ChoqueMallaAlumnos,
   Combinaciones as RespuestaCombinaciones,
   Diagnosticos,
@@ -20,15 +22,18 @@ import {
   RepartoAsignatura,
   Respuesta,
 } from '../../../escenario/interfaces/escenario';
+import { EdicionesService } from '../../../escenario/services/ediciones.service';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { BarraEdicion } from '../../components/barra-edicion/barra-edicion';
 import { ChoquesMalla, clavePar } from '../../components/choques-malla/choques-malla';
 import { Combinaciones } from '../../components/combinaciones/combinaciones';
-import { Fuera } from '../../components/fuera/fuera';
+import { Fuera, Marcados } from '../../components/fuera/fuera';
 import { Horas } from '../../components/horas/horas';
 import { Profesores } from '../../components/profesores/profesores';
 import { Reparto } from '../../components/reparto/reparto';
-import { Salas } from '../../components/salas/salas';
+import { Salas, SugerenciaPropia } from '../../components/salas/salas';
 import { Consulta } from '../../interfaces/consulta';
+import { AvisoEdicion, Haciendo } from '../../interfaces/edicion';
 import { fueraDeLaLista } from '../../utils/diagnosticos';
 
 /** Una entrada del índice: la sección, su cifra y su color. */
@@ -42,16 +47,28 @@ interface Entrada {
 /**
  * Pantalla `/diagnosticos?escenario=<id>`: los diagnósticos de todo el escenario y dos consultas
  * (combinaciones y reparto). Todo sale de la API; aquí solo se filtra y se cuenta lo que llega
- * (specs/interfaz-diagnosticos).
+ * (specs/interfaz-diagnosticos). Desde la 16f3 aplica las sugerencias de salas y borra lo que está
+ * fuera de la planilla, con su deshacer (specs/interfaz-diagnosticos-edicion).
  */
 @Component({
   selector: 'app-diagnosticos',
-  imports: [ChoquesMalla, Combinaciones, Fuera, Horas, Profesores, Reparto, RouterLink, Salas],
+  imports: [
+    BarraEdicion,
+    ChoquesMalla,
+    Combinaciones,
+    Fuera,
+    Horas,
+    Profesores,
+    Reparto,
+    RouterLink,
+    Salas,
+  ],
   templateUrl: './diagnosticos-page.html',
   styleUrl: './diagnosticos-page.css',
 })
 export class DiagnosticosPage {
   private readonly servicio = inject(EscenarioService);
+  private readonly ediciones = inject(EdicionesService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
@@ -68,12 +85,22 @@ export class DiagnosticosPage {
   protected readonly combinaciones = signal<Consulta<RespuestaCombinaciones> | null>(null);
   protected readonly repartoElegido = signal('');
   protected readonly reparto = signal<Consulta<RepartoAsignatura> | null>(null);
+  protected readonly haciendo = signal<Haciendo | null>(null);
+  protected readonly aviso = signal<AvisoEdicion | null>(null);
+
+  private readonly barra = viewChild(BarraEdicion);
 
   private pedidos: Subscription[] = [];
   private pedidoCombinaciones?: Subscription;
   private pedidoDiagnosticos?: Subscription;
 
   protected readonly conPrediccion = computed(() => this.diagnosticos()?.replicas != null);
+  /** Los cambios exigen la fotografía (409 `sin_fotografia`). */
+  protected readonly conFotografia = computed(() => !!this.datos()?.fotografia);
+  /** Los botones de las secciones no envían nada: falta la fotografía, se espera o cambió. */
+  protected readonly edicionBloqueada = computed(
+    () => !this.conFotografia() || !!this.haciendo() || this.actualizando() || this.cambiado(),
+  );
   protected readonly carrerasDisponibles = computed(() =>
     [...new Set(this.datos()?.asignaturas.flatMap((a) => a.carreras) ?? [])].sort(),
   );
@@ -148,6 +175,8 @@ export class DiagnosticosPage {
     this.combinaciones.set(null);
     this.reparto.set(null);
     this.repartoElegido.set('');
+    this.haciendo.set(null);
+    this.aviso.set(null);
     if (!id) return;
     this.pedir(this.servicio.leer(id), (escenario) => {
       this.datos.set(escenario);
@@ -228,6 +257,91 @@ export class DiagnosticosPage {
     );
   }
 
+  protected aplicarPropia(s: SugerenciaPropia): void {
+    const { paralelo, bloque, columna } = s.e;
+    this.editar('aplicar', (e) =>
+      this.ediciones.cambiarSala(e, { paralelo, bloque, columna }, s.sala.columna),
+    );
+  }
+
+  /** Mover a una sala libre es un cambio de sala; si no, las dos clases intercambian. */
+  protected aplicarDistribucion(o: CambioDistribucion): void {
+    const { a, b } = o;
+    this.editar('aplicar', (e) =>
+      b
+        ? this.ediciones.intercambiar(
+            e,
+            o.id,
+            { paralelo: a.e.paralelo, columna: a.de },
+            { paralelo: b.e.paralelo, columna: b.de },
+          )
+        : this.ediciones.cambiarSala(
+            e,
+            { paralelo: a.e.paralelo, bloque: o.id, columna: a.de },
+            a.a + 1,
+          ),
+    );
+  }
+
+  protected eliminarFuera(m: Marcados): void {
+    this.editar('aplicar', (e) => this.ediciones.eliminarVarios(e, m.fuera, m.reservas));
+  }
+
+  protected deshacer(): void {
+    this.editar('deshacer', (e) => this.ediciones.deshacer(e));
+  }
+
+  /**
+   * Manda un cambio con la versión que se ve y, si sale bien, pone el escenario nuevo y pide sus
+   * diagnósticos. Lee la respuesta como `CambiosService` del horario (A11): una versión vieja es
+   * «el horario cambió», sin respuesta no se sabe si quedó, y lo demás es el mensaje de la API.
+   * No se corta al cargar de nuevo: el servidor lo aplica igual, y la respuesta ya no se muestra.
+   */
+  private editar(
+    accion: Haciendo,
+    pedido: (e: Escenario) => Observable<Respuesta<Escenario>>,
+  ): void {
+    const antes = this.datos();
+    if (!antes || this.edicionBloqueada()) return;
+    this.haciendo.set(accion);
+    this.aviso.set(null);
+    this.barra()?.enfocar();
+    pedido(antes).subscribe((r) => {
+      if (this.datos() !== antes) return;
+      this.haciendo.set(null);
+      if (!r.ok) {
+        if (r.falla.codigo === 'version_desactualizada') this.cambiado.set(true);
+        else if (!r.falla.codigo) this.aviso.set({ tipo: 'incierto' });
+        else this.aviso.set({ tipo: 'falla', accion, mensaje: r.falla.mensaje });
+        return;
+      }
+      const e = r.valor;
+      if (e.version === antes.version) {
+        this.aviso.set({ tipo: 'sinCambio' });
+        return;
+      }
+      this.aviso.set(avisoDe(accion, antes, e));
+      this.ponerEscenario(e);
+    });
+  }
+
+  /**
+   * El escenario de una edición: lo que se consultó era de la versión anterior y se cierra. La
+   * respuesta del cambio es la versión vigente: si una consulta hecha mientras se aplicaba ya traía
+   * esa versión y marcó «cambió», el aviso se quita (revisión de la 16f3).
+   */
+  private ponerEscenario(e: Escenario): void {
+    this.cortar();
+    this.cambiado.set(false);
+    this.pedidoCombinaciones?.unsubscribe();
+    this.alumnosMalla.set({});
+    this.combinaciones.set(null);
+    this.reparto.set(null);
+    this.repartoElegido.set('');
+    this.datos.set(e);
+    this.pedirDiagnosticos();
+  }
+
   /** Lleva a una sección y deja el foco en su título. */
   protected irA(id: string): void {
     const titulo = this.host.nativeElement.querySelector<HTMLElement>(`#titulo-${id}`);
@@ -276,4 +390,17 @@ export class DiagnosticosPage {
     this.pedidos.forEach((s) => s.unsubscribe());
     this.pedidos = [];
   }
+}
+
+/** El aviso de un cambio: el texto del pendiente que se agregó o, al deshacer, del que se quitó. */
+function avisoDe(accion: Haciendo, antes: Escenario, ahora: Escenario): AvisoEdicion {
+  if (accion === 'aplicar') {
+    const nuevo = ahora.edicion.pendientes.at(-1)?.texto;
+    return { tipo: 'aplicado', texto: nuevo ?? 'el cambio quedó en el horario.' };
+  }
+  const quitado =
+    ahora.edicion.pendientes.length < antes.edicion.pendientes.length
+      ? antes.edicion.pendientes.at(-1)?.texto
+      : undefined;
+  return { tipo: 'deshecho', texto: quitado ?? 'el último cambio.' };
 }
