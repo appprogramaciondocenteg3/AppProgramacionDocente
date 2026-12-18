@@ -14,9 +14,11 @@ from typing import Any
 from app.escenarios.almacen import Almacen
 from app.escenarios.consultas import admitido, clase_en, contexto_vigente, exigir_paralelo
 from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
+from app.escenarios.profesores import tabla_antes, volver_tabla
 from app.escenarios.servicio import ahora, con_entrada, foto_antes, fotografiar, guardar_cambio, regenerar, volver_a
 from app.escenarios.vistas import nombres_visibles
 from motor import cambios as motor
+from motor.cambios.profesores import CLAVE_TABLA
 from motor.catalogo import texto
 from motor.constantes import etiqueta_bloque
 from motor.diagnosticos import clases_movibles_de_sala, fuera_de_planilla, info_salas
@@ -144,10 +146,23 @@ def _disponibilidad(e: Escenario, t: dict[str, Any], c: Mapping[str, Any]) -> mo
         raise _no("sin_disponibilidad", str(x)) from x
 
 
+def _profesor(e: Escenario, t: dict[str, Any], c: Mapping[str, Any]) -> motor.Trabajo:
+    """Corrige el profesor de una actividad (V-10, Sesión 13f). El bloqueo por dos clases a la vez es
+    del motor (V-07)."""
+    exigir_paralelo(e, c["paralelo"])
+    try:
+        return motor.corregir_profesor(t, e.config_motor, c["paralelo"], c["actividad"], c["profesores"])
+    except motor.ProfesorBloqueado as x:
+        raise ErrorEscenario(422, x.codigo, utf8(str(x)), profesor=x.profesor, bloque=x.bloque,
+                             paralelos=x.paralelos) from x
+    except ValueError as x:
+        raise _no("profesor_invalido", str(x)) from x
+
+
 _POR_TIPO: dict[str, Callable[[Escenario, dict[str, Any], Mapping[str, Any]], motor.Trabajo]] = {
     "mover": _mover, "sala": _sala, "agregar": _agregar, "actividad": _actividad, "a3": _a3, "eliminar": _eliminar,
     "intercambio": _intercambio, "profesores": _profesores, "eliminarVarios": _eliminar_varios,
-    "disponibilidad": _disponibilidad,
+    "disponibilidad": _disponibilidad, "profesor": _profesor,
 }
 
 
@@ -173,8 +188,12 @@ def _editar(e: Escenario, cambio: Mapping[str, Any]) -> Escenario:
     entrada = {k: u[k] for k in ("nPendientes", "celdas") if k in u}
     if "fotografia" in u:
         entrada["fotoAntes"] = foto_antes(e.fotografia, nuevo["fotografia"])
-    editado = replace(e, edicion=con_entrada(e, entrada, nuevo["grilla"],
-                                             _pendientes(nuevo["pendientes"][len(t["pendientes"]):])))
+    tabla: dict[str, Any] = {}
+    if CLAVE_TABLA in u:  # una corrección de profesor: la pila guarda solo lo que cambió de la tabla
+        entrada["tablaAntes"] = tabla_antes(t.get(CLAVE_TABLA), nuevo.get(CLAVE_TABLA))
+        tabla[CLAVE_TABLA] = nuevo.get(CLAVE_TABLA)
+    editado = replace(e, edicion={**con_entrada(e, entrada, nuevo["grilla"],
+                                                _pendientes(nuevo["pendientes"][len(t["pendientes"]):])), **tabla})
     if "fotografia" not in u:
         return editado
     # Se repartió a todos: la fotografía es la de esta grilla, también si cambió qué paralelos hay.
@@ -203,17 +222,22 @@ def deshacer(almacen: Almacen, id_escenario: str, version: int) -> Escenario:
         t, guardada = _trabajo(actual), pila[-1]
         assert actual.fotografia is not None and actual.prediccion is not None
         foto = actual.fotografia
-        entrada = {k: v for k, v in guardada.items() if k not in ("fotoAntes", "repartir")}
+        entrada = {k: v for k, v in guardada.items() if k not in ("fotoAntes", "repartir", "tablaAntes")}
         if "fotoAntes" in guardada:
             foto = volver_a(guardada["fotoAntes"], foto["alumnos"])
             entrada |= {"fotografia": foto["alumnos"], "bloquesFoto": foto["bloquesFoto"],
                         "busquedaLocal": foto["busquedaLocal"]}
+        if "tablaAntes" in guardada:
+            entrada[CLAVE_TABLA] = volver_tabla(guardada["tablaAntes"], actual.tabla_profesores)
         nuevo = motor.deshacer({**t, "pila": [*pila[:-1], entrada]})
         configuracion = actual.configuracion
         if guardada.get("regeneracion"):  # la configuración sigue a la fotografía
             configuracion = {**configuracion, "usarBusquedaLocal": nuevo["busquedaLocal"]}
-        vuelto = replace(actual, configuracion=configuracion, fotografia=foto, edicion={
-            "horarios": nuevo["grilla"], "pendientes": nuevo["pendientes"], "pila": nuevo["pila"]})
+        assert actual.edicion is not None
+        edicion = {**actual.edicion, "horarios": nuevo["grilla"], "pendientes": nuevo["pendientes"], "pila": nuevo["pila"]}
+        if "tablaAntes" in guardada:
+            edicion[CLAVE_TABLA] = nuevo.get(CLAVE_TABLA)
+        vuelto = replace(actual, configuracion=configuracion, fotografia=foto, edicion=edicion)
         if guardada.get("repartir"):  # hubo otra predicción: servicio._sin_fotografias
             vuelto = replace(vuelto, fotografia=fotografiar(vuelto, actual.prediccion))
         return guardar_cambio(almacen, vuelto)

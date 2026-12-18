@@ -83,8 +83,18 @@ class Disponibilidad(Pedido):
     bloque: Bloque
 
 
+class CorregirProfesor(Pedido):
+    """Sesión 13f (V-10): los profesores de una actividad del paralelo, cada nombre por separado."""
+
+    tipo: Literal["profesor"]
+    paralelo: StrictStr
+    actividad: Actividad
+    profesores: Annotated[list[StrictStr], Field(max_length=20)]
+
+
 Cambio = Annotated[Mover | CambiarSala | Agregar | CambiarActividad | AlternarA3 | Eliminar | Intercambio
-                   | InvertirProfesores | EliminarVarios | Disponibilidad, Field(discriminator="tipo")]
+                   | InvertirProfesores | EliminarVarios | Disponibilidad | CorregirProfesor,
+                   Field(discriminator="tipo")]
 
 
 class PedidoVersion(Pedido):

@@ -15,6 +15,7 @@ from uuid import uuid4
 
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
+from app.escenarios.profesores import CLAVE_HORAS, avisos_importacion
 from app.escenarios.vistas import campos_interfaz, resumen_visible
 from app.importacion import ResultadoImportacion
 from app.importacion.libro import referencia
@@ -63,6 +64,8 @@ def crear(almacen: Almacen, resultado: ResultadoImportacion) -> Escenario:
     ``"v09"`` y las ventanas ``"v23"``. Un escenario guardado antes de la Sesión 13g no tiene
     ``modoVentanas`` y sigue en el modo antiguo (specs/escenario-ventanas).
 
+    Los casos dudosos de los profesores (V-10) se agregan al informe como advertencias (Sesión 13f).
+
     Antes de guardarlo se comprueba que se pueda leer: si no, quedaría en la carpeta un archivo con
     datos reales que nadie puede abrir. Un paralelo llamado como una palabra de JS es un 422.
     """
@@ -78,6 +81,9 @@ def crear(almacen: Almacen, resultado: ResultadoImportacion) -> Escenario:
                        "modoVentanas": VENTANAS_V23},
         importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos})
     try:
+        informe = nuevo.importacion["informe"]
+        nuevo = replace(nuevo, importacion={**nuevo.importacion, "informe": {
+            **informe, "avisos": [*informe["avisos"], *avisos_importacion(nuevo)]}})
         vista_escenario(nuevo)
     except (NotImplementedError, TypeError) as e:
         mala = _celda_con_palabra_de_js(datos)
@@ -124,9 +130,10 @@ def volver_a(antes: Mapping[str, Any], alumnos: Sequence[Any]) -> dict[str, Any]
 
 def con_entrada(escenario: Escenario, entrada: Mapping[str, Any], horarios: list[list[Any]] | None = None,
                 cambios: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
-    """La ``edicion`` de ``escenario`` con una entrada de deshacer más y, si vienen, otra grilla y más pendientes."""
+    """La ``edicion`` de ``escenario`` con una entrada de deshacer más y, si vienen, otra grilla y más pendientes.
+    Conserva lo demás que tenga la edición (la tabla de profesores, Sesión 13f)."""
     antes = escenario.edicion or {"pendientes": [], "pila": []}
-    return {"horarios": escenario.grilla if horarios is None else horarios,
+    return {**antes, "horarios": escenario.grilla if horarios is None else horarios,
             "pendientes": [*antes["pendientes"], *cambios], "pila": [*antes["pila"], entrada]}
 
 
@@ -145,19 +152,24 @@ def regenerar(escenario: Escenario, usar_busqueda_local: bool) -> Escenario:
     return replace(nuevo, fotografia=foto, edicion=con_entrada(escenario, entrada))
 
 
-def configurar(almacen: Almacen, id_escenario: str, version: int, usar_busqueda_local: bool) -> Escenario:
-    """Guarda ``usarBusquedaLocal`` y, si hay predicción, regenera la fotografía, que se puede
-    deshacer. Conserva los cambios pendientes. Con el mismo valor no cambia nada.
+def configurar(almacen: Almacen, id_escenario: str, version: int, usar_busqueda_local: bool | None,
+               horas_por_bloque: float | None = None) -> Escenario:
+    """Guarda ``usarBusquedaLocal`` y, si cambia y hay predicción, regenera la fotografía, que se
+    puede deshacer. Conserva los cambios pendientes. Guarda también ``horasPorBloque`` (Sesión 13f),
+    que no pide regenerar. ``None``: no se cambia. Con los mismos valores no cambia nada.
 
-    Origen: PF_Todo.gs › pfFijarMejoraLocal_
+    Origen: PF_Todo.gs › pfFijarMejoraLocal_ (``usarBusquedaLocal``)
     """
     with almacen.cambio(id_escenario, version) as actual:
-        if usar_busqueda_local == actual.configuracion["usarBusquedaLocal"]:
-            return actual
-        if actual.fotografia is not None:
-            return guardar_cambio(almacen, regenerar(actual, usar_busqueda_local))
-        return guardar_cambio(almacen, actual, configuracion={**actual.configuracion,
-                                                              "usarBusquedaLocal": usar_busqueda_local})
+        nuevo = actual
+        if horas_por_bloque is not None and horas_por_bloque != actual.configuracion.get(CLAVE_HORAS):
+            nuevo = replace(nuevo, configuracion={**nuevo.configuracion, CLAVE_HORAS: horas_por_bloque})
+        if usar_busqueda_local is not None and usar_busqueda_local != actual.configuracion["usarBusquedaLocal"]:
+            if actual.fotografia is not None:
+                nuevo = regenerar(nuevo, usar_busqueda_local)
+            else:
+                nuevo = replace(nuevo, configuracion={**nuevo.configuracion, "usarBusquedaLocal": usar_busqueda_local})
+        return actual if nuevo is actual else guardar_cambio(almacen, nuevo)
 
 
 def parametros_por_defecto() -> dict[str, Any]:
