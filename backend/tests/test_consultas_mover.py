@@ -195,3 +195,26 @@ def test_ninguna_consulta_nueva_sube_la_version(c, url) -> None:
               c.post(f"{url}/sugerencias", json=CCC), c.post(f"{url}/simular", json=REPARTE)):
         assert _ok(r)["version"] == v
     assert _ok(c.get(url))["version"] == v
+
+
+# --- Revisión independiente: toda consulta nueva lee la grilla editada ---
+
+
+def test_revision_las_consultas_nuevas_leen_la_grilla_editada(c, url) -> None:
+    """Tras mover AAA1001-01 de Lu 1-2 a Lu 5-6, las cuatro consultas ven la grilla editada, no la importada."""
+    est = c.get(f"{url}/agregar/estimacion", params={"paralelo": "AAA1001-01"})
+    ids = [b["bloque"] for b in _ok(est)["bloques"]]
+    assert 0 not in ids and 2 in ids
+    v = _ok(c.get(url))["version"]
+    _ok(c.post(f"{url}/cambios", json={"version": v, "cambio": {"tipo": "mover", **REPARTE}}))
+    ids = [b["bloque"] for b in _ok(c.get(f"{url}/agregar/estimacion", params={"paralelo": "AAA1001-01"}))["bloques"]]
+    assert 0 in ids and 2 not in ids  # ahora tiene clase en Lu 5-6 y no en Lu 1-2
+    e = _ok(c.get(url))
+    r = _ok(c.post(f"{url}/sugerencias", json=CCC))
+    assert r["alumnosConChoqueAhora"] == e["fotografia"]["resumen"]["alumnosConChoque"] * r["replicas"]
+    _error(c.post(f"{url}/simular", json=REPARTE), 422, "sin_clase_en_bloque")  # ya no está en Lu 1-2
+    s = _ok(c.post(f"{url}/simular", json={"paralelo": "AAA1001-01", "bloqueDesde": 2, "destino": 0}))
+    assert s["antes"] == e["fotografia"]["resumen"] and s["cambianDeParalelo"] == 4
+    comunes = _ok(c.get(f"{url}/alumnos-en-comun", params={"paralelo": "AAA1001-01"}))["comunes"]
+    assert comunes and comunes != [{"paralelo": "BBB2002-02", "alumnos": 2}, {"paralelo": "CCC3003-01", "alumnos": 1},
+                                   {"paralelo": "MAT1000-XX", "alumnos": 1}]  # cambió con el reparto

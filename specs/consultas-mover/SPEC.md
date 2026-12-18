@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación mueve una clase y quiere ver cuántos alumnos con choque quedarían en cada destino (no solo la diferencia), qué otras clases comparten alumnos con la que mueve, y al verificar con «repartir», a cuántos alumnos les cambia el horario y cuánto cambian los choques. Al agregar una clase, quiere ver antes de pinchar qué bloques dejarían a sus alumnos con choque.
 - Estado: acordada (plan aprobado el 2026-12-18). La forma de cada campo la decide este SPEC; las de los pedidos eran propuestas.
-- Fecha y resultado de la revisión: (pendiente; va en otro chat).
+- Fecha y resultado de la revisión: 2026-12-18, revisión independiente en otro chat: sin hallazgos que frenen; se agrega una prueba (ver «Revisión»).
 
 ## Comportamiento actual y cambio solicitado
 
@@ -112,6 +112,16 @@ Para Ignacio no hay preguntas nuevas.
 - `cd backend && pytest`: `tests/test_consultas_mover.py` (los cuatro puntos por HTTP, con el escenario B y la planilla A) y `tests/test_consultas_mover_motor.py` (funciones nuevas, paridad en vivo de `alumnos_en_comun` y equivalencias con lo portado).
 - `git diff --exit-code -- tools/paridad/esperados` tras `node tools/paridad/generar-esperados.js`: sin cambios.
 - La interfaz de `main` contra esta API: compilada y servida con `app.sitio`, con `diagnosticos-demo` importada y su predicción, recorrida en Chromium (horario, mover, verificar un destino) sin errores en la consola.
+
+## Revisión
+Revisión independiente (2026-12-18), en otro chat, desde la rama de la sesión (`944b740`). Miró solo el cambio (`git diff origin/main...`) y el criterio de cierre de la ficha; el original solo para `alumnos_en_comun` y `estimarAgregar`, que ya tienen su paridad.
+
+- **Ningún campo existente cambió.** En `/sugerencias`, `con_quedarian` copia cada sugerencia (`dict(s, …)`) y agrega `alumnosConChoqueDespues` al final; `alumnosConChoqueAhora` va al final de la respuesta. En `/simular`, `reubicados` sigue en `null` con «repartir» y con su valor con «afectados»; `antes`, `despues`, `delta`, `deltaVentanas` y `deltaDesbalance` con «repartir» salen ahora de `verificar_destino`, que hace los mismos pasos que `simular_destino(clases=…)` (`simular_completo` es `simulacion_completa(…)["resumen"]`, y la misma `mover_juntas`): mismas cifras, y la prueba de la sesión lo compara. La única prueba anterior que cambió (`test_simular_conserva_los_campos_anteriores`) solo suma los dos campos nuevos al conjunto. La interfaz de `main` no compara claves exactas de estas respuestas ni la rama toca `frontend/`.
+- **Toda consulta lee la grilla editada.** `catalogo`, `contexto` y `trabajo` del `Escenario` se arman desde `Escenario.grilla`, la editada; las cuatro consultas usan solo eso (`contexto_vigente`, `e.catalogo["bloquesPorParalelo"]`, `e.grilla`). Las pruebas de la sesión no consultaban después de editar: se agrega `test_revision_las_consultas_nuevas_leen_la_grilla_editada` (mueve `AAA1001-01` de Lu 1-2 a Lu 5-6 y comprueba que la estimación, las sugerencias, `/simular` y los alumnos en común ven el movimiento).
+- **Cada cifra dice su unidad.** La tabla «Unidades» cubre los seis campos nuevos y coincide con el código: `alumnosConChoqueAhora`, `alumnosConChoqueDespues` y `comunes[].alumnos` en alumnos simulados; `deltaChoques` (diferencia de dos resúmenes ya divididos), `cambianDeParalelo` (`cambian / replicas_o_uno`) y `bloques[].alumnos` (`estimar_agregar` divide) ya divididos por R. Lo mismo en los docstrings, en «Para las siguientes» de la ficha y en `backend/CLAUDE.md`.
+- **`tools/paridad/esperados/`:** la rama no toca ningún archivo de `tools/`, `legacy/` ni `frontend/`. Lo portado (`simular_destino`, `repartir_de_nuevo`, `estimar_agregar`, `sugerencias_detalladas`) no cambia; `contar_cambian` repite el bucle de `repartir_de_nuevo` en vez de llamarlo, para no tocar lo portado.
+- **Observaciones, sin corregir (no frenan):** R1. `cambianDeParalelo` y `deltaChoques` salen como decimales en el JSON (`4.0`) por la división; para la interfaz es el mismo número. R2. Con R > 1, `cambianDeParalelo` no se redondea, igual que las demás cifras ya divididas del resumen.
+- `pytest`: 1 796 pasan y 1 se salta (la copia real; 1 795 antes de la revisión). `tools/revisar_documentos.py`, sin nada por corregir. No se volvió a levantar la interfaz de `main` ni a medir los tiempos.
 
 ## Entrega
 Ver la entrada de progreso del 2026-12-18 (Sesión 13e2).
