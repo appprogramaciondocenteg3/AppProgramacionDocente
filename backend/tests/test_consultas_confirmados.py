@@ -69,7 +69,8 @@ def test_simular_un_destino_bloqueado(c, url, forma) -> None:
 
 def test_simular_conserva_los_campos_anteriores(c, url) -> None:
     r = _ok(c.post(f"{url}/simular", json={**CCC, "destino": 14, "salaDestino": 14}))
-    assert set(r) == CAMPOS_13B2 | {"bloqueado", "motivo", "salasDestino"}
+    nuevos_13e2 = {"deltaChoques", "cambianDeParalelo"}  # Sesión 13e2: solo se agregan
+    assert set(r) == CAMPOS_13B2 | {"bloqueado", "motivo", "salasDestino"} | nuevos_13e2
     assert (r["bloqueado"], r["motivo"], r["salasDestino"]) == (False, None, [{"columna": 13, "salaDestino": 14}])
 
 

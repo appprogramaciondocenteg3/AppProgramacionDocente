@@ -57,21 +57,23 @@ from motor.cambios.simulacion import (
     estimar_agregar,
     grilla_con_clase,
     repartir_de_nuevo,
+    replicas_o_uno,
     simulacion_completa,
     simular_agregar,
     simular_completo,
     simular_destino,
 )
+from motor.cambios.verificacion import contar_cambian, estimar_por_bloque, verificar_destino  # Sesión 13e2
 
 __all__ = [
     "DESPLAZAMIENTOS_MOVIBLES", "MODOS", "MovimientoBloqueado", "ProfesorBloqueado", "Trabajo",
     "agregar_clase", "agregar_disponibilidad", "alternar_a3", "aplicar_cambio", "aplicar_cambio_sala", "cambiar_sala",
-    "cambiar_tipo", "celdas_cambiadas", "contexto_de_trabajo", "corregir_profesor", "copiar_grilla", "deshacer", "eliminar_clase",
+    "cambiar_tipo", "celdas_cambiadas", "contar_cambian", "estimar_por_bloque", "verificar_destino", "contexto_de_trabajo", "corregir_profesor", "copiar_grilla", "deshacer", "eliminar_clase",
     "eliminar_fuera", "eliminar_reservas", "eliminar_varios", "intercambiar_salas", "invertir_profesores",
     "estimar_agregar", "estudiantes_de_celda", "fila_de_bloque", "grilla_con_clase", "id_bloque_de_fila",
     "marcas_a3_cambiadas", "mover_clase", "mover_en_grilla", "mover_juntas", "nombres_salas", "offsets_a_limpiar", "offsets_a_mover",
     "opciones_sala",
-    "paralelos_sin_horario", "propuesta_nuevo", "repartir_de_nuevo", "resumen_de_trabajo", "salas_libres", "salas_mismo_bloque",
+    "paralelos_sin_horario", "propuesta_nuevo", "repartir_de_nuevo", "replicas_o_uno", "resumen_de_trabajo", "salas_libres", "salas_mismo_bloque",
     "se_puede_invertir",
     "siguiente_numero", "simulacion_completa", "simular_agregar", "simular_completo", "simular_destino",
     "trabajo_inicial", "validar_agregar", "validar_mover", "validar_origen", "validar_simulacion",
