@@ -23,6 +23,7 @@ from motor.catalogo import normalizacion_de
 from motor.config import config_por_defecto
 from motor.formato import redondear_js
 from motor.fotografia import siglas_invalidas
+from motor.metricas import VENTANAS_V23
 from motor.objeto_js import PROTOTIPO
 from motor.prediccion import (
     EDITABLES, cargar_parametros, editables, generar_prediccion, matriz_prediccion, validar_parametros,
@@ -58,7 +59,9 @@ def _celda_con_palabra_de_js(datos: Mapping[str, Any]) -> tuple[str, str] | None
 
 
 def crear(almacen: Almacen, resultado: ResultadoImportacion) -> Escenario:
-    """Escenario nuevo con lo importado (``resultado.datos`` no es ``None``), en modo ``"v09"``.
+    """Escenario nuevo con lo importado (``resultado.datos`` no es ``None``), con la normalización
+    ``"v09"`` y las ventanas ``"v23"``. Un escenario guardado antes de la Sesión 13g no tiene
+    ``modoVentanas`` y sigue en el modo antiguo (specs/escenario-ventanas).
 
     Antes de guardarlo se comprueba que se pueda leer: si no, quedaría en la carpeta un archivo con
     datos reales que nadie puede abrir. Un paralelo llamado como una palabra de JS es un 422.
@@ -70,7 +73,9 @@ def crear(almacen: Almacen, resultado: ResultadoImportacion) -> Escenario:
         id=uuid4().hex, version=1, creado=creado, actualizado=creado,
         configuracion={"modoNormalizacion": "v09", "siglasConGuion": list(datos["siglas_con_guion"]),
                        "usarBusquedaLocal": config_por_defecto()["usarBusquedaLocal"],
-                       "reservasComoBloqueo": True},  # V-21: una reserva no es una clase (equipo, 2026-12-17)
+                       "reservasComoBloqueo": True,  # V-21: una reserva no es una clase (equipo, 2026-12-17)
+                       # V-23: dos clases en el mismo bloque son un choque, no 7 ventanas (Sesión 13g)
+                       "modoVentanas": VENTANAS_V23},
         importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos})
     try:
         vista_escenario(nuevo)

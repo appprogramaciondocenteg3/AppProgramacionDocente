@@ -393,9 +393,16 @@ def _sin_modo(codigo: str) -> list[str]:
     return malos
 
 
-def test_llamados_del_motor_con_modo_ventanas():
-    faltan = {str(p.relative_to(MOTOR)): m for p in MOTOR.rglob("*.py")
-              if (m := _sin_modo(p.read_text(encoding="utf-8")))}
+# Sesión 13g: también la API. Un ``estado`` sin el modo y una configuración en v23 dan cifras
+# mezcladas sin error (specs/escenario-ventanas).
+APP = MOTOR.parent / "app"
+
+
+@pytest.mark.parametrize("carpeta", [MOTOR, APP], ids=["motor", "app"])
+def test_llamados_del_motor_con_modo_ventanas(carpeta):
+    archivos = list(carpeta.rglob("*.py"))
+    assert archivos
+    faltan = {str(p.relative_to(carpeta)): m for p in archivos if (m := _sin_modo(p.read_text(encoding="utf-8")))}
     assert faltan == {}
 
 

@@ -56,7 +56,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13e](sesiones/13e.md) | Consultas que pide la interfaz | API | 13b2 | Hecha y revisada (2026-12-17) |
 | [13e2](sesiones/13e2.md) | Consultas para mover y agregar | API | 13e, 13c | Hecha y revisada (2026-12-18) |
 | [13f](sesiones/13f.md) | Profesores en la API: actividad y carga | API | RC5, RC6, 13c | Pendiente |
-| [13g](sesiones/13g.md) | Ventanas corregidas en la API | API | RC3 | Pendiente |
+| [13g](sesiones/13g.md) | Ventanas corregidas en la API | API | RC3 | Hecha (2026-12-18) |
 
 ### Carril Edición
 

@@ -218,3 +218,92 @@ def test_revision_las_consultas_nuevas_leen_la_grilla_editada(c, url) -> None:
     comunes = _ok(c.get(f"{url}/alumnos-en-comun", params={"paralelo": "AAA1001-01"}))["comunes"]
     assert comunes and comunes != [{"paralelo": "BBB2002-02", "alumnos": 2}, {"paralelo": "CCC3003-01", "alumnos": 1},
                                    {"paralelo": "MAT1000-XX", "alumnos": 1}]  # cambió con el reparto
+
+
+# --- Sesión 13g: más de una réplica (specs/escenario-ventanas) ---
+# Con R = 1 una división de más o de menos no se nota. Con 3 réplicas las cifras en alumnos simulados
+# deben ser las de la fotografía tal cual, y las ya divididas, un tercio (algunas no enteras).
+
+
+@pytest.fixture
+def url_r3(c):
+    u = crear_b(c)
+    assert predecir(c, u, 1, N_SIMULACIONES=3).status_code == 200
+    return u
+
+
+def _foto(tmp_path, url):
+    e = Almacen(tmp_path).obtener(url.rsplit("/", 1)[1])
+    return e, contexto_vigente(e)
+
+
+def test_r3_sugerencias_en_alumnos_simulados(c, url_r3, tmp_path) -> None:
+    e, ctx = _foto(tmp_path, url_r3)
+    bpp = e.catalogo["bloquesPorParalelo"]
+    con_choque = sum(1 for ps in ctx["fotografia"] if ps and len(b := [x for p in ps for x in bpp.get(p, [])]) > len(set(b)))
+    r = _ok(c.post(f"{url_r3}/sugerencias", json=CCC))
+    assert r["replicas"] == 3 and con_choque == 3
+    assert r["alumnosConChoqueAhora"] == con_choque  # sin dividir
+    assert _ok(c.get(url_r3))["fotografia"]["resumen"]["alumnosConChoque"] == con_choque / 3
+    assert [(s["hacia"], s["alumnosConChoqueDespues"]) for s in r["sugerencias"][:2]] == [("Ma 5 - 6", 1), ("Lu 5 - 6", 0)]
+    for s in r["sugerencias"]:
+        assert s["alumnosConChoqueDespues"] == r["alumnosConChoqueAhora"] + s["deltaAlumnosConChoque"]
+
+
+def test_r3_en_comun_sin_dividir(c, url_r3, tmp_path) -> None:
+    _, ctx = _foto(tmp_path, url_r3)
+    r = _ok(c.get(f"{url_r3}/alumnos-en-comun", params={"paralelo": "CCC3003-01"}))
+    assert r["replicas"] == 3
+    assert r["comunes"] == [{"paralelo": p, "alumnos": sum(1 for ps in ctx["fotografia"] if "CCC3003-01" in ps and p in ps)}
+                            for p in ("AAA1001-01", "BBB2002-01", "AAA1001-02")]
+    assert [x["alumnos"] for x in r["comunes"]] == [4, 6, 2]
+
+
+def test_r3_simular_ya_dividido(c, url_r3, tmp_path) -> None:
+    _, ctx = _foto(tmp_path, url_r3)
+    antes = _ok(c.get(url_r3))
+    s = _ok(c.post(f"{url_r3}/simular", json=REPARTE))
+    assert s["deltaChoques"] == s["despues"]["choques"] - s["antes"]["choques"] == -1
+    v = _ok(c.post(f"{url_r3}/cambios", json={"version": antes["version"], "cambio": {"tipo": "mover", **REPARTE}}))
+    assert v["fotografia"]["resumen"] == s["despues"]
+    _, despues = _foto(tmp_path, url_r3)
+    cambian = sum(1 for a, b in zip(ctx["fotografia"], despues["fotografia"], strict=True) if a != b)
+    assert (cambian, s["cambianDeParalelo"]) == (8, 8 / 3)
+    assert _ok(c.get(url_r3))["edicion"]["pendientes"][-1]["reubicados"] == cambian  # el Cambio: sin dividir
+
+
+def test_r3_estimacion_ya_dividida(c, url_r3, tmp_path) -> None:
+    _, ctx = _foto(tmp_path, url_r3)
+    r = _ok(c.get(f"{url_r3}/agregar/estimacion", params={"paralelo": "CCC3003-01"}))
+    assert r["replicas"] == 3
+    assert r["bloques"] == [{"bloque": b["bloque"], "alumnos": estimar_agregar(ctx, "CCC3003-01", b["bloque"], 1) / 3}
+                            for b in r["bloques"]]
+    assert r["bloques"][0] == {"bloque": 0, "alumnos": 2}  # 6 alumnos simulados / 3
+
+
+# --- Sesión 13g: la estimación lee el paralelo como agregar/simular ---
+
+
+@pytest.mark.parametrize("escrito", ["CCC3003-1", " CCC3003-01 ", "CCC3003-01"])
+def test_estimacion_lee_el_paralelo(c, url, escrito) -> None:
+    r = _ok(c.get(f"{url}/agregar/estimacion", params={"paralelo": escrito}))
+    assert r == _ok(c.get(f"{url}/agregar/estimacion", params={"paralelo": "CCC3003-01"}))
+    assert (r["paralelo"], r["existente"]) == ("CCC3003-01", True) and r["bloques"]
+
+
+@pytest.mark.parametrize("escrito,mensaje", [("hola", "hola no se puede leer como un paralelo."),
+                                              ("", "Falta el paralelo."), ("  ", "Falta el paralelo.")])
+def test_estimacion_texto_que_no_es_paralelo(c, url, escrito, mensaje) -> None:
+    assert _error(c.get(f"{url}/agregar/estimacion", params={"paralelo": escrito}), 422, "paralelo_invalido") == mensaje
+
+
+def test_estimacion_paralelo_mal_escrito(c, url_a) -> None:
+    """La planilla A tiene FIN100-14 como sigla con guion: FIN100-1401 es un paralelo mal escrito (v09)."""
+    m = _error(c.get(f"{url_a}/agregar/estimacion", params={"paralelo": "FIN100-1401"}), 422, "paralelo_invalido")
+    assert m.startswith("Paralelo mal escrito: ")
+
+
+def test_estimacion_desconocido_sigue_sin_bloques(c, url) -> None:
+    """Un paralelo bien escrito que no está en la grilla no es un error: como un candidato sin horario."""
+    r = _ok(c.get(f"{url}/agregar/estimacion", params={"paralelo": "ZZZ9999-1"}))
+    assert (r["paralelo"], r["existente"], r["bloques"]) == ("ZZZ9999-01", False, None)

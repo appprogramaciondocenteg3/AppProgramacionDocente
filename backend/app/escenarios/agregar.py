@@ -12,7 +12,7 @@ from app.escenarios.consultas import admitido, contexto_vigente, exigir_paralelo
 from app.escenarios.modelo import ErrorEscenario, Escenario, utf8
 from app.escenarios.vistas import resumen_visible
 from motor.cambios import estimar_por_bloque, fila_de_bloque, salas_libres, simular_agregar, validar_agregar
-from motor.catalogo import normalizacion_de
+from motor.catalogo import ParaleloInvalido, normalizacion_de
 from motor.constantes import etiqueta_bloque
 from motor.diagnosticos import candidatos_agregar
 from motor.prediccion import matriz_prediccion
@@ -63,15 +63,32 @@ def simular(e: Escenario, paralelo: str, actividad: str, destino: int, sala: int
 _TODOS = 35
 
 
+def _leer_paralelo(e: Escenario, escrito: str) -> str:
+    """El id del paralelo ``escrito``, leído con la normalización del escenario. 422 ``paralelo_invalido``
+    si está mal escrito o no se lee como un paralelo (los mensajes de ``validar_agregar``)."""
+    norm = normalizacion_de(e.catalogo)
+    try:
+        pid = norm.paralelo(escrito)
+    except ParaleloInvalido as x:
+        raise ErrorEscenario(422, "paralelo_invalido", f"Paralelo mal escrito: {utf8(x.motivo)}.") from x
+    if not pid or not norm.curso(pid):
+        raise ErrorEscenario(422, "paralelo_invalido", f"{escrito.strip()} no se puede leer como un paralelo."
+                             if escrito.strip() else "Falta el paralelo.")
+    return pid
+
+
 @admitido
 def estimacion(e: Escenario, paralelo: str) -> dict[str, Any]:
     """Cuántos inscritos de ``paralelo`` pasarían a tener choque si se le agrega una clase en cada bloque
     de la grilla donde aún no tiene (R-ASG-03), ya dividido por R. ``bloques`` es ``null`` si el
     paralelo no tiene clases o no tiene inscritos: la app antigua no estima y pide simular.
 
+    ``paralelo`` se lee como en ``simular`` (Sesión 13g): ``CCC3003-1`` es ``CCC3003-01``, y un texto
+    que no se lee como paralelo es un 422, no un paralelo sin clases.
+
     Origen: PF_App.html › estimarAgregar (vía ``cambios.estimar_agregar``) y la condición de ``pintarGrilla``
     """
-    paralelo = utf8(paralelo)
+    paralelo = _leer_paralelo(e, utf8(paralelo))
     existente = any(x["paralelo"] == paralelo and not x["replica"] for x in e.catalogo["entradas"])
     if not existente and any(x["paralelo"] == paralelo for x in e.catalogo["excluidas"]):
         exigir_paralelo(e, paralelo)  # el 422 de un paralelo fuera de las listas, con su nota

@@ -11,7 +11,7 @@ from typing import Any
 from motor.cambios import contexto_de_trabajo
 from motor.catalogo import construir_catalogo
 from motor.config import config_por_defecto
-from motor.metricas import estado_desde_fotografia
+from motor.metricas import estado_desde_fotografia, modo_ventanas_de_config
 from motor.movimientos import cambios_desde_foto
 from motor.prediccion import matriz_prediccion
 from motor.recursos import construir_recursos
@@ -44,7 +44,8 @@ _LISTAS = {"nombres": "nombresAsignaturas", "semestres": "semestresAsignaturas",
 class Escenario:
     """Inmutable: cada cambio crea otro con ``dataclasses.replace``. Nadie debe modificar sus dicts.
 
-    - ``configuracion``: ``modoNormalizacion``, ``siglasConGuion`` y ``usarBusquedaLocal``.
+    - ``configuracion``: ``modoNormalizacion``, ``siglasConGuion``, ``usarBusquedaLocal``,
+      ``reservasComoBloqueo`` y, desde la Sesión 13g, ``modoVentanas`` (ausente = antiguo).
     - ``importacion``: ``informe``, ``resumen`` y ``datos`` (``DatosImportados`` como dict).
     - ``prediccion``: ``parametros`` y lo que devuelve ``generar_prediccion``; ``None`` si no hay.
     - ``fotografia``: ``alumnos`` (los paralelos de cada alumno simulado), ``bloquesFoto``,
@@ -124,7 +125,8 @@ class Escenario:
         return {"grilla": self.grilla, "fotografia": foto["alumnos"],
                 # Con los bloques de ahora, no con ``bloquesFoto``, como ``usarFotografia`` de la app antigua.
                 "estado": estado_desde_fotografia(foto["alumnos"], self.catalogo["bloquesPorParalelo"],
-                                                  self.config_motor["ventanaIdeal"]),
+                                                  self.config_motor["ventanaIdeal"],
+                                                  modo_ventanas=modo_ventanas_de_config(self.config_motor)),
                 "bloquesFoto": foto["bloquesFoto"], "replicas": self.prediccion["replicas"],
                 "busquedaLocal": foto["busquedaLocal"], "pendientes": edicion["pendientes"], "pila": edicion["pila"]}
 

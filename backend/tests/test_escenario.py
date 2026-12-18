@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from apoyo_escenario import PARAMETROS_B, cliente, crear_b, importar, leer_b, planilla_b, predecir
+from apoyo_escenario import PARAMETROS_B, alterar, cliente, crear_b, importar, leer_b, planilla_b, predecir, sin_modo_ventanas
 from apoyo_importacion import MALLAS_MINIMA, PLANILLA_A, planilla_minima
 from app import main
 from app.escenarios import servicio
@@ -33,8 +33,10 @@ def _sin_servicio(resumen):
 # --- Criterio 1: G-06 y G-07 de punta a punta ---
 
 
-def test_escenario_b_da_g06_y_g07(c, tmp_path, esperado) -> None:
-    url = crear_b(c)
+def test_escenario_b_da_g06_y_g07(tmp_path, esperado) -> None:
+    # G-06 y G-07 son del modo antiguo de las ventanas: B guardado antes de la Sesión 13g.
+    url = crear_b(cliente(tmp_path))
+    c = alterar(tmp_path, url, sin_modo_ventanas)
     r = predecir(c, url, 1)
     assert r.status_code == 200, r.text
     foto = r.json()["fotografia"]
@@ -75,7 +77,7 @@ def test_importar_crea_el_escenario(c) -> None:
     assert (e["informe"], e["resumen"], e["cargada"]) == (previo["informe"], previo["resumen"], True)
     assert e["version"] == 1 and e["fotografia"] is None and e["avisos"] == []
     assert e["configuracion"] == {"modoNormalizacion": "v09", "siglasConGuion": ["FIN100-14"],
-                                  "usarBusquedaLocal": True, "reservasComoBloqueo": True}
+                                  "usarBusquedaLocal": True, "reservasComoBloqueo": True, "modoVentanas": "v23"}
     cat = e["catalogo"]
     assert {"FIN100-14", "IER010"} <= set(cat["asignaturas"]) and "MAT1002-01" in cat["paralelos"]
     # Las listas del semestre filtran: ZZZ9999 y AAA1001-03 quedan fuera (README del fixture).

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from apoyo_escenario import alterar, cliente, crear_b, importar, predecir
+from apoyo_escenario import alterar, b_antiguo, cliente, crear_b, importar, predecir
 from apoyo_importacion import PLANILLA_A
 
 
@@ -37,7 +37,8 @@ def _con_malla(d):
     listas["carreras"] = {"AAA1001": ["ICI", "ICD"], "BBB2002": ["ICI"], "CCC3003": ["ICD"]}
 
 
-def test_combinaciones_del_escenario_b(c, url, esperado) -> None:
+def test_combinaciones_del_escenario_b(tmp_path, esperado) -> None:
+    c, url = b_antiguo(tmp_path)  # G-12, en el modo antiguo de las ventanas (Sesión 13g)
     g = esperado("G-12")
     for asignaturas, resultado in zip(g["entradas"]["combinaciones"], g["resultado"]["combinaciones"], strict=True):
         r = _ok(c.get(f"{url}/diagnosticos/combinaciones", params={"asignaturas": asignaturas}))
