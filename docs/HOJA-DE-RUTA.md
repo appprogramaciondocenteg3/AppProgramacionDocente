@@ -97,7 +97,7 @@ La 16d2, la 16e, la 16e2 y la 16f2 tocan la página del horario y van de a una.
 | [16c3](sesiones/16c3.md) | Vistas de la semana y paneles plegables | Interfaz | 16b3 | Hecha y revisada (2026-12-16) |
 | [16c4](sesiones/16c4.md) | El panel y el detalle con las consultas nuevas | Interfaz | 13e | Hecha y revisada (2026-12-18) |
 | [16d](sesiones/16d.md) | Mover una clase | Interfaz | 16c, 13b2, RC2, 13c, 16b3 | Hecha y revisada (2026-12-17) |
-| [16d2](sesiones/16d2.md) | Mover con las consultas nuevas | Interfaz | 13e2 | Hecha (2026-12-18) |
+| [16d2](sesiones/16d2.md) | Mover con las consultas nuevas | Interfaz | 13e2 | Hecha y revisada (2026-12-18) |
 | [16e](sesiones/16e.md) | Otras ediciones de una clase | Interfaz | 16d, 13c, 16f3 | Hecha y revisada (2026-12-18) |
 | [16e2](sesiones/16e2.md) | Agregar una clase | Interfaz | 16e, 13e, 13e2 | Pendiente |
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Hecha y revisada (2026-12-17) |
