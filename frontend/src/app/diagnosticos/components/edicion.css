@@ -1,0 +1,56 @@
+/* Los botones de edición de las secciones de Diagnósticos (Sesión 16f3). */
+.boton.aplicar {
+  margin-top: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.marcar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.marcar input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--verde);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  color: var(--verde);
+  cursor: pointer;
+}
+
+@media (hover: none), (max-width: 700px) {
+  .boton.aplicar {
+    padding: 8px 12px;
+  }
+
+  .marcar input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .enlace {
+    padding: 8px 0;
+  }
+}

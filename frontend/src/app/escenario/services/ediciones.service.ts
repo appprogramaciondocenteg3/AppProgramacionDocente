@@ -33,6 +33,34 @@ export class EdicionesService {
     return this.enviar(base, 'cambios', { cambio: { tipo: 'disponibilidad', sigla, bloque } });
   }
 
+  /** Cambia la clase de sala en su mismo bloque (R-EDI-01). `columna`, desde 0; `salaDestino`, desde 1. */
+  cambiarSala(
+    base: Base,
+    clase: { paralelo: string; bloque: number; columna: number },
+    salaDestino: number,
+  ): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', { cambio: { tipo: 'sala', ...clase, salaDestino } });
+  }
+
+  /** Dos clases del bloque intercambian sus salas: solo las de una sugerencia de distribución. */
+  intercambiar(
+    base: Base,
+    bloque: number,
+    a: { paralelo: string; columna: number },
+    b: { paralelo: string; columna: number },
+  ): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', { cambio: { tipo: 'intercambio', bloque, a, b } });
+  }
+
+  /** Borra de la grilla los grupos fuera de la planilla y las reservas, por su `texto`, en un cambio. */
+  eliminarVarios(
+    base: Base,
+    fuera: string[],
+    reservas: string[],
+  ): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', { cambio: { tipo: 'eliminarVarios', fuera, reservas } });
+  }
+
   deshacer(base: Base): Observable<Respuesta<Escenario>> {
     return this.enviar(base, 'deshacer');
   }

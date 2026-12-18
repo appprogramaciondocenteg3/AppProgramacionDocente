@@ -92,6 +92,14 @@
               · <span class="peor">más chica</span>
             }
           </span>
+          <button
+            type="button"
+            class="boton aplicar"
+            [attr.aria-disabled]="bloqueado() || null"
+            (click)="pulsarPropia(s)"
+          >
+            Cambiar a {{ sala(s.sala.columna - 1) }}
+          </button>
         </li>
       </ng-template>
     }
@@ -141,6 +149,18 @@
                 ({{ o.b.est }} est., {{ sala(o.b.de) }})
               }
               <span class="sub">Alumnos de más en el bloque: {{ o.antes }} → {{ o.despues }}</span>
+              @if (primeras()[$index]) {
+                <button
+                  type="button"
+                  class="boton aplicar"
+                  [attr.aria-disabled]="bloqueado() || null"
+                  (click)="pulsarDistribucion(o)"
+                >
+                  Aplicar
+                </button>
+              } @else {
+                <span class="sub">Después del cambio anterior de este bloque.</span>
+              }
             </li>
           }
         </ul>

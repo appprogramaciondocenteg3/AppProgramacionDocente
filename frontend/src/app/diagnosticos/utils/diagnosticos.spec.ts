@@ -1,5 +1,16 @@
-import { GrupoFuera, RepartoAsignatura } from '../../escenario/interfaces/escenario';
-import { asignaturaDe, gruposPorTipo, repartoEnAlumnos, trozos } from './diagnosticos';
+import {
+  CambioDistribucion,
+  GrupoFuera,
+  RepartoAsignatura,
+} from '../../escenario/interfaces/escenario';
+import {
+  asignaturaDe,
+  gruposPorTipo,
+  primerasDelBloque,
+  repartoEnAlumnos,
+  reservasPorTexto,
+  trozos,
+} from './diagnosticos';
 
 const grupo = (tipo: string, texto: string): GrupoFuera => ({
   tipo,
@@ -25,6 +36,30 @@ describe('Funciones de la pantalla Diagnósticos', () => {
       'Otro tipo',
     ]);
     expect(r[0].grupos.map((g) => g.texto)).toEqual(['AAA1001-3', 'BBB2002-9']);
+  });
+
+  it('agrupa las reservas por texto, en el orden en que llegan', () => {
+    const r = (texto: string, bloque: number) => ({
+      fila: 0,
+      columna: 3,
+      bloque,
+      sala: 'S',
+      texto,
+    });
+    const grupos = reservasPorTexto([
+      r('RESERVADO B', 1),
+      r('RESERVADO A', 2),
+      r('RESERVADO B', 3),
+    ]);
+    expect(grupos.map((g) => [g.texto, g.celdas.map((c) => c.bloque)])).toEqual([
+      ['RESERVADO B', [1, 3]],
+      ['RESERVADO A', [2]],
+    ]);
+  });
+
+  it('dice qué sugerencia de distribución es la primera de su bloque', () => {
+    const o = (id: number) => ({ id }) as CambioDistribucion;
+    expect(primerasDelBloque([o(6), o(6), o(9), o(6)])).toEqual([true, false, true, false]);
   });
 
   it('encuentra la asignatura de un paralelo en el catálogo', () => {

@@ -1,0 +1,50 @@
+:host {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 -4px 14px rgb(16 61 62 / 12%);
+}
+
+.mensaje {
+  flex: 1 1 320px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mensaje:focus-visible {
+  outline: 2px solid var(--verde2);
+  outline-offset: 3px;
+}
+
+.bien {
+  font-weight: 700;
+  color: var(--bien-t);
+}
+
+.mal {
+  color: var(--rojo-t);
+}
+
+.ayuda {
+  color: var(--suave);
+}
+
+@media (max-width: 700px) {
+  :host {
+    padding: 8px 10px;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .boton {
+    padding-block: 10px;
+  }
+}

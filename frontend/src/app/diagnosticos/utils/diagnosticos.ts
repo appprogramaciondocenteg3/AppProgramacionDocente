@@ -1,9 +1,11 @@
 import {
+  CambioDistribucion,
   Catalogo,
   ChoqueMallaAlumnos,
   Diagnosticos,
   GrupoFuera,
   RepartoAsignatura,
+  Reserva,
 } from '../../escenario/interfaces/escenario';
 
 /** El orden de los grupos de «fuera de la planilla» en la app antigua. */
@@ -34,6 +36,24 @@ export function gruposPorTipo(grupos: GrupoFuera[]): { tipo: string; grupos: Gru
       .filter((g) => g.tipo === tipo)
       .sort((a, b) => (a.texto < b.texto ? -1 : a.texto > b.texto ? 1 : 0)),
   }));
+}
+
+/**
+ * Las reservas agrupadas por su texto, en el orden en que llegan: la API las borra por texto
+ * (`eliminarVarios`, `reservas`), así que se marcan de a un texto con todas sus celdas.
+ */
+export function reservasPorTexto(reservas: Reserva[]): { texto: string; celdas: Reserva[] }[] {
+  const grupos = new Map<string, Reserva[]>();
+  for (const r of reservas) grupos.set(r.texto, [...(grupos.get(r.texto) ?? []), r]);
+  return [...grupos].map(([texto, celdas]) => ({ texto, celdas }));
+}
+
+/**
+ * Si cada sugerencia de distribución es la primera de su bloque. Las siguientes del mismo bloque
+ * suponen aplicadas las anteriores (la API las calcula en cadena): solo la primera se aplica sola.
+ */
+export function primerasDelBloque(sugerencias: CambioDistribucion[]): boolean[] {
+  return sugerencias.map((o, i) => sugerencias.findIndex((x) => x.id === o.id) === i);
 }
 
 /** Los bloques distintos de una lista, en el orden en que aparecen. */

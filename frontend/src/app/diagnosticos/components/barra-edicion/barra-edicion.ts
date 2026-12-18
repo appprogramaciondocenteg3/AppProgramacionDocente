@@ -1,0 +1,39 @@
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AvisoEdicion, Haciendo } from '../../interfaces/edicion';
+
+/**
+ * La barra al pie de Diagnósticos: qué pasó con el último cambio, cuántos hay y «Deshacer». Fija
+ * abajo al bajar, para que se vea junto al botón que se pulsó (specs/interfaz-diagnosticos-edicion).
+ */
+@Component({
+  selector: 'app-barra-edicion',
+  imports: [RouterLink],
+  templateUrl: './barra-edicion.html',
+  styleUrl: './barra-edicion.css',
+})
+export class BarraEdicion {
+  readonly escenario = input.required<string>();
+  /** Sin fotografía la API no acepta cambios. */
+  readonly conFotografia = input.required<boolean>();
+  readonly aplicados = input.required<number>();
+  readonly porDeshacer = input.required<number>();
+  readonly haciendo = input<Haciendo | null>(null);
+  readonly aviso = input<AvisoEdicion | null>(null);
+  /** Mientras se aplica algo o el horario cambió en otra ventana. */
+  readonly bloqueado = input(false);
+
+  readonly deshacer = output();
+  readonly cargar = output();
+
+  private readonly estado = viewChild.required<ElementRef<HTMLElement>>('estado');
+
+  /** Deja el foco en el aviso: el botón pulsado puede desaparecer con la lista nueva. */
+  enfocar(): void {
+    this.estado().nativeElement.focus();
+  }
+
+  protected pulsarDeshacer(): void {
+    if (!this.bloqueado() && this.porDeshacer()) this.deshacer.emit();
+  }
+}
