@@ -42,6 +42,7 @@ const entrada = (paralelo: string, datos: Partial<Entrada>): Entrada => ({
   columna: 3,
   replica: false,
   columnaReal: null,
+  est: null,
   ...datos,
 });
 const CLASE = entrada('CCC3003-01', { bloque: 8, fila: 10, profesores: ['Eva Luna'] });
@@ -51,6 +52,8 @@ const sala = (columna: number, nombre: string, capacidad: number | null) => ({
   nombreVisible: nombre,
   capacidad,
   pool: false,
+  genesis: false,
+  replicaDe: null,
 });
 const ESCENARIO: Escenario = {
   escenarioId: 'abc123',
@@ -72,8 +75,8 @@ const ESCENARIO: Escenario = {
     tipo: 'NORMAL',
   })),
   profesores: [
-    { sigla: 'E', nombre: 'EVA LUNA' },
-    { sigla: 'B', nombre: 'BRUNO DIAZ' },
+    { sigla: 'E', nombre: 'EVA LUNA', tipo: '', noPuede: [] },
+    { sigla: 'B', nombre: 'BRUNO DIAZ', tipo: '', noPuede: [] },
   ],
   bloquesProtegidos: [24],
   salas: [sala(4, 'IBC 2-C', 40), sala(9, HTML, 25), sala(14, 'LAB 1', null)],

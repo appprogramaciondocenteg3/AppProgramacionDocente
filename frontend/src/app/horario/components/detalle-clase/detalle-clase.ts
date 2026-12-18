@@ -40,6 +40,7 @@ const CLASE_QUE_YA_NO_ESTA = new Set([
 /** Las que dicta un profesor, en orden: la ayudantía no. Origen: PF_Todo.gs › PF_ACTIVIDADES_CON_PROFESOR */
 const CON_PROFESOR = ['CATEDRA', 'TALLER', 'LABORATORIO'];
 const SIN_PROFESOR = 'sin profesor en la planilla';
+const TIPO_PROFESOR: Record<string, string> = { PLANTA: 'planta', AGREGADO: 'agregado' };
 
 /**
  * El detalle de una clase, con el botón para moverla. Lo que ya se sabe se ve de inmediato; las cifras de
@@ -98,8 +99,31 @@ export class DetalleClase {
       sala: salaConReplica(catalogo.entradas, clase),
       salaDeLaGrilla: clase.pideA3 ? nombreSala(salas, clase.columna) : '',
       capacidad: capacidadSala(salas, clase),
+      genesis: !clase.pideA3 && !!salas.find((s) => s.columna === clase.columna + 1)?.genesis,
       profesores: this.profesoresDelParalelo(catalogo.entradas, clase.paralelo),
     };
+  });
+
+  /**
+   * De cada profesor del paralelo, lo que dice la planilla: planta o agregado y los bloques donde no
+   * puede (`profesores[].tipo` y `noPuede` de la API). Solo los que tienen algo que decir.
+   */
+  protected readonly quienes = computed(() => {
+    const { catalogo, profesores } = this.escenario();
+    const { paralelo } = this.clase();
+    const nombres = new Set(
+      catalogo.entradas.filter((e) => e.paralelo === paralelo).flatMap((e) => e.profesores),
+    );
+    return [...nombres]
+      .map((nombre) => {
+        const p = profesores.find((x) => x.nombre === nombre);
+        return {
+          nombre,
+          tipo: TIPO_PROFESOR[p?.tipo ?? ''] ?? '',
+          noPuede: (p?.noPuede ?? []).map(nombreBloque),
+        };
+      })
+      .filter((p) => p.tipo || p.noPuede.length);
   });
 
   /** Los bloques del paralelo, con las salas como se ven en la semana. */

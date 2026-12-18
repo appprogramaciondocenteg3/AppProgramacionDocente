@@ -44,15 +44,16 @@ export class SalasBloque {
     ).map((s) => ({
       ...s,
       datos: [
-        s.sala.pool && 'se pide',
+        s.sala.genesis ? 'Génesis' : s.sala.pool && 'se pide',
         s.sala.capacidad ? `capacidad ${s.sala.capacidad}` : 'sin capacidad en la planilla',
       ]
         .filter(Boolean)
         .join(' · '),
     })),
   );
+  /** Sin clase ni reserva, una sala que no está libre y no es réplica: tiene algo que no se lee. */
   protected readonly algunaNoDisponible = computed(() =>
-    this.salas().some((s) => s.libre === false),
+    this.salas().some((s) => s.libre === false && !s.real),
   );
 
   /**

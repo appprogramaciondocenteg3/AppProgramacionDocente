@@ -61,6 +61,11 @@ export class PanelService {
       this.muestra() === 'diagnostico' && this.escenario()?.fotografia ? this.horario() : null,
     ({ id }) => this.servicio.choques(id),
   );
+  private readonly pedidoPares = this.consultar(
+    () =>
+      this.muestra() === 'diagnostico' && this.escenario()?.fotografia ? this.horario() : null,
+    ({ id }) => this.servicio.pares(id),
+  );
   private readonly pedidoLibres = this.consultar(
     () => {
       const horario = this.horario();
@@ -69,11 +74,18 @@ export class PanelService {
     },
     ({ id, bloque }) => this.servicio.salasLibres(id, bloque!),
   );
-  private readonly pedidos = [this.pedidoDiagnosticos, this.pedidoChoques, this.pedidoLibres];
+  private readonly pedidos = [
+    this.pedidoDiagnosticos,
+    this.pedidoChoques,
+    this.pedidoPares,
+    this.pedidoLibres,
+  ];
 
   readonly diagnosticos = this.pedidoDiagnosticos.carga;
   /** Los de todo el horario, en alumnos simulados. */
   readonly choques = this.pedidoChoques.carga;
+  /** Todos los pares con choque, en alumnos simulados. */
+  readonly pares = this.pedidoPares.carga;
   readonly libres = this.pedidoLibres.carga;
 
   /** Una respuesta trajo otra versión: el horario guardado ya no es el que se ve. */

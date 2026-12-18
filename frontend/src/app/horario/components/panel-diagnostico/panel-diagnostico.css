@@ -122,6 +122,23 @@ summary + * {
   margin-top: 10px;
 }
 
+.sin-datos p {
+  margin: 0;
+}
+
+.sin-datos small {
+  margin-top: 2px;
+}
+
+.par .etiqueta {
+  display: inline-block;
+  margin-left: 4px;
+}
+
+.todos {
+  margin: 0 0 8px;
+}
+
 .linea {
   display: block;
   width: 100%;

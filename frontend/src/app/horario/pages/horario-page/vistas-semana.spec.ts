@@ -27,6 +27,7 @@ const entrada = (paralelo: string, columna: number, datos: Partial<Entrada> = {}
   columna,
   replica: false,
   columnaReal: null,
+  est: null,
   salaVisible: `SALA ${columna}`,
   pideA3: false,
   profesores: [],
@@ -77,6 +78,8 @@ const ESCENARIO: Escenario = {
     nombreVisible: `SALA ${columna}`,
     capacidad: columna === 3 ? null : columna * 10,
     pool: false,
+    genesis: false,
+    replicaDe: null,
   })),
   avisos: [],
   informe: {

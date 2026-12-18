@@ -188,3 +188,10 @@ small {
     padding: 10px 14px;
   }
 }
+
+.quien {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--suave);
+}

@@ -83,7 +83,17 @@
 
   <p class="ayuda nota">Con muchas réplicas, la predicción puede tardar un par de minutos.</p>
   <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
-  <button type="submit" class="boton principal" [attr.aria-disabled]="generando() || null">
-    {{ generando() ? 'Generando…' : 'Generar predicción' }}
-  </button>
+  <div class="acciones">
+    <button type="submit" class="boton principal" [attr.aria-disabled]="generando() || null">
+      {{ generando() ? 'Generando…' : 'Generar predicción' }}
+    </button>
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="generando() || null"
+      (click)="!generando() && porDefecto.emit()"
+    >
+      Valores por defecto
+    </button>
+  </div>
 </form>

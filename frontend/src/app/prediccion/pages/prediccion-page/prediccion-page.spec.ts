@@ -36,6 +36,7 @@ const SIN_PREDICCION: PrediccionGuardada = {
   version: 3,
   parametros: PARAMETROS,
   prediccion: null,
+  parametrosPorDefecto: PARAMETROS,
 };
 
 const CON_PREDICCION: PrediccionGuardada = {
@@ -269,6 +270,48 @@ describe('Predicción', () => {
     const otro = generar();
     expect(otro.request.body.version).toBe(4);
     otro.flush(CON_PREDICCION);
+  });
+
+  it('«Valores por defecto» pone los que entrega la API, sin generar', async () => {
+    await abrirCon({
+      ...CON_PREDICCION,
+      parametros: {
+        ...PARAMETROS,
+        SEMILLA: 99,
+        PERIODO_IMPAR: false,
+        INGRESOS: { ICI: 5, ICD: 0, INF: 7 },
+      },
+    });
+    expect(campo('SEMILLA').value).toBe('99');
+    escribir('N_SIMULACIONES', '3');
+    boton('Valores por defecto')!.click();
+    harness.detectChanges();
+    http.expectNone(API); // no genera
+    expect(campo('SEMILLA').value).toBe('12345');
+    expect(campo('N_SIMULACIONES').value).toBe('20');
+    expect(campo('INGRESOS-ICI').value).toBe('60');
+    expect(campo('INGRESOS-INF').value).toBe('0');
+    expect(pagina.querySelector('select')!.value).toBe('true');
+    expect(pagina.querySelector('.texto')).not.toBeNull(); // la última predicción sigue a la vista
+
+    const pedido = generar();
+    expect(pedido.request.body.parametros).toMatchObject({
+      SEMILLA: '12345',
+      N_SIMULACIONES: '20',
+      PERIODO_IMPAR: true,
+      INGRESOS: { ICI: '60', ICD: '0', INF: '0' },
+    });
+    pedido.flush(CON_PREDICCION);
+  });
+
+  it('mientras genera, «Valores por defecto» no cambia nada', async () => {
+    await abrirCon(SIN_PREDICCION);
+    escribir('SEMILLA', '7');
+    const pedido = generar();
+    boton('Valores por defecto')!.click();
+    harness.detectChanges();
+    expect(campo('SEMILLA').value).toBe('7');
+    pedido.flush(CON_PREDICCION);
   });
 
   it('mientras genera lo dice, esconde lo anterior y no envía otro pedido', async () => {
