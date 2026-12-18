@@ -31,6 +31,11 @@
         </span>
       }
     }
+    @if (listaVieja()) {
+      <span class="mal">
+        No llegó la lista nueva: los botones no envían nada hasta que pulses «Reintentar», arriba.
+      </span>
+    }
   } @else if (!conFotografia()) {
     <span>
       Para cambiar el horario desde aquí,

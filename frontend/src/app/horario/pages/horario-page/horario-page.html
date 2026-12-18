@@ -207,14 +207,16 @@
                 Se deshizo el último cambio.
               } @else if (h === 'regenerado') {
                 La fotografía quedó al día.
-              } @else {
-                @let s = h.simulacion;
-                <b>Cambio aplicado.</b> {{ h.clase.paralelo }} pasó a {{ nombreBloque(h.destino) }}.
+              } @else if (eliminada(h); as texto) {
+                <b>Cambio aplicado.</b> {{ texto }}
+              } @else if (movida(h); as m) {
+                @let s = m.simulacion;
+                <b>Cambio aplicado.</b> {{ m.clase.paralelo }} pasó a {{ nombreBloque(m.destino) }}.
                 Alumnos con choque: {{ s.antes.alumnosConChoque | cifra }} →
                 {{ s.despues.alumnosConChoque | cifra }} ({{ s.delta | cifra: 'signo' }}).
-                @if (h.pasos > 1) {
+                @if (m.pasos > 1) {
                   También cambió la disponibilidad: para volver atrás, pulsa «Deshacer»
-                  {{ h.pasos }} veces.
+                  {{ m.pasos }} veces.
                 }
               }
             </p>
@@ -300,7 +302,24 @@
             (cerrar)="cerrarDetalle()"
             (ir)="irA($event)"
             (cambio)="cambiado.set(true)"
-          />
+          >
+            <app-editar-clase
+              [escenario]="d"
+              [clase]="clase"
+              [opciones]="panel.opciones()"
+              [sinEditar]="sinEditar()"
+              [sinEliminar]="sinEliminar()"
+              [haciendo]="cambios.haciendo()"
+              [falla]="fallaEdicion()"
+              [aplicado]="aplicado()"
+              (cambiarSala)="cambiarSala($event)"
+              (cambiarTipo)="cambiarTipo($event)"
+              (alternarA3)="alternarA3()"
+              (invertir)="invertir()"
+              (eliminar)="eliminar()"
+              (reintentar)="panel.reintentar()"
+            />
+          </app-detalle-clase>
         } @else if (panel.muestra() === 'salas') {
           <app-salas-bloque
             [escenario]="d"

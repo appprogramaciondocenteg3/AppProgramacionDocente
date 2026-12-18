@@ -497,6 +497,25 @@ export interface SalaLibre {
   misma: boolean;
 }
 
+/** Lo que se le puede ofrecer a una clase (`GET …/ediciones`, 13c). */
+export interface OpcionesEdicion {
+  version: number;
+  /** Las salas vacías de su bloque, sin réplicas, ordenadas como en R-MOV-07. */
+  salasMismoBloque: SalaMismoBloque[];
+  /** Tiene cátedra y taller con profesores distintos: se pueden invertir (R-EDI-05). */
+  puedeInvertir: boolean;
+}
+
+export interface SalaMismoBloque {
+  /** Desde 1, como en `Sala`: es el `salaDestino` del cambio `sala`. */
+  columna: number;
+  nombre: string;
+  capacidad: number | null;
+  genesis: boolean;
+  /** Le cabe la matrícula de la planilla (Est.) de la clase, o no se sabe. */
+  cabe: boolean;
+}
+
 /** El estado de la fotografía contra el horario y la predicción de ahora (R-VIG). */
 export interface Vigencia {
   version: number;

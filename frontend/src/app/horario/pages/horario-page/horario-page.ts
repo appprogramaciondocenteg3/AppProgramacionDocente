@@ -12,8 +12,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { Choques, Entrada, Escenario, Falla } from '../../../escenario/interfaces/escenario';
+import { Observable, Subscription } from 'rxjs';
+import {
+  Choques,
+  Entrada,
+  Escenario,
+  Falla,
+  Respuesta,
+} from '../../../escenario/interfaces/escenario';
+import { EdicionesService } from '../../../escenario/services/ediciones.service';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { nombreBloque } from '../../../shared/utils/bloques';
@@ -21,6 +28,7 @@ import { ListaAvisos } from '../../../shared/components/lista-avisos/lista-aviso
 import { BarraSemana } from '../../components/barra-semana/barra-semana';
 import { BarraCifras } from '../../components/barra-cifras/barra-cifras';
 import { DetalleClase } from '../../components/detalle-clase/detalle-clase';
+import { EditarClase } from '../../components/editar-clase/editar-clase';
 import {
   Filtros,
   SIN_FILTROS,
@@ -43,6 +51,9 @@ import { MoverService } from '../../services/mover.service';
 import { PanelService } from '../../services/panel.service';
 import { VistaService } from '../../services/vista.service';
 
+/** Lo último que pasó: una clase movida o eliminada, un deshacer o una regeneración. */
+type Hecho = Movida | { eliminada: string } | 'deshecho' | 'regenerado';
+
 /** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
 export const ESPERA_CHOQUES = 300;
 
@@ -59,6 +70,7 @@ export const ESPERA_CHOQUES = 300;
     BarraSemana,
     CifraPipe,
     DetalleClase,
+    EditarClase,
     ListaAvisos,
     ListaLateral,
     PanelDiagnostico,
@@ -78,6 +90,7 @@ export const ESPERA_CHOQUES = 300;
 })
 export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
+  private readonly ediciones = inject(EdicionesService);
   private readonly inyector = inject(Injector);
   protected readonly vista = inject(VistaService);
   protected readonly panel = inject(PanelService);
@@ -186,7 +199,9 @@ export class HorarioPage {
   protected readonly motivoVencida = signal('');
   private readonly intentoVigencia = signal(0);
   /** Lo último que se aplicó o se deshizo, hasta hacer otra cosa. */
-  protected readonly hecho = signal<Movida | 'deshecho' | 'regenerado' | null>(null);
+  protected readonly hecho = signal<Hecho | null>(null);
+  /** El texto de la última edición de la clase elegida, que sigue abierta (specs/interfaz-otras-ediciones). */
+  protected readonly aplicado = signal('');
   /** Por qué no se puede mover la clase elegida. Vacío si se puede. */
   protected readonly sinMover = computed(() => {
     if (!this.datos()?.fotografia) return 'Para mover una clase hace falta la predicción.';
@@ -196,6 +211,27 @@ export class HorarioPage {
     if (this.cambios.haciendo() || this.generando())
       return 'Espera a que termine lo que está en curso.';
     return '';
+  });
+
+  /** Por qué no se puede editar la clase elegida (sala, tipo, A3, profesores). Vacío si se puede. */
+  protected readonly sinEditar = computed(() => {
+    if (!this.datos()?.fotografia) return 'Para editar una clase hace falta la predicción.';
+    if (this.cambiado() || this.cambios.conflicto())
+      return 'Carga el horario de nuevo para editarla.';
+    if (this.cambios.haciendo() || this.generando())
+      return 'Espera a que termine lo que está en curso.';
+    return '';
+  });
+  /** Eliminar reparte a todos, como mover: también necesita la fotografía al día. */
+  protected readonly sinEliminar = computed(
+    () =>
+      this.sinEditar() ||
+      (this.prediccionVencida() ? 'Regenera la fotografía para poder eliminar clases.' : ''),
+  );
+  /** El `mensaje` de la API si falló una edición del detalle. */
+  protected readonly fallaEdicion = computed(() => {
+    const f = this.cambios.falla();
+    return f && (f.accion === 'editar' || f.accion === 'eliminar') ? f.mensaje : '';
   });
 
   /** Otra persona cambió el horario o su predicción: lo que se ve ya no es lo guardado. */
@@ -312,6 +348,7 @@ export class HorarioPage {
     const clase = this.elegida();
     if (!clase || this.sinMover()) return;
     this.hecho.set(null);
+    this.aplicado.set('');
     this.vista.mostrarPanel();
     this.mover.entrar(clase);
   }
@@ -324,8 +361,69 @@ export class HorarioPage {
   protected deshacer(): void {
     if (!this.puedeDeshacer()) return;
     this.hecho.set(null);
+    this.aplicado.set('');
     this.cambios.deshacer(() => this.avisarHecho('deshecho'));
   }
+
+  protected cambiarSala(columna: number): void {
+    // La clase sigue elegida en su celda nueva: la columna de la sala, desde 0.
+    this.editar('editar', (e, c) => this.ediciones.cambiarSala(e, c, columna), columna - 1);
+  }
+
+  protected cambiarTipo(actividad: string): void {
+    this.editar('editar', (e, c) => this.ediciones.cambiarActividad(e, c, actividad));
+  }
+
+  protected alternarA3(): void {
+    this.editar('editar', (e, c) => this.ediciones.alternarA3(e, c));
+  }
+
+  protected invertir(): void {
+    this.editar('editar', (e, c) => this.ediciones.invertirProfesores(e, c.paralelo));
+  }
+
+  protected eliminar(): void {
+    this.editar('eliminar', (e, c) => this.ediciones.eliminar(e, c));
+  }
+
+  /**
+   * Aplica una edición a la clase elegida y dice qué cambió, con el `texto` de los pendientes nuevos
+   * (eliminar la última clase de un paralelo agrega dos). Al eliminarla, el detalle se cierra y el
+   * aviso va sobre la semana, como al mover; si no, queda en el detalle, que sigue abierto.
+   */
+  private editar(
+    accion: 'editar' | 'eliminar',
+    pedido: (e: Escenario, clase: Entrada) => Observable<Respuesta<Escenario>>,
+    columna?: number,
+  ): void {
+    const clase = this.elegida();
+    if (!clase || (accion === 'eliminar' ? this.sinEliminar() : this.sinEditar())) return;
+    this.hecho.set(null);
+    this.aplicado.set('');
+    this.cambios.editar(
+      accion,
+      (e) => pedido(e, clase),
+      (antes, ahora) => {
+        const texto =
+          ahora.edicion.pendientes
+            .slice(antes.edicion.pendientes.length)
+            .map((p) => p.texto)
+            .join('. ') || 'El cambio quedó en el horario.';
+        this.cambiado.set(false); // una respuesta con la versión nueva pudo llegar antes
+        if (accion === 'eliminar') {
+          this.elegida.set(null);
+          this.avisarHecho({ eliminada: texto });
+        } else {
+          this.aplicado.set(texto);
+        }
+      },
+      columna,
+    );
+  }
+
+  protected readonly eliminada = (h: Hecho) =>
+    typeof h === 'object' && 'eliminada' in h ? h.eliminada : null;
+  protected readonly movida = (h: Hecho) => (typeof h === 'object' && 'simulacion' in h ? h : null);
 
   protected readonly puedeDeshacer = computed(
     () =>
@@ -348,7 +446,7 @@ export class HorarioPage {
   }
 
   /** El botón que se pulsó pudo desaparecer: el foco va al mensaje, si no está en otra parte. */
-  private avisarHecho(hecho: Movida | 'deshecho' | 'regenerado'): void {
+  private avisarHecho(hecho: Hecho): void {
     this.cambiado.set(false); // una respuesta con la versión nueva pudo llegar antes: no era ajena
     this.hecho.set(hecho);
     afterNextRender(
@@ -371,6 +469,8 @@ export class HorarioPage {
 
   protected elegir(clase: Entrada): void {
     this.hecho.set(null);
+    if (clase !== this.elegida()) this.aplicado.set('');
+    if (this.fallaEdicion()) this.cambios.falla.set(null); // era de la clase anterior
     this.vista.mostrarPanel();
     this.panel.bloque.set(null);
     this.panel.hoja.set(false);
@@ -499,6 +599,7 @@ export class HorarioPage {
     this.mover.cerrar();
     this.cambios.limpiar();
     this.hecho.set(null);
+    this.aplicado.set('');
     this.datos.set(null);
     this.fallaAlLeer.set(null);
     this.fallaAlGenerar.set(null);

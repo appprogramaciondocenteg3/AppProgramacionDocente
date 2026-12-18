@@ -95,6 +95,14 @@
           <button
             type="button"
             class="boton aplicar"
+            [attr.aria-label]="
+              'Cambiar a ' +
+              sala(s.sala.columna - 1) +
+              ': ' +
+              s.e.paralelo +
+              ' en ' +
+              nombreBloque(s.e.bloque)
+            "
             [attr.aria-disabled]="bloqueado() || null"
             (click)="pulsarPropia(s)"
           >
@@ -153,6 +161,14 @@
                 <button
                   type="button"
                   class="boton aplicar"
+                  [attr.aria-label]="
+                    'Aplicar en ' +
+                    nombreBloque(o.id) +
+                    ': ' +
+                    (o.b
+                      ? 'intercambiar ' + o.a.e.paralelo + ' con ' + o.b.e.paralelo
+                      : o.a.e.paralelo + ' a ' + sala(o.a.a))
+                  "
                   [attr.aria-disabled]="bloqueado() || null"
                   (click)="pulsarDistribucion(o)"
                 >

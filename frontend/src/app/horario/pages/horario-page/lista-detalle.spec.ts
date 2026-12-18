@@ -304,7 +304,8 @@ describe('La lista y el detalle', () => {
 
   afterEach(() => {
     pagina?.remove();
-    http.match((r) => r.url.endsWith('/vigencia')); // su prueba está en mover.spec.ts
+    // Sus pruebas están en mover.spec.ts y otras-ediciones.spec.ts.
+    http.match((r) => /\/(vigencia|ediciones)$/.test(r.url));
     http.verify();
     vi.useRealTimers();
   });
@@ -984,7 +985,7 @@ describe('La lista y el detalle', () => {
         'Profesor EVA LUNA',
         'En la celda «CCC3003-1»',
       ]);
-      expect(texto('app-detalle-clase [role=status]')).toContain('Calculando');
+      expect(texto('app-detalle-clase > [role=status]')).toContain('Calculando');
       responderAnalisis();
     });
 
@@ -1151,7 +1152,7 @@ describe('La lista y el detalle', () => {
       responderChoques({ version: 2, replicas: null, bloques: [] });
       pulsar(boton('Regenerar fotografía'));
       responderAnalisis({}, 3); // ya con la versión nueva, y en pantalla todavía está la 2
-      expect(texto('app-detalle-clase [role=status]')).toContain('Calculando');
+      expect(texto('app-detalle-clase > [role=status]')).toContain('Calculando');
       http.expectOne(`${API}/fotografia`).flush({ ...ESCENARIO, ...CON_PREDICCION, version: 3 });
       harness.detectChanges();
       responderAnalisis({}, 3);
@@ -1242,7 +1243,7 @@ describe('La lista y el detalle', () => {
     it('sin predicción no pide el análisis; al generarla, sí', async () => {
       await abrirClase({});
       http.expectNone(`${API}/analisis`);
-      expect(texto('app-detalle-clase [role=status]')).toContain('genera la predicción');
+      expect(texto('app-detalle-clase > [role=status]')).toContain('genera la predicción');
       expect(texto('app-detalle-clase h2')).toBe('CCC3003-01');
       pulsar(boton('Generar predicción'));
       http.expectOne(`${API}/prediccion`).flush({
@@ -1403,7 +1404,7 @@ describe('La lista y el detalle', () => {
       await abrirClase();
       http.expectOne(`${API}/analisis`).flush(cuerpo, { status, statusText: 'x' });
       harness.detectChanges();
-      expect(texto('app-detalle-clase [role=status]')).toContain(dice);
+      expect(texto('app-detalle-clase > [role=status]')).toContain(dice);
       expect(texto('app-detalle-clase .asignatura')).toContain('Cálculo Inventado');
       pulsar(boton('Reintentar', detalle()));
       expect(document.activeElement).toBe(detalle().querySelector('h2'));
@@ -1415,7 +1416,7 @@ describe('La lista y el detalle', () => {
       await abrirClase();
       http.expectOne(`${API}/analisis`).error(new ProgressEvent('error'));
       harness.detectChanges();
-      expect(texto('app-detalle-clase [role=status]')).toContain('No hay conexión');
+      expect(texto('app-detalle-clase > [role=status]')).toContain('No hay conexión');
     });
 
     it.each([
@@ -1430,7 +1431,7 @@ describe('La lista y el detalle', () => {
       harness.detectChanges();
       expect(pagina.querySelector('app-detalle-clase .cifras')).toBeNull();
       expect(texto('.cambio')).toContain('El horario o su predicción cambiaron');
-      expect(texto('app-detalle-clase [role=status]')).toContain('su predicción cambiaron');
+      expect(texto('app-detalle-clase > [role=status]')).toContain('su predicción cambiaron');
       pulsar(boton('Cargar de nuevo'));
       expect(pagina.querySelector('app-detalle-clase')).toBeNull();
       http.expectOne(API).flush(ESCENARIO);

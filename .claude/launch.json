@@ -1,0 +1,20 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "D:/AppProgramacionDocente/backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--port", "8000"],
+      "cwd": "D:/AppProgramacionDocente/backend",
+      "env": { "ESCENARIOS_DIR": "C:/Users/savia/AppData/Local/Temp/claude/s/237061801937/scratchpad/escenarios" },
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "cwd": "D:/AppProgramacionDocente/frontend",
+      "port": 4200
+    }
+  ]
+}

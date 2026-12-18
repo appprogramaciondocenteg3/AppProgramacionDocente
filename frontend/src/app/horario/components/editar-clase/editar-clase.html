@@ -1,0 +1,149 @@
+<h3 id="titulo-ediciones">Otras ediciones</h3>
+@if (sinEditar() && !editando()) {
+  <p class="ayuda">{{ sinEditar() }}</p>
+}
+
+<div class="fila">
+  <span class="rotulo">Sala</span>
+  <button
+    type="button"
+    class="boton chico"
+    aria-controls="salas-mismo-bloque"
+    [attr.aria-expanded]="salasAbiertas()"
+    [attr.aria-disabled]="sinEditar() ? true : null"
+    (click)="alternarSalas()"
+  >
+    Cambiar de sala
+  </button>
+  <button
+    type="button"
+    class="boton chico"
+    [attr.aria-disabled]="sinEditar() ? true : null"
+    (click)="pulsarA3()"
+  >
+    {{ clase().pideA3 ? 'Quitar la A3' : 'Pedir la sala A3' }}
+  </button>
+</div>
+@if (otrasA3().length) {
+  <p class="nota">
+    La A3 ya la pide en este bloque {{ otrasA3().join(', ') }}: se puede pedir igual.
+  </p>
+}
+
+<div id="salas-mismo-bloque" [hidden]="!salasAbiertas()">
+  @if (salasAbiertas()) {
+    @if (opciones().falla; as f) {
+      <p class="mal">No se pudieron leer las salas libres. {{ f.mensaje }}</p>
+      <button type="button" class="boton chico" (click)="reintentar.emit()">Reintentar</button>
+    } @else if (!salas()) {
+      <p class="ayuda">Buscando las salas libres de {{ nombreBloque(clase().bloque) }}…</p>
+    } @else if (!salas()!.length) {
+      <p class="ayuda">No hay otra sala libre en {{ nombreBloque(clase().bloque) }}.</p>
+    } @else {
+      <p class="ayuda">Libres en {{ nombreBloque(clase().bloque) }}. No cambian los choques.</p>
+      <ul class="salas">
+        @for (s of salas(); track s.columna) {
+          <li>
+            <button
+              type="button"
+              class="sala"
+              [class.chica]="!s.cabe"
+              [attr.aria-label]="
+                'Cambiar a ' +
+                s.nombre +
+                (s.capacidad ? ', capacidad ' + s.capacidad : '') +
+                (s.genesis ? ', Génesis' : '') +
+                (s.cabe ? '' : ', no cabe')
+              "
+              [attr.aria-disabled]="sinEditar() ? true : null"
+              (click)="elegirSala(s.columna)"
+            >
+              <b>{{ s.nombre }}</b>
+              @if (s.capacidad) {
+                &ngsp;<span>capacidad {{ s.capacidad }}</span>
+              }
+              @if (s.genesis) {
+                &ngsp;<span>Génesis</span>
+              }
+              @if (!s.cabe) {
+                &ngsp;<span class="no-cabe">
+                  no cabe{{ clase().est !== null ? ' (Est. ' + clase().est + ')' : '' }}
+                </span>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>
+
+<div class="fila tipo">
+  <span class="rotulo">Tipo</span>
+  <span>{{ actividad() || 'sin tipo' }} · cambiar a</span>
+  @for (t of otrosTipos(); track t.tipo) {
+    <button
+      type="button"
+      class="boton chico"
+      [attr.aria-label]="'Cambiar el tipo a ' + t.nombre"
+      [attr.aria-disabled]="sinEditar() ? true : null"
+      (click)="elegirTipo(t.tipo)"
+    >
+      {{ t.nombre }}
+    </button>
+  }
+</div>
+
+@if (opciones().valor?.puedeInvertir) {
+  <div class="fila">
+    <span class="rotulo">Profesores</span>
+    <button
+      type="button"
+      class="boton chico"
+      [attr.aria-disabled]="sinEditar() ? true : null"
+      (click)="pulsarInvertir()"
+    >
+      Invertir cátedra ↔ taller
+    </button>
+  </div>
+}
+
+<div class="fila eliminar">
+  @if (confirmando()) {
+    <p class="pregunta">
+      ¿Eliminar {{ actividad() ? 'la ' + actividad().toLowerCase() : 'la clase' }} de
+      {{ clase().paralelo }} en {{ nombreBloque(clase().bloque) }}? Sus alumnos se reparten de
+      nuevo; se puede deshacer.
+    </p>
+    <button type="button" class="boton chico peligro" (click)="confirmar()">Sí, eliminar</button>
+    <button #botonNo type="button" class="boton chico" (click)="cancelar()">No</button>
+  } @else {
+    <button
+      #botonEliminar
+      type="button"
+      class="boton chico peligro"
+      [attr.aria-disabled]="sinEliminar() ? true : null"
+      (click)="pedirConfirmacion()"
+    >
+      Eliminar esta clase
+    </button>
+    @if (sinEliminar() && !sinEditar()) {
+      <span class="ayuda">{{ sinEliminar() }}</span>
+    }
+  }
+</div>
+
+<div class="estado" role="status">
+  @if (haciendo() === 'editar') {
+    <p class="ayuda"><i class="giro"></i> Aplicando el cambio…</p>
+  } @else if (haciendo() === 'eliminar') {
+    <p class="ayuda">
+      <i class="giro"></i> Eliminando la clase y repartiendo de nuevo a los alumnos. Puede tardar
+      varios segundos.
+    </p>
+  } @else if (falla()) {
+    <p class="mal">No se pudo aplicar el cambio. {{ falla() }}</p>
+  } @else if (aplicado()) {
+    <p><span class="bien">Aplicado:</span> {{ aplicado() }}</p>
+  }
+</div>

@@ -8,6 +8,12 @@ import { esEscenario, responder } from '../utils/responder';
 /** El escenario que se cambia. Si su versión ya no es la guardada, la API responde 409 (A11). */
 type Base = Pick<Escenario, 'escenarioId' | 'version'>;
 
+/** Una clase de la grilla: `columna`, desde 0. */
+type Clase = Pick<Entrada, 'paralelo' | 'bloque' | 'columna'>;
+
+/** Solo los tres campos: la API responde 422 a un campo de más (specs/escenario-edicion). */
+const deClase = ({ paralelo, bloque, columna }: Clase) => ({ paralelo, bloque, columna });
+
 /**
  * Lo que cambia un escenario. Cada cambio queda guardado al aplicarlo, y la respuesta es el escenario
  * entero con su versión nueva. Nunca lanza, como `EscenarioService`.
@@ -34,12 +40,32 @@ export class EdicionesService {
   }
 
   /** Cambia la clase de sala en su mismo bloque (R-EDI-01). `columna`, desde 0; `salaDestino`, desde 1. */
-  cambiarSala(
-    base: Base,
-    clase: { paralelo: string; bloque: number; columna: number },
-    salaDestino: number,
-  ): Observable<Respuesta<Escenario>> {
-    return this.enviar(base, 'cambios', { cambio: { tipo: 'sala', ...clase, salaDestino } });
+  cambiarSala(base: Base, clase: Clase, salaDestino: number): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', {
+      cambio: { tipo: 'sala', ...deClase(clase), salaDestino },
+    });
+  }
+
+  /** Cambia el tipo de la clase, y el de su réplica (R-EDI-02). */
+  cambiarActividad(base: Base, clase: Clase, actividad: string): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', {
+      cambio: { tipo: 'actividad', ...deClase(clase), actividad },
+    });
+  }
+
+  /** Pide la sala A3 para la clase o, si ya la pedía, la quita (R-EDI-04). */
+  alternarA3(base: Base, clase: Clase): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', { cambio: { tipo: 'a3', ...deClase(clase) } });
+  }
+
+  /** Elimina la clase, y su réplica, y reparte de nuevo a todos (R-EDI-03). Puede tardar segundos. */
+  eliminar(base: Base, clase: Clase): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', { cambio: { tipo: 'eliminar', ...deClase(clase) } });
+  }
+
+  /** Invierte cátedra ↔ taller en los profesores del paralelo (R-EDI-05). */
+  invertirProfesores(base: Base, paralelo: string): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', { cambio: { tipo: 'profesores', paralelo } });
   }
 
   /** Dos clases del bloque intercambian sus salas: solo las de una sugerencia de distribución. */
