@@ -1,7 +1,7 @@
 # Editar desde Diagnósticos
 
 ## Encargo
-- Funcionalidad y responsable: los botones de edición de la pantalla `/diagnosticos`. (nombre por completar), con Claude.
+- Funcionalidad y responsable: los botones de edición de la pantalla `/diagnosticos`. Felipe Aguilera, con Claude.
 - Sesión: 16f3 (`docs/sesiones/16f3.md`). Tipo: interfaz.
 - Usuario, situación y decisión: la coordinación revisa todo el horario en Diagnósticos y quiere arreglar ahí mismo lo que la pantalla ya le sugiere: pasar un curso de PISCIS a una sala propia libre, aplicar un cambio de sala que baja el sobrecupo y borrar de una vez lo que no está en la planilla y las reservas. Si se equivoca, deshace.
 - Estado: hecho (2026-12-18). Lo marcado [PROP] es propuesta de esta sesión.
