@@ -21,7 +21,7 @@ from motor.catalogo import columnas_replica, construir_catalogo, normalizacion_d
 from motor.catalogo.grilla import Grilla
 from motor.constantes import etiqueta_bloque
 from motor.fotografia import codificar_fotografia, construir_fotografia, cursos_por_alumno
-from motor.metricas import estado_desde_fotografia
+from motor.metricas import estado_desde_fotografia, modo_ventanas_de_config
 from motor.movimientos import contexto
 from motor.movimientos.analisis import NOMBRE_ACTIVIDAD
 from motor.movimientos.estado import sin_prototipo
@@ -44,7 +44,8 @@ def trabajo_inicial(grilla: Grilla, prediccion: Sequence[Any], config: Mapping[s
     foto = construir_fotografia(cursos_por_alumno(prediccion, cat, cfg), cat, cfg)["fotografia"]
     bpp = cat["bloquesPorParalelo"]
     return {"grilla": [list(f) if f is not None else None for f in grilla], "fotografia": foto,
-            "estado": estado_desde_fotografia(foto, bpp, config.get("ventanaIdeal")),
+            "estado": estado_desde_fotografia(foto, bpp, config.get("ventanaIdeal"),
+                                      modo_ventanas=modo_ventanas_de_config(config)),
             "bloquesFoto": {p: list(b) for p, b in bpp.items()}, "replicas": replicas,
             "busquedaLocal": busqueda_local, "pendientes": [], "pila": []}
 

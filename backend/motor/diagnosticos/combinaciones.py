@@ -14,7 +14,8 @@ from typing import Any
 
 from motor.constantes import TOTAL_BLOQUES
 from motor.formato import numero_js, orden_utf16_js
-from motor.metricas import ventana_cruda
+from motor.metricas import VENTANAS_ANTIGUO, ventana_cruda
+from motor.metricas.modo import comprobar_modo
 from motor.movimientos.estado import bloques_de, sin_prototipo
 from motor.objeto_js import clave_js, igual_estricto, ordenar_v8, verdadero
 
@@ -52,7 +53,7 @@ def _orden_mejores(x: Mapping[str, Any], y: Mapping[str, Any]) -> float:
 
 
 def _buscar(items: Sequence[Mapping[str, Any]], bpp: Mapping[str, Any], tope: int, contar_hasta: int,
-            k_mejores: Any, limite: Any) -> dict[str, Any]:
+            k_mejores: Any, limite: Any, modo_ventanas: str) -> dict[str, Any]:
     """``buscar`` interno de pfCombinaciones_: cuántas hojas cumplen el tope y las mejores."""
     conteo = [0] * TOTAL_BLOQUES
     elegidos: list[Any] = []
@@ -62,7 +63,7 @@ def _buscar(items: Sequence[Mapping[str, Any]], bpp: Mapping[str, Any], tope: in
 
     def agregar_mejor(choques: int) -> None:
         bloques = [b for b in range(TOTAL_BLOQUES) for _ in range(conteo[b])]
-        mejores.append({"paralelos": list(elegidos), "choques": choques, "ventanas": ventana_cruda(bloques)})
+        mejores.append({"paralelos": list(elegidos), "choques": choques, "ventanas": ventana_cruda(bloques, modo_ventanas=modo_ventanas)})
         mejores[:] = ordenar_v8(mejores, _orden_mejores, total=True)
         if len(mejores) > k_mejores:
             mejores.pop()
@@ -109,7 +110,8 @@ def _chocan(ba: Sequence[Any], bb: Sequence[Any]) -> bool:
 
 
 def combinaciones(catalogo: Mapping[str, Any], asignaturas: Sequence[Any],
-                  opciones: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                  opciones: Mapping[str, Any] | None = None, *,
+                  modo_ventanas: str = VENTANAS_ANTIGUO) -> dict[str, Any]:
     """Combinaciones de un paralelo por asignatura, con poda (R-DIA-01).
 
     Devuelve las claves en el orden de JS: ``asignaturas`` (las que tienen paralelos, por
@@ -120,8 +122,12 @@ def combinaciones(catalogo: Mapping[str, Any], asignaturas: Sequence[Any],
     menos de 2 asignaturas con paralelos: ``sinChoque = total``, ``mejores = []`` y
     ``minChoques = 0``. Una asignatura repetida cuenta dos veces.
 
+    ``modo_ventanas``: cómo se cuentan las ventanas de ``mejores`` (RC3, ``motor.metricas.modo``);
+    quien tiene la configuración lo lee con ``modo_ventanas_de_config``.
+
     Origen: PF_Todo.gs › pfCombinaciones_
     """
+    comprobar_modo(modo_ventanas)
     opciones = opciones or {}
     k_mejores = opciones.get("mejores") if verdadero(opciones.get("mejores")) else _MEJORES
     limite = opciones.get("limiteNodos") if verdadero(opciones.get("limiteNodos")) else _LIMITE_NODOS
@@ -149,7 +155,7 @@ def combinaciones(catalogo: Mapping[str, Any], asignaturas: Sequence[Any],
         r["minChoques"] = 0
         return r
 
-    libre = _buscar(lista, bpp, 0, 0, k_mejores, limite)
+    libre = _buscar(lista, bpp, 0, 0, k_mejores, limite, modo_ventanas)
     r["sinChoque"] = libre["cuantas"]
     r["cortado"] = libre["cortado"]
     if libre["cuantas"] > 0:
@@ -160,7 +166,7 @@ def combinaciones(catalogo: Mapping[str, Any], asignaturas: Sequence[Any],
     tope = 1
     otra: dict[str, Any] | None = None
     while tope <= _TOPE_MAXIMO:
-        otra = _buscar(lista, bpp, tope, 0, k_mejores, limite)
+        otra = _buscar(lista, bpp, tope, 0, k_mejores, limite, modo_ventanas)
         if otra["cuantas"] > 0 or otra["cortado"]:
             break
         tope += 1
@@ -180,7 +186,7 @@ def combinaciones(catalogo: Mapping[str, Any], asignaturas: Sequence[Any],
     r["siempreChocan"] = siempre_chocan
     r["sinEstaSePuede"] = [lista[q]["a"] for q in range(len(lista))
                            if _buscar([x for k, x in enumerate(lista) if k != q], bpp, 0, 1,
-                                      k_mejores, limite)["cuantas"] > 0]
+                                      k_mejores, limite, modo_ventanas)["cuantas"] > 0]
     return r
 
 

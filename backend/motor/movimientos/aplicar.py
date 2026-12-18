@@ -17,7 +17,7 @@ from motor.catalogo import (claves_texto, normalizacion_de, ocupacion_completa, 
 from motor.constantes import etiqueta_bloque
 from motor.fotografia import asignar_alumno
 from motor.formato import numero_js, orden_utf16_js
-from motor.metricas import metricas_alumno
+from motor.metricas import VENTANAS_ANTIGUO, metricas_alumno, modo_ventanas_de_config
 from motor.movimientos.estado import (bloques_con_movimiento, clonar_estado, id_numerico, mover_en_histograma,
                                       sin_prototipo)
 from motor.movimientos.incremental import metricas_tras_mover, preparar_movimiento
@@ -65,6 +65,7 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
     fotografia = contexto["fotografia"]
     cfg = contexto["config"]
     ventana_ideal = cfg.get("ventanaIdeal")
+    modo_ventanas = modo_ventanas_de_config(cfg)  # RC3
     bloques_nuevos = bloques_con_movimiento(contexto["bloquesPorParalelo"], paralelo, bloque_desde, bloque_hasta)
 
     nuevo = clonar_estado(estado)
@@ -73,7 +74,8 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
     afectados = contexto["indice"].get(k) or []
     prep = op.get("prep")
     if not (verdadero(prep) and igual_estricto(prep["paralelo"], paralelo)
-            and igual_estricto(prep["desde"], bloque_desde)):
+            and igual_estricto(prep["desde"], bloque_desde)
+            and prep.get("modoVentanas", VENTANAS_ANTIGUO) == modo_ventanas):  # RC3: otro modo, se rehace
         prep = preparar_movimiento(contexto, paralelo, bloque_desde)
     cambiaron = nuevos_choques = 0
     peor_ventana: float = 0
@@ -118,7 +120,7 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
                 _cambiar(ocupacion, otra, 1)
             else:
                 otra = asignar_alumno(cursos, curso_paralelos, bloques_nuevos, ocupacion, cfg, rnd)
-                m = metricas_alumno(otra, bloques_nuevos, ventana_ideal)
+                m = metricas_alumno(otra, bloques_nuevos, ventana_ideal, modo_ventanas=modo_ventanas)
                 memo[firma] = {"otra": otra, "m": m}
             if m["choques"] < despues["choques"] or (
                     m["choques"] == despues["choques"] and m["ventana"] < despues["ventana"]):

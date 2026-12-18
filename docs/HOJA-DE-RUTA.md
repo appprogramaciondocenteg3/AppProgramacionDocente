@@ -76,7 +76,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
-| [RC3](sesiones/RC3.md) | Ventanas corregidas | Regla confirmada | — | Pendiente |
+| [RC3](sesiones/RC3.md) | Ventanas corregidas | Regla confirmada | — | Hecha (2026-12-18) |
 | [RC5](sesiones/RC5.md) | Profesor por actividad | Regla confirmada | — | Hecha y revisada (2026-12-17) |
 | [RC6](sesiones/RC6.md) | Carga del profesor | Regla confirmada | RC5 | Hecha y revisada (2026-12-17) |
 | [Rendimiento](sesiones/rendimiento.md) | Verificación de destinos más rápida | Operación | — | Espera decisión: D2 |

@@ -10,6 +10,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from motor.formato import numero_js, redondear_js
+from motor.metricas.modo import VENTANAS_ANTIGUO, VENTANAS_V23, comprobar_modo, validar_ventana_ideal
 from motor.metricas.numeros import _dividir
 from motor.metricas.ventanas import ventana, ventana_cruda
 from motor.objeto_js import PROTOTIPO, clave_js, en_objeto, leer, ordenar_claves, ordenar_numeros, verdadero
@@ -69,28 +70,35 @@ def choques(bloques: Sequence[object]) -> int:
 
 
 def metricas_alumno(paralelos: Sequence[object], bloques_por_paralelo: Mapping[str, Any],
-                    ventana_ideal: object) -> dict[str, float]:
+                    ventana_ideal: object, *, modo_ventanas: str = VENTANAS_ANTIGUO) -> dict[str, float]:
     """``{ventana, ventanaCruda, choques}`` de un alumno en un horario dado.
+
+    En ``"v23"`` (RC3) las ventanas no cobran los traslapes; los choques no cambian.
 
     Origen: PF_Todo.gs › pfMetricasAlumno_
     """
     bloques = bloques_de_alumno(paralelos, bloques_por_paralelo)
     return {
-        "ventana": ventana(bloques, ventana_ideal),
-        "ventanaCruda": ventana_cruda(bloques),
+        "ventana": ventana(bloques, ventana_ideal, modo_ventanas=modo_ventanas),
+        "ventanaCruda": ventana_cruda(bloques, modo_ventanas=modo_ventanas),
         "choques": choques(bloques),
     }
 
 
 def estado_desde_fotografia(fotografia: Sequence[Sequence[object] | None],
-                            bloques_por_paralelo: Mapping[str, Any], ventana_ideal: object) -> Estado:
+                            bloques_por_paralelo: Mapping[str, Any], ventana_ideal: object, *,
+                            modo_ventanas: str = VENTANAS_ANTIGUO) -> Estado:
     """Totales e histogramas de la fotografía (una lista de paralelos por alumno).
 
     Los alumnos con ``None`` o sin paralelos no cuentan (``conCarga``). Histogramas:
     ``{cifra (texto): alumnos}`` en el orden de JS (claves numéricas de menor a mayor).
 
+    En ``"v23"`` (RC3) la ventana ideal se valida al empezar, aunque nadie tenga carga.
+
     Origen: PF_Todo.gs › pfEstadoDesdeFotografia_
     """
+    if comprobar_modo(modo_ventanas) == VENTANAS_V23:
+        validar_ventana_ideal(ventana_ideal)
     estado: Estado = {
         "totVentana": 0, "totVentanaCruda": 0, "totChoques": 0, "conCarga": 0,
         "histVentanaCruda": {}, "histChoques": {},
@@ -99,7 +107,7 @@ def estado_desde_fotografia(fotografia: Sequence[Sequence[object] | None],
         if paralelos is None or len(paralelos) == 0:
             continue
         estado["conCarga"] += 1
-        m = metricas_alumno(paralelos, bloques_por_paralelo, ventana_ideal)
+        m = metricas_alumno(paralelos, bloques_por_paralelo, ventana_ideal, modo_ventanas=modo_ventanas)
         estado["totVentana"] += m["ventana"]
         estado["totVentanaCruda"] += m["ventanaCruda"]
         estado["totChoques"] += m["choques"]
