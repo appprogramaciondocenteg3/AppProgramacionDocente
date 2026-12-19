@@ -21,11 +21,7 @@
 
 <label class="campo">
   <span>Tipo de clase que se agrega</span>
-  <select
-    [attr.aria-disabled]="cambios.haciendo() ? true : null"
-    [disabled]="!!cambios.haciendo()"
-    (change)="alElegirTipo($event)"
-  >
+  <select [disabled]="!!cambios.haciendo()" (change)="alElegirTipo($event)">
     @for (t of tipos(); track t.tipo) {
       <option [value]="t.tipo" [selected]="agregar.actividad() === t.tipo">
         {{ t.nombre }}{{ t.faltan ? ' (faltan ' + (t.faltan | cifra) + ' h)' : '' }}

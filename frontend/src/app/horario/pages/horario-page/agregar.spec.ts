@@ -298,6 +298,10 @@ describe('Agregar una clase', () => {
     harness.detectChanges();
     expect(texto('app-panel-agregar')).toContain('Agregando la clase y repartiendo');
     expect(boton('Agregando…')).toBeTruthy();
+    // El tipo no se cambia mientras se agrega: `disabled` basta, sin `aria-disabled` repetido.
+    const tipo = pagina.querySelector<HTMLSelectElement>('app-panel-agregar select')!;
+    expect(tipo.disabled).toBe(true);
+    expect(tipo.hasAttribute('aria-disabled')).toBe(false);
     flush(cambio, {
       ...ESCENARIO,
       version: 3,
