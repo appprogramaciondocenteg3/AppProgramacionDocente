@@ -130,12 +130,10 @@ describe('La pantalla Profesores', () => {
   it('muestra la carga en bloques y avisa que faltan las horas por bloque', async () => {
     await abrir();
     expect(TestBed.inject(EscenarioService).ultimo()).toBe('abc123');
-    expect(texto('[role=status]')).toBe(
-      '2 profesores 6 bloques con profesor, sumados 1 caso dudoso',
-    );
+    expect(texto('[role=status]')).toBe('2 profesores 1 caso dudoso');
     expect(filas()).toEqual([
-      ['ANA A · Planta', '3', '—', '3', '0', '0', 'AAA1001-01, DDD4004-01'],
-      [`${HTML} sin sigla`, '3', '—', '0', '1', '2', 'BBB2002-01'],
+      ['ANA A · Planta', '3', '—sin dato', '3', '0', '0', 'AAA1001-01, DDD4004-01'],
+      [`${HTML} sin sigla`, '3', '—sin dato', '0', '1', '2', 'BBB2002-01'],
     ]);
     // Un nombre con HTML se ve como texto.
     expect(pagina.querySelector('tbody img')).toBeNull();
@@ -210,6 +208,26 @@ describe('La pantalla Profesores', () => {
     responder(http.expectOne(`${API}/profesores/carga`), { ...CARGA, version: 6 });
     responder(http.expectOne(`${API}/profesores`), { ...PROFESORES, version: 6 });
     expect(texto('.cabecera [role=status]')).toContain('2 profesores');
+  });
+
+  it('si otra ventana cambió el escenario entre guardar y volver a leer, lo dice', async () => {
+    await abrir();
+    pulsar(boton('Fijar las horas por bloque'));
+    escribir('2');
+    pulsar(boton('Guardar'));
+    responder(http.expectOne(`${API}/configuracion`), {
+      escenarioId: 'abc123',
+      version: 5,
+      configuracion: { horasPorBloque: 2 },
+    });
+    // La carga llega con otra versión: los casos dudosos que se ven pueden ser de antes.
+    responder(http.expectOne(`${API}/profesores/carga`), {
+      ...CARGA,
+      version: 6,
+      horasPorBloque: 2,
+    });
+    expect(texto('.cabecera [role=status]')).toContain('El horario cambió');
+    expect(boton('Cargar de nuevo')).toBeTruthy();
   });
 
   it('lista los casos dudosos con el enlace a su paralelo', async () => {

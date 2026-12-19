@@ -103,7 +103,8 @@ export class ProfesorActividad {
       this.clase().paralelo;
       this.abierta.set(null);
     });
-    // Aplicada: se cierra y el foco vuelve a su «Corregir», que sigue en la página.
+    // Aplicada: se cierra. El foco pasa a su «Corregir», pero el detalle lo lleva enseguida a su
+    // título, como tras las otras ediciones (profesores.spec.ts lo comprueba).
     effect(() => {
       if (!this.aplicado()) return;
       const actividad = untracked(this.abierta);

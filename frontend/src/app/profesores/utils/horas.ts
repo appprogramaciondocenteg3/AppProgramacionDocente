@@ -7,5 +7,6 @@ export function leerHoras(texto: string): number | null {
   const limpio = texto.trim();
   if (!/^\d+([.,]\d+)?$/.test(limpio)) return null;
   const n = Number(limpio.replace(',', '.'));
-  return n > 0 ? n : null;
+  // Muy largo, Number da Infinity, que JSON envía como null («no cambiar» para la API).
+  return Number.isFinite(n) && n > 0 ? n : null;
 }

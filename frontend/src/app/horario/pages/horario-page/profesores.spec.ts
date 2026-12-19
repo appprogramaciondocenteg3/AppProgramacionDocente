@@ -398,6 +398,20 @@ describe('Profesores en el horario', () => {
       expect(limpio(celda(0).querySelector('.no-pueden'))).toBe('no pueden: B, E');
     });
 
+    it('al mover no raya: la semana ya marca los destinos', () => {
+      pulsar(pagina.querySelectorAll('app-lista-lateral input[type=checkbox]')[1]); // EVA
+      expect(celda(0).classList).toContain('no-puede');
+      pulsar(pagina.querySelector(`[data-celda="${CLASE.fila}-${CLASE.columna}"]`)!);
+      responder(profesores(), PROFESORES);
+      const lunes12 = celda(0);
+      pulsar(boton('Mover esta clase'));
+      // Lo que pide mover tiene su prueba en mover.spec.ts.
+      http.match((r) => /\/(sugerencias|salas-libres|alumnos-en-comun)$/.test(r.url));
+      expect(lunes12.classList).not.toContain('no-puede');
+      expect(lunes12.querySelector('.no-pueden')).toBeNull();
+      expect(texto('.vista')).not.toContain('rayado donde no pueden');
+    });
+
     it('buscar acorta la lista sin perder a los marcados', () => {
       pulsar(pagina.querySelectorAll('app-lista-lateral input[type=checkbox]')[0]); // BETO
       const buscar = pagina.querySelector<HTMLInputElement>('[aria-label="Buscar profesor"]')!;

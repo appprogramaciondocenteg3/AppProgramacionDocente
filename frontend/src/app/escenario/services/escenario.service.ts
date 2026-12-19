@@ -549,5 +549,9 @@ function esCarga(cuerpo: unknown): cuerpo is CargaProfesores {
 
 function esConfiguracion(cuerpo: unknown): cuerpo is ConfiguracionGuardada {
   const c = cuerpo as Partial<ConfiguracionGuardada> | null;
-  return typeof c?.version === 'number' && typeof c.configuracion === 'object';
+  return (
+    typeof c?.version === 'number' &&
+    typeof c.configuracion === 'object' &&
+    c.configuracion !== null
+  );
 }

@@ -47,8 +47,8 @@ export class ProfesoresPage {
   protected readonly cifras = computed(() => {
     const l = this.listo();
     if (!l) return null;
-    const bloques = l.carga.carga.reduce((t, f) => t + f.bloques, 0);
-    return { profesores: l.carga.carga.length, bloques, dudosos: l.profesores.dudosos.length };
+    // Solo se cuentan filas: una suma de bloques sería una cifra nueva, y esas vienen de la API.
+    return { profesores: l.carga.carga.length, dudosos: l.profesores.dudosos.length };
   });
 
   private pedidoHoras?: Subscription;
@@ -105,6 +105,8 @@ export class ProfesoresPage {
         this.pedidoHoras = this.servicio.cargaProfesores(id).subscribe((c) => {
           this.guardando.set(false);
           if (!c.ok) return this.fallaHoras.set(c.falla.mensaje);
+          // Otra ventana cambió el escenario entre los dos pedidos: los dudosos pueden no ser estos.
+          if (c.valor.version !== r.valor.version) return this.cambiado.set(true);
           // Las horas no cambian quién dicta qué: los dudosos siguen siendo los mismos.
           this.profesores.update((p) => p && { ...p, version: c.valor.version });
           this.carga.set(c.valor);

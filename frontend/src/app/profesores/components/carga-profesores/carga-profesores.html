@@ -32,7 +32,7 @@
             </td>
             <td class="num">
               @if (f.horas === null) {
-                <span aria-label="sin dato">—</span>
+                <span aria-hidden="true">—</span><span class="solo-lector">sin dato</span>
               } @else {
                 {{ f.horas | number: '1.0-2' }}
               }
