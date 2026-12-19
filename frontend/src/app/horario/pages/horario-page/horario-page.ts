@@ -35,6 +35,7 @@ import {
 } from '../../components/barra-combinacion/barra-combinacion';
 import { DetalleClase } from '../../components/detalle-clase/detalle-clase';
 import { EditarClase } from '../../components/editar-clase/editar-clase';
+import { ProfesorActividad } from '../../components/profesor-actividad/profesor-actividad';
 import {
   Filtros,
   SIN_FILTROS,
@@ -90,6 +91,7 @@ export const ESPERA_CHOQUES = 300;
     CifraPipe,
     DetalleClase,
     EditarClase,
+    ProfesorActividad,
     ListaAvisos,
     ListaLateral,
     PanelAgregar,
@@ -229,6 +231,7 @@ export class HorarioPage {
         `clases de ${this.profesores()
           .map((p) => p.nombre)
           .join(', ')}`,
+      !this.enModo() && this.profesores().some((p) => p.noPuede.length) && 'rayado donde no pueden',
       deSalas.length && `salas: ${deSalas.join(', ')}`,
       this.visibles().length > this.marcadas().length && `además, ${this.elegida()!.paralelo}`,
     ]
@@ -305,6 +308,13 @@ export class HorarioPage {
       this.sinEditar() ||
       (this.prediccionVencida() ? 'Regenera la fotografía para poder eliminar clases.' : ''),
   );
+  /** El texto de la última corrección de un profesor de la clase elegida. */
+  protected readonly aplicadoProfesor = signal('');
+  /** El `mensaje` de la API si falló corregir un profesor. */
+  protected readonly fallaProfesor = computed(() => {
+    const f = this.cambios.falla();
+    return f?.accion === 'profesor' ? f.mensaje : '';
+  });
   /** El `mensaje` de la API si falló una edición del detalle. */
   protected readonly fallaEdicion = computed(() => {
     const f = this.cambios.falla();
@@ -499,6 +509,7 @@ export class HorarioPage {
     if (!clase || this.sinMover()) return;
     this.hecho.set(null);
     this.aplicado.set('');
+    this.aplicadoProfesor.set('');
     this.vista.mostrarPanel();
     this.mover.entrar(clase);
   }
@@ -508,6 +519,7 @@ export class HorarioPage {
     if (this.sinAgregar()) return;
     this.hecho.set(null);
     this.aplicado.set('');
+    this.aplicadoProfesor.set('');
     this.mover.cerrar();
     this.elegida.set(null);
     this.panel.bloque.set(null);
@@ -539,6 +551,7 @@ export class HorarioPage {
     if (!this.puedeDeshacer()) return;
     this.hecho.set(null);
     this.aplicado.set('');
+    this.aplicadoProfesor.set('');
     this.cambios.deshacer(() => this.avisarHecho('deshecho'));
   }
 
@@ -563,13 +576,26 @@ export class HorarioPage {
     this.editar('eliminar', (e, c) => this.ediciones.eliminar(e, c));
   }
 
+  /** Corrige quién dicta una actividad del paralelo elegido (specs/interfaz-profesores). */
+  protected corregirProfesor({
+    actividad,
+    profesores,
+  }: {
+    actividad: string;
+    profesores: string[];
+  }) {
+    this.editar('profesor', (e, c) =>
+      this.ediciones.corregirProfesor(e, c.paralelo, actividad, profesores),
+    );
+  }
+
   /**
    * Aplica una edición a la clase elegida y dice qué cambió, con el texto de los pendientes nuevos
    * (eliminar la última clase de un paralelo agrega dos). Al eliminarla, el detalle se cierra y el
    * aviso va sobre la semana, como al mover; si no, queda en el detalle, que sigue abierto.
    */
   private editar(
-    accion: 'editar' | 'eliminar',
+    accion: 'editar' | 'eliminar' | 'profesor',
     pedido: (e: Escenario, clase: Entrada) => Observable<Respuesta<Escenario>>,
     columna?: number,
   ): void {
@@ -577,6 +603,7 @@ export class HorarioPage {
     if (!clase || (accion === 'eliminar' ? this.sinEliminar() : this.sinEditar())) return;
     this.hecho.set(null);
     this.aplicado.set('');
+    this.aplicadoProfesor.set('');
     this.cambios.editar(
       accion,
       (e) => pedido(e, clase),
@@ -590,6 +617,8 @@ export class HorarioPage {
         if (accion === 'eliminar') {
           this.elegida.set(null);
           this.avisarHecho({ eliminada: texto });
+        } else if (accion === 'profesor') {
+          this.aplicadoProfesor.set(texto);
         } else {
           this.aplicado.set(texto);
         }
@@ -654,8 +683,12 @@ export class HorarioPage {
     if (this.cambios.haciendo() === 'eliminar' || this.cambios.haciendo() === 'agregar') return;
     if (this.agregar.candidato()) this.agregar.cerrar();
     this.hecho.set(null);
-    if (clase !== this.elegida()) this.aplicado.set('');
-    if (this.fallaEdicion()) this.cambios.falla.set(null); // era de la clase anterior
+    if (clase !== this.elegida()) {
+      this.aplicado.set('');
+      this.aplicadoProfesor.set('');
+    }
+    // Era de la clase anterior.
+    if (this.fallaEdicion() || this.fallaProfesor()) this.cambios.falla.set(null);
     this.vista.mostrarPanel();
     this.panel.bloque.set(null);
     this.panel.hoja.set(false);
@@ -793,6 +826,7 @@ export class HorarioPage {
     this.capas.limpiar();
     this.hecho.set(null);
     this.aplicado.set('');
+    this.aplicadoProfesor.set('');
     this.datos.set(null);
     this.fallaAlLeer.set(null);
     this.fallaAlGenerar.set(null);

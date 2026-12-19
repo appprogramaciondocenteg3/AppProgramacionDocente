@@ -28,7 +28,12 @@ import {
 import { ConClase } from '../../utils/capas';
 import { Comun, Destino, Verificacion } from '../../utils/destinos';
 import { CeldaDestino } from '../mover/destino/destino';
-import { ProfesorConClases, asignaturasPorParalelo, nombreComparable } from '../../utils/filtros';
+import {
+  ProfesorConClases,
+  asignaturasPorParalelo,
+  noPuedenEn,
+  nombreComparable,
+} from '../../utils/filtros';
 
 /** En la vista Compacta, las clases de un bloque que se ven antes de «+N más». */
 export const CLASES_POR_BLOQUE = 3;
@@ -55,7 +60,7 @@ export class Semana {
   readonly clases = input.required<Entrada[]>();
   /** Los choques entre esas clases, o `null` si no se conocen. */
   readonly choques = input<Choques | null>(null);
-  /** Los profesores marcados: sus clases se destacan. */
+  /** Los profesores marcados: sus clases se destacan y los bloques donde no pueden, se rayan. */
   readonly profesores = input<ProfesorConClases[]>([]);
   readonly elegida = input<Entrada | null>(null);
   /** Todas las clases, con su nombre y su profesor. Si no, la vista Compacta. */
@@ -185,6 +190,7 @@ export class Semana {
           sobran,
           abierto,
           protegido: bloquesProtegidos.includes(id),
+          noPueden: noPuedenEn(id, this.profesores()),
           a3: this.a3().get(id) ?? [],
           genesis: genesis && (genesis.get(id) ?? 0),
           conClase: conClase && {

@@ -38,6 +38,14 @@
       ariaCurrentWhenActive="page"
       >Diagnósticos</a
     >
+    <a
+      routerLink="/profesores"
+      [queryParams]="{ escenario: ultimo() }"
+      routerLinkActive
+      [routerLinkActiveOptions]="sinParametros"
+      ariaCurrentWhenActive="page"
+      >Profesores</a
+    >
   </nav>
 </header>
 <main><router-outlet /></main>

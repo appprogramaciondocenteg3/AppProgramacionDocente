@@ -737,3 +737,65 @@ export interface SimulacionAgregar {
   /** Desde 1: la sala con la que se simuló. */
   salaDestino: number;
 }
+
+/** De dónde sale el profesor de una actividad (13f): la regla antigua, la hoja o una corrección. */
+export type OrigenProfesor = 'deducida' | 'hoja' | 'editada';
+
+/** Quién dicta una actividad de un paralelo (`GET …/profesores`, V-10). */
+export interface ActividadProfesor {
+  /** El id del catálogo. */
+  paralelo: string;
+  actividad: string;
+  profesores: string[];
+  origen: OrigenProfesor;
+}
+
+/** Un caso dudoso de la tabla de profesores. `texto` es la frase de la API. */
+export interface CasoDudoso {
+  codigo: string;
+  paralelo: string;
+  actividad?: string;
+  nombres?: string[];
+  texto: string;
+}
+
+export interface ProfesoresEscenario {
+  escenarioId: string;
+  version: number;
+  /** En el orden del motor. */
+  actividades: ActividadProfesor[];
+  dudosos: CasoDudoso[];
+}
+
+/**
+ * La carga de un profesor (`GET …/profesores/carga`, V-19): bloques semanales por actividad. Nada
+ * se divide por R. `horas` es `null` mientras el escenario no sabe cuántas horas vale un bloque.
+ */
+export interface FilaCarga {
+  profesor: string;
+  /** Vacía si no tiene. */
+  sigla: string;
+  tipo: 'PLANTA' | 'AGREGADO' | '';
+  catedra: number;
+  taller: number;
+  laboratorio: number;
+  bloques: number;
+  /** Sin redondear. */
+  horas: number | null;
+  paralelos: string[];
+}
+
+export interface CargaProfesores {
+  escenarioId: string;
+  version: number;
+  /** `null` si no se ha fijado: Ignacio no ha dado el valor (specs/carga-profesor, pregunta 1). */
+  horasPorBloque: number | null;
+  carga: FilaCarga[];
+}
+
+/** Lo que responde `PATCH …/configuracion`. */
+export interface ConfiguracionGuardada {
+  escenarioId: string;
+  version: number;
+  configuracion: Record<string, unknown>;
+}

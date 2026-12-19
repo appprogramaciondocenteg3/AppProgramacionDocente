@@ -27,5 +27,11 @@ export const routes: Routes = [
       ),
     title: 'Diagnósticos · Programación docente',
   },
+  {
+    path: 'profesores',
+    loadComponent: () =>
+      import('./profesores/pages/profesores-page/profesores-page').then((m) => m.ProfesoresPage),
+    title: 'Profesores · Programación docente',
+  },
   { path: '**', redirectTo: 'importar' },
 ];

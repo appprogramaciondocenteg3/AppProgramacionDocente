@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  margin-bottom: 12px;
+}
+
+p {
+  margin: 0 0 6px;
+}
+
+.caja {
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.caja.ocre {
+  background: var(--ocre-f);
+  color: var(--ocre-t);
+}
+
+.caja .boton {
+  margin-top: 4px;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input {
+  width: 9em;
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--rojo-t);
+}
+
+.boton.chico {
+  padding: 4px 10px;
+  font-size: 12px;
+}

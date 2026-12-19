@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { Diagnosticos } from '../../../escenario/interfaces/escenario';
 import { nombreActividad, nombreBloque } from '../../../shared/utils/bloques';
-import { EnlaceClase } from '../enlace-clase/enlace-clase';
+import { EnlaceClase } from '../../../shared/components/enlace-clase/enlace-clase';
 
 /**
  * Profesores con dos clases a la vez o con clases fuera de su disponibilidad (R-DIA-03). Sin

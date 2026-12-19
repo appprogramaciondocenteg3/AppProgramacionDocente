@@ -3,7 +3,7 @@ import { Asignatura, RepartoAsignatura } from '../../../escenario/interfaces/esc
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { Consulta } from '../../interfaces/consulta';
 import { repartoEnAlumnos } from '../../utils/diagnosticos';
-import { EnlaceClase } from '../enlace-clase/enlace-clase';
+import { EnlaceClase } from '../../../shared/components/enlace-clase/enlace-clase';
 
 /**
  * Por qué los alumnos de una asignatura se reparten así entre sus paralelos (R-DIA-08). Necesita

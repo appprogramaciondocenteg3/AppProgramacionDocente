@@ -1,0 +1,92 @@
+/* Quién dicta cada actividad, entre la ficha y las otras ediciones (Sesión 16i). */
+:host {
+  display: block;
+  margin-top: 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--linea);
+}
+
+h3 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--suave);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eef2f1;
+  overflow-wrap: anywhere;
+}
+
+li > p {
+  flex: 1 1 12em;
+  margin: 0;
+}
+
+small {
+  font-size: 12px;
+  color: var(--suave);
+}
+
+small.editada {
+  font-weight: 600;
+  color: var(--ocre-t);
+}
+
+form {
+  flex-basis: 100%;
+}
+
+label {
+  display: block;
+  margin: 4px 0 3px;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+}
+
+.fila {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+p {
+  margin: 6px 0 0;
+}
+
+.boton.chico {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.estado {
+  position: relative;
+}
+
+@media (hover: none), (max-width: 700px) {
+  .boton.chico {
+    padding: 8px 12px;
+  }
+}

@@ -1,0 +1,71 @@
+<h3 id="titulo-profesor-actividad">Profesor por actividad</h3>
+@if (actividades().falla; as f) {
+  <p class="mal">No se pudo leer quién dicta cada actividad. {{ f.mensaje }}</p>
+  <button type="button" class="boton chico" (click)="reintentar.emit()">Reintentar</button>
+} @else if (!lineas()) {
+  <p class="ayuda">Buscando quién dicta cada actividad…</p>
+} @else {
+  @if (sinEditar() && haciendo() !== 'profesor') {
+    <p class="ayuda">{{ sinEditar() }}</p>
+  }
+  <ul aria-labelledby="titulo-profesor-actividad">
+    @for (l of lineas(); track l.actividad) {
+      <li>
+        <p>
+          <b>{{ l.nombre }}:</b> {{ l.profesores.join(', ') || 'sin profesor' }}
+          <small [class.editada]="l.editada">· {{ l.origen }}</small>
+        </p>
+        @if (abierta() === l.actividad) {
+          <form (submit)="guardar($event)" (keydown.escape)="alEscapar($event)">
+            <label [attr.for]="'profesores-' + l.actividad">
+              Quién dicta {{ l.de }} (nombres separados por coma; si lo dejas vacío, queda sin
+              profesor)
+            </label>
+            <input
+              #campo
+              type="text"
+              autocomplete="off"
+              [id]="'profesores-' + l.actividad"
+              [value]="texto()"
+              (input)="texto.set($any($event.target).value)"
+            />
+            <div class="fila">
+              <button
+                type="submit"
+                class="boton chico principal"
+                [attr.aria-disabled]="sinEditar() ? true : null"
+              >
+                Guardar
+              </button>
+              <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+            </div>
+          </form>
+        } @else {
+          <button
+            #botonCorregir
+            type="button"
+            class="boton chico"
+            [attr.data-actividad]="l.actividad"
+            [attr.aria-label]="'Corregir el profesor ' + l.de"
+            [attr.aria-disabled]="sinEditar() ? true : null"
+            (click)="abrir(l.actividad, l.profesores)"
+          >
+            Corregir
+          </button>
+        }
+      </li>
+    } @empty {
+      <li class="ayuda">Este paralelo no tiene cátedra, taller ni laboratorio.</li>
+    }
+  </ul>
+}
+
+<div class="estado" role="status">
+  @if (haciendo() === 'profesor') {
+    <p class="ayuda"><i class="giro"></i> Aplicando la corrección…</p>
+  } @else if (falla()) {
+    <p class="mal">No se pudo corregir. {{ falla() }}</p>
+  } @else if (aplicado()) {
+    <p><span class="bien">Aplicado:</span> {{ aplicado() }}</p>
+  }
+</div>
