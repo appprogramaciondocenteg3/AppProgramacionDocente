@@ -113,6 +113,9 @@
                 }
                 {{ m.ventanas }} {{ m.ventanas === 1 ? 'ventana' : 'ventanas' }} a la semana
               </span>
+              <a class="ver" routerLink="/horario" [queryParams]="verEnHorario(m.paralelos)">
+                Ver en el horario<span class="solo-lector">: combinación {{ $index + 1 }}</span>
+              </a>
             </li>
           }
         </ul>

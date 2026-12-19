@@ -388,6 +388,49 @@ describe('La pantalla Diagnósticos', () => {
     expect(document.activeElement?.id).toBe('titulo-a3');
   });
 
+  it('el sobrecupo dice a qué clases, con su sala, y lleva a cada una', async () => {
+    await abrirCon({
+      ...DIAGNOSTICOS,
+      distribucion: {
+        ...DIAGNOSTICOS.distribucion,
+        sobrecupoPorClase: [
+          {
+            paralelo: 'AAA1001-02',
+            bloque: 6,
+            fila: 8,
+            columna: 8,
+            est: 61,
+            capacidad: 40,
+            faltan: 21,
+          },
+        ],
+      },
+    });
+    const sobrecupo = texto('app-salas[seccion=distribucion]');
+    expect(sobrecupo).not.toContain('Todavía no se puede ver');
+    expect(sobrecupo).toContain(
+      'AAA1001-02 Lunes 13 - 14 · IBC 2-B: Est. 61, capacidad 40 · faltan 21',
+    );
+    const enlace = [...pagina.querySelectorAll('app-salas[seccion=distribucion] a')].find(
+      (a) => limpio(a) === 'AAA1001-02',
+    )!;
+    expect(enlace.getAttribute('href')).toBe('/horario?escenario=abc123&clase=AAA1001-02&bloque=6');
+  });
+
+  it('sin disponibilidad ni horas en MALLAS lo dice, en vez de una sección vacía', async () => {
+    await abrirCon({
+      ...DIAGNOSTICOS,
+      profesores: [],
+      horas: [],
+      paralelosSinClases: [],
+      hayDatos: { ...DIAGNOSTICOS.hayDatos, disponibilidad: false, horasMallas: false },
+    });
+    expect(texto('app-profesores')).toContain('Ningún profesor tiene dos clases a la vez.');
+    expect(texto('app-profesores')).toContain('La planilla no trae la disponibilidad');
+    expect(texto('app-horas[seccion=horas]')).toContain('MALLAS no trae las horas');
+    expect(texto()).not.toContain('aquí no se ve nada');
+  });
+
   it('sin predicción lo dice y no ofrece lo que la necesita', async () => {
     await abrirCon(SIN_PREDICCION);
     expect(texto('[role=status]')).toContain('Sin predicción');
@@ -561,6 +604,12 @@ describe('La pantalla Diagnósticos', () => {
       expect(r).toContain('Chocan con cualquier paralelo: CCC3003 con LLL3303.');
       expect(r).toContain('Sí se puede sin CCC3003, o sin LLL3303.');
       expect(r).toContain('CCC3003-01 · LLL3303-01 1 choque · 12 ventanas a la semana');
+      // «Ver en el horario» lleva a esa combinación (specs/interfaz-diagnosticos-semana).
+      const ver = pagina.querySelector('.resultado a.ver')!;
+      expect(limpio(ver)).toBe('Ver en el horario: combinación 1');
+      expect(decodeURIComponent(ver.getAttribute('href')!)).toBe(
+        '/horario?escenario=abc123&combinacion=CCC3003-01,LLL3303-01',
+      );
     });
   });
 

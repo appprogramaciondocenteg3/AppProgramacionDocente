@@ -9,8 +9,8 @@ import {
   primerasDelBloque,
   repartoEnAlumnos,
   reservasPorTexto,
-  trozos,
 } from './diagnosticos';
+import { trozos } from '../../shared/utils/trozos';
 
 const grupo = (tipo: string, texto: string): GrupoFuera => ({
   tipo,

@@ -584,15 +584,21 @@ describe('El panel derecho sin una clase elegida', () => {
       expect(textos('.asunto').length).toBe(1);
     });
 
-    it('con el panel plegado no pide nada hasta abrirlo', async () => {
-      await abrir();
-      http.expectOne(`${API}/diagnosticos`); // se cancela al plegar
+    it('con el panel plegado no pide los choques hasta abrirlo; los diagnósticos, sí', async () => {
+      await abrir(CON_PREDICCION);
+      deTodos(); // se cancelan al plegar
+      http.expectOne(`${API}/choques/pares`);
       pulsar(boton('Panel'));
       expect(pagina.querySelector('app-panel-diagnostico')).toBeNull();
-      http.expectNone(`${API}/diagnosticos`);
+      // La semana marca la A3 repetida y el detalle, los choques de malla: se piden igual.
+      responderDiagnosticos();
+      expect(
+        http.match((p) => p.url === `${API}/choques` && !('clases' in (p.body as object))),
+      ).toEqual([]);
       pulsar(boton('Panel'));
-      responderDiagnosticos({ version: 1 });
-      expect(textos('.horas .linea').length).toBe(2);
+      http.expectNone(`${API}/diagnosticos`); // ya está
+      responderChoques();
+      expect(textos('.asunto').length).toBe(1);
     });
   });
 
@@ -723,13 +729,15 @@ describe('El panel derecho sin una clase elegida', () => {
   describe('con poco ancho', () => {
     it('no pide nada hasta pulsar «Diagnóstico», que lo abre y lo cierra', async () => {
       await abrir(CON_PREDICCION, false);
-      http.expectNone(`${API}/diagnosticos`);
+      responderDiagnosticos(); // la semana los usa: llegan aunque el panel no se vea
+      expect(
+        http.match((p) => p.url === `${API}/choques` && !('clases' in (p.body as object))),
+      ).toEqual([]);
       const abre = boton('Diagnóstico');
       expect(abre.getAttribute('aria-expanded')).toBe('false');
       expect(pagina.querySelector('.tablero.con-detalle')).toBeNull();
 
       pulsar(abre);
-      responderDiagnosticos();
       responderChoques();
       expect(abre.getAttribute('aria-expanded')).toBe('true');
       expect(pagina.querySelector('.tablero.con-detalle')).not.toBeNull();

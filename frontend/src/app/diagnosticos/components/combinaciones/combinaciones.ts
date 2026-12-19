@@ -1,4 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Asignatura, Combinaciones as Respuesta } from '../../../escenario/interfaces/escenario';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { Consulta } from '../../interfaces/consulta';
@@ -11,11 +12,13 @@ import { Consulta } from '../../interfaces/consulta';
  */
 @Component({
   selector: 'app-combinaciones',
-  imports: [CifraPipe],
+  imports: [CifraPipe, RouterLink],
   templateUrl: './combinaciones.html',
   styleUrls: ['../seccion.css', './combinaciones.css'],
 })
 export class Combinaciones {
+  /** El escenario: «Ver en el horario» lleva a su semana en el modo Combinación. */
+  readonly escenario = input.required<string>();
   /** Las asignaturas que tienen paralelos en el horario. */
   readonly asignaturas = input.required<Asignatura[]>();
   readonly consulta = input<Consulta<Respuesta> | null>(null);
@@ -34,6 +37,11 @@ export class Combinaciones {
     );
   });
   protected readonly buscando = computed(() => this.consulta()?.estado === 'cargando');
+
+  /** `?combinacion=` lleva solo los paralelos (specs/interfaz-diagnosticos-semana, propuesta 1). */
+  protected verEnHorario(paralelos: string[]) {
+    return { escenario: this.escenario(), combinacion: paralelos.join(',') };
+  }
 
   protected alternar(asignatura: string): void {
     this.faltaElegir.set(false);

@@ -569,6 +569,30 @@ export interface Sugerencias {
 }
 
 /**
+ * Las salas Génesis libres de cada bloque de la grilla (`GET …/genesis-libres`, 13e). Un bloque que
+ * no está en la grilla no viene.
+ */
+export interface GenesisLibres {
+  version: number;
+  bloques: { bloque: number; salas: SalaLibre[] }[];
+}
+
+/**
+ * De los alumnos de unas asignaturas, cuántos ya tienen clase en cada bloque
+ * (`GET …/alumnos-con-clase`, 13e). **En alumnos simulados: se dividen por `replicas`.**
+ */
+export interface AlumnosConClase {
+  version: number;
+  replicas: number;
+  /** Los que llevan alguna de las asignaturas. */
+  total: number;
+  /** Solo los bloques con alguno. */
+  porBloque: { bloque: number; alumnos: number }[];
+  /** Las pedidas que no tienen paralelos: no suman. */
+  sinParalelos: string[];
+}
+
+/**
  * Cuántos alumnos comparte un paralelo con cada otro (`GET …/alumnos-en-comun`, 13e2). Solo los
  * que comparten alguno. **`alumnos`, en alumnos simulados: se divide por `replicas`.**
  */

@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from '../../shared/api-url';
 import {
+  AlumnosConClase,
   AlumnosEnComun,
   ChoqueMallaAlumnos,
   Choques,
@@ -11,6 +12,7 @@ import {
   Diagnosticos,
   Entrada,
   Escenario,
+  GenesisLibres,
   OpcionesEdicion,
   ParametrosEscritos,
   Prediccion,
@@ -132,6 +134,20 @@ export class EscenarioService {
   alumnosEnComun(id: string, paralelo: string): Observable<Respuesta<AlumnosEnComun>> {
     const url = `${this.url(id)}/alumnos-en-comun`;
     return responder(this.http.get<unknown>(url, { params: { paralelo } }), sonAlumnosEnComun);
+  }
+
+  /** Las salas Génesis libres de cada bloque. No necesita la predicción. */
+  genesisLibres(id: string): Observable<Respuesta<GenesisLibres>> {
+    return responder(this.http.get<unknown>(`${this.url(id)}/genesis-libres`), sonGenesisLibres);
+  }
+
+  /**
+   * De los alumnos de esas asignaturas, cuántos ya tienen clase en cada bloque, en alumnos
+   * simulados. Necesita la fotografía al día.
+   */
+  alumnosConClase(id: string, asignaturas: string[]): Observable<Respuesta<AlumnosConClase>> {
+    const url = `${this.url(id)}/alumnos-con-clase`;
+    return responder(this.http.get<unknown>(url, { params: { asignaturas } }), sonConClase);
   }
 
   /** Lo que se le puede ofrecer a una clase: sus salas libres en el mismo bloque y si se pueden
@@ -323,6 +339,27 @@ function sonAlumnosEnComun(cuerpo: unknown): cuerpo is AlumnosEnComun {
     typeof a.replicas === 'number' &&
     Array.isArray(a.comunes) &&
     a.comunes.every((c) => typeof c?.paralelo === 'string' && typeof c.alumnos === 'number')
+  );
+}
+
+function sonGenesisLibres(cuerpo: unknown): cuerpo is GenesisLibres {
+  const g = cuerpo as Partial<GenesisLibres> | null;
+  return (
+    typeof g?.version === 'number' &&
+    Array.isArray(g.bloques) &&
+    g.bloques.every((b) => typeof b?.bloque === 'number' && Array.isArray(b.salas))
+  );
+}
+
+function sonConClase(cuerpo: unknown): cuerpo is AlumnosConClase {
+  const c = cuerpo as Partial<AlumnosConClase> | null;
+  return (
+    typeof c?.version === 'number' &&
+    typeof c.replicas === 'number' &&
+    typeof c.total === 'number' &&
+    Array.isArray(c.sinParalelos) &&
+    Array.isArray(c.porBloque) &&
+    c.porBloque.every((b) => typeof b?.bloque === 'number' && typeof b.alumnos === 'number')
   );
 }
 

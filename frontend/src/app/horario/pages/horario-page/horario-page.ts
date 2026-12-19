@@ -11,7 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import {
   Choques,
@@ -28,6 +28,10 @@ import { nombreBloque } from '../../../shared/utils/bloques';
 import { ListaAvisos } from '../../../shared/components/lista-avisos/lista-avisos';
 import { BarraSemana } from '../../components/barra-semana/barra-semana';
 import { BarraCifras } from '../../components/barra-cifras/barra-cifras';
+import {
+  BarraCombinacion,
+  EstadoCombinacion,
+} from '../../components/barra-combinacion/barra-combinacion';
 import { DetalleClase } from '../../components/detalle-clase/detalle-clase';
 import { EditarClase } from '../../components/editar-clase/editar-clase';
 import {
@@ -36,6 +40,7 @@ import {
   alternar,
   asignaturasPorParalelo,
   carrerasDisponibles,
+  clasesDeCombinacion,
   clasesVisibles,
   compararSemestres,
   filtrosIniciales,
@@ -47,7 +52,14 @@ import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
 import { BarraMover } from '../../components/mover/barra-mover/barra-mover';
 import { Movida, PanelMover } from '../../components/mover/panel-mover/panel-mover';
 import { Semana } from '../../components/semana/semana';
+import {
+  a3Repetida,
+  asignaturasDeParalelos,
+  buscarCombinacion,
+  leerCombinacion,
+} from '../../utils/capas';
 import { CambiosService } from '../../services/cambios.service';
+import { CapasService } from '../../services/capas.service';
 import { MoverService } from '../../services/mover.service';
 import { PanelService } from '../../services/panel.service';
 import { VistaService } from '../../services/vista.service';
@@ -67,6 +79,7 @@ export const ESPERA_CHOQUES = 300;
   selector: 'app-horario',
   imports: [
     BarraCifras,
+    BarraCombinacion,
     BarraMover,
     BarraSemana,
     CifraPipe,
@@ -80,7 +93,7 @@ export const ESPERA_CHOQUES = 300;
     SalasBloque,
     Semana,
   ],
-  providers: [CambiosService, MoverService, PanelService, VistaService],
+  providers: [CambiosService, CapasService, MoverService, PanelService, VistaService],
   templateUrl: './horario-page.html',
   styleUrl: './horario-page.css',
   // Se registra antes que el del detalle, que está dentro: por eso este Esc va primero.
@@ -93,6 +106,8 @@ export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
   private readonly ediciones = inject(EdicionesService);
   private readonly inyector = inject(Injector);
+  private readonly router = inject(Router);
+  protected readonly capas = inject(CapasService);
   protected readonly vista = inject(VistaService);
   protected readonly panel = inject(PanelService);
   protected readonly cambios = inject(CambiosService);
@@ -111,6 +126,13 @@ export class HorarioPage {
       v !== undefined && /^\d+$/.test(v) && Number(v) <= 34 ? Number(v) : undefined,
   });
 
+  /**
+   * Modo Combinación (R-UI-01): `?combinacion=A-01,B-02`, los paralelos de una de las mejores
+   * combinaciones de Diagnósticos. Solo viajan los paralelos: el número, los choques y las ventanas
+   * se piden de nuevo (specs/interfaz-diagnosticos-semana, propuesta 1).
+   */
+  readonly combinacion = input<string>();
+
   protected readonly datos = this.panel.escenario;
   protected readonly fallaAlLeer = signal<Falla | null>(null);
   protected readonly generando = signal(false);
@@ -128,11 +150,38 @@ export class HorarioPage {
     const datos = this.datos();
     return datos ? clasesVisibles(datos.catalogo, this.filtros()) : [];
   });
+  /** Los paralelos de la combinación que se ve. Al mover, la semana vuelve a lo marcado. */
+  protected readonly paralelosCombinacion = computed(() =>
+    this.mover.clase() ? [] : leerCombinacion(this.combinacion()),
+  );
+  /** La combinación según la API: su número, sus choques y sus ventanas. */
+  protected readonly combinacionVista = signal<EstadoCombinacion>({ estado: 'cargando' });
+  private readonly pedidoCombinacion = computed(
+    () => {
+      const datos = this.datos();
+      const paralelos = leerCombinacion(this.combinacion());
+      if (!datos || !paralelos.length) return null;
+      const asignaturas = asignaturasDeParalelos(datos.catalogo, paralelos);
+      return { id: datos.escenarioId, version: datos.version, paralelos, asignaturas };
+    },
+    {
+      equal: (a, b) =>
+        a?.id === b?.id && a?.version === b?.version && a?.paralelos.join() === b?.paralelos.join(),
+    },
+  );
+
   /** Las de la semana: también las del paralelo elegido, aunque no pase los filtros. */
   protected readonly visibles = computed(() => {
     const datos = this.datos();
-    return datos ? clasesVisibles(datos.catalogo, this.filtros(), this.elegida()?.paralelo) : [];
+    if (!datos) return [];
+    const elegido = this.elegida()?.paralelo;
+    const combinacion = this.paralelosCombinacion();
+    return combinacion.length
+      ? clasesDeCombinacion(datos.catalogo, this.filtros(), new Set(combinacion), elegido)
+      : clasesVisibles(datos.catalogo, this.filtros(), elegido);
   });
+  /** Los bloques donde más de una clase pide A3. */
+  protected readonly a3 = computed(() => a3Repetida(this.panel.diagnosticos().valor));
   protected readonly profesores = computed(() => {
     const datos = this.datos();
     const marcados = this.filtros().profesores;
@@ -297,10 +346,45 @@ export class HorarioPage {
 
     // Lo que el panel derecho supo del horario vale también para el resto de la página.
     effect(() => {
-      if (this.panel.cambiado()) this.cambiado.set(true);
+      if (this.panel.cambiado() || this.capas.cambiado()) this.cambiado.set(true);
+      if (this.capas.fallaConClase()?.codigo === 'fotografia_desactualizada')
+        this.prediccionVencida.set(true);
       const choques = this.panel.choques().valor;
       if (choques) this.prediccionVencida.set(choques.replicas === null);
       if (this.mover.cambiado()) this.cambiado.set(true);
+    });
+
+    // Lo que necesita la fotografía al día no se pide con ella vencida (409).
+    effect(() => this.panel.vencida.set(this.prediccionVencida()));
+    // «Alumnos con clase» cuenta las asignaturas marcadas o, en el modo Combinación, las suyas.
+    effect(() => {
+      const datos = this.datos();
+      const combinacion = this.paralelosCombinacion();
+      this.capas.asignaturas.set(
+        datos && combinacion.length
+          ? asignaturasDeParalelos(datos.catalogo, combinacion)
+          : [...this.filtros().asignaturas],
+      );
+    });
+
+    effect((alCambiar) => {
+      const pedido = this.pedidoCombinacion();
+      this.combinacionVista.set({ estado: 'cargando' });
+      if (!pedido) return;
+      // Con menos de dos asignaturas conocidas (paralelos que ya no existen) no es una combinación:
+      // la API respondería 422 y la barra diría que no reconoce la respuesta.
+      if (pedido.asignaturas.length < 2) return this.combinacionVista.set({ estado: 'fuera' });
+      const consulta = untracked(() =>
+        this.servicio.combinaciones(pedido.id, pedido.asignaturas).subscribe((r) => {
+          if (!r.ok) return this.combinacionVista.set({ estado: 'falla', falla: r.falla });
+          if (r.valor.version !== pedido.version) return this.cambiado.set(true);
+          const hallada = buscarCombinacion(r.valor, pedido.paralelos);
+          this.combinacionVista.set(
+            hallada ? { estado: 'listo', ...hallada } : { estado: 'fuera' },
+          );
+        }),
+      );
+      alCambiar(() => consulta.unsubscribe());
     });
 
     // El estado de la fotografía (R-VIG), una vez por versión, y de nuevo si otra ruta avisa que venció.
@@ -338,6 +422,26 @@ export class HorarioPage {
   protected cargarDeNuevo(): void {
     this.titulo().nativeElement.focus(); // el botón desaparece: que no se pierda el foco del teclado
     this.intento.update((n) => n + 1);
+  }
+
+  /** Sale del modo Combinación: quita `combinacion` de la dirección. */
+  protected verTodos(): void {
+    this.titulo().nativeElement.focus(); // el botón desaparece
+    this.salirDeCombinacion();
+  }
+
+  private salirDeCombinacion(): void {
+    void this.router.navigate([], {
+      queryParams: { combinacion: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /** Lo que se marca en la lista. Como en la app antigua, cambiarlo sale del modo Combinación. */
+  protected cambiarFiltros(filtros: Filtros): void {
+    this.filtros.set(filtros);
+    if (this.combinacion()) this.salirDeCombinacion();
   }
 
   protected reintentarChoques(): void {
@@ -602,6 +706,7 @@ export class HorarioPage {
   private leer(id: string | undefined): Subscription | undefined {
     this.mover.cerrar();
     this.cambios.limpiar();
+    this.capas.limpiar();
     this.hecho.set(null);
     this.aplicado.set('');
     this.datos.set(null);

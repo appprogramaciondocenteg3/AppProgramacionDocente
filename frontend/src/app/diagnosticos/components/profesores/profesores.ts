@@ -17,6 +17,8 @@ import { EnlaceClase } from '../enlace-clase/enlace-clase';
 export class Profesores {
   readonly escenario = input.required<string>();
   readonly profesores = input.required<Diagnosticos['profesores']>();
+  /** La planilla trae la disponibilidad (`hayDatos.disponibilidad`). */
+  readonly conDisponibilidad = input(true);
 
   protected readonly conDobles = computed(() => this.profesores().filter((p) => p.dobles.length));
   protected readonly fueraDeDisponibilidad = computed(

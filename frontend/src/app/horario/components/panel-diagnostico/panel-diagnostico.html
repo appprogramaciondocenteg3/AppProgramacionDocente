@@ -121,7 +121,9 @@
         <button
           type="button"
           class="linea"
-          (click)="ir.emit({ paralelo: x.paralelo, bloque: x.bloque })"
+          (click)="
+            x.clase ? elegir.emit(x.clase) : ir.emit({ paralelo: x.paralelo, bloque: x.bloque })
+          "
         >
           {{ x.paralelo }} · {{ nombreBloque(x.bloque) }} · faltan {{ x.faltan | cifra }}
           <small>{{ x.sala }}: Est. {{ x.est | cifra }}, capacidad {{ x.capacidad | cifra }}</small>

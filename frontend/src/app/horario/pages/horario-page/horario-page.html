@@ -190,15 +190,29 @@
         [class.abierta]="listaAbierta()"
         aria-label="Qué se ve en la semana"
       >
-        <app-lista-lateral [escenario]="d" [(filtros)]="filtros" />
+        <app-lista-lateral
+          [escenario]="d"
+          [filtros]="filtros()"
+          (filtrosChange)="cambiarFiltros($event)"
+        />
       </section>
 
       <section class="centro" aria-label="Semana">
-        <app-barra-semana>
-          <p class="vista" role="status">
-            Se ve: {{ descripcion() }} ·&ngsp;
-            <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
-          </p>
+        <app-barra-semana [capas]="!mover.clase()">
+          @if (paralelosCombinacion(); as paralelos) {
+            @if (paralelos.length) {
+              <app-barra-combinacion
+                [paralelos]="paralelos"
+                [combinacion]="combinacionVista()"
+                (verTodos)="verTodos()"
+              />
+            } @else {
+              <p class="vista" role="status">
+                Se ve: {{ descripcion() }} ·&ngsp;
+                <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
+              </p>
+            }
+          }
         </app-barra-semana>
         <div role="status">
           @if (hecho(); as h) {
@@ -246,9 +260,36 @@
               Marca asignaturas, profesores o salas en la lista para ver sus clases.
             </p>
           }
+          @switch (capas.estadoConClase()) {
+            @case ('sin-prediccion') {
+              <p class="ayuda">«Alumnos con clase» necesita la predicción.</p>
+            }
+            @case ('vencida') {
+              <p class="ayuda">
+                «Alumnos con clase» no se ve: la predicción no está al día con el horario.
+              </p>
+            }
+            @case ('sin-asignaturas') {
+              <p class="ayuda">Para «Alumnos con clase», marca asignaturas en la lista.</p>
+            }
+            @case ('cargando') {
+              <p class="ayuda">Contando los alumnos con clase en cada bloque…</p>
+            }
+            @case ('falla') {
+              <p class="mal">
+                No se pudieron contar los alumnos con clase. {{ capas.fallaConClase()?.mensaje }}
+              </p>
+            }
+          }
+          @if (capas.fallaGenesis(); as falla) {
+            <p class="mal">No se pudieron ver las salas Génesis libres. {{ falla.mensaje }}</p>
+          }
         </div>
         @if (fallaChoques()) {
           <button type="button" class="boton" (click)="reintentarChoques()">Reintentar</button>
+        }
+        @if (capas.fallaConClase() || capas.fallaGenesis()) {
+          <button type="button" class="boton" (click)="capas.reintentar()">Reintentar</button>
         }
 
         <app-semana
@@ -263,6 +304,9 @@
           [destinoElegido]="mover.destino()"
           [simulando]="mover.simulando()"
           [comunes]="mover.comunes()"
+          [a3]="a3()"
+          [genesis]="capas.genesis()"
+          [conClase]="capas.conClase()"
           (elegirDestino)="mover.elegir($event)"
           (elegir)="elegir($event)"
           (verSalas)="verSalas($event)"
@@ -299,10 +343,14 @@
             [clase]="clase"
             [cambiado]="!!avisarCambio"
             [sinMover]="sinMover()"
+            [malla]="panel.malla()"
+            [mallaAlumnos]="panel.mallaAlumnos()"
+            [vencida]="prediccionVencida()"
             (mover)="entrarAMover()"
             (cerrar)="cerrarDetalle()"
             (ir)="irA($event)"
             (cambio)="cambiado.set(true)"
+            (reintentarMallaAlumnos)="panel.reintentar()"
           >
             <app-editar-clase
               [escenario]="d"

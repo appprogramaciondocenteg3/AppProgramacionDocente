@@ -11,6 +11,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { BotonSalas } from '../boton-salas/boton-salas';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { tono } from '../../../shared/utils/tono';
@@ -24,6 +25,7 @@ import {
   nombreBloque,
   salaConReplica,
 } from '../../../shared/utils/bloques';
+import { ConClase } from '../../utils/capas';
 import { Comun, Destino } from '../../utils/destinos';
 import { CeldaDestino } from '../mover/destino/destino';
 import { ProfesorConClases, asignaturasPorParalelo, nombreComparable } from '../../utils/filtros';
@@ -41,9 +43,10 @@ const ALTO_FICHA = 130;
  */
 @Component({
   selector: 'app-semana',
-  imports: [BotonSalas, CeldaDestino, CifraPipe],
+  imports: [BotonSalas, CeldaDestino, CifraPipe, DecimalPipe],
   templateUrl: './semana.html',
-  styleUrl: './semana.css',
+  // Las marcas del bloque (A3 repetida, Génesis libres, alumnos con clase), aparte por tamaño.
+  styleUrls: ['./semana.css', './marcas.css'],
   host: { '(document:keydown.escape)': 'fichaOculta.set(true)' },
 })
 export class Semana {
@@ -69,6 +72,12 @@ export class Semana {
    * no. `null` mientras no se saben.
    */
   readonly comunes = input<ReadonlyMap<number, Comun[]> | null>(null);
+  /** Los bloques donde más de una clase pide A3, con sus paralelos. */
+  readonly a3 = input<ReadonlyMap<number, string[]>>(new Map());
+  /** Salas Génesis libres por bloque, o `null` si no se muestran. */
+  readonly genesis = input<ReadonlyMap<number, number> | null>(null);
+  /** «Alumnos con clase», ya dividido por las réplicas, o `null` si no se muestra. */
+  readonly conClase = input<ConClase | null>(null);
   readonly elegir = output<Entrada>();
   readonly elegirDestino = output<number>();
   readonly verSalas = output<number>();
@@ -156,6 +165,8 @@ export class Semana {
     const nombres = new Map(asignaturas.map((a) => [a.asignatura, a.nombre]));
     const marcados = new Map(this.profesores().map((p) => [p.clave, p]));
     const choques = new Map(this.choques()?.bloques.map((b) => [b.bloque, b]));
+    const genesis = this.genesis();
+    const conClase = this.conClase();
 
     return BLOQUES.map((bloque, b) => ({
       ...bloque,
@@ -174,6 +185,12 @@ export class Semana {
           sobran,
           abierto,
           protegido: bloquesProtegidos.includes(id),
+          a3: this.a3().get(id) ?? [],
+          genesis: genesis && (genesis.get(id) ?? 0),
+          conClase: conClase && {
+            total: conClase.total,
+            ...(conClase.porBloque.get(id) ?? { alumnos: 0, parte: 0 }),
+          },
           choque,
           grave: graves.size > 0,
           clases: (sobran && !abierto ? todas.slice(0, CLASES_POR_BLOQUE) : todas).map(

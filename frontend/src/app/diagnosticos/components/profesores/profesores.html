@@ -1,8 +1,15 @@
 @if (!profesores().length) {
   <p class="cero">
-    Ningún profesor tiene dos clases a la vez ni clases fuera de su disponibilidad. Si la planilla
-    no trae la disponibilidad, aquí no se ve nada.
+    Ningún profesor tiene dos clases a la vez{{
+      conDisponibilidad() ? ' ni clases fuera de su disponibilidad' : ''
+    }}.
   </p>
+  @if (!conDisponibilidad()) {
+    <p class="sub">
+      La planilla no trae la disponibilidad de los profesores: las clases fuera de ella no se
+      revisan.
+    </p>
+  }
 } @else {
   <p>
     @if (conDobles().length; as n) {

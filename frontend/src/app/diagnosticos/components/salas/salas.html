@@ -124,9 +124,26 @@
             capacidad
           </span>
           &ngsp;Faltan {{ sobrecupo.alumnos }} puestos en total, según la matrícula de la planilla
-          (Est.). Todavía no se puede ver a qué clases.
+          (Est.).
         }
       </p>
+      @if (d.distribucion.sobrecupoPorClase.length) {
+        <ul class="filas">
+          @for (x of d.distribucion.sobrecupoPorClase; track $index) {
+            <li>
+              <app-enlace-clase
+                [escenario]="escenario()"
+                [paralelo]="x.paralelo"
+                [bloque]="x.bloque"
+              />
+              <span class="sub">
+                {{ nombreBloque(x.bloque) }} · {{ sala(x.columna) }}: Est. {{ x.est }}, capacidad
+                {{ x.capacidad }} · faltan {{ x.faltan }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
       @if (d.distribucion.sugerencias.length; as n) {
         <h3>Cambios en el mismo bloque que lo bajan · {{ n }}</h3>
         <p class="sub">Génesis con Génesis; el resto entre ellas.</p>

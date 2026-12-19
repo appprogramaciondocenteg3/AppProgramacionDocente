@@ -7,7 +7,8 @@ import {
 } from '../../../escenario/interfaces/escenario';
 import { nombreBloque } from '../../../shared/utils/bloques';
 import { Consulta } from '../../interfaces/consulta';
-import { asignaturaDe, trozos } from '../../utils/diagnosticos';
+import { trozos } from '../../../shared/utils/trozos';
+import { asignaturaDe } from '../../utils/diagnosticos';
 import { EnlaceClase } from '../enlace-clase/enlace-clase';
 
 /** La clave de un choque de malla en `alumnos`. */

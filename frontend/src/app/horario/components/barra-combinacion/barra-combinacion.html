@@ -1,0 +1,22 @@
+<p role="status">
+  @let c = combinacion();
+  @if (c.estado === 'listo') {
+    @let m = c.combinacion;
+    <b>Combinación {{ c.numero }}:</b> {{ paralelos().length }}
+    {{ paralelos().length === 1 ? 'paralelo' : 'paralelos' }} ·
+    {{ m.choques ? m.choques + (m.choques === 1 ? ' choque' : ' choques') : 'sin choques' }} ·
+    {{ m.ventanas }} {{ m.ventanas === 1 ? 'ventana' : 'ventanas' }}
+  } @else {
+    <b>Combinación:</b> {{ paralelos().length }}
+    {{ paralelos().length === 1 ? 'paralelo' : 'paralelos' }} ·
+    @if (c.estado === 'cargando') {
+      <span class="ayuda">buscando sus choques…</span>
+    } @else if (c.estado === 'fuera') {
+      <span class="ayuda">ya no está entre las mejores</span>
+    } @else {
+      <span class="mal">no se pudo revisar. {{ c.falla.mensaje }}</span>
+    }
+  }
+  <span class="paralelos">{{ paralelos().join(' · ') }}</span>
+</p>
+<button type="button" class="boton" (click)="verTodos.emit()">Ver todos los paralelos</button>

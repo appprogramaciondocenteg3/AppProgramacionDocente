@@ -187,6 +187,26 @@ export function profesoresConClases({ catalogo, profesores }: Escenario): Profes
 }
 
 /**
+ * En el modo Combinación (R-UI-01): solo los paralelos de la combinación, las clases de los
+ * profesores marcados y las del paralelo elegido. Las asignaturas y salas marcadas no cuentan.
+ * Origen: PF_App.html › clasesVisibles (`vista.combinacion`)
+ */
+export function clasesDeCombinacion(
+  catalogo: Catalogo,
+  { profesores }: Filtros,
+  paralelos: ReadonlySet<string>,
+  elegido?: string,
+): Entrada[] {
+  return catalogo.entradas.filter(
+    (e) =>
+      !e.replica &&
+      (e.paralelo === elegido ||
+        paralelos.has(e.paralelo) ||
+        e.profesores.some((n) => profesores.has(nombreComparable(n)))),
+  );
+}
+
+/**
  * Las clases que se ven: las de una asignatura, un profesor o una sala marcados, y las del paralelo
  * elegido. Sin las réplicas, que se anotan junto a su sala real.
  * Origen: PF_App.html › clasesVisibles

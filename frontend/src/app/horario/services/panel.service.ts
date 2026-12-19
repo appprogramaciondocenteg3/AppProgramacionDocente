@@ -1,7 +1,15 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Entrada, Escenario, Falla, Respuesta } from '../../escenario/interfaces/escenario';
+import {
+  ChoqueMallaAlumnos,
+  ChoqueMallaTodos,
+  Entrada,
+  Escenario,
+  Falla,
+  Respuesta,
+} from '../../escenario/interfaces/escenario';
 import { EscenarioService } from '../../escenario/services/escenario.service';
+import { mallaDelParalelo } from '../utils/capas';
 import { VistaService } from './vista.service';
 
 /** Una respuesta de la API: todavía no llega (los dos en `null`), llegó o falló. */
@@ -9,6 +17,9 @@ export interface Carga<T> {
   valor: T | null;
   falla: Falla | null;
 }
+
+/** Los 409 de lo que necesita la fotografía al día. */
+const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualizada']);
 
 /** De qué es una respuesta: si algo de esto cambia, hay que pedirla otra vez. */
 interface Clave {
@@ -42,6 +53,11 @@ export class PanelService {
   readonly bloque = signal<number | null>(null);
   /** Con poco ancho, el diagnóstico se abre con un botón. */
   readonly hoja = signal(false);
+  /**
+   * La predicción no está al día con el horario: lo que necesita la fotografía (los pares, la
+   * malla de la clase) no se pide, porque la API respondería 409. Lo pone la página.
+   */
+  readonly vencida = signal(false);
 
   /** Qué se ve sin una clase elegida. `null` si hay una o si el panel está oculto. */
   readonly muestra = computed(() => {
@@ -60,8 +76,9 @@ export class PanelService {
     { equal: igual },
   );
 
+  /** Siempre: la semana marca la A3 repetida y el detalle, los choques de malla de la clase. */
   private readonly pedidoDiagnosticos = this.consultar(
-    () => (this.muestra() ? this.horario() : null),
+    () => this.horario(),
     ({ id }) => this.servicio.diagnosticos(id),
   );
   private readonly pedidoChoques = this.consultar(
@@ -71,7 +88,9 @@ export class PanelService {
   );
   private readonly pedidoPares = this.consultar(
     () =>
-      this.muestra() === 'diagnostico' && this.escenario()?.fotografia ? this.horario() : null,
+      this.muestra() === 'diagnostico' && this.escenario()?.fotografia && !this.vencida()
+        ? this.horario()
+        : null,
     ({ id }) => this.servicio.pares(id),
   );
   private readonly pedidoLibres = this.consultar(
@@ -110,12 +129,71 @@ export class PanelService {
   readonly libres = this.pedidoLibres.carga;
   readonly opciones = this.pedidoOpciones.carga;
 
+  /** Los choques de malla de la clase elegida (de `diagnosticos.malla`), sin alternativa primero. */
+  readonly malla = computed<ChoqueMallaTodos[]>(() => {
+    const clase = this.elegida();
+    const d = this.diagnosticos().valor;
+    return clase && d ? mallaDelParalelo(d.malla, clase.paralelo) : [];
+  });
+  /** Qué hace la simulación con quienes llevan los dos de cada uno, por `a|b`. */
+  readonly mallaAlumnos = signal<Record<string, Carga<ChoqueMallaAlumnos>>>({});
+  private readonly mallaOtraVersion = signal(false);
+  private readonly intentoMalla = signal(0);
+  private readonly pedidoMalla = computed(
+    () => {
+      const horario = this.horario();
+      const pares = this.malla().map((x) => ({ a: x.a, b: x.b }));
+      if (!horario || !pares.length || !this.escenario()?.fotografia || this.vencida()) return null;
+      return { ...horario, pares, clave: pares.map((x) => `${x.a}|${x.b}`).join() };
+    },
+    {
+      equal: (x, y) => x?.id === y?.id && x?.version === y?.version && x?.clave === y?.clave,
+    },
+  );
+
+  /**
+   * Los choques dijeron que la predicción estaba al día y los pares, de la misma versión, responden
+   * que no (el 409 no trae versión): algo cambió entre los dos pedidos (revisión de la 16c4, O1).
+   */
+  private readonly paresContradicen = computed(() => {
+    const codigo = this.pares().falla?.codigo;
+    const choques = this.choques().valor;
+    return !!choques && choques.replicas !== null && !!codigo && SIN_PREDICCION_AL_DIA.has(codigo);
+  });
+
   /** Una respuesta trajo otra versión: el horario guardado ya no es el que se ve. */
-  readonly cambiado = computed(() => this.pedidos.some((p) => p.otraVersion()));
+  readonly cambiado = computed(
+    () =>
+      this.pedidos.some((p) => p.otraVersion()) ||
+      this.mallaOtraVersion() ||
+      this.paresContradicen(),
+  );
+
+  constructor() {
+    effect((alCambiar) => {
+      const pedido = this.pedidoMalla();
+      this.intentoMalla();
+      this.mallaAlumnos.set({});
+      this.mallaOtraVersion.set(false);
+      if (!pedido) return;
+      const consultas = untracked(() =>
+        pedido.pares.map(({ a, b }) =>
+          this.servicio.mallaAlumnos(pedido.id, a, b).subscribe((r) => {
+            if (r.ok && r.valor.version !== pedido.version) return this.mallaOtraVersion.set(true);
+            const carga = r.ok ? { valor: r.valor, falla: null } : { valor: null, falla: r.falla };
+            this.mallaAlumnos.update((m) => ({ ...m, [`${a}|${b}`]: carga }));
+          }),
+        ),
+      );
+      alCambiar(() => consultas.forEach((c) => c.unsubscribe()));
+    });
+  }
 
   /** Vuelve a pedir lo que falló. */
   reintentar(): void {
     for (const pedido of this.pedidos) if (pedido.carga().falla) pedido.repetir();
+    if (Object.values(this.mallaAlumnos()).some((c) => c.falla))
+      this.intentoMalla.update((n) => n + 1);
   }
 
   private consultar<T extends { version: number }>(
