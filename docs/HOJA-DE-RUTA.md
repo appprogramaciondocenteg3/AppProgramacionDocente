@@ -84,7 +84,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### Carril Interfaz
 
-La 16d2, la 16e, la 16e2 y la 16f2 tocan la página del horario y van de a una.
+La 16e2 y la 16i tocan la página del horario y van de a una.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
@@ -120,16 +120,17 @@ La 16d2, la 16e, la 16e2 y la 16f2 tocan la página del horario y van de a una.
 | [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
 | [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **cumplido**. Funciona en local desde la 16b (2026-12-15) y está publicada en el servidor desde el 2026-12-17, con datos inventados; falta probar con la planilla real, que espera el ingreso (13d) y el respaldo de los escenarios. (2) *Mover una clase*: **cumplido el 2026-12-17** (13c y 16d): se mueve, se deshace y se regenera desde la pantalla. Mover tarda unos 5 s con todos los alumnos simulados, y verificar un destino, 11 a 12 s (Rendimiento, D2). (3) El resto: las demás ediciones (16e) y agregar una clase (16e2), guardar y exportar (13c2 y 16g), profesores (13f y 16i), las ventanas corregidas en la app (13g) e ingreso (13d). Desde el 2026-12-18 se edita también desde Diagnósticos (16f3).
+**Hitos.** (1) *Ver la semana con datos importados*: **cumplido**. Funciona en local desde la 16b (2026-12-15) y está publicada en el servidor desde el 2026-12-17, con datos inventados; falta probar con la planilla real, que espera el ingreso (13d) y el respaldo de los escenarios. (2) *Mover una clase*: **cumplido el 2026-12-17** (13c y 16d): se mueve, se deshace y se regenera desde la pantalla. Mover tarda unos 5 s con todos los alumnos simulados, y verificar un destino, 11 a 12 s (Rendimiento, D2). (3) El resto: agregar una clase (16e2), guardar y exportar (13c2 y 16g), profesores en la pantalla (16i) e ingreso (13d). Hecho el 2026-12-18: se edita también desde Diagnósticos (16f3), las demás ediciones de una clase (16e), mover con las consultas nuevas (16d2), los diagnósticos en la semana y el modo Combinación (16f2), los escenarios nuevos cuentan las ventanas como las confirmó Ignacio (13g) y la API ya corrige profesores y entrega la carga (13f).
 
 ## Qué sigue
 
-(Lo mantiene la planificación. Al 2026-12-18, después de la 16c4, la 16f3, la 13e2 y la RC3.)
+(Lo mantiene la planificación. Al 2026-12-19, después de la 13g, la 13f, la 16e, la 16d2 y la 16f2, todas revisadas y fusionadas.)
 
-- **En curso:** ninguna.
-- **Interfaz, listas:** la **16e** (las demás ediciones de una clase; al empezar sube a `escenario/` lo común de aplicar un cambio), la **16d2** (mover con las consultas nuevas) y la **16f2** (diagnósticos en la semana). Tocan la página del horario y van de a una. Orden propuesto: 16e, 16d2, 16f2. Después de la 16e entra la **16e2** (agregar una clase).
-- **Backend, listas:** la **13f** (profesores en la API; abre la 16i) y la **13g** (las ventanas como las confirmó Ignacio, V-23, que la RC3 dejó en el motor y la API todavía no usa), de a una porque tocan los mismos archivos. La 13d, si ya se sabe lo de «Necesita antes» de su ficha. En paralelo cabe una de interfaz con una de backend.
+- **En curso:** ninguna. (La rama `claude/eloquent-hawking-k8ysx7` es una planificación del 2026-12-17 que quedó sin fusionar y ya no vale: la reemplazaron las siguientes.)
+- **Interfaz, listas:** la **16e2** (agregar una clase) y la **16i** (profesores: actividad y carga; la 13f le dejó las rutas). Las dos tocan `horario/` y son del mismo carril: van de a una. Orden propuesto: 16e2, 16i.
+- **Backend:** solo la **13d**, si ya se sabe lo de «Necesita antes» de su ficha. En paralelo cabe una de interfaz con una de backend.
 - **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar»), Rendimiento (D2) y la 15 (V-12).
+- **Sin ficha, menores:** dos observaciones de la revisión de la 16f2 (specs/interfaz-diagnosticos-semana, «Revisión»): O1, el enlace de sobrecupo de Diagnósticos abre la primera clase del paralelo y no la de esa sala; O2, un 409 de `/malla` o `alumnos-con-clase` que llega cuando la página cree estar al día muestra el mensaje de la API sin marcar la predicción como vencida. Las puede tomar de paso la sesión que toque ese código (la 16e2 lee `PanelService`). Y dos planillas inventadas que faltan en `fixtures/`: una con salas Génesis (16f2) y otra con un paralelo cuyas cátedra y taller tienen profesores distintos, para recorrer «Invertir» (16e).
 - **Lo más útil que puede hacer el equipo ahora:** decidir MOCKUP 5, que frena guardar y exportar, y averiguar si el servidor permite el inicio de sesión institucional (13d): sin ingreso no se puede cargar la planilla real.
 
 Cómo cambió el plan hasta aquí: `docs/sesiones/HISTORIAL.md`.
