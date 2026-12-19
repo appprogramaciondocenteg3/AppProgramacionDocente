@@ -378,6 +378,44 @@ describe('Agregar una clase', () => {
     flush(http.expectOne(`${API}/agregar/candidatos`), { ...CANDIDATOS, version: 3 });
   });
 
+  it('salir corta la tanda de salas y la estimación, y el foco vuelve a «Asignar»', async () => {
+    await abrir();
+    pulsar(boton('Asignar a BBB2002-02'));
+    flush(estimacion('BBB2002-02'), {
+      ...ESTIMACION,
+      paralelo: 'BBB2002-02',
+      existente: false,
+      bloques: null,
+    });
+    // Van cuatro de los 35; responde dos y sale con los otros en curso.
+    const primeras = salasLibres();
+    expect(primeras.length).toBe(4);
+    for (const s of primeras.slice(0, 2)) s.flush({ version: 2, bloque: 0, salas: [libre(4, 40)] });
+    // `match` ya no devuelve las dos sin responder: entraron otras dos.
+    const enCurso = [...primeras.slice(2), ...salasLibres()];
+    expect(enCurso.length).toBe(4);
+    const cancelar = boton('Cancelar');
+    cancelar.focus();
+    pulsar(cancelar);
+    await harness.fixture.whenStable();
+    expect(enCurso.every((s) => s.cancelled)).toBe(true);
+    http.expectNone(`${API}/salas-libres`);
+    expect(pagina.querySelector('app-panel-agregar')).toBeNull();
+    const asignar = boton('Asignar a BBB2002-02');
+    expect(document.activeElement).toBe(asignar);
+    expect(asignar.closest('details')!.open).toBe(true);
+
+    // Con Esc, una estimación que llega tarde tampoco se muestra.
+    pulsar(boton('Asignar a AAA1001-02'));
+    const tarde = estimacion('AAA1001-02');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(tarde.cancelled).toBe(true);
+    expect(pagina.querySelector('[data-destino]')).toBeNull();
+    expect(document.activeElement).toBe(boton('Asignar a AAA1001-02'));
+  });
+
   it('un 422 al agregar muestra el mensaje de la API y sigue en el modo', async () => {
     await entrar();
     pulsar(celda(1)!);

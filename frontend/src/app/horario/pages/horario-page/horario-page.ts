@@ -371,6 +371,21 @@ export class HorarioPage {
       });
     });
 
+    // Al salir del modo Asignar sin agregar (Cancelar, Esc), sus botones desaparecen: el foco vuelve
+    // al «Asignar» del paralelo o, con la hoja del diagnóstico cerrada, a «Diagnóstico».
+    let asignando: string | null = null;
+    effect(() => {
+      const paralelo = this.agregar.candidato()?.paralelo ?? null;
+      const salio = asignando;
+      asignando = paralelo;
+      if (paralelo || !salio || untracked(this.hecho)) return;
+      this.devolverFoco(() => {
+        this.diagnostico()?.enfocarAsignar(salio);
+        if (document.activeElement === document.body)
+          this.botonDiagnostico()?.nativeElement.focus();
+      });
+    });
+
     // Lo que el panel derecho supo del horario vale también para el resto de la página.
     effect(() => {
       if (this.panel.cambiado() || this.capas.cambiado()) this.cambiado.set(true);

@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   Candidato,
   CandidatosAgregar,
@@ -61,6 +70,7 @@ export class PanelDiagnostico {
   protected readonly nombreBloque = nombreBloque;
   protected readonly textoPendiente = textoPendiente;
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Se pidió ver todos los pares, no solo los primeros. */
   protected readonly verTodos = signal(false);
@@ -147,6 +157,19 @@ export class PanelDiagnostico {
 
   enfocar(): void {
     this.titulo().nativeElement.focus();
+  }
+
+  /**
+   * Al salir del modo Asignar sin agregar: el foco vuelve al «Asignar» de ese paralelo, con
+   * «Horas que faltan» (y «De prestación») abiertas, que se pliegan al cerrar el panel.
+   */
+  enfocarAsignar(paralelo: string): void {
+    const boton = [...this.host.nativeElement.querySelectorAll<HTMLElement>('[data-asignar]')].find(
+      (b) => b.dataset['asignar'] === paralelo,
+    );
+    for (let d = boton?.closest('details'); d; d = d.parentElement?.closest('details'))
+      d.open = true;
+    boton?.focus();
   }
 
   protected alternarTodos(): void {

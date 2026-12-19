@@ -242,6 +242,7 @@
     <button
       type="button"
       class="boton"
+      [attr.data-asignar]="x.candidato.paralelo"
       [attr.aria-disabled]="sinAgregar() ? true : null"
       (click)="!sinAgregar() && asignar.emit(x.candidato)"
     >
