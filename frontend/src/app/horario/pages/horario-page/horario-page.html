@@ -367,6 +367,16 @@
             (cambio)="cambiado.set(true)"
             (reintentarMallaAlumnos)="panel.reintentar()"
           >
+            <app-profesor-actividad
+              [clase]="clase"
+              [actividades]="panel.actividades()"
+              [sinEditar]="sinEditar()"
+              [haciendo]="cambios.haciendo()"
+              [falla]="fallaProfesor()"
+              [aplicado]="aplicadoProfesor()"
+              (corregir)="corregirProfesor($event)"
+              (reintentar)="panel.reintentar()"
+            />
             <app-editar-clase
               [escenario]="d"
               [clase]="clase"

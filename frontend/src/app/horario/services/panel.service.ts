@@ -118,6 +118,14 @@ export class PanelService {
     },
     ({ id, clase }) => this.servicio.opcionesEdicion(id, clase!),
   );
+  /**
+   * Quién dicta cada actividad, con su origen (13f): lo muestra el detalle de la clase elegida. Es de
+   * todo el horario: se pide una vez por versión. No necesita la predicción.
+   */
+  private readonly pedidoActividades = this.consultar(
+    () => (this.elegida() ? this.horario() : null),
+    ({ id }) => this.servicio.profesores(id),
+  );
   private readonly pedidos = [
     this.pedidoDiagnosticos,
     this.pedidoCandidatos,
@@ -125,6 +133,7 @@ export class PanelService {
     this.pedidoPares,
     this.pedidoLibres,
     this.pedidoOpciones,
+    this.pedidoActividades,
   ];
 
   readonly diagnosticos = this.pedidoDiagnosticos.carga;
@@ -136,6 +145,7 @@ export class PanelService {
   readonly pares = this.pedidoPares.carga;
   readonly libres = this.pedidoLibres.carga;
   readonly opciones = this.pedidoOpciones.carga;
+  readonly actividades = this.pedidoActividades.carga;
 
   /** Los choques de malla de la clase elegida (de `diagnosticos.malla`), sin alternativa primero. */
   readonly malla = computed<ChoqueMallaTodos[]>(() => {

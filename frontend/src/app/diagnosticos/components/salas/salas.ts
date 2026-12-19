@@ -3,7 +3,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { CambioDistribucion, Diagnosticos, Sala } from '../../../escenario/interfaces/escenario';
 import { nombreActividad, nombreBloque, nombreSala } from '../../../shared/utils/bloques';
 import { primerasDelBloque } from '../../utils/diagnosticos';
-import { EnlaceClase } from '../enlace-clase/enlace-clase';
+import { EnlaceClase } from '../../../shared/components/enlace-clase/enlace-clase';
 
 export type SugerenciaPropia = Diagnosticos['salasPropias']['sugerencias'][number];
 

@@ -1,0 +1,85 @@
+<section class="tarjeta cabecera" aria-labelledby="titulo-pagina">
+  <div class="fila">
+    <h1 id="titulo-pagina">Profesores</h1>
+    <span class="etiqueta">Todo el escenario</span>
+    @if (escenario()) {
+      <a class="boton" routerLink="/horario" [queryParams]="{ escenario: escenario() }">
+        Volver al horario
+      </a>
+    }
+  </div>
+  <p class="ayuda">
+    La carga de cada profesor y lo dudoso de quién dicta cada actividad. Para corregir el profesor
+    de una actividad, abre su clase en el horario: cada paralelo subrayado lleva a ella.
+  </p>
+
+  @if (!escenario()) {
+    <p>Para ver a los profesores, primero importa la planilla.</p>
+    <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+  } @else {
+    <div role="status">
+      @if (cambiado()) {
+        <p class="mal">
+          El horario cambió desde que abriste esta pantalla. Cárgala de nuevo para ver la carga al
+          día.
+        </p>
+      } @else if (falla(); as f) {
+        <p class="mal">No se pudo leer a los profesores. {{ f.mensaje }}</p>
+      } @else if (!listo()) {
+        <p class="ayuda">Leyendo a los profesores…</p>
+      } @else if (cifras(); as c) {
+        <p class="cifras">
+          <span
+            ><b>{{ c.profesores }}</b> {{ c.profesores === 1 ? 'profesor' : 'profesores' }}</span
+          >&ngsp;
+          <span [class.ocre]="c.dudosos"
+            ><b>{{ c.dudosos }}</b> {{ c.dudosos === 1 ? 'caso dudoso' : 'casos dudosos' }}</span
+          >
+        </p>
+      }
+    </div>
+    @if (cambiado() || falla()) {
+      <button type="button" class="boton" (click)="cargar()">
+        {{ cambiado() ? 'Cargar de nuevo' : 'Reintentar' }}
+      </button>
+    }
+  }
+</section>
+
+@if (listo(); as l) {
+  <div class="cuerpo">
+    <section class="tarjeta" aria-labelledby="titulo-carga">
+      <h2 id="titulo-carga">Carga por profesor</h2>
+      <app-horas-bloque
+        [horas]="l.carga.horasPorBloque"
+        [guardando]="guardando()"
+        [falla]="fallaHoras()"
+        (guardar)="fijarHoras($event)"
+      />
+      <app-carga-profesores [escenario]="escenario()!" [carga]="l.carga" />
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-dudosos">
+      <h2 id="titulo-dudosos">Casos dudosos</h2>
+      <p class="ayuda">
+        Lo que la importación no pudo decidir con certeza: revisa quién dicta esas actividades y
+        corrígelo en el detalle de la clase si hace falta.
+      </p>
+      @if (l.profesores.dudosos.length) {
+        <ul class="dudosos">
+          @for (d of l.profesores.dudosos; track $index) {
+            <li>
+              {{ d.texto }}
+              <!-- La frase ya nombra el paralelo; uno que no tiene clases no tiene adónde ir. -->
+              @if (d.codigo !== 'tabla_sin_clases') {
+                ·&ngsp;<app-enlace-clase [escenario]="escenario()!" [paralelo]="d.paralelo" />
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>Ningún caso dudoso.</p>
+      }
+    </section>
+  </div>
+}

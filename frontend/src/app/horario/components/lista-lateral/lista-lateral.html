@@ -80,9 +80,29 @@
     }
   }
   @case ('Profesores') {
-    <p class="ayuda">La semana suma y destaca sus clases, de cualquier asignatura.</p>
-    <!-- Siempre a la vista y con aria-disabled: así no pierde el foco del teclado al usarlo. -->
+    <input
+      type="search"
+      placeholder="Buscar profesor"
+      aria-label="Buscar profesor"
+      [value]="buscarProfesor()"
+      (input)="buscarProfesor.set($any($event.target).value)"
+    />
+    <!-- Siempre a la vista y con aria-disabled: así no pierden el foco del teclado al usarlos. -->
     <div class="fichas">
+      <button
+        type="button"
+        [attr.aria-disabled]="!nPlanta() || null"
+        (click)="marcarTipo('PLANTA')"
+      >
+        Marcar planta ({{ nPlanta() }})
+      </button>
+      <button
+        type="button"
+        [attr.aria-disabled]="!nAgregados() || null"
+        (click)="marcarTipo('AGREGADO')"
+      >
+        Marcar agregados ({{ nAgregados() }})
+      </button>
       <button
         type="button"
         [attr.aria-disabled]="!filtros().profesores.size || null"
@@ -91,7 +111,7 @@
         Desmarcar todos ({{ filtros().profesores.size }})
       </button>
     </div>
-    @for (p of profesores(); track p.clave) {
+    @for (p of profesoresVisibles(); track p.clave) {
       <label>
         <input
           type="checkbox"
@@ -105,10 +125,23 @@
             {{ p.sigla || 'sin sigla: disponible siempre' }}
           </small>
         </span>
+        @if (p.tipo) {
+          <span class="etiqueta">{{ p.tipo === 'PLANTA' ? 'Planta' : 'Agregado' }}</span>
+        }
       </label>
     } @empty {
-      <p class="ayuda">Ninguna clase tiene profesor en la planilla.</p>
+      <p class="ayuda">
+        {{
+          profesores().length
+            ? 'Ningún profesor con esa búsqueda.'
+            : 'Ninguna clase tiene profesor en la planilla.'
+        }}
+      </p>
     }
+    <p class="ayuda nota">
+      La semana suma y destaca las clases de los marcados, de cualquier asignatura, y raya los
+      bloques donde no pueden: fuerte si no puede ninguno, suave si no pueden algunos.
+    </p>
   }
   @case ('Salas') {
     <p class="ayuda">La semana suma todas sus clases, de cualquier asignatura.</p>

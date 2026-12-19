@@ -302,7 +302,7 @@ describe('El panel derecho sin una clase elegida', () => {
   afterEach(() => {
     pagina?.remove();
     // Sus pruebas están en mover.spec.ts y otras-ediciones.spec.ts.
-    http.match((r) => /\/(vigencia|ediciones|candidatos)$/.test(r.url));
+    http.match((r) => /\/(vigencia|ediciones|candidatos|profesores)$/.test(r.url));
     http.verify();
     vi.useRealTimers();
     vi.unstubAllGlobals();

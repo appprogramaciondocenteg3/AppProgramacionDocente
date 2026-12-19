@@ -84,6 +84,21 @@ export class EdicionesService {
     return this.enviar(base, 'cambios', { cambio: { tipo: 'profesores', paralelo } });
   }
 
+  /**
+   * Corrige quién dicta una actividad del paralelo (V-10). `profesores`, cada nombre por separado;
+   * vacío deja la actividad sin profesor. Si uno queda con dos clases a la vez, 422 `ocupado` (V-07).
+   */
+  corregirProfesor(
+    base: Base,
+    paralelo: string,
+    actividad: string,
+    profesores: string[],
+  ): Observable<Respuesta<Escenario>> {
+    return this.enviar(base, 'cambios', {
+      cambio: { tipo: 'profesor', paralelo, actividad, profesores },
+    });
+  }
+
   /** Dos clases del bloque intercambian sus salas: solo las de una sugerencia de distribución. */
   intercambiar(
     base: Base,

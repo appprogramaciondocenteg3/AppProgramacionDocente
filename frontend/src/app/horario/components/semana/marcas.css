@@ -31,3 +31,30 @@ td.ocupado {
   font-weight: 600;
   color: var(--tinta);
 }
+
+/*
+ * Los bloques donde no pueden los profesores marcados: rayado fuerte si no puede ninguno, suave si
+ * no pueden algunos. Va como imagen: el color del choque o de «Alumnos con clase» se sigue viendo.
+ */
+td.no-puede {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    rgb(82 105 112 / 22%) 6px 8px
+  );
+}
+
+td.no-pueden-algunos {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 9px,
+    rgb(82 105 112 / 12%) 9px 10px
+  );
+}
+
+.no-pueden {
+  padding: 0 4px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--suave);
+}

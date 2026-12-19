@@ -6,10 +6,12 @@ import {
   AlumnosConClase,
   AlumnosEnComun,
   CandidatosAgregar,
+  CargaProfesores,
   ChoqueMallaAlumnos,
   Choques,
   ChoquesPares,
   Combinaciones,
+  ConfiguracionGuardada,
   Diagnosticos,
   Entrada,
   Escenario,
@@ -19,6 +21,7 @@ import {
   ParametrosEscritos,
   Prediccion,
   PrediccionGuardada,
+  ProfesoresEscenario,
   Respuesta,
   RepartoAsignatura,
   RespuestaAnalisis,
@@ -43,6 +46,36 @@ export class EscenarioService {
     return responder(this.http.get<unknown>(this.url(id)), esEscenario).pipe(
       tap((r) => r.ok && this.ultimo.set(id)),
     );
+  }
+
+  /**
+   * Quién dicta cada actividad, con su origen, y los casos dudosos (13f). No necesita la predicción.
+   * Lo lee la pantalla Profesores: fija `ultimo`, como `leer` (nota de la 16h).
+   */
+  profesores(id: string): Observable<Respuesta<ProfesoresEscenario>> {
+    return responder(this.http.get<unknown>(`${this.url(id)}/profesores`), sonProfesores).pipe(
+      tap((r) => r.ok && this.ultimo.set(id)),
+    );
+  }
+
+  /** La carga de cada profesor (V-19). Sin `horasPorBloque`, las horas llegan en `null`. */
+  cargaProfesores(id: string): Observable<Respuesta<CargaProfesores>> {
+    return responder(this.http.get<unknown>(`${this.url(id)}/profesores/carga`), esCarga).pipe(
+      tap((r) => r.ok && this.ultimo.set(id)),
+    );
+  }
+
+  /** Cuántas horas vale un bloque, para la carga. No pide regenerar la fotografía. */
+  fijarHorasPorBloque(
+    id: string,
+    version: number,
+    horasPorBloque: number,
+  ): Observable<Respuesta<ConfiguracionGuardada>> {
+    const pedido = this.http.patch<unknown>(`${this.url(id)}/configuracion`, {
+      version,
+      horasPorBloque,
+    });
+    return responder(pedido, esConfiguracion);
   }
 
   /** La última predicción y sus parámetros. */
@@ -489,5 +522,36 @@ function esSimulacionAgregar(cuerpo: unknown): cuerpo is SimulacionAgregar {
     [s.delta, s.antes?.alumnosConChoque, s.despues?.alumnosConChoque].every(
       (x) => typeof x === 'number',
     )
+  );
+}
+
+function sonProfesores(cuerpo: unknown): cuerpo is ProfesoresEscenario {
+  const p = cuerpo as Partial<ProfesoresEscenario> | null;
+  return (
+    typeof p?.version === 'number' &&
+    Array.isArray(p.dudosos) &&
+    Array.isArray(p.actividades) &&
+    p.actividades.every((a) => typeof a?.paralelo === 'string' && Array.isArray(a.profesores))
+  );
+}
+
+function esCarga(cuerpo: unknown): cuerpo is CargaProfesores {
+  const c = cuerpo as Partial<CargaProfesores> | null;
+  return (
+    typeof c?.version === 'number' &&
+    esCifraONull(c.horasPorBloque) &&
+    Array.isArray(c.carga) &&
+    c.carga.every(
+      (f) => typeof f?.bloques === 'number' && esCifraONull(f.horas) && Array.isArray(f.paralelos),
+    )
+  );
+}
+
+function esConfiguracion(cuerpo: unknown): cuerpo is ConfiguracionGuardada {
+  const c = cuerpo as Partial<ConfiguracionGuardada> | null;
+  return (
+    typeof c?.version === 'number' &&
+    typeof c.configuracion === 'object' &&
+    c.configuracion !== null
   );
 }

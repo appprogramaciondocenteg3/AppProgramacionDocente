@@ -1,4 +1,10 @@
-import { Asignatura, Catalogo, Entrada, Escenario } from '../../escenario/interfaces/escenario';
+import {
+  Asignatura,
+  Catalogo,
+  Entrada,
+  Escenario,
+  Profesor,
+} from '../../escenario/interfaces/escenario';
 
 /**
  * Qué se ve en la semana (R-UI-02). Solo elige y cuenta clases: los alumnos y los choques los
@@ -157,6 +163,10 @@ export interface ProfesorConClases {
   nombre: string;
   /** Vacía si no está en la tabla sigla/profesor. */
   sigla: string;
+  /** Vacío si no se sabe (`profesores[].tipo` de la API). */
+  tipo: Profesor['tipo'];
+  /** Bloques donde no puede, de la API. Vacío sin sigla o sin datos de disponibilidad (R-PRO-04). */
+  noPuede: number[];
   clases: number;
 }
 
@@ -181,9 +191,57 @@ export function profesoresConClases({ catalogo, profesores }: Escenario): Profes
       clave,
       nombre: tabla.get(clave)?.nombre ?? p.nombre,
       sigla: tabla.get(clave)?.sigla ?? '',
+      tipo: tabla.get(clave)?.tipo ?? '',
+      noPuede: tabla.get(clave)?.noPuede ?? [],
       clases: p.clases.size,
     }))
     .sort((a, b) => menor(a.nombre, b.nombre));
+}
+
+/**
+ * Agrega a lo marcado los profesores de ese tipo: no desmarca a nadie.
+ * Origen: PF_App.html › marcarTipoProfesores
+ */
+export function marcarTipo(
+  filtros: Filtros,
+  profesores: ProfesorConClases[],
+  tipo: 'PLANTA' | 'AGREGADO',
+): Filtros {
+  const marcados = new Set(filtros.profesores);
+  for (const p of profesores) if (p.tipo === tipo) marcados.add(p.clave);
+  return { ...filtros, profesores: marcados };
+}
+
+/**
+ * Los de la lista que contienen lo buscado, sin tildes ni mayúsculas, y los marcados aunque no:
+ * desmarcar uno no debe hacerlo desaparecer de golpe.
+ */
+export function buscarProfesores(
+  profesores: ProfesorConClases[],
+  buscado: string,
+  marcados: ReadonlySet<string>,
+): ProfesorConClases[] {
+  const texto = nombreComparable(buscado);
+  return profesores.filter(
+    (p) =>
+      !texto || marcados.has(p.clave) || `${p.clave} ${nombreComparable(p.sigla)}`.includes(texto),
+  );
+}
+
+/**
+ * Cuántos de los marcados no pueden en un bloque: `todos` si ninguno puede (rayado fuerte),
+ * `algunos` si solo algunos (suave), y quiénes. Un profesor sin datos de disponibilidad puede
+ * siempre. Origen: PF_App.html › pintarGrilla (`no-puede`, `no-pueden-algunos`)
+ */
+export function noPuedenEn(
+  bloque: number,
+  marcados: ProfesorConClases[],
+): { rayado: 'todos' | 'algunos' | null; quienes: string[] } {
+  const quienes = marcados.filter((p) => p.noPuede.includes(bloque));
+  return {
+    rayado: !quienes.length ? null : quienes.length === marcados.length ? 'todos' : 'algunos',
+    quienes: quienes.map((p) => p.sigla || p.nombre),
+  };
 }
 
 /**

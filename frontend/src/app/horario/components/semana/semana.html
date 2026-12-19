@@ -42,6 +42,8 @@
             [class.otro-dia]="dia() !== d"
             [class.mover]="destinos()"
             [class.protegido]="celda.protegido && !destinos()"
+            [class.no-puede]="!destinos() && celda.noPueden.rayado === 'todos'"
+            [class.no-pueden-algunos]="!destinos() && celda.noPueden.rayado === 'algunos'"
             [class.con-choque]="
               !destinos() && celda.choque?.alumnosConChoque && choques()?.replicas
             "
@@ -118,6 +120,15 @@
                 }
                 @if (celda.protegido) {
                   <p class="clave">clave protegida</p>
+                }
+                @if (celda.noPueden.quienes.length; as n) {
+                  <p class="no-pueden">
+                    @if (profesores().length > 1) {
+                      no {{ n === 1 ? 'puede' : 'pueden' }}: {{ celda.noPueden.quienes.join(', ') }}
+                    } @else {
+                      <span class="solo-lector">El profesor marcado no puede en este bloque.</span>
+                    }
+                  </p>
                 }
                 @if (celda.a3.length; as n) {
                   <p class="a3">⚠ A3 pedida {{ n }} veces: {{ celda.a3.join(', ') }}</p>

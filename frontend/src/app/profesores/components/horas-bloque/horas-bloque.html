@@ -1,0 +1,50 @@
+@if (horas() === null && !abierto()) {
+  <div class="caja ocre">
+    <p>
+      <b>Falta saber cuántas horas vale un bloque.</b> Lo tiene que decir Ignacio; mientras tanto,
+      la carga se ve en bloques y la columna Horas queda vacía.
+    </p>
+    <button #cambiar type="button" class="boton" (click)="abrir()">
+      Fijar las horas por bloque
+    </button>
+  </div>
+} @else if (!abierto()) {
+  <p class="fila">
+    <span
+      >Un bloque vale <b>{{ horas() | number: '1.0-2' }} {{ horas() === 1 ? 'hora' : 'horas' }}</b
+      >.</span
+    >&ngsp;
+    <button #cambiar type="button" class="boton chico" (click)="abrir()">Cambiar</button>
+  </p>
+} @else {
+  <form (submit)="enviar($event)" (keydown.escape)="cancelar()">
+    <label for="horas-por-bloque">Horas que vale un bloque</label>
+    <div class="fila">
+      <input
+        #campo
+        id="horas-por-bloque"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder="por ejemplo, 1,5"
+        [attr.aria-invalid]="malEscrito() || null"
+        [attr.aria-describedby]="malEscrito() ? 'horas-mal' : null"
+        [value]="texto()"
+        (input)="texto.set($any($event.target).value)"
+      />
+      <button type="submit" class="boton principal" [attr.aria-disabled]="guardando() || null">
+        Guardar
+      </button>
+      <button type="button" class="boton" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+}
+<div role="status">
+  @if (abierto() && malEscrito()) {
+    <p id="horas-mal" class="mal">Escribe un número mayor que 0, por ejemplo 1,5.</p>
+  } @else if (guardando()) {
+    <p class="ayuda"><i class="giro"></i> Guardando…</p>
+  } @else if (falla()) {
+    <p class="mal">No se pudieron guardar las horas por bloque. {{ falla() }}</p>
+  }
+</div>

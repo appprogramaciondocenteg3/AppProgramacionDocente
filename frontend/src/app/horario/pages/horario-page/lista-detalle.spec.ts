@@ -15,11 +15,16 @@ import {
   Entrada,
   Escenario,
   Fotografia,
+  Profesor,
 } from '../../../escenario/interfaces/escenario';
 import {
+  SIN_FILTROS,
+  buscarProfesores,
   carrerasDisponibles,
   filtrosIniciales,
   grupoTipo,
+  marcarTipo,
+  noPuedenEn,
   nombreComparable,
   profesoresConClases,
   semestresDisponibles,
@@ -305,7 +310,7 @@ describe('La lista y el detalle', () => {
   afterEach(() => {
     pagina?.remove();
     // Sus pruebas están en mover.spec.ts y otras-ediciones.spec.ts.
-    http.match((r) => /\/(vigencia|ediciones|diagnosticos|candidatos)$/.test(r.url));
+    http.match((r) => /\/(vigencia|ediciones|diagnosticos|candidatos|profesores)$/.test(r.url));
     http.verify();
     vi.useRealTimers();
   });
@@ -610,7 +615,7 @@ describe('La lista y el detalle', () => {
     it('un profesor sale con su nombre de la tabla, y una clase en dos salas cuenta una vez', () => {
       const e: Escenario = {
         ...ESCENARIO,
-        profesores: [{ sigla: 'P', nombre: 'JOSÉ PEÑA', tipo: '', noPuede: [] }],
+        profesores: [{ sigla: 'P', nombre: 'JOSÉ PEÑA', tipo: 'PLANTA', noPuede: [3] }],
         catalogo: {
           ...ESCENARIO.catalogo,
           entradas: [
@@ -621,8 +626,48 @@ describe('La lista y el detalle', () => {
         },
       };
       expect(profesoresConClases(e)).toEqual([
-        { clave: 'JOSE PEÑA', nombre: 'JOSÉ PEÑA', sigla: 'P', clases: 1 },
+        {
+          clave: 'JOSE PEÑA',
+          nombre: 'JOSÉ PEÑA',
+          sigla: 'P',
+          tipo: 'PLANTA',
+          noPuede: [3],
+          clases: 1,
+        },
       ]);
+    });
+
+    const profesor = (clave: string, tipo: Profesor['tipo'], noPuede: number[] = []) => ({
+      clave,
+      nombre: clave,
+      sigla: clave.slice(0, 1),
+      tipo,
+      noPuede,
+      clases: 1,
+    });
+
+    it('«Marcar planta» suma los de planta a los marcados, sin desmarcar a nadie', () => {
+      const lista = [profesor('ANA', 'PLANTA'), profesor('BETO', 'AGREGADO'), profesor('EVA', '')];
+      const f = marcarTipo({ ...SIN_FILTROS, profesores: new Set(['BETO']) }, lista, 'PLANTA');
+      expect([...f.profesores].sort()).toEqual(['ANA', 'BETO']);
+    });
+
+    it('buscar un profesor no distingue tildes ni mayúsculas y conserva los marcados', () => {
+      const lista = [profesor('ANA ROJAS', 'PLANTA'), profesor('BETO', ''), profesor('EVA', '')];
+      const nombres = (b: string, m: string[] = []) =>
+        buscarProfesores(lista, b, new Set(m)).map((p) => p.clave);
+      expect(nombres('  rójas')).toEqual(['ANA ROJAS']);
+      expect(nombres('')).toEqual(['ANA ROJAS', 'BETO', 'EVA']);
+      expect(nombres('rojas', ['EVA'])).toEqual(['ANA ROJAS', 'EVA']);
+    });
+
+    it('raya fuerte si no puede ninguno de los marcados y suave si no pueden algunos', () => {
+      const ana = profesor('ANA', 'PLANTA', [0, 7]);
+      const beto = profesor('BETO', '', [0]);
+      expect(noPuedenEn(0, [ana, beto])).toEqual({ rayado: 'todos', quienes: ['A', 'B'] });
+      expect(noPuedenEn(7, [ana, beto])).toEqual({ rayado: 'algunos', quienes: ['A'] });
+      expect(noPuedenEn(1, [ana, beto])).toEqual({ rayado: null, quienes: [] });
+      expect(noPuedenEn(0, [])).toEqual({ rayado: null, quienes: [] });
     });
   });
 

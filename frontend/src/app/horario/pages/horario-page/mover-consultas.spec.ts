@@ -194,7 +194,7 @@ describe('Mover con las consultas nuevas', () => {
     pagina?.remove();
     // Lo que pide el resto de la página tiene su prueba en otros archivos.
     http.match((r) =>
-      /\/(vigencia|analisis|choques|diagnosticos|ediciones|candidatos)$/.test(r.url),
+      /\/(vigencia|analisis|choques|diagnosticos|ediciones|candidatos|profesores)$/.test(r.url),
     );
     http.verify();
     vi.useRealTimers();

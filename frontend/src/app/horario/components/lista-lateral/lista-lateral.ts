@@ -7,11 +7,13 @@ import {
   Tipo,
   alternar,
   aplicarFiltros,
+  buscarProfesores,
   carrerasDe,
   carrerasDisponibles,
   compararSemestres,
   grupoTipo,
   marcarNinguna,
+  marcarTipo,
   marcarTodas,
   pasaCarreraYTipo,
   profesoresConClases,
@@ -29,7 +31,7 @@ const TIPOS: { tipo: Tipo; nombre: string }[] = [
  * La lista para elegir qué se ve en la semana (R-UI-02). Los textos vienen del archivo importado:
  * van siempre interpolados.
  *
- * Origen: PF_App.html › pintarLateral (faltan los paralelos sin horario, 16e, y la tabla, 16g)
+ * Origen: PF_App.html › pintarLateral y marcarTipoProfesores (faltan los paralelos sin horario, 16e, y la tabla, 16g)
  */
 @Component({
   selector: 'app-lista-lateral',
@@ -89,6 +91,16 @@ export class ListaLateral {
   });
 
   protected readonly profesores = computed(() => profesoresConClases(this.escenario()));
+  protected readonly buscarProfesor = signal('');
+  protected readonly profesoresVisibles = computed(() =>
+    buscarProfesores(this.profesores(), this.buscarProfesor(), this.filtros().profesores),
+  );
+  protected readonly nPlanta = computed(
+    () => this.profesores().filter((p) => p.tipo === 'PLANTA').length,
+  );
+  protected readonly nAgregados = computed(
+    () => this.profesores().filter((p) => p.tipo === 'AGREGADO').length,
+  );
 
   protected readonly nA3 = computed(
     () => this.escenario().catalogo.entradas.filter((e) => e.pideA3).length,
@@ -137,6 +149,12 @@ export class ListaLateral {
 
   protected alternarMarca(grupo: 'asignaturas' | 'profesores' | 'salas', valor: string | number) {
     this.filtros.update((f) => ({ ...f, [grupo]: alternar<string | number>(f[grupo], valor) }));
+  }
+
+  /** «Marcar planta» y «Marcar agregados»: suman a lo marcado. */
+  protected marcarTipo(tipo: 'PLANTA' | 'AGREGADO'): void {
+    if (!(tipo === 'PLANTA' ? this.nPlanta() : this.nAgregados())) return;
+    this.filtros.update((f) => marcarTipo(f, this.profesores(), tipo));
   }
 
   protected desmarcar(grupo: 'profesores' | 'salas'): void {

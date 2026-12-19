@@ -144,3 +144,20 @@ label small {
     padding-block: 9px;
   }
 }
+
+/* Planta o agregado, a la derecha, como en el diseño. */
+.etiqueta {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--gris-f);
+  color: var(--suave);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nota {
+  margin-top: 10px;
+}

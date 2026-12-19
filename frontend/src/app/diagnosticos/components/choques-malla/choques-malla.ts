@@ -9,7 +9,7 @@ import { nombreBloque } from '../../../shared/utils/bloques';
 import { Consulta } from '../../interfaces/consulta';
 import { trozos } from '../../../shared/utils/trozos';
 import { asignaturaDe } from '../../utils/diagnosticos';
-import { EnlaceClase } from '../enlace-clase/enlace-clase';
+import { EnlaceClase } from '../../../shared/components/enlace-clase/enlace-clase';
 
 /** La clave de un choque de malla en `alumnos`. */
 export const clavePar = (x: { a: string; b: string }) => `${x.a}|${x.b}`;

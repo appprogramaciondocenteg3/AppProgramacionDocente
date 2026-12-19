@@ -1,0 +1,61 @@
+@if (filas().length) {
+  <div class="desliza" tabindex="0" role="region" aria-label="Tabla de carga, se desliza">
+    <table>
+      <caption class="solo-lector">
+        Carga de cada profesor, en bloques semanales
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Profesor</th>
+          <th scope="col" class="num">Bloques</th>
+          <th scope="col" class="num">Horas</th>
+          <th scope="col" class="num">Cátedra</th>
+          <th scope="col" class="num">Taller</th>
+          <th scope="col" class="num">Laboratorio</th>
+          <th scope="col">Paralelos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filas(); track f.profesor) {
+          <tr>
+            <th scope="row">
+              {{ f.profesor }}
+              <small>
+                {{ f.sigla || 'sin sigla' }}
+                @if (f.tipoTexto) {
+                  · {{ f.tipoTexto }}
+                }
+              </small>
+            </th>
+            <td class="num">
+              <b>{{ f.bloques }}</b>
+            </td>
+            <td class="num">
+              @if (f.horas === null) {
+                <span aria-hidden="true">—</span><span class="solo-lector">sin dato</span>
+              } @else {
+                {{ f.horas | number: '1.0-2' }}
+              }
+            </td>
+            <td class="num">{{ f.catedra }}</td>
+            <td class="num">{{ f.taller }}</td>
+            <td class="num">{{ f.laboratorio }}</td>
+            <td class="paralelos">
+              @for (p of f.paralelos; track p) {
+                <app-enlace-clase [escenario]="escenario()" [paralelo]="p" />{{
+                  $last ? '' : ','
+                }}&ngsp;
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="ayuda">
+    Bloques semanales de cátedra, taller y laboratorio; sin ayudantías ni réplicas. Una actividad
+    compartida suma sus bloques a cada profesor.
+  </p>
+} @else {
+  <p class="ayuda">Ninguna clase tiene profesor de cátedra, taller ni laboratorio.</p>
+}

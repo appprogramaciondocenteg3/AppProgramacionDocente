@@ -6,10 +6,11 @@ import { ConflictoCambio, enviarCambio } from '../../escenario/utils/cambio';
 import { PanelService } from './panel.service';
 
 /**
- * `editar`: sala, tipo, A3 o profesores, al momento. `eliminar` y `agregar` reparten a todos, como
- * mover.
+ * `editar`: sala, tipo, A3 o invertir profesores, al momento; `profesor`: corregir quién dicta una
+ * actividad (16i). `eliminar` y `agregar` reparten a todos, como mover.
  */
-export type Accion = 'mover' | 'agregar' | 'deshacer' | 'regenerar' | 'editar' | 'eliminar';
+export type Accion =
+  'mover' | 'agregar' | 'deshacer' | 'regenerar' | 'editar' | 'eliminar' | 'profesor';
 
 /** Una disponibilidad que se acepta al mover. */
 export interface Aceptada {
@@ -76,7 +77,7 @@ export class CambiosService {
    * `columna` es la de su celda nueva, para que siga elegida; al eliminarla, el detalle se cierra.
    */
   editar(
-    accion: 'editar' | 'eliminar',
+    accion: 'editar' | 'eliminar' | 'profesor',
     pedido: (e: Escenario) => Observable<Respuesta<Escenario>>,
     listo: (antes: Escenario, ahora: Escenario) => void,
     columna?: number,

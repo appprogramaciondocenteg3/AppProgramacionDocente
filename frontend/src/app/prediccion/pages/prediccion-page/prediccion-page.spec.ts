@@ -170,6 +170,7 @@ describe('Predicción', () => {
       ['Predicción', '/prediccion?escenario=abc123', 'page'],
       ['Horario', '/horario?escenario=abc123', null],
       ['Diagnósticos', '/diagnosticos?escenario=abc123', null],
+      ['Profesores', '/profesores?escenario=abc123', null],
     ]);
   });
 

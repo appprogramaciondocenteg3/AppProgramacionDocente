@@ -213,7 +213,9 @@ describe('Diagnósticos en la semana y en el detalle', () => {
   afterEach(() => {
     pagina?.remove();
     // Lo que pide el resto de la página tiene su prueba en otros archivos.
-    http.match((r) => /\/(vigencia|analisis|choques|pares|ediciones|candidatos)$/.test(r.url));
+    http.match((r) =>
+      /\/(vigencia|analisis|choques|pares|ediciones|candidatos|profesores)$/.test(r.url),
+    );
     http.verify();
     vi.useRealTimers();
     vi.unstubAllGlobals();
