@@ -81,6 +81,11 @@ export class PanelService {
     () => this.horario(),
     ({ id }) => this.servicio.diagnosticos(id),
   );
+  /** Para «Horas que faltan» (specs/interfaz-agregar). No necesita la predicción. */
+  private readonly pedidoCandidatos = this.consultar(
+    () => (this.muestra() === 'diagnostico' ? this.horario() : null),
+    ({ id }) => this.servicio.candidatosAgregar(id),
+  );
   private readonly pedidoChoques = this.consultar(
     () =>
       this.muestra() === 'diagnostico' && this.escenario()?.fotografia ? this.horario() : null,
@@ -115,6 +120,7 @@ export class PanelService {
   );
   private readonly pedidos = [
     this.pedidoDiagnosticos,
+    this.pedidoCandidatos,
     this.pedidoChoques,
     this.pedidoPares,
     this.pedidoLibres,
@@ -122,6 +128,8 @@ export class PanelService {
   ];
 
   readonly diagnosticos = this.pedidoDiagnosticos.carga;
+  /** A qué paralelos se les puede agregar una clase. */
+  readonly candidatos = this.pedidoCandidatos.carga;
   /** Los de todo el horario, en alumnos simulados. */
   readonly choques = this.pedidoChoques.carga;
   /** Todos los pares con choque, en alumnos simulados. */

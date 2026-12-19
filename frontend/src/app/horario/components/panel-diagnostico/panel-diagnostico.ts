@@ -1,5 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import {
+  Candidato,
+  CandidatosAgregar,
   Choques,
   ChoquesPares,
   Diagnosticos,
@@ -11,6 +14,7 @@ import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { textoPendiente } from '../../../escenario/utils/cambio';
 import { Carga } from '../../services/panel.service';
 import { nombreActividad, nombreBloque } from '../../../shared/utils/bloques';
+import { listaCandidatos } from '../../utils/agregar';
 
 /** Los pares que se ven antes de pedir el resto. */
 const PRIMEROS_PARES = 10;
@@ -26,7 +30,7 @@ const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualiz
  */
 @Component({
   selector: 'app-panel-diagnostico',
-  imports: [CifraPipe, RouterLink],
+  imports: [CifraPipe, NgTemplateOutlet, RouterLink],
   templateUrl: './panel-diagnostico.html',
   styleUrl: './panel-diagnostico.css',
 })
@@ -37,6 +41,10 @@ export class PanelDiagnostico {
   /** Todos los pares con choque, en alumnos simulados. */
   readonly todosLosPares = input.required<Carga<ChoquesPares>>();
   readonly diagnosticos = input.required<Carga<Diagnosticos>>();
+  /** Los paralelos a los que les faltan horas (specs/interfaz-agregar). */
+  readonly candidatos = input.required<Carga<CandidatosAgregar>>();
+  /** Por qué no se puede agregar una clase ahora. Vacío si se puede. */
+  readonly sinAgregar = input('');
   /** El horario guardado ya no es el que se ve: no hay respuesta que esperar. */
   readonly cambiado = input(false);
   /** Se abrió con un botón: también se cierra con uno. */
@@ -44,6 +52,8 @@ export class PanelDiagnostico {
   /** Ir a la clase de un paralelo en un bloque o, sin él, a la primera. */
   readonly ir = output<{ paralelo: string; bloque?: number }>();
   readonly elegir = output<Entrada>();
+  /** Entrar al modo Asignar con ese paralelo. */
+  readonly asignar = output<Candidato>();
   readonly verBloque = output<number>();
   readonly reintentar = output<void>();
   readonly cerrar = output<void>();
@@ -128,10 +138,12 @@ export class PanelDiagnostico {
       }));
   });
 
-  /** Con horas impares el total calza: no falta ninguna clase. */
-  protected readonly horas = computed(() =>
-    (this.diagnosticos().valor?.horas ?? []).filter((h) => h.faltan > 0 && !h.impar),
-  );
+  /** Sin clases, a los que les faltan horas y, aparte, los de prestación. `null` mientras no llegan. */
+  protected readonly candidatosVisibles = computed(() => {
+    const c = this.candidatos().valor;
+    return c ? listaCandidatos(c) : null;
+  });
+  protected readonly fallaCandidatos = computed(() => this.candidatos().falla);
 
   enfocar(): void {
     this.titulo().nativeElement.focus();

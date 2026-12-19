@@ -1,0 +1,240 @@
+<h2 #titulo tabindex="-1">Asignar {{ candidato().paralelo }}</h2>
+@if (nombre()) {
+  <p class="ayuda">{{ nombre() }}</p>
+}
+<p>
+  @if (faltan().length) {
+    Falta según MALLAS:
+    @for (t of faltan(); track t.tipo) {
+      {{ $first ? '' : '·' }} {{ t.faltan | cifra }} h de
+      {{ t.nombre.toLowerCase() + ($last ? '.' : '') }}
+    }
+  } @else if (candidato().mallas === 'ausente') {
+    MALLAS no trae las horas de esta asignatura.
+  } @else {
+    MALLAS no le pide más horas.
+  }
+  @if (agregar.estimacion()?.existente === false) {
+    Todavía no tiene clases: al agregar la primera se regenera la fotografía para darle alumnos.
+  }
+</p>
+
+<label class="campo">
+  <span>Tipo de clase que se agrega</span>
+  <select
+    [attr.aria-disabled]="cambios.haciendo() ? true : null"
+    [disabled]="!!cambios.haciendo()"
+    (change)="alElegirTipo($event)"
+  >
+    @for (t of tipos(); track t.tipo) {
+      <option [value]="t.tipo" [selected]="agregar.actividad() === t.tipo">
+        {{ t.nombre }}{{ t.faltan ? ' (faltan ' + (t.faltan | cifra) + ' h)' : '' }}
+      </option>
+    }
+  </select>
+</label>
+
+<div role="status">
+  @if (agregar.falla(); as f) {
+    <p class="mal">No se pudieron estimar los bloques. {{ f.mensaje }}</p>
+  } @else if (!agregar.estimacion()) {
+    <p class="espera"><i class="giro"></i> Estimando los bloques…</p>
+  }
+</div>
+@if (agregar.falla()) {
+  <button type="button" class="boton" (click)="agregar.pedir()">Reintentar</button>
+}
+
+@if (agregar.fallaSalas()) {
+  <p class="mal">No se pudieron leer las salas libres de algunos bloques.</p>
+  <button type="button" class="boton" (click)="agregar.pedirSalas()">
+    Leer las salas de nuevo
+  </button>
+}
+
+@if (agregar.elegido(); as d) {
+  <p class="caja gris">
+    <b>Vista previa:</b> agregar {{ actividad() }} en <span class="entero">{{ d.nombre }}</span>
+  </p>
+
+  @if (d.tipo === 'bloqueado') {
+    <p class="caja ocre" role="status">Ahí no se puede agregar. {{ d.motivo }}</p>
+    <button type="button" class="boton" (click)="agregar.soltar()">Elegir otro bloque</button>
+  } @else {
+    @if (filas().length) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="solo-lector">Cifra</span></th>
+            <th scope="col">Antes</th>
+            <th scope="col">Después</th>
+            <th scope="col">Diferencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.nombre) {
+            <tr>
+              <th scope="row">{{ f.nombre }}</th>
+              <td>{{ f.antes | cifra }}</td>
+              <td>
+                <b>{{ f.despues | cifra }}</b>
+              </td>
+              <td>
+                @if (f.delta !== null) {
+                  <span [class.baja]="f.delta < -0.05" [class.sube]="f.delta > 0.05">{{
+                    f.delta | cifra: 'signo'
+                  }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <div role="status">
+      @if (agregar.fallaSimular(); as f) {
+        <p class="mal">No se pudo verificar. {{ f.mensaje }}</p>
+      } @else if (d.verificado) {
+        <p class="bien">✓ Verificado con la simulación completa</p>
+      } @else {
+        <p class="espera">
+          <i class="giro"></i> Verificando con la simulación completa… Con muchos alumnos puede
+          tardar varios segundos.
+          @if (!d.sinEstimar) {
+            Estimado: {{ d.estimado | cifra: 'signo' }} alumnos con choque.
+          }
+        </p>
+      }
+    </div>
+    @if (agregar.fallaSimular()) {
+      <button type="button" class="boton" (click)="agregar.reintentar()">Verificar de nuevo</button>
+    }
+
+    @if (agregar.protegido()) {
+      <p class="caja ocre">
+        <b>Este bloque tiene clave protegida.</b> No deberían programarse clases aquí; la app deja
+        agregarla igual.
+      </p>
+    }
+
+    <label class="campo">
+      <span>Sala de destino (libres en ese bloque)</span>
+      @if (agregar.salasLibres()) {
+        <select (change)="alElegirSala($event)">
+          <option value="" [selected]="agregar.sala() === null">Elige una sala</option>
+          @for (s of salas(); track s.columna) {
+            <option [value]="s.columna" [selected]="agregar.sala() === s.columna">
+              {{ s.texto }}
+            </option>
+          }
+        </select>
+      } @else {
+        <span class="ayuda">Leyendo las salas libres…</span>
+      }
+    </label>
+    @if (salaElegida(); as s) {
+      @let est = agregar.matricula();
+      @if (est === null) {
+        <p class="ayuda">
+          La planilla no trae la matrícula (Est.) de este paralelo: revisa la capacidad antes de
+          agregar.
+        </p>
+      } @else if (s.capacidad === null) {
+        <p class="ayuda">La planilla no trae la capacidad de esa sala. Est. {{ est }}.</p>
+      } @else if (s.noCabe) {
+        <p class="no-cabe">
+          <b>No cabe: Est. {{ est }}, capacidad {{ s.capacidad }}.</b> Se puede agregar igual;
+          quedará con sobrecupo.
+        </p>
+      } @else {
+        <p class="ayuda">Cabe: Est. {{ est }}, capacidad {{ s.capacidad }}.</p>
+      }
+    }
+
+    <div role="status">
+      @if (cambios.haciendo() === 'agregar') {
+        <p class="espera">
+          <i class="giro"></i> Agregando la clase y repartiendo a los alumnos. Puede tardar varios
+          segundos; no cierres la página.
+        </p>
+      } @else if (cambios.falla(); as f) {
+        <p class="mal">No se agregó la clase. {{ f.mensaje }}</p>
+      } @else if (d.verificado && agregar.sala() === null && agregar.salasLibres()) {
+        <p class="ayuda">Falta elegir la sala de destino.</p>
+      }
+    </div>
+    <div class="botones">
+      <button
+        type="button"
+        class="boton principal"
+        [attr.aria-disabled]="agregar.puedeAplicar() ? null : true"
+        (click)="aplicar()"
+      >
+        {{ cambios.haciendo() === 'agregar' ? 'Agregando…' : 'Agregar la clase' }}
+      </button>
+      <button
+        type="button"
+        class="boton"
+        [attr.aria-disabled]="cambios.haciendo() ? true : null"
+        (click)="!cambios.haciendo() && agregar.soltar()"
+      >
+        Elegir otro bloque
+      </button>
+    </div>
+  }
+} @else if (agregar.estimacion(); as e) {
+  <h3>Destinos sugeridos</h3>
+  @if (e.bloques === null) {
+    <p class="ayuda">
+      Sin alumnos todavía, la app no estima los bloques: elige uno en la semana y se simula con
+      todos los alumnos.
+    </p>
+  } @else {
+    <p class="ayuda">
+      Primero los que dejan menos alumnos con choque. También puedes elegir cualquier bloque de la
+      semana.
+    </p>
+    @for (d of sugeridos(); track d.bloque) {
+      <button type="button" class="sugerido" (click)="agregar.elegir(d.bloque)">
+        <span class="delta {{ efecto(d) }}">{{ diferencia(d) | cifra: 'signo' }}</span>
+        <b>{{ d.nombre }}</b>
+        <small>
+          @if (d.verificado; as v) {
+            {{ v.despues.alumnosConChoque | cifra }} con choque · ✓ verificado
+          } @else {
+            pasan a tener choque · ≈ estimado
+          }
+          · {{ d.libres }} {{ d.libres === 1 ? 'sala libre' : 'salas libres' }}
+        </small>
+        @if (d.sinCupo) {
+          <small class="alerta">Ninguna sala libre alcanza para su matrícula (Est.)</small>
+        }
+      </button>
+    } @empty {
+      <p class="ayuda">
+        {{ leyendoSalas() ? 'Leyendo las salas libres…' : 'No hay ningún bloque donde agregarla.' }}
+      </p>
+    }
+  }
+
+  @if (bloqueados().length; as n) {
+    <details>
+      <summary>Destinos bloqueados ({{ n }})</summary>
+      <ul>
+        @for (d of bloqueados(); track d.bloque) {
+          <li>
+            <b>{{ d.nombre }}</b>
+            <small>{{ d.motivo }}</small>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+} @else if (agregar.destino() !== null) {
+  <div role="status">
+    @if (cambios.falla(); as f) {
+      <p class="mal">No se agregó la clase. {{ f.mensaje }}</p>
+    }
+  </div>
+}

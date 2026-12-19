@@ -178,25 +178,29 @@
   <p class="cero">Clases en clave protegida · 0</p>
 }
 
-@if (diagnosticos().valor; as d) {
-  @if (horas().length; as n) {
+@if (candidatosVisibles(); as l) {
+  @if (l.propios.length + l.prestacion.length; as n) {
     <details class="horas">
       <summary>Horas que faltan · {{ n }} {{ n === 1 ? 'paralelo' : 'paralelos' }}</summary>
-      <p class="ayuda">Las horas que tiene cada paralelo / las que pide su malla.</p>
-      @for (h of horas(); track $index) {
-        @if (h.sinHorario) {
-          <p class="linea">
-            {{ h.paralelo }} · faltan {{ h.faltan | cifra }} h
-            <small>sin clases · {{ h.texto }}</small>
-          </p>
-        } @else {
-          <button type="button" class="linea" (click)="ir.emit({ paralelo: h.paralelo })">
-            {{ h.paralelo }} · faltan {{ h.faltan | cifra }} h <small>{{ h.texto }}</small>
-          </button>
-        }
+      <p class="ayuda">
+        Según MALLAS. «Asignar» muestra en la semana dónde agregarle la clase que le falta.
+      </p>
+      @if (sinAgregar()) {
+        <p class="ayuda">{{ sinAgregar() }}</p>
+      }
+      @for (x of l.propios; track x.candidato.paralelo) {
+        <ng-container [ngTemplateOutlet]="linea" [ngTemplateOutletContext]="{ $implicit: x }" />
+      }
+      @if (l.prestacion.length; as m) {
+        <details class="prestacion">
+          <summary>De prestación, sin horario · {{ m }}</summary>
+          @for (x of l.prestacion; track x.candidato.paralelo) {
+            <ng-container [ngTemplateOutlet]="linea" [ngTemplateOutletContext]="{ $implicit: x }" />
+          }
+        </details>
       }
     </details>
-  } @else if (!d.hayDatos.horasMallas) {
+  } @else if (diagnosticos().valor?.hayDatos?.horasMallas === false) {
     <div class="cero sin-datos">
       <p>Horas que faltan · sin datos</p>
       &ngsp;
@@ -205,6 +209,48 @@
   } @else {
     <p class="cero">Horas que faltan · 0</p>
   }
+} @else if (fallaCandidatos(); as f) {
+  <p class="mal">No se pudieron revisar las horas que faltan. {{ f.mensaje }}</p>
+}
+
+<ng-template #linea let-x>
+  <div class="candidato">
+    <p>
+      @if (x.sinClases) {
+        <b>{{ x.candidato.paralelo }}</b>
+      } @else {
+        <button type="button" class="enlace" (click)="ir.emit({ paralelo: x.candidato.paralelo })">
+          {{ x.candidato.paralelo }}
+        </button>
+      }
+      &ngsp;
+      <small>
+        @if (x.sinClases) {
+          sin clases ·
+        }
+        @for (f of x.faltan; track f.tipo) {
+          {{ $first ? 'faltan' : '·' }} {{ f.horas | cifra }} h de {{ f.tipo }}
+        } @empty {
+          {{
+            x.candidato.mallas === 'ausente'
+              ? 'MALLAS no trae sus horas'
+              : 'MALLAS no le pide horas'
+          }}
+        }
+      </small>
+    </p>
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="sinAgregar() ? true : null"
+      (click)="!sinAgregar() && asignar.emit(x.candidato)"
+    >
+      Asignar<span class="solo-lector">&ngsp;a {{ x.candidato.paralelo }}</span>
+    </button>
+  </div>
+</ng-template>
+
+@if (diagnosticos().valor; as d) {
   @if (d.hayDatos.capacidades && sinCapacidad(); as n) {
     <p class="ayuda nota">
       El sobrecupo no revisa {{ n === 1 ? 'una sala' : n + ' salas' }} sin capacidad en la planilla.

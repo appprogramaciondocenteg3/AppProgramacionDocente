@@ -192,7 +192,9 @@ describe('Mover una clase', () => {
     pagina?.remove();
     // Lo que pide el resto de la página tiene su prueba en otros archivos.
     http.match((r) =>
-      /\/(vigencia|analisis|choques|diagnosticos|ediciones|alumnos-en-comun)$/.test(r.url),
+      /\/(vigencia|analisis|choques|diagnosticos|ediciones|alumnos-en-comun|candidatos)$/.test(
+        r.url,
+      ),
     );
     http.verify();
     vi.useRealTimers();

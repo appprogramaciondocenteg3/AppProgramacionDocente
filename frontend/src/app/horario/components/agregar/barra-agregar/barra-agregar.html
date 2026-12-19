@@ -1,0 +1,39 @@
+@if (agregar.candidato(); as c) {
+  <p class="texto" role="status">
+    <b>Modo asignar: {{ c.paralelo }}, {{ actividad() }}.</b>&ngsp;
+    @if (agregar.tanda(); as t) {
+      <i class="giro"></i> Verificando destinos: {{ t.hechos }} de {{ t.total }}…
+    } @else if (agregar.falla()) {
+      No hay destinos que mostrar.
+    } @else if (!agregar.estimacion()) {
+      <i class="giro"></i> Estimando cada bloque…
+    } @else if (agregar.estimacion()!.bloques === null) {
+      La app no estima los bloques de un paralelo sin clases o sin alumnos: al elegir uno se simula
+      con todos los alumnos.
+    } @else {
+      Cada bloque estima cuántos de sus alumnos pasarían a tener choque. Con ≈ es una estimación; al
+      elegir un destino se verifica con la simulación completa.
+    }
+  </p>
+  @if (agregar.tanda()) {
+    <button type="button" class="boton" (click)="agregar.detener()">Detener</button>
+  } @else {
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="!agregar.porVerificar().length || cambios.haciendo() ? true : null"
+      (click)="!cambios.haciendo() && agregar.verificarTodos()"
+    >
+      Verificar todos
+    </button>
+  }
+  <button
+    type="button"
+    class="boton"
+    title="Esc"
+    [attr.aria-disabled]="cambios.haciendo() ? true : null"
+    (click)="!cambios.haciendo() && agregar.cerrar()"
+  >
+    Cancelar
+  </button>
+}

@@ -156,8 +156,11 @@
 
     <div
       class="tablero"
-      [class.con-detalle]="elegida() || panel.muestra()"
-      [class.eligiendo]="mover.clase() && mover.destino() === null"
+      [class.con-detalle]="elegida() || panel.muestra() || agregar.candidato()"
+      [class.eligiendo]="
+        (mover.clase() && mover.destino() === null) ||
+        (agregar.candidato() && agregar.destino() === null)
+      "
       [class.sin-lista]="vista.ampliada() || !vista.lista()"
       [class.sin-panel]="vista.ampliada() || !vista.panel()"
     >
@@ -171,7 +174,7 @@
         >
           {{ listaAbierta() ? 'Ocultar la lista' : 'Elegir qué se ve' }}
         </button>
-        @if (!mover.clase()) {
+        @if (!enModo()) {
           <button
             #botonDiagnostico
             type="button"
@@ -198,7 +201,7 @@
       </section>
 
       <section class="centro" aria-label="Semana">
-        <app-barra-semana [capas]="!mover.clase()">
+        <app-barra-semana [capas]="!enModo()">
           @if (paralelosCombinacion(); as paralelos) {
             @if (paralelos.length) {
               <app-barra-combinacion
@@ -223,6 +226,11 @@
                 La fotografía quedó al día.
               } @else if (eliminada(h); as texto) {
                 <b>Cambio aplicado.</b> {{ texto }}
+              } @else if (agregada(h); as a) {
+                @let s = a.simulacion;
+                <b>Cambio aplicado.</b> {{ a.texto }}. Alumnos con choque:
+                {{ s.antes.alumnosConChoque | cifra }} →
+                {{ s.despues.alumnosConChoque | cifra }} ({{ s.delta | cifra: 'signo' }}).
               } @else if (movida(h); as m) {
                 @let s = m.simulacion;
                 <b>Cambio aplicado.</b> {{ m.clase.paralelo }} pasó a {{ nombreBloque(m.destino) }}.
@@ -237,7 +245,8 @@
           }
         </div>
         <app-barra-mover />
-        <div class="estado-choques" role="status" [hidden]="mover.clase()">
+        <app-barra-agregar />
+        <div class="estado-choques" role="status" [hidden]="enModo()">
           @if (pidiendoChoques()) {
             <p class="ayuda">Calculando los choques de estas clases…</p>
           } @else if (fallaChoques(); as falla) {
@@ -300,14 +309,16 @@
           [elegida]="elegida()"
           [detallada]="vista.detallada()"
           [bloqueElegido]="panel.bloque()"
-          [destinos]="mover.clase() ? mover.destinos() : null"
-          [destinoElegido]="mover.destino()"
-          [simulando]="mover.simulando()"
+          [destinos]="
+            mover.clase() ? mover.destinos() : agregar.candidato() ? agregar.destinos() : null
+          "
+          [destinoElegido]="agregar.candidato() ? agregar.destino() : mover.destino()"
+          [simulando]="agregar.candidato() ? agregar.simulando() : mover.simulando()"
           [comunes]="mover.comunes()"
           [a3]="a3()"
           [genesis]="capas.genesis()"
           [conClase]="capas.conClase()"
-          (elegirDestino)="mover.elegir($event)"
+          (elegirDestino)="agregar.candidato() ? agregar.elegir($event) : mover.elegir($event)"
           (elegir)="elegir($event)"
           (verSalas)="verSalas($event)"
         />
@@ -328,15 +339,19 @@
         [attr.aria-label]="
           mover.clase()
             ? 'Mover la clase'
-            : elegida()
-              ? 'Detalle de la clase'
-              : panel.bloque() !== null
-                ? 'Salas del bloque'
-                : 'Diagnóstico'
+            : agregar.candidato()
+              ? 'Agregar una clase'
+              : elegida()
+                ? 'Detalle de la clase'
+                : panel.bloque() !== null
+                  ? 'Salas del bloque'
+                  : 'Diagnóstico'
         "
       >
         @if (mover.clase()) {
           <app-panel-mover (aplicado)="alMover($event)" />
+        } @else if (agregar.candidato()) {
+          <app-panel-agregar (aplicado)="alAgregar($event)" />
         } @else if (elegida(); as clase) {
           <app-detalle-clase
             [escenario]="d"
@@ -386,10 +401,13 @@
             [choques]="panel.choques()"
             [todosLosPares]="panel.pares()"
             [diagnosticos]="panel.diagnosticos()"
+            [candidatos]="panel.candidatos()"
+            [sinAgregar]="sinAgregar()"
             [cambiado]="!!avisarCambio"
             [enHoja]="!vista.ancha()"
             (ir)="irA($event)"
             (elegir)="irAClase($event)"
+            (asignar)="entrarAAgregar($event)"
             (verBloque)="verSalas($event)"
             (reintentar)="panel.reintentar()"
             (cerrar)="cerrarDiagnostico()"

@@ -5,8 +5,11 @@ import { EdicionesService } from '../../escenario/services/ediciones.service';
 import { ConflictoCambio, enviarCambio } from '../../escenario/utils/cambio';
 import { PanelService } from './panel.service';
 
-/** `editar`: sala, tipo, A3 o profesores, al momento. `eliminar` reparte a todos, como mover. */
-export type Accion = 'mover' | 'deshacer' | 'regenerar' | 'editar' | 'eliminar';
+/**
+ * `editar`: sala, tipo, A3 o profesores, al momento. `eliminar` y `agregar` reparten a todos, como
+ * mover.
+ */
+export type Accion = 'mover' | 'agregar' | 'deshacer' | 'regenerar' | 'editar' | 'eliminar';
 
 /** Una disponibilidad que se acepta al mover. */
 export interface Aceptada {
@@ -82,6 +85,22 @@ export class CambiosService {
     if (!base || this.haciendo()) return;
     this.pedir(accion, pedido(base), (e) => {
       this.poner(e, columna);
+      listo(base, e);
+    });
+  }
+
+  /** Agrega una clase (specs/interfaz-agregar). Ninguna clase queda elegida. */
+  agregar(
+    paralelo: string,
+    actividad: string,
+    destino: number,
+    sala: number,
+    listo: (antes: Escenario, ahora: Escenario) => void,
+  ): void {
+    const base = this.panel.escenario();
+    if (!base || this.haciendo()) return;
+    this.pedir('agregar', this.ediciones.agregar(base, paralelo, actividad, destino, sala), (e) => {
+      this.poner(e);
       listo(base, e);
     });
   }

@@ -48,7 +48,7 @@ El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQ
 - **El horario cambió en otra ventana:** si una respuesta trae otra `version`, o un 422 porque la clase ya no está, no se muestra: `cambiado` ofrece «Cargar de nuevo», fijo arriba.
 - Para ordenar semestres usa `compararSemestres`: en CursosYProfes pueden venir como texto.
 - jsdom mide 1024 px y aplica el CSS: la lista está plegada y sus controles no reciben el foco hasta abrirla. Para probar otro ancho, un `iframe` con ese `width` (`horario/pages/horario-page/lista-detalle.spec.ts`).
-- Una prueba que falla con un pedido sin responder hace caer en cascada (0 ms) a las que siguen: mira la primera.
+- Una prueba que falla con un pedido sin responder hace caer en cascada (0 ms) a las que siguen: mira la primera. Las de `HorarioPage` descartan en su `afterEach` los pedidos de fondo (`diagnosticos`, `agregar/candidatos`…): uno nuevo se suma ahí.
 - `fixture.whenStable()` espera también los pedidos HTTP sin responder: para esperar solo una navegación del router, unas vueltas de `await Promise.resolve()` (`diagnosticos-semana.spec.ts › navegacion`).
 - Las respuestas de las pruebas están escritas a mano y pueden no ser las de la API. Si cambias lo que exige una guarda de `escenario.service.ts`, comprueba con el servidor real **cada ruta** que la usa (un GET y un POST pueden compartirla) antes de cerrar.
 - Al mostrar una sala usa `salaVisible` y `nombreVisible`; `sala` y `nombre` son los de la grilla, sin numerar.

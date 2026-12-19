@@ -26,7 +26,7 @@ import {
   salaConReplica,
 } from '../../../shared/utils/bloques';
 import { ConClase } from '../../utils/capas';
-import { Comun, Destino } from '../../utils/destinos';
+import { Comun, Destino, Verificacion } from '../../utils/destinos';
 import { CeldaDestino } from '../mover/destino/destino';
 import { ProfesorConClases, asignaturasPorParalelo, nombreComparable } from '../../utils/filtros';
 
@@ -63,7 +63,7 @@ export class Semana {
   /** El bloque del que se ven las salas. */
   readonly bloqueElegido = input<number | null>(null);
   /** En el modo mover, los destinos. `null` fuera de él. */
-  readonly destinos = input<Destino[] | null>(null);
+  readonly destinos = input<Destino<Verificacion>[] | null>(null);
   readonly destinoElegido = input<number | null>(null);
   /** El destino que se está verificando. */
   readonly simulando = input<number | null>(null);

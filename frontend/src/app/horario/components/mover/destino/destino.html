@@ -41,6 +41,8 @@
           <b class="cifra">{{ v.despues.alumnosConChoque | cifra }}</b>&ngsp;
           <b class="diferencia">({{ v.delta | cifra: 'signo' }})</b>&ngsp;
           <span class="verificado">✓ verificado</span>
+        } @else if (d.sinEstimar) {
+          <b class="cifra sin-estimar">Sin estimar</b>
         } @else if (d.quedarian !== null) {
           <b class="cifra">≈ {{ d.quedarian | cifra }}</b
           >&ngsp;
@@ -52,7 +54,7 @@
           <i class="giro"></i><span class="solo-lector">verificando</span>
         }
         <small>
-          con choque
+          {{ d.sinEstimar && !d.verificado ? 'elige para simular' : 'con choque' }}
           @if (d.libres !== null) {
             · {{ d.libres }} {{ d.libres === 1 ? 'sala libre' : 'salas libres' }}
           }
