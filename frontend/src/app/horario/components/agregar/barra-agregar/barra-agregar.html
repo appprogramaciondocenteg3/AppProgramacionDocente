@@ -31,7 +31,7 @@
     class="boton"
     title="Esc"
     [attr.aria-disabled]="cambios.haciendo() ? true : null"
-    (click)="!cambios.haciendo() && agregar.cerrar()"
+    (click)="!cambios.haciendo() && cancelar.emit()"
   >
     Cancelar
   </button>

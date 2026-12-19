@@ -371,8 +371,9 @@ export class HorarioPage {
       });
     });
 
-    // Al salir del modo Asignar sin agregar (Cancelar, Esc), sus botones desaparecen: el foco vuelve
-    // al «Asignar» del paralelo o, con la hoja del diagnóstico cerrada, a «Diagnóstico».
+    // Al salir del modo Asignar sin agregar, sus botones desaparecen: el foco vuelve al «Asignar» del
+    // paralelo (con Cancelar o Esc, también en la hoja: `salirDeAgregar`) o, si no se ve, a
+    // «Diagnóstico».
     let asignando: string | null = null;
     effect(() => {
       const paralelo = this.agregar.candidato()?.paralelo ?? null;
@@ -513,6 +514,16 @@ export class HorarioPage {
     this.panel.hoja.set(false);
     this.vista.mostrarPanel();
     this.agregar.entrar(candidato);
+  }
+
+  /**
+   * Cancelar o Esc: sale del modo Asignar sin agregar. Bajo 1280 px, la hoja del diagnóstico, que
+   * se cerró al entrar, vuelve a abrirse para seguir con otro paralelo; el foco va a su «Asignar».
+   */
+  protected salirDeAgregar(): void {
+    if (this.cambios.haciendo()) return;
+    this.agregar.cerrar();
+    if (!this.vista.ancha()) this.panel.hoja.set(true);
   }
 
   protected alAgregar(agregada: Agregada): void {
@@ -672,7 +683,7 @@ export class HorarioPage {
     }
     if (this.agregar.candidato()) {
       evento.preventDefault();
-      if (!this.cambios.haciendo()) this.agregar.cerrar();
+      this.salirDeAgregar();
       return;
     }
     if (this.elegida() || (evento.target as Element).matches?.('input[type=search]')) return;

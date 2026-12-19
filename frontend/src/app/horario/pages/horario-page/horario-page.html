@@ -245,7 +245,7 @@
           }
         </div>
         <app-barra-mover />
-        <app-barra-agregar />
+        <app-barra-agregar (cancelar)="salirDeAgregar()" />
         <div class="estado-choques" role="status" [hidden]="enModo()">
           @if (pidiendoChoques()) {
             <p class="ayuda">Calculando los choques de estas clases…</p>

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, output } from '@angular/core';
 import { nombreActividad } from '../../../../shared/utils/bloques';
 import { AgregarService } from '../../../services/agregar.service';
 import { CambiosService } from '../../../services/cambios.service';
@@ -12,6 +12,8 @@ import { CambiosService } from '../../../services/cambios.service';
 export class BarraAgregar {
   protected readonly agregar = inject(AgregarService);
   protected readonly cambios = inject(CambiosService);
+  /** «Cancelar»: la página cierra el modo y vuelve a donde se pulsó «Asignar». */
+  readonly cancelar = output<void>();
   protected readonly actividad = computed(() =>
     nombreActividad(this.agregar.actividad()).toLowerCase(),
   );

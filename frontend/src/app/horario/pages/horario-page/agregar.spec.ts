@@ -420,6 +420,44 @@ describe('Agregar una clase', () => {
     expect(document.activeElement).toBe(boton('Asignar a AAA1001-02'));
   });
 
+  it('bajo 1280 px, salir vuelve a abrir la hoja del diagnóstico, con el foco en «Asignar»', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false, // angosta: el diagnóstico es una hoja que se abre con un botón
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    harness = await RouterTestingHarness.create('/horario?escenario=abc123');
+    harness.detectChanges();
+    pagina = harness.routeNativeElement!;
+    document.body.append(pagina);
+    flush(http.expectOne(API), ESCENARIO);
+    pulsar(boton('Diagnóstico'));
+    flush(http.expectOne(`${API}/agregar/candidatos`), CANDIDATOS);
+    pulsar(boton('Asignar a AAA1001-02'));
+    // Al entrar, la hoja se cierra: el panel es el de agregar.
+    expect(pagina.querySelector('app-panel-diagnostico')).toBeNull();
+    flush(estimacion('AAA1001-02'), ESTIMACION);
+    for (const s of salasLibres()) s.flush({ version: 2, bloque: 0, salas: [libre(4, 40)] });
+    harness.detectChanges();
+
+    const cancelar = boton('Cancelar');
+    cancelar.focus();
+    pulsar(cancelar);
+    await harness.fixture.whenStable();
+    expect(pagina.querySelector('app-panel-agregar')).toBeNull();
+    expect(pagina.querySelector('app-panel-diagnostico')).not.toBeNull();
+    expect(document.activeElement).toBe(boton('Asignar a AAA1001-02'));
+
+    // Con Esc, igual.
+    pulsar(boton('Asignar a AAA1001-02'));
+    estimacion('AAA1001-02');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(pagina.querySelector('app-panel-diagnostico')).not.toBeNull();
+    expect(document.activeElement).toBe(boton('Asignar a AAA1001-02'));
+  });
+
   it('«Verificar todos» y «Detener» son el mismo botón: el foco no se pierde', async () => {
     await entrar();
     const verificar = boton('Verificar todos');
