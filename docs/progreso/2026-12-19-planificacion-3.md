@@ -1,4 +1,4 @@
-# 2026-12-19 · Claude Code (planificación) · claude/admiring-mendel-offqm1 (planificación, después de la 16i)
+# 2026-12-19 · Sofía · claude/admiring-mendel-offqm1 (planificación, después de la 16i)
 Solo documentos. No cambia `frontend/`, `backend/` ni `legacy/`.
 - Hecho:
   - **«Qué sigue» e «Hitos»:** profesores en la pantalla queda hecho (16i). No queda ninguna sesión de interfaz lista: la 16g espera MOCKUP 5; en el backend, solo la 13d. La nota del carril Interfaz ya no habla de la 16i.
