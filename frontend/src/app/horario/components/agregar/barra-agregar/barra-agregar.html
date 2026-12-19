@@ -15,18 +15,17 @@
       elegir un destino se verifica con la simulación completa.
     }
   </p>
-  @if (agregar.tanda()) {
-    <button type="button" class="boton" (click)="agregar.detener()">Detener</button>
-  } @else {
-    <button
-      type="button"
-      class="boton"
-      [attr.aria-disabled]="!agregar.porVerificar().length || cambios.haciendo() ? true : null"
-      (click)="!cambios.haciendo() && agregar.verificarTodos()"
-    >
-      Verificar todos
-    </button>
-  }
+  <!-- Un solo botón: al cambiar entre «Verificar todos» y «Detener» no se pierde el foco. -->
+  <button
+    type="button"
+    class="boton"
+    [attr.aria-disabled]="
+      !agregar.tanda() && (!agregar.porVerificar().length || cambios.haciendo()) ? true : null
+    "
+    (click)="agregar.tanda() ? agregar.detener() : !cambios.haciendo() && agregar.verificarTodos()"
+  >
+    {{ agregar.tanda() ? 'Detener' : 'Verificar todos' }}
+  </button>
   <button
     type="button"
     class="boton"

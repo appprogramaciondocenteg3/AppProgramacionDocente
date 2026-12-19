@@ -416,6 +416,22 @@ describe('Agregar una clase', () => {
     expect(document.activeElement).toBe(boton('Asignar a AAA1001-02'));
   });
 
+  it('«Verificar todos» y «Detener» son el mismo botón: el foco no se pierde', async () => {
+    await entrar();
+    const verificar = boton('Verificar todos');
+    verificar.focus();
+    pulsar(verificar);
+    expect(texto('app-barra-agregar .texto')).toContain('Verificando destinos: 0 de 3');
+    expect(document.activeElement).toBe(boton('Detener'));
+    const enCurso = simular();
+    pulsar(boton('Detener'));
+    expect(document.activeElement).toBe(boton('Verificar todos'));
+    // El que está en curso termina; no se piden más.
+    flush(enCurso, simulacion('CATEDRA'));
+    http.expectNone(`${API}/agregar/simular`);
+    expect(document.activeElement).toBe(boton('Verificar todos'));
+  });
+
   it('un 422 al agregar muestra el mensaje de la API y sigue en el modo', async () => {
     await entrar();
     pulsar(celda(1)!);
