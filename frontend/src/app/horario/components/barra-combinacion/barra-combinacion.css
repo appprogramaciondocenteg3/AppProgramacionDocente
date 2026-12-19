@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.paralelos {
+  display: block;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.boton {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .boton {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}

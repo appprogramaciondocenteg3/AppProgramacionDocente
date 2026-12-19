@@ -63,6 +63,51 @@
   </div>
 </dl>
 
+@if (malla().length) {
+  <section class="malla" aria-labelledby="titulo-malla">
+    <h3 id="titulo-malla">Coincide con otra del mismo semestre</h3>
+    <ul>
+      @for (x of malla(); track clavePar(x)) {
+        @let carga = mallaAlumnos()[clavePar(x)];
+        <li [class.grave]="x.sinAlternativa">
+          <!-- La frase de la API ya dice el semestre y la carrera: sin ella, los dice esta línea. -->
+          <p>
+            {{ x.sinAlternativa ? '⚠ ' : '' }}En {{ bloquesDe(x) }}:&ngsp;
+            <button
+              type="button"
+              class="enlace"
+              (click)="ir.emit({ paralelo: otro(x), bloque: x.bloques[0] })"
+            >
+              {{ otro(x) }}</button>{{
+              carga?.valor ? '' : ', semestre ' + x.semestre + ' de ' + x.carreras.join(', ')
+            }}
+            {{ x.sinAlternativa ? '(sin alternativa)' : '(hay alternativa)' }}.
+          </p>
+          @if (!escenario().fotografia) {
+            <p class="ayuda">Con la predicción se ve cuántos alumnos llevan las dos.</p>
+          } @else if (vencida()) {
+            <p class="ayuda">Cuántos alumnos llevan las dos se ve con la fotografía al día.</p>
+          } @else if (carga?.falla; as f) {
+            <p class="mal">No se pudo ver cuántos alumnos llevan las dos. {{ f.mensaje }}</p>
+          } @else if (carga?.valor; as m) {
+            <p class="frase">
+              @for (t of trozos(m); track $index) {
+                @if (t.destacado) {
+                  <b [class.peor]="t.peor">{{ t.texto }}</b>
+                } @else {
+                  {{ t.texto }}
+                }
+              }
+            </p>
+          } @else {
+            <p class="ayuda">Buscando quiénes llevan las dos…</p>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
 @if (sinMover(); as motivo) {
   <p class="ayuda">{{ motivo }}</p>
 } @else {

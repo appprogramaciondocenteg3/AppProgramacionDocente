@@ -101,7 +101,11 @@
 
         <section class="tarjeta" aria-labelledby="titulo-profesores">
           <h2 id="titulo-profesores" tabindex="-1">Profesores con conflicto de horario</h2>
-          <app-profesores [escenario]="e.escenarioId" [profesores]="d.profesores" />
+          <app-profesores
+            [escenario]="e.escenarioId"
+            [profesores]="d.profesores"
+            [conDisponibilidad]="d.hayDatos.disponibilidad"
+          />
         </section>
 
         <section class="tarjeta" aria-labelledby="titulo-a3">
@@ -161,6 +165,7 @@
         <section class="tarjeta" aria-labelledby="titulo-combinaciones">
           <h2 id="titulo-combinaciones" tabindex="-1">¿Se pueden tomar juntas?</h2>
           <app-combinaciones
+            [escenario]="e.escenarioId"
             [asignaturas]="conParalelos()"
             [consulta]="combinaciones()"
             (revisar)="revisarCombinaciones($event)"

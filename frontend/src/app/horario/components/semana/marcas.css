@@ -1,0 +1,33 @@
+/* «Alumnos con clase»: más oscuro cuanto más alto el porcentaje, como en la app antigua. */
+td.ocupado {
+  background: color-mix(in srgb, var(--tinta) var(--ocupado), #f7f9fa);
+}
+
+/* La A3 pedida más de una vez y las salas Génesis libres, bajo las clases del bloque. */
+.a3 {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--ocre-f);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  color: var(--ocre-t);
+}
+
+.genesis {
+  padding: 0 4px;
+  font-weight: 600;
+  color: var(--azul-t);
+}
+
+.genesis.ninguna {
+  font-weight: 400;
+  color: var(--suave);
+}
+
+.con-clase {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 75%);
+  font-weight: 600;
+  color: var(--tinta);
+}

@@ -13,6 +13,16 @@
   padding-inline: 4px;
 }
 
+/* La barra del modo Combinación es larga: va en su propia línea, arriba de los controles. */
+:host:has(app-barra-combinacion) {
+  flex-wrap: wrap;
+}
+
+.texto:has(app-barra-combinacion) {
+  order: -1;
+  flex-basis: 100%;
+}
+
 .mini {
   display: inline-flex;
   flex: none;
@@ -71,6 +81,35 @@ svg {
   color: var(--panel);
 }
 
+.capas {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-right: 2px;
+}
+
+.capas label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.capas label:hover {
+  background: var(--verde-f);
+}
+
+.capas input {
+  margin: 0;
+  accent-color: var(--verde);
+}
+
 /* Aquí la lista y el detalle se abren de otra forma (horario-page.css). */
 @media (max-width: 1279.98px) {
   .mini {
@@ -96,6 +135,16 @@ svg {
 
   .segmento button {
     flex: 1;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .capas {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  .capas label {
     min-height: 44px;
     font-size: 14px;
   }

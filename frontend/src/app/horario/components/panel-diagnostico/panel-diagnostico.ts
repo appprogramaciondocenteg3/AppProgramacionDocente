@@ -105,13 +105,16 @@ export class PanelDiagnostico {
     ),
   );
 
-  /** Las clases con sobrecupo, con la sala donde están. Matrícula y cupos: no se dividen. */
+  /**
+   * Las clases con sobrecupo, con su celda: el salto elige esa misma clase, también si el paralelo
+   * ocupa dos salas del bloque. Matrícula y cupos: no se dividen.
+   */
   protected readonly sobrecupo = computed(() => {
     const { entradas } = this.escenario().catalogo;
-    return (this.diagnosticos().valor?.distribucion.sobrecupoPorClase ?? []).map((x) => ({
-      ...x,
-      sala: entradas.find((e) => e.fila === x.fila && e.columna === x.columna)?.salaVisible ?? '',
-    }));
+    return (this.diagnosticos().valor?.distribucion.sobrecupoPorClase ?? []).map((x) => {
+      const clase = entradas.find((e) => e.fila === x.fila && e.columna === x.columna) ?? null;
+      return { ...x, clase, sala: clase?.salaVisible ?? '' };
+    });
   });
 
   protected readonly protegidas = computed(() => {

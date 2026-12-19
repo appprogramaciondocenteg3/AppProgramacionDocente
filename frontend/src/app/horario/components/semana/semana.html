@@ -45,6 +45,8 @@
             [class.con-choque]="
               !destinos() && celda.choque?.alumnosConChoque && choques()?.replicas
             "
+            [class.ocupado]="!destinos() && celda.conClase"
+            [style.--ocupado]="celda.conClase ? 3 + celda.conClase.parte * 32 + '%' : null"
           >
             @if (porDestino(); as bloques) {
               @let b = bloques[celda.id];
@@ -116,6 +118,24 @@
                 }
                 @if (celda.protegido) {
                   <p class="clave">clave protegida</p>
+                }
+                @if (celda.a3.length; as n) {
+                  <p class="a3">⚠ A3 pedida {{ n }} veces: {{ celda.a3.join(', ') }}</p>
+                }
+                @if (celda.genesis !== null) {
+                  <p class="genesis" [class.ninguna]="!celda.genesis">
+                    @if (celda.genesis; as n) {
+                      {{ n }} Génesis {{ n === 1 ? 'libre' : 'libres' }}
+                    } @else {
+                      sin Génesis libre
+                    }
+                  </p>
+                }
+                @if (celda.conClase; as c) {
+                  <p class="con-clase">
+                    <span aria-hidden="true">👥</span> {{ c.alumnos | cifra }} de
+                    {{ c.total | cifra }} con clase ({{ c.parte * 100 | number: '1.0-0' }}&nbsp;%)
+                  </p>
                 }
                 @if (celda.choque; as choque) {
                   @if (choque.alumnosConChoque && choques()?.replicas; as replicas) {

@@ -123,6 +123,35 @@ dl.cifras dd {
   color: var(--azul-t);
 }
 
+/* Coincide con otra del mismo semestre (PF_App.html › pintarDetalleClase). */
+.malla ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.malla li {
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.malla li > p {
+  margin: 0 0 4px;
+}
+
+.malla li.grave > p:first-child {
+  font-weight: 600;
+  color: var(--ocre-t);
+}
+
+.malla .frase {
+  font-weight: 400;
+}
+
+.peor {
+  color: var(--rojo-t);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

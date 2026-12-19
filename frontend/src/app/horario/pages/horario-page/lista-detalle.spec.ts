@@ -305,7 +305,7 @@ describe('La lista y el detalle', () => {
   afterEach(() => {
     pagina?.remove();
     // Sus pruebas están en mover.spec.ts y otras-ediciones.spec.ts.
-    http.match((r) => /\/(vigencia|ediciones)$/.test(r.url));
+    http.match((r) => /\/(vigencia|ediciones|diagnosticos)$/.test(r.url));
     http.verify();
     vi.useRealTimers();
   });

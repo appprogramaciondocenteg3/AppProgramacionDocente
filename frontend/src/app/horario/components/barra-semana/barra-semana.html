@@ -26,6 +26,19 @@
   </button>
 </div>
 
+@if (capas()) {
+  <div class="capas" role="group" aria-label="Qué más dice cada bloque">
+    <label>
+      <input type="checkbox" [checked]="vista.genesis()" (change)="marcar('genesis', $event)" />
+      Génesis libres
+    </label>
+    <label>
+      <input type="checkbox" [checked]="vista.conClase()" (change)="marcar('conClase', $event)" />
+      Alumnos con clase
+    </label>
+  </div>
+}
+
 <button type="button" class="mini" (click)="vista.ampliada.set(!vista.ampliada())">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />

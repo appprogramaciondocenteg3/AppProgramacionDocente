@@ -14,6 +14,10 @@ export class VistaService {
   readonly panel = signal(true);
   /** Solo la semana y sus cifras: sin la cabecera ni los paneles. */
   readonly ampliada = signal(false);
+  /** Cada bloque dice cuántas salas Génesis tiene libres. */
+  readonly genesis = signal(false);
+  /** Cada bloque dice cuántos alumnos de las asignaturas marcadas ya tienen clase ahí. */
+  readonly conClase = signal(false);
 
   /** Hay ancho para los paneles a los lados. Si no, el derecho es una hoja que sube desde abajo. */
   readonly ancha = signal(false);

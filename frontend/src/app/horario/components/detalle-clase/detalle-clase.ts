@@ -14,11 +14,15 @@ import {
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { tono } from '../../../shared/utils/tono';
 import {
+  ChoqueMallaAlumnos,
+  ChoqueMallaTodos,
   Entrada,
   Escenario,
   Falla,
   RespuestaAnalisis,
 } from '../../../escenario/interfaces/escenario';
+import { trozos } from '../../../shared/utils/trozos';
+import { Carga } from '../../services/panel.service';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
 import { asignaturasPorParalelo, carrerasDe } from '../../utils/filtros';
 import {
@@ -65,6 +69,12 @@ export class DetalleClase {
   readonly cambiado = input(false);
   /** Por qué no se puede mover ahora. Vacío si se puede. */
   readonly sinMover = input('');
+  /** Los choques de malla de su paralelo (de `GET …/diagnosticos`). */
+  readonly malla = input<ChoqueMallaTodos[]>([]);
+  /** Qué hace la simulación con quienes llevan los dos de cada uno, por `a|b`. */
+  readonly mallaAlumnos = input<Record<string, Carga<ChoqueMallaAlumnos>>>({});
+  /** La predicción no está al día: la frase de la malla no se pide. */
+  readonly vencida = input(false);
   readonly mover = output<void>();
   readonly cerrar = output<void>();
   /** Ir a otra clase: un paralelo y, si importa, su bloque. */
@@ -77,6 +87,11 @@ export class DetalleClase {
   private readonly intento = signal(0);
 
   protected readonly nombreBloque = nombreBloque;
+  protected readonly trozos = trozos;
+  protected readonly clavePar = (x: { a: string; b: string }) => `${x.a}|${x.b}`;
+  protected readonly bloquesDe = (x: ChoqueMallaTodos) => x.bloques.map(nombreBloque).join(', ');
+  /** El otro paralelo de un choque de malla. */
+  protected readonly otro = (x: ChoqueMallaTodos) => (x.a === this.clase().paralelo ? x.b : x.a);
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
 
   protected readonly datos = computed(() => {

@@ -1,10 +1,11 @@
 @let d = diagnosticos();
 @if (seccion() === 'horas') {
   @if (!d.horas.length && !d.paralelosSinClases.length) {
-    <p class="cero">
-      Las horas de todos los paralelos calzan con MALLAS. Si MALLAS no trae horas, aquí no se ve
-      nada.
-    </p>
+    @if (d.hayDatos.horasMallas) {
+      <p class="cero">Las horas de todos los paralelos calzan con MALLAS.</p>
+    } @else {
+      <p class="cero">MALLAS no trae las horas de las asignaturas: no se pueden revisar.</p>
+    }
   }
   @if (d.horas.length; as n) {
     <p>Las horas que tiene cada paralelo / las que pide su malla.</p>
