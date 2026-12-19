@@ -89,6 +89,7 @@
             <p class="ayuda">Cuántos alumnos llevan las dos se ve con la fotografía al día.</p>
           } @else if (carga?.falla; as f) {
             <p class="mal">No se pudo ver cuántos alumnos llevan las dos. {{ f.mensaje }}</p>
+            <button type="button" class="boton" (click)="reintentarMalla()">Reintentar</button>
           } @else if (carga?.valor; as m) {
             <p class="frase">
               @for (t of trozos(m); track $index) {

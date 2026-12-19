@@ -450,6 +450,23 @@ describe('Diagnósticos en la semana y en el detalle', () => {
       expect(malla()).toContain('se ve con la fotografía al día');
     });
 
+    it('si la frase falla, «Reintentar» la vuelve a pedir', async () => {
+      await abrir({}, '&clase=LLL3303-01&bloque=17');
+      responderDiagnosticos();
+      http
+        .expectOne((p) => p.url === `${API}/diagnosticos/malla`)
+        .flush({ codigo: 'error', mensaje: 'Se cayó.' }, { status: 500, statusText: 'Error' });
+      harness.detectChanges();
+      expect(malla()).toContain('No se pudo ver cuántos alumnos llevan las dos. Se cayó.');
+      pulsar(pagina.querySelector('app-detalle-clase .malla button.boton')!);
+      expect(document.activeElement?.textContent).toContain('LLL3303-01'); // el botón desaparece
+      http
+        .expectOne((p) => p.url === `${API}/diagnosticos/malla`)
+        .flush({ version: 2, choque: MALLA, texto: '2 alumnos llevan ambas.', resaltados: [] });
+      harness.detectChanges();
+      expect(malla()).toContain('2 alumnos llevan ambas.');
+    });
+
     it('una clase sin choques de malla no tiene la sección', async () => {
       await abrir({}, '&clase=AAA1001-01&bloque=0');
       responderDiagnosticos();
@@ -503,6 +520,16 @@ describe('Diagnósticos en la semana y en el detalle', () => {
       expect(enLaSemana()).toEqual(['BBB2002-01', 'AAA1001-02']);
     });
 
+    it('con paralelos que no existen no pide /combinaciones y dice que no está entre las mejores', async () => {
+      await abrir({}, '&combinacion=XXX9999-01,,XXX9999-01,AAA1001-02');
+      responderDiagnosticos();
+      http.expectNone((r) => r.url === `${API}/diagnosticos/combinaciones`);
+      expect(texto('app-barra-combinacion p')).toContain(
+        'Combinación: 2 paralelos · ya no está entre las mejores',
+      );
+      expect(enLaSemana()).toEqual(['AAA1001-02']);
+    });
+
     it('si falla, se ven sus paralelos y el mensaje de la API', async () => {
       await abrir({}, COMBINACION);
       responderDiagnosticos();
@@ -524,10 +551,9 @@ describe('Diagnósticos en la semana y en el detalle', () => {
     });
 
     it('«Alumnos con clase» cuenta las asignaturas de la combinación', async () => {
+      // Una sola asignatura: no se piden las combinaciones (no lo es), pero sí sus alumnos con clase.
       await abrir({}, '&combinacion=CCC3003-01');
       responderDiagnosticos();
-      pedido().flush(combinaciones([]));
-      harness.detectChanges();
       pulsar(casilla('Alumnos con clase'));
       esperar(300);
       const r = http.expectOne((p) => p.url === `${API}/alumnos-con-clase`);
@@ -545,6 +571,26 @@ describe('Diagnósticos en la semana y en el detalle', () => {
       expect(texto('app-detalle-clase h2')).toBe('AAA1001-02');
       // La segunda sala del paralelo en el bloque, no la primera.
       expect(texto('app-detalle-clase dl')).toContain('IBC 2-B');
+    });
+
+    it('un 409 de los pares después de que los choques dijeron «al día» ofrece cargar de nuevo', async () => {
+      await abrir({}, '', true);
+      responderDiagnosticos();
+      http
+        .expectOne((p) => p.url === `${API}/choques` && !('clases' in (p.body as object)))
+        .flush({ version: 2, replicas: 7, bloques: [] });
+      http
+        .expectOne(`${API}/choques/pares`)
+        .flush(
+          { codigo: 'fotografia_desactualizada', mensaje: 'Vencida.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      harness.detectChanges();
+      // Antes se quedaba en «Buscando los pares…» para siempre (revisión de la 16c4, O1).
+      expect(texto('app-panel-diagnostico [role=status]')).toContain(
+        'cambiaron desde que lo abriste',
+      );
+      expect(texto('.cambio')).toContain('Cárgalo de nuevo');
     });
 
     it('con la predicción vencida, no pide los pares cada vez que el panel se vuelve a ver', async () => {

@@ -18,6 +18,9 @@ export interface Carga<T> {
   falla: Falla | null;
 }
 
+/** Los 409 de lo que necesita la fotografía al día. */
+const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualizada']);
+
 /** De qué es una respuesta: si algo de esto cambia, hay que pedirla otra vez. */
 interface Clave {
   id: string;
@@ -148,9 +151,22 @@ export class PanelService {
     },
   );
 
+  /**
+   * Los choques dijeron que la predicción estaba al día y los pares, de la misma versión, responden
+   * que no (el 409 no trae versión): algo cambió entre los dos pedidos (revisión de la 16c4, O1).
+   */
+  private readonly paresContradicen = computed(() => {
+    const codigo = this.pares().falla?.codigo;
+    const choques = this.choques().valor;
+    return !!choques && choques.replicas !== null && !!codigo && SIN_PREDICCION_AL_DIA.has(codigo);
+  });
+
   /** Una respuesta trajo otra versión: el horario guardado ya no es el que se ve. */
   readonly cambiado = computed(
-    () => this.pedidos.some((p) => p.otraVersion()) || this.mallaOtraVersion(),
+    () =>
+      this.pedidos.some((p) => p.otraVersion()) ||
+      this.mallaOtraVersion() ||
+      this.paresContradicen(),
   );
 
   constructor() {

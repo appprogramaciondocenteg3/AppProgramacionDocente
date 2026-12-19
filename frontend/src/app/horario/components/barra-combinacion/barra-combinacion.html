@@ -2,11 +2,13 @@
   @let c = combinacion();
   @if (c.estado === 'listo') {
     @let m = c.combinacion;
-    <b>Combinación {{ c.numero }}:</b> {{ paralelos().length }} paralelos ·
+    <b>Combinación {{ c.numero }}:</b> {{ paralelos().length }}
+    {{ paralelos().length === 1 ? 'paralelo' : 'paralelos' }} ·
     {{ m.choques ? m.choques + (m.choques === 1 ? ' choque' : ' choques') : 'sin choques' }} ·
     {{ m.ventanas }} {{ m.ventanas === 1 ? 'ventana' : 'ventanas' }}
   } @else {
-    <b>Combinación:</b> {{ paralelos().length }} paralelos ·
+    <b>Combinación:</b> {{ paralelos().length }}
+    {{ paralelos().length === 1 ? 'paralelo' : 'paralelos' }} ·
     @if (c.estado === 'cargando') {
       <span class="ayuda">buscando sus choques…</span>
     } @else if (c.estado === 'fuera') {

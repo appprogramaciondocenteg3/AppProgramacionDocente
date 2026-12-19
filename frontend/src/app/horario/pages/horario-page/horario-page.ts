@@ -371,6 +371,9 @@ export class HorarioPage {
       const pedido = this.pedidoCombinacion();
       this.combinacionVista.set({ estado: 'cargando' });
       if (!pedido) return;
+      // Con menos de dos asignaturas conocidas (paralelos que ya no existen) no es una combinación:
+      // la API respondería 422 y la barra diría que no reconoce la respuesta.
+      if (pedido.asignaturas.length < 2) return this.combinacionVista.set({ estado: 'fuera' });
       const consulta = untracked(() =>
         this.servicio.combinaciones(pedido.id, pedido.asignaturas).subscribe((r) => {
           if (!r.ok) return this.combinacionVista.set({ estado: 'falla', falla: r.falla });

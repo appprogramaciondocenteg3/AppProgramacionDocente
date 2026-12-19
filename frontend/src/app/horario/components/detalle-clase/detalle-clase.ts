@@ -81,6 +81,8 @@ export class DetalleClase {
   readonly ir = output<{ paralelo: string; bloque?: number }>();
   /** El horario guardado ya no es el que se ve. */
   readonly cambio = output<void>();
+  /** Volver a pedir la frase de `/malla` que falló (la pide el panel). */
+  readonly reintentarMallaAlumnos = output<void>();
 
   protected readonly analisis = signal<RespuestaAnalisis | null>(null);
   protected readonly falla = signal<Falla | null>(null);
@@ -222,6 +224,11 @@ export class DetalleClase {
 
   enfocar(): void {
     this.titulo().nativeElement.focus();
+  }
+
+  protected reintentarMalla(): void {
+    this.enfocar(); // el botón desaparece
+    this.reintentarMallaAlumnos.emit();
   }
 
   protected reintentar(): void {
