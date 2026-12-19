@@ -171,3 +171,43 @@ button.linea:hover {
   margin: 0;
   padding-left: 20px;
 }
+
+/* «Horas que faltan»: el paralelo, lo que le falta y «Asignar», como el V4. */
+.candidato {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.candidato p {
+  flex: 1;
+  margin: 0;
+}
+
+.candidato small {
+  color: var(--suave);
+}
+
+.candidato .boton {
+  flex: none;
+  padding: 4px 12px;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--verde);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.prestacion {
+  margin-top: 4px;
+  padding-left: 7px;
+  border-bottom: 0;
+}

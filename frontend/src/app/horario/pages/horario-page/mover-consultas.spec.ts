@@ -193,7 +193,9 @@ describe('Mover con las consultas nuevas', () => {
   afterEach(() => {
     pagina?.remove();
     // Lo que pide el resto de la página tiene su prueba en otros archivos.
-    http.match((r) => /\/(vigencia|analisis|choques|diagnosticos|ediciones)$/.test(r.url));
+    http.match((r) =>
+      /\/(vigencia|analisis|choques|diagnosticos|ediciones|candidatos)$/.test(r.url),
+    );
     http.verify();
     vi.useRealTimers();
   });

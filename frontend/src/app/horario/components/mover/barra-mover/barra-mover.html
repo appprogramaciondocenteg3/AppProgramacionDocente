@@ -13,18 +13,17 @@
       con ella.
     }
   </p>
-  @if (mover.tanda()) {
-    <button type="button" class="boton" (click)="mover.detener()">Detener</button>
-  } @else {
-    <button
-      type="button"
-      class="boton"
-      [attr.aria-disabled]="!mover.porVerificar().length || cambios.haciendo() ? true : null"
-      (click)="!cambios.haciendo() && mover.verificarTodos()"
-    >
-      Verificar todos
-    </button>
-  }
+  <!-- Un solo botón: al cambiar entre «Verificar todos» y «Detener» no se pierde el foco. -->
+  <button
+    type="button"
+    class="boton"
+    [attr.aria-disabled]="
+      !mover.tanda() && (!mover.porVerificar().length || cambios.haciendo()) ? true : null
+    "
+    (click)="mover.tanda() ? mover.detener() : !cambios.haciendo() && mover.verificarTodos()"
+  >
+    {{ mover.tanda() ? 'Detener' : 'Verificar todos' }}
+  </button>
   <button
     type="button"
     class="boton"

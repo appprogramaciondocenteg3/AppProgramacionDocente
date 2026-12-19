@@ -9,8 +9,14 @@ import {
 } from '../../escenario/interfaces/escenario';
 import { nombreBloque } from '../../shared/utils/bloques';
 
-/** Un bloque de la semana, visto como destino de la clase que se mueve. */
-export interface Destino {
+/** Lo que la semana y el panel leen de una verificación: la de mover o la de agregar. */
+export type Verificacion = Pick<
+  Simulacion,
+  'antes' | 'despues' | 'delta' | 'deltaVentanas' | 'deltaDesbalance'
+>;
+
+/** Un bloque de la semana, visto como destino de la clase que se mueve o que se agrega. */
+export interface Destino<V extends Verificacion = Simulacion> {
   bloque: number;
   nombre: string;
   tipo: 'origen' | 'bloqueado' | 'libre';
@@ -18,10 +24,15 @@ export interface Destino {
   motivo: string;
   /** La diferencia estimada de alumnos con choque, ya dividida por las réplicas. */
   estimado: number;
+  /**
+   * La API no estima este bloque (al agregar a un paralelo sin clases o sin inscritos): `estimado`
+   * no vale nada y se dice «sin estimar», nunca 0.
+   */
+  sinEstimar: boolean;
   /** Cuántos alumnos con choque quedarían, estimado y ya dividido. `null` si la API no lo trae. */
   quedarian: number | null;
   /** La simulación completa, repartiendo a todos. `null` si todavía no se verifica. */
-  verificado: Simulacion | null;
+  verificado: V | null;
   /** Cuántas salas libres tiene. `null` si todavía no se sabe. */
   libres: number | null;
   /** Tiene salas libres, pero la API dice que en ninguna cabe la matrícula. Avisa, no bloquea. */
@@ -60,6 +71,7 @@ export function armarDestinos(clase: Entrada, entradas: Entrada[], c: Conocido):
       tipo: s.bloqueado || motivo ? 'bloqueado' : 'libre',
       motivo,
       estimado: s.deltaAlumnosConChoque / replicas,
+      sinEstimar: false,
       quedarian:
         typeof s.alumnosConChoqueDespues === 'number' ? s.alumnosConChoqueDespues / replicas : null,
       verificado: c.simulaciones.get(claveSimulacion(s.idHasta, 'repartir')) ?? null,
@@ -75,6 +87,7 @@ export function armarDestinos(clase: Entrada, entradas: Entrada[], c: Conocido):
     tipo: bloque === clase.bloque ? 'origen' : 'bloqueado',
     motivo: bloque === clase.bloque ? '' : `${clase.paralelo} ya tiene clase aquí`,
     estimado: 0,
+    sinEstimar: false,
     quedarian: null,
     verificado: null,
     libres: null,
@@ -85,11 +98,12 @@ export function armarDestinos(clase: Entrada, entradas: Entrada[], c: Conocido):
 }
 
 /** La diferencia que se muestra: la verificada o, si no hay, la estimada. */
-export const diferencia = (d: Destino) => d.verificado?.delta ?? d.estimado;
+export const diferencia = (d: Destino<Verificacion>) => d.verificado?.delta ?? d.estimado;
 
 /** Como las celdas del V4: los avisos mandan sobre el efecto. Una diferencia que se lee «≈0» es igual. */
-export function efecto(d: Destino): 'aviso' | 'mejora' | 'peor' | 'igual' {
+export function efecto(d: Destino<Verificacion>): 'aviso' | 'mejora' | 'peor' | 'igual' {
   if (d.avisos.length || d.sinCupo) return 'aviso';
+  if (d.sinEstimar && !d.verificado) return 'igual';
   const delta = diferencia(d);
   if (Math.abs(delta) < 0.05) return 'igual';
   return delta < 0 ? 'mejora' : 'peor';

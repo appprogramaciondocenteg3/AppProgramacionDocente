@@ -8,6 +8,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../../app.routes';
 import {
+  CandidatosAgregar,
   Choques,
   ChoquesPares,
   Diagnosticos,
@@ -263,6 +264,22 @@ const DIAGNOSTICOS: Diagnosticos = {
   ],
 };
 
+const candidato = (paralelo: string, faltan: Record<string, number>, mallas = 'presente') => ({
+  paralelo,
+  texto: paralelo.replace('-0', '-'),
+  asignatura: paralelo.slice(0, 7),
+  faltan,
+  totalFaltante: Object.values(faltan).reduce((a, b) => a + b, 0),
+  mallas,
+});
+
+const CANDIDATOS: CandidatosAgregar = {
+  version: 1,
+  sinHorario: [candidato('BBB2002-02', { CATEDRA: 4, LABORATORIO: 2 })],
+  faltanHoras: [candidato('EEE5005-01', { CATEDRA: 1.5 })],
+  prestacionSinHorario: [candidato('PPP9009-01', {}, 'ausente')],
+};
+
 describe('El panel derecho sin una clase elegida', () => {
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
@@ -285,7 +302,7 @@ describe('El panel derecho sin una clase elegida', () => {
   afterEach(() => {
     pagina?.remove();
     // Sus pruebas están en mover.spec.ts y otras-ediciones.spec.ts.
-    http.match((r) => /\/(vigencia|ediciones)$/.test(r.url));
+    http.match((r) => /\/(vigencia|ediciones|candidatos)$/.test(r.url));
     http.verify();
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -431,12 +448,24 @@ describe('El panel derecho sin una clase elegida', () => {
       expect(texto('.protegidas')).toBe(
         'Clases en clave protegida · 1 CCC3003-01 tal · Jueves 7 - 8 · IBC 2-C',
       );
-      // Ni las que no faltan ni las impares, donde el total calza.
-      expect(textos('.horas .linea')).toEqual([
-        'EEE5005-01 · faltan 2 h cátedra 2/4',
-        'BBB2002-02 · faltan 6 h sin clases · cátedra 2/4',
+      // Los candidatos de la API (R-ASG-02): sin clases, a los que les faltan horas y, aparte, los
+      // de prestación. Las horas van con coma decimal.
+      http.expectOne(`${API}/agregar/candidatos`).flush({ ...CANDIDATOS, version: 2 });
+      harness.detectChanges();
+      expect(texto('.horas summary')).toBe('Horas que faltan · 3 paralelos');
+      expect(textos('.horas .candidato p')).toEqual([
+        'BBB2002-02 sin clases · faltan 4 h de cátedra · 2 h de laboratorio',
+        'EEE5005-01 faltan 1,5 h de cátedra',
+        'PPP9009-01 sin clases · MALLAS no trae sus horas',
       ]);
-      expect(pagina.querySelectorAll('.horas button').length).toBe(1);
+      expect(texto('.horas .prestacion summary')).toBe('De prestación, sin horario · 1');
+      // Solo el que tiene clases lleva a ellas; todos se pueden asignar.
+      expect(textos('.horas .candidato .enlace')).toEqual(['EEE5005-01']);
+      expect(textos('.horas .candidato .boton')).toEqual([
+        'Asignar a BBB2002-02',
+        'Asignar a EEE5005-01',
+        'Asignar a PPP9009-01',
+      ]);
       expect(texto('app-panel-diagnostico .nota')).toContain('no revisa 2 salas sin capacidad');
 
       pulsar(pagina.querySelector('.no-disponible button')!);
@@ -464,6 +493,10 @@ describe('El panel derecho sin una clase elegida', () => {
           capacidades: false,
         },
       });
+      http
+        .expectOne(`${API}/agregar/candidatos`)
+        .flush({ ...CANDIDATOS, sinHorario: [], faltanHoras: [], prestacionSinHorario: [] });
+      harness.detectChanges();
       expect(textos('.sin-datos')).toEqual([
         'Sala con sobrecupo · sin datos La planilla no trae la capacidad de ninguna sala.',
         'Profesor no disponible · sin datos La planilla no trae las columnas de disponibilidad de los profesores.',
@@ -486,6 +519,10 @@ describe('El panel derecho sin una clase elegida', () => {
         },
       });
       expect(texto('app-panel-diagnostico')).toContain('Sin predicción no se pueden detectar');
+      http
+        .expectOne(`${API}/agregar/candidatos`)
+        .flush({ ...CANDIDATOS, sinHorario: [], faltanHoras: [], prestacionSinHorario: [] });
+      harness.detectChanges();
       expect(textos('.cero')).toEqual([
         'Sala con sobrecupo · 0',
         'Profesor no disponible · 0',

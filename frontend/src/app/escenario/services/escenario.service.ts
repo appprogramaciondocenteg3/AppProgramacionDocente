@@ -5,6 +5,7 @@ import { API_URL } from '../../shared/api-url';
 import {
   AlumnosConClase,
   AlumnosEnComun,
+  CandidatosAgregar,
   ChoqueMallaAlumnos,
   Choques,
   ChoquesPares,
@@ -12,6 +13,7 @@ import {
   Diagnosticos,
   Entrada,
   Escenario,
+  EstimacionAgregar,
   GenesisLibres,
   OpcionesEdicion,
   ParametrosEscritos,
@@ -22,6 +24,7 @@ import {
   RespuestaAnalisis,
   SalasLibres,
   Simulacion,
+  SimulacionAgregar,
   Sugerencias,
   Vigencia,
 } from '../interfaces/escenario';
@@ -214,6 +217,38 @@ export class EscenarioService {
         destinos: false,
       }),
       esAnalisis,
+    );
+  }
+
+  /** Los paralelos a los que se les puede agregar una clase (R-ASG-02). No necesita la predicción. */
+  candidatosAgregar(id: string): Observable<Respuesta<CandidatosAgregar>> {
+    const url = `${this.url(id)}/agregar/candidatos`;
+    return responder(this.http.get<unknown>(url), sonCandidatos);
+  }
+
+  /**
+   * Cuántos inscritos pasarían a tener choque con una clase más en cada bloque, ya dividido por R.
+   * `paralelo`: el id de `candidatosAgregar`. Necesita la fotografía al día.
+   */
+  estimacionAgregar(id: string, paralelo: string): Observable<Respuesta<EstimacionAgregar>> {
+    const url = `${this.url(id)}/agregar/estimacion`;
+    return responder(this.http.get<unknown>(url, { params: { paralelo } }), esEstimacionAgregar);
+  }
+
+  /**
+   * Cómo quedaría el semestre con la clase agregada. Valida como el cambio `agregar` y no guarda
+   * nada. Va sin sala: la API usa la primera libre, y las cifras no dependen de ella.
+   */
+  simularAgregar(
+    id: string,
+    paralelo: string,
+    actividad: string,
+    destino: number,
+  ): Observable<Respuesta<SimulacionAgregar>> {
+    const url = `${this.url(id)}/agregar/simular`;
+    return responder(
+      this.http.post<unknown>(url, { paralelo, actividad, destino }),
+      esSimulacionAgregar,
     );
   }
 
@@ -421,5 +456,38 @@ function esAnalisis(cuerpo: unknown): cuerpo is RespuestaAnalisis {
     typeof a?.inscritos === 'number' &&
     [a.advertencias, a.bloquesParalelo, a.conflictos?.filas].every(Array.isArray) &&
     (a.reparto === null || Array.isArray(a.reparto?.filas))
+  );
+}
+
+function sonCandidatos(cuerpo: unknown): cuerpo is CandidatosAgregar {
+  const c = cuerpo as Partial<CandidatosAgregar> | null;
+  return (
+    typeof c?.version === 'number' &&
+    [c.sinHorario, c.faltanHoras, c.prestacionSinHorario].every(
+      (lista) =>
+        Array.isArray(lista) &&
+        lista.every((x) => typeof x?.paralelo === 'string' && typeof x.faltan === 'object'),
+    )
+  );
+}
+
+function esEstimacionAgregar(cuerpo: unknown): cuerpo is EstimacionAgregar {
+  const e = cuerpo as Partial<EstimacionAgregar> | null;
+  return (
+    typeof e?.version === 'number' &&
+    typeof e.paralelo === 'string' &&
+    (e.bloques === null ||
+      (Array.isArray(e.bloques) &&
+        e.bloques.every((b) => typeof b?.bloque === 'number' && typeof b.alumnos === 'number')))
+  );
+}
+
+function esSimulacionAgregar(cuerpo: unknown): cuerpo is SimulacionAgregar {
+  const s = cuerpo as Partial<SimulacionAgregar> | null;
+  return (
+    typeof s?.version === 'number' &&
+    [s.delta, s.antes?.alumnosConChoque, s.despues?.alumnosConChoque].every(
+      (x) => typeof x === 'number',
+    )
   );
 }

@@ -683,3 +683,57 @@ export interface Falla {
 }
 
 export type Respuesta<T> = { ok: true; valor: T } | { ok: false; falla: Falla };
+
+/** Un paralelo al que se le puede agregar una clase (R-ASG-02, `GET …/agregar/candidatos`, 13e). */
+export interface Candidato {
+  /** El id, como lo pide el resto de la API (`AAA1001-02`). */
+  paralelo: string;
+  /** Como se escribe en la planilla (`AAA1001-2`). */
+  texto: string;
+  asignatura: string;
+  /** Las horas que le faltan por tipo (`CATEDRA`…), según MALLAS. No dependen de R. */
+  faltan: Record<string, number>;
+  totalFaltante: number;
+  /** `ausente`: MALLAS no trae sus horas; `cero`: le asigna 0; `presente`. */
+  mallas: string;
+}
+
+/** Los candidatos para agregar una clase. Funciona sin predicción. */
+export interface CandidatosAgregar {
+  version: number;
+  /** Paralelos de CursosYProfes sin ninguna clase. */
+  sinHorario: Candidato[];
+  /** Paralelos con clases a los que les faltan horas, de más a menos. */
+  faltanHoras: Candidato[];
+  prestacionSinHorario: Candidato[];
+}
+
+/**
+ * Cuántos inscritos del paralelo pasarían a tener choque con una clase más en cada bloque
+ * (`GET …/agregar/estimacion`, 13e2). **Ya viene dividido por R.**
+ */
+export interface EstimacionAgregar {
+  version: number;
+  replicas: number;
+  paralelo: string;
+  /** Tiene alguna clase en la grilla. */
+  existente: boolean;
+  /** Los bloques de la grilla donde no tiene clase. `null`: no se estima (sin clases o sin inscritos). */
+  bloques: { bloque: number; alumnos: number }[] | null;
+}
+
+/** El semestre con la clase agregada (`POST …/agregar/simular`, 13e). **Ya viene dividido por R.** */
+export interface SimulacionAgregar {
+  version: number;
+  paralelo: string;
+  actividad: string;
+  existente: boolean;
+  antes: CifrasSimulacion;
+  despues: CifrasSimulacion;
+  /** La diferencia de alumnos con choque. */
+  delta: number;
+  deltaVentanas: number;
+  deltaDesbalance: number;
+  /** Desde 1: la sala con la que se simuló. */
+  salaDestino: number;
+}

@@ -192,7 +192,9 @@ describe('Mover una clase', () => {
     pagina?.remove();
     // Lo que pide el resto de la página tiene su prueba en otros archivos.
     http.match((r) =>
-      /\/(vigencia|analisis|choques|diagnosticos|ediciones|alumnos-en-comun)$/.test(r.url),
+      /\/(vigencia|analisis|choques|diagnosticos|ediciones|alumnos-en-comun|candidatos)$/.test(
+        r.url,
+      ),
     );
     http.verify();
     vi.useRealTimers();
@@ -473,8 +475,13 @@ describe('Mover una clase', () => {
 
     it('«Detener» deja terminar el que está en curso y no pide más', async () => {
       await entrar();
-      pulsar(boton('Verificar todos'));
+      // Es el mismo botón: el foco del teclado sigue en él al empezar y al detener.
+      const verificar = boton('Verificar todos');
+      verificar.focus();
+      pulsar(verificar);
+      expect(document.activeElement).toBe(boton('Detener'));
       pulsar(boton('Detener'));
+      expect(document.activeElement).toBe(boton('Verificar todos'));
       simular();
       http.expectNone(`${API}/simular`);
       expect(pagina.querySelectorAll('.verificado').length).toBe(1);

@@ -34,6 +34,22 @@ export class EdicionesService {
     return this.enviar(base, 'cambios', { cambio });
   }
 
+  /**
+   * Agrega una clase al paralelo en un bloque y reparte de nuevo a todos; a un paralelo sin clases
+   * le regenera la fotografía (R-ASG-04): dos pendientes y un solo paso de deshacer. `paralelo`, el
+   * id de los candidatos; `salaDestino`, desde 1. Puede tardar segundos.
+   */
+  agregar(
+    base: Base,
+    paralelo: string,
+    actividad: string,
+    destino: number,
+    salaDestino: number,
+  ): Observable<Respuesta<Escenario>> {
+    const cambio = { tipo: 'agregar', paralelo, actividad, destino, salaDestino };
+    return this.enviar(base, 'cambios', { cambio });
+  }
+
   /** El profesor queda disponible en ese bloque (R-PRO-04). */
   disponibilidad(base: Base, sigla: string, bloque: number): Observable<Respuesta<Escenario>> {
     return this.enviar(base, 'cambios', { cambio: { tipo: 'disponibilidad', sigla, bloque } });

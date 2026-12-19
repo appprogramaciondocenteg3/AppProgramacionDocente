@@ -139,7 +139,7 @@ describe('Otras ediciones de una clase', () => {
   afterEach(() => {
     pagina?.remove();
     // Lo que pide el resto de la página tiene su prueba en otros archivos.
-    http.match((r) => /\/(vigencia|analisis|choques|diagnosticos)$/.test(r.url));
+    http.match((r) => /\/(vigencia|analisis|choques|diagnosticos|candidatos)$/.test(r.url));
     http.verify();
     vi.useRealTimers();
   });

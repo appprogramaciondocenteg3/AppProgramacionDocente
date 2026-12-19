@@ -14,6 +14,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import {
+  Candidato,
   Choques,
   Entrada,
   Escenario,
@@ -49,6 +50,8 @@ import {
 import { PanelDiagnostico } from '../../components/panel-diagnostico/panel-diagnostico';
 import { SalasBloque } from '../../components/salas-bloque/salas-bloque';
 import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
+import { BarraAgregar } from '../../components/agregar/barra-agregar/barra-agregar';
+import { PanelAgregar } from '../../components/agregar/panel-agregar/panel-agregar';
 import { BarraMover } from '../../components/mover/barra-mover/barra-mover';
 import { Movida, PanelMover } from '../../components/mover/panel-mover/panel-mover';
 import { Semana } from '../../components/semana/semana';
@@ -58,14 +61,15 @@ import {
   buscarCombinacion,
   leerCombinacion,
 } from '../../utils/capas';
+import { Agregada, AgregarService } from '../../services/agregar.service';
 import { CambiosService } from '../../services/cambios.service';
 import { CapasService } from '../../services/capas.service';
 import { MoverService } from '../../services/mover.service';
 import { PanelService } from '../../services/panel.service';
 import { VistaService } from '../../services/vista.service';
 
-/** Lo último que pasó: una clase movida o eliminada, un deshacer o una regeneración. */
-type Hecho = Movida | { eliminada: string } | 'deshecho' | 'regenerado';
+/** Lo último que pasó: una clase movida, agregada o eliminada, un deshacer o una regeneración. */
+type Hecho = Movida | Agregada | { eliminada: string } | 'deshecho' | 'regenerado';
 
 /** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
 export const ESPERA_CHOQUES = 300;
@@ -78,6 +82,7 @@ export const ESPERA_CHOQUES = 300;
 @Component({
   selector: 'app-horario',
   imports: [
+    BarraAgregar,
     BarraCifras,
     BarraCombinacion,
     BarraMover,
@@ -87,13 +92,21 @@ export const ESPERA_CHOQUES = 300;
     EditarClase,
     ListaAvisos,
     ListaLateral,
+    PanelAgregar,
     PanelDiagnostico,
     PanelMover,
     RouterLink,
     SalasBloque,
     Semana,
   ],
-  providers: [CambiosService, CapasService, MoverService, PanelService, VistaService],
+  providers: [
+    AgregarService,
+    CambiosService,
+    CapasService,
+    MoverService,
+    PanelService,
+    VistaService,
+  ],
   templateUrl: './horario-page.html',
   styleUrl: './horario-page.css',
   // Se registra antes que el del detalle, que está dentro: por eso este Esc va primero.
@@ -112,6 +125,7 @@ export class HorarioPage {
   protected readonly panel = inject(PanelService);
   protected readonly cambios = inject(CambiosService);
   protected readonly mover = inject(MoverService);
+  protected readonly agregar = inject(AgregarService);
   protected readonly nombreBloque = nombreBloque;
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
@@ -134,6 +148,8 @@ export class HorarioPage {
   readonly combinacion = input<string>();
 
   protected readonly datos = this.panel.escenario;
+  /** Se mueve o se agrega una clase: la semana muestra destinos. */
+  protected readonly enModo = computed(() => !!this.mover.clase() || !!this.agregar.candidato());
   protected readonly fallaAlLeer = signal<Falla | null>(null);
   protected readonly generando = signal(false);
   protected readonly fallaAlGenerar = signal<Falla | null>(null);
@@ -152,7 +168,7 @@ export class HorarioPage {
   });
   /** Los paralelos de la combinación que se ve. Al mover, la semana vuelve a lo marcado. */
   protected readonly paralelosCombinacion = computed(() =>
-    this.mover.clase() ? [] : leerCombinacion(this.combinacion()),
+    this.enModo() ? [] : leerCombinacion(this.combinacion()),
   );
   /** La combinación según la API: su número, sus choques y sus ventanas. */
   protected readonly combinacionVista = signal<EstadoCombinacion>({ estado: 'cargando' });
@@ -263,6 +279,17 @@ export class HorarioPage {
     return '';
   });
 
+  /** Por qué no se puede agregar una clase (specs/interfaz-agregar). Vacío si se puede. */
+  protected readonly sinAgregar = computed(() => {
+    if (!this.datos()?.fotografia) return 'Para agregar una clase hace falta la predicción.';
+    if (this.prediccionVencida()) return 'Regenera la fotografía para poder agregar clases.';
+    if (this.cambiado() || this.cambios.conflicto())
+      return 'Carga el horario de nuevo para agregar clases.';
+    if (this.cambios.haciendo() || this.generando())
+      return 'Espera a que termine lo que está en curso.';
+    return '';
+  });
+
   /** Por qué no se puede editar la clase elegida (sala, tipo, A3, profesores). Vacío si se puede. */
   protected readonly sinEditar = computed(() => {
     if (!this.datos()?.fotografia) return 'Para editar una clase hace falta la predicción.';
@@ -344,6 +371,22 @@ export class HorarioPage {
       });
     });
 
+    // Al salir del modo Asignar sin agregar, sus botones desaparecen: el foco vuelve al «Asignar» del
+    // paralelo (con Cancelar o Esc, también en la hoja: `salirDeAgregar`) o, si no se ve, a
+    // «Diagnóstico».
+    let asignando: string | null = null;
+    effect(() => {
+      const paralelo = this.agregar.candidato()?.paralelo ?? null;
+      const salio = asignando;
+      asignando = paralelo;
+      if (paralelo || !salio || untracked(this.hecho)) return;
+      this.devolverFoco(() => {
+        this.diagnostico()?.enfocarAsignar(salio);
+        if (document.activeElement === document.body)
+          this.botonDiagnostico()?.nativeElement.focus();
+      });
+    });
+
     // Lo que el panel derecho supo del horario vale también para el resto de la página.
     effect(() => {
       if (this.panel.cambiado() || this.capas.cambiado()) this.cambiado.set(true);
@@ -351,7 +394,7 @@ export class HorarioPage {
         this.prediccionVencida.set(true);
       const choques = this.panel.choques().valor;
       if (choques) this.prediccionVencida.set(choques.replicas === null);
-      if (this.mover.cambiado()) this.cambiado.set(true);
+      if (this.mover.cambiado() || this.agregar.cambiado()) this.cambiado.set(true);
     });
 
     // Lo que necesita la fotografía al día no se pide con ella vencida (409).
@@ -412,7 +455,9 @@ export class HorarioPage {
     });
     effect(() => {
       const vencida =
-        this.mover.vencida() || this.cambios.falla()?.codigo === 'fotografia_desactualizada';
+        this.mover.vencida() ||
+        this.agregar.vencida() ||
+        this.cambios.falla()?.codigo === 'fotografia_desactualizada';
       if (!vencida) return;
       this.prediccionVencida.set(true);
       untracked(() => this.intentoVigencia.update((n) => n + 1));
@@ -456,6 +501,33 @@ export class HorarioPage {
     this.aplicado.set('');
     this.vista.mostrarPanel();
     this.mover.entrar(clase);
+  }
+
+  /** Entra al modo Asignar con ese paralelo: la semana pasa a mostrar dónde agregarle la clase. */
+  protected entrarAAgregar(candidato: Candidato): void {
+    if (this.sinAgregar()) return;
+    this.hecho.set(null);
+    this.aplicado.set('');
+    this.mover.cerrar();
+    this.elegida.set(null);
+    this.panel.bloque.set(null);
+    this.panel.hoja.set(false);
+    this.vista.mostrarPanel();
+    this.agregar.entrar(candidato);
+  }
+
+  /**
+   * Cancelar o Esc: sale del modo Asignar sin agregar. Bajo 1280 px, la hoja del diagnóstico, que
+   * se cerró al entrar, vuelve a abrirse para seguir con otro paralelo; el foco va a su «Asignar».
+   */
+  protected salirDeAgregar(): void {
+    if (this.cambios.haciendo()) return;
+    this.agregar.cerrar();
+    if (!this.vista.ancha()) this.panel.hoja.set(true);
+  }
+
+  protected alAgregar(agregada: Agregada): void {
+    this.avisarHecho(agregada);
   }
 
   protected alMover(movida: Movida): void {
@@ -528,12 +600,15 @@ export class HorarioPage {
 
   protected readonly eliminada = (h: Hecho) =>
     typeof h === 'object' && 'eliminada' in h ? h.eliminada : null;
-  protected readonly movida = (h: Hecho) => (typeof h === 'object' && 'simulacion' in h ? h : null);
+  protected readonly movida = (h: Hecho) =>
+    typeof h === 'object' && 'clase' in h ? (h as Movida) : null;
+  protected readonly agregada = (h: Hecho) =>
+    typeof h === 'object' && 'texto' in h ? (h as Agregada) : null;
 
   protected readonly puedeDeshacer = computed(
     () =>
       this.cambios.porDeshacer() > 0 &&
-      !this.mover.clase() &&
+      !this.enModo() &&
       !this.cambios.haciendo() &&
       !this.cambios.conflicto() &&
       !this.cambiado() &&
@@ -543,6 +618,7 @@ export class HorarioPage {
   protected regenerar(): void {
     if (this.generando() || this.cambios.haciendo()) return;
     this.mover.cerrar();
+    this.agregar.cerrar();
     this.hecho.set(null);
     this.cambios.regenerar(() => {
       this.prediccionVencida.set(false);
@@ -575,7 +651,8 @@ export class HorarioPage {
   protected elegir(clase: Entrada): void {
     // Mientras se elimina (reparte, segundos), como al mover: otra clase mostraría esa espera como
     // suya y su detalle se cerraría al llegar la respuesta (revisión de la 16e).
-    if (this.cambios.haciendo() === 'eliminar') return;
+    if (this.cambios.haciendo() === 'eliminar' || this.cambios.haciendo() === 'agregar') return;
+    if (this.agregar.candidato()) this.agregar.cerrar();
     this.hecho.set(null);
     if (clase !== this.elegida()) this.aplicado.set('');
     if (this.fallaEdicion()) this.cambios.falla.set(null); // era de la clase anterior
@@ -602,6 +679,11 @@ export class HorarioPage {
     if (this.mover.clase()) {
       evento.preventDefault(); // el detalle vuelve, y este Esc no lo cierra
       if (!this.cambios.haciendo()) this.mover.cerrar();
+      return;
+    }
+    if (this.agregar.candidato()) {
+      evento.preventDefault();
+      this.salirDeAgregar();
       return;
     }
     if (this.elegida() || (evento.target as Element).matches?.('input[type=search]')) return;
@@ -682,6 +764,7 @@ export class HorarioPage {
     const datos = this.datos();
     if (!datos || this.generando() || this.cambios.haciendo()) return;
     this.mover.cerrar();
+    this.agregar.cerrar();
     this.hecho.set(null);
     this.generando.set(true);
     this.fallaAlGenerar.set(null);
@@ -705,6 +788,7 @@ export class HorarioPage {
 
   private leer(id: string | undefined): Subscription | undefined {
     this.mover.cerrar();
+    this.agregar.cerrar();
     this.cambios.limpiar();
     this.capas.limpiar();
     this.hecho.set(null);

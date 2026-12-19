@@ -198,7 +198,7 @@ describe('Horario', () => {
 
   afterEach(() => {
     // Sus pruebas están en mover.spec.ts y otras-ediciones.spec.ts.
-    http.match((r) => /\/(vigencia|ediciones|diagnosticos)$/.test(r.url));
+    http.match((r) => /\/(vigencia|ediciones|diagnosticos|candidatos)$/.test(r.url));
     http.verify();
     vi.useRealTimers();
   });
