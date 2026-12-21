@@ -71,7 +71,8 @@ export class Semana {
   readonly destinos = input<Destino<Verificacion>[] | null>(null);
   /**
    * Al agregar, los bloques donde el profesor no puede van rayados, como en la app antigua
-   * (`pintarGrilla`, modo asignar). Al mover no: el destino ya lo avisa.
+   * (`pintarGrilla`, modo asignar), y los bloqueados también dicen sus avisos. Al mover no: el
+   * destino ya lo avisa.
    */
   readonly rayarNoDisponible = input(false);
   readonly destinoElegido = input<number | null>(null);

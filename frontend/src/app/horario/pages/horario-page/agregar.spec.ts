@@ -287,6 +287,25 @@ describe('Agregar una clase', () => {
     expect(boton('Deshacer').getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('el bloque sin salas que cuenta la línea del profesor lleva también su aviso (revisión, R1)', async () => {
+    await abrir();
+    pulsar(boton('Asignar a AAA1001-02'));
+    flush(estimacion('AAA1001-02'), {
+      ...ESTIMACION,
+      salasLibres: [
+        { bloque: 0, salas: [] },
+        { bloque: 1, salas: SALAS },
+        { bloque: 2, salas: SALAS },
+      ],
+    });
+    expect(texto('app-panel-agregar .profesor')).toContain('1 donde ya hace clases');
+    // Lu 1 - 2: la primera celda de la semana.
+    const lunes12 = limpio(pagina.querySelector('app-semana tbody tr td'));
+    expect(lunes12).toContain('Bloqueado No hay salas libres');
+    expect(lunes12).toContain('⚠ Profesor ya hace clases');
+    expect(celda(0)).toBeNull(); // sigue sin poder elegirse
+  });
+
   it('dice quién dictaría la clase y avisa dónde no puede o ya hace clases, sin bloquear', async () => {
     await entrar();
     expect(texto('app-panel-agregar .profesor')).toBe(

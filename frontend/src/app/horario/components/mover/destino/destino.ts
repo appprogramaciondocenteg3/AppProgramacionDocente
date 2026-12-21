@@ -19,6 +19,11 @@ export class CeldaDestino {
   readonly elegido = input(false);
   /** Se está verificando. */
   readonly simulando = input(false);
+  /**
+   * Al agregar, el bloqueado también dice los impedimentos del profesor: la línea del panel los
+   * cuenta (revisión de la 16j, R1). Al mover no: ahí son bloques que ni siquiera están en la grilla.
+   */
+  readonly avisosSiBloqueado = input(false);
   readonly elegir = output<number>();
 
   protected readonly efecto = computed(() => {

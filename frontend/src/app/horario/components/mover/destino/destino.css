@@ -129,6 +129,10 @@ small {
   color: #505a59;
 }
 
+.bloqueado .alerta {
+  color: #6b4800; /* 6,4 sobre el gris del bloqueado */
+}
+
 svg {
   width: 13px;
   height: 13px;

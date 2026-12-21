@@ -26,6 +26,14 @@
           Bloqueado
         </b>
         <small>{{ d.motivo }}</small>
+        @if (avisosSiBloqueado()) {
+          @if (tieneAviso('no_disponible')) {
+            <small class="alerta">⚠ Profesor no disponible</small>
+          }
+          @if (tieneAviso('ocupado')) {
+            <small class="alerta">⚠ Profesor ya hace clases</small>
+          }
+        }
       </p>
     }
     @default {

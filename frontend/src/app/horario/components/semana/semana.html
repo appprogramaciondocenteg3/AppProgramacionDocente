@@ -60,6 +60,7 @@
                 [comunes]="b.comunes"
                 [elegido]="celda.id === destinoElegido()"
                 [simulando]="celda.id === simulando()"
+                [avisosSiBloqueado]="rayarNoDisponible()"
                 (elegir)="elegirDestino.emit($event)"
               />
             } @else {
