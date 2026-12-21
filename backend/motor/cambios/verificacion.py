@@ -34,7 +34,8 @@ def contar_cambian(nueva: Sequence[Any], actual: Sequence[Any]) -> int:
 def verificar_destino(grilla: Grilla, clases: Sequence[Mapping[str, Any]], paralelo: object, id_destino: object,
                       prediccion: Sequence[Any], config: Mapping[str, Any], busqueda_local: object, replicas: object,
                       fotografia_actual: Sequence[Any],
-                      nombres_sala: Mapping[int, str] | None = None) -> dict[str, Any]:
+                      nombres_sala: Mapping[int, str] | None = None,
+                      antes: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """``simular_destino(clases=clases)`` («repartir de nuevo a todos») con dos cifras más:
 
     - ``cambian``: alumnos simulados cuya lista cambia respecto de ``fotografia_actual`` (la
@@ -42,8 +43,13 @@ def verificar_destino(grilla: Grilla, clases: Sequence[Mapping[str, Any]], paral
     - ``deltaChoques``: ``despues.choques − antes.choques`` (los dos ya divididos por R).
 
     ``clases``: las de ``validar_mover``/``validar_simulacion`` (modo ``"v07"``), con su sala.
+
+    ``antes`` (Sesión Rendimiento, como en ``simular_destino``): el resumen de
+    ``simulacion_completa`` de esta misma ``grilla``, con la misma predicción y configuración, si
+    quien llama ya lo tiene; así se reparte una vez y no dos. Sin él, se calcula.
     """
-    antes = simulacion_completa(grilla, prediccion, config, busqueda_local, replicas)["resumen"]
+    if antes is None:
+        antes = simulacion_completa(grilla, prediccion, config, busqueda_local, replicas)["resumen"]
     copia = copiar_grilla(grilla)
     movida, _, _ = mover_juntas(copia, clases, fila_de_bloque(copia, id_destino), paralelo, config, nombres_sala)
     sim = simulacion_completa(movida, prediccion, config, busqueda_local, replicas)

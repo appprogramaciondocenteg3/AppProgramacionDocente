@@ -14,6 +14,7 @@ from typing import Any
 
 from motor.catalogo import ocupacion_desde_fotografia
 from motor.config import config_por_defecto
+from motor.fotografia import clave_rapida
 from motor.objeto_js import PROTOTIPO, clave_js, igual_estricto, ordenar_claves, ordenar_numeros, verdadero
 
 Estado = dict[str, Any]
@@ -99,6 +100,32 @@ def mover_en_histograma(hist: MutableMapping[str, Any], desde: object, hacia: ob
     ordenada = ordenar_claves(hist)
     hist.clear()
     hist.update(ordenada)
+
+
+def mover_en_histograma_ordenado(hist: dict[str, Any], desde: object, hacia: object) -> None:
+    """``mover_en_histograma`` para un histograma que ya está en el orden de JS (Sesión Rendimiento).
+
+    Si ninguna clave se va ni llega, el orden no cambia y no hace falta reordenar; si alguna se va
+    o llega, se reordena como ``mover_en_histograma``. Mismo resultado, para un ``hist`` ordenado
+    (el de ``clonar_estado``, que ``aplicar_movimiento`` solo cambia con esta función).
+    """
+    kd, kh = clave_rapida(desde), clave_rapida(hacia)
+    for k in (kd, kh):
+        sin_prototipo(hist, k, "casilla del histograma")
+    actual = hist.get(kd)
+    n = (actual if verdadero(actual) else 0) - 1
+    cambia = n <= 0
+    if cambia:
+        hist.pop(kd, None)
+    else:
+        hist[kd] = n
+    actual = hist.get(kh)
+    cambia = cambia or kh not in hist
+    hist[kh] = (actual if verdadero(actual) else 0) + 1
+    if cambia:
+        ordenada = ordenar_claves(hist)
+        hist.clear()
+        hist.update(ordenada)
 
 
 def bloques_con_movimiento(bloques_por_paralelo: Mapping[str, Any], paralelo: str,

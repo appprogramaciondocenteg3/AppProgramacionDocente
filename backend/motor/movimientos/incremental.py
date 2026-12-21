@@ -14,6 +14,7 @@ from typing import Any
 
 from motor.catalogo import ceros
 from motor.constantes import BLOQUES_POR_DIA, TOTAL_BLOQUES, TOTAL_DIAS
+from motor.fotografia import dia_enteros, traslape_de
 from motor.metricas import VENTANAS_ANTIGUO, modo_ventanas_de_config, penalizar_ventana, umbral_ventana, ventana_dia
 from motor.movimientos.estado import bloques_de, id_numerico, sin_prototipo
 from motor.objeto_js import clave_js, igual_estricto, indice_js, verdadero
@@ -99,7 +100,8 @@ def metricas_tras_mover(al: Mapping[str, Any], prep: Mapping[str, Any], hasta: o
     está entre los actuales) y está en 0…34; un destino fuera de rango no agrega nada.
     Choques: −1 si el origen tenía más de una clase, +1 si el destino ya tenía alguna.
     Ventanas: se recalculan solo los días tocados (una vez si es el mismo día).
-    Modifica ``al["conteos"]`` y lo deja como estaba. ``hasta`` debe ser un número: un texto,
+    Con conteos ``int`` (los de ``preparar_movimiento``) los días van por ``dia_enteros``, que da
+    lo mismo que ``ventana_dia`` (Sesión Rendimiento). Modifica ``al["conteos"]`` y lo deja como estaba. ``hasta`` debe ser un número: un texto,
     un bool o ``None`` lanzan ``TypeError`` (``id_numerico``).
 
     Origen: PF_Todo.gs › pfMetricasTrasMover_
@@ -127,9 +129,9 @@ def metricas_tras_mover(al: Mapping[str, Any], prep: Mapping[str, Any], hasta: o
     d_desde = math.floor(i_desde / BLOQUES_POR_DIA) if i_desde is not None else -1
     d_hasta = math.floor(i_hasta / BLOQUES_POR_DIA) if i_hasta is not None else -1
     if d_desde >= 0:
-        cruda += ventana_dia(c, d_desde * BLOQUES_POR_DIA, modo_ventanas=modo) - al["dias"][d_desde]
+        cruda += dia_enteros(c, d_desde * BLOQUES_POR_DIA, traslape_de(modo), modo) - al["dias"][d_desde]
     if d_hasta >= 0 and d_hasta != d_desde:
-        cruda += ventana_dia(c, d_hasta * BLOQUES_POR_DIA, modo_ventanas=modo) - al["dias"][d_hasta]
+        cruda += dia_enteros(c, d_hasta * BLOQUES_POR_DIA, traslape_de(modo), modo) - al["dias"][d_hasta]
 
     if i_hasta is not None:
         c[i_hasta] -= 1

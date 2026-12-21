@@ -12,14 +12,13 @@ from collections.abc import Mapping
 from typing import Any
 
 from motor.azar import mulberry32
-from motor.catalogo import (claves_texto, normalizacion_de, ocupacion_completa, ocupacion_desde_fotografia,
-                            sumar_ocupacion)
+from motor.catalogo import claves_texto, normalizacion_de, ocupacion_completa, ocupacion_desde_fotografia
 from motor.constantes import etiqueta_bloque
-from motor.fotografia import asignar_alumno
+from motor.fotografia import asignar_alumno, nuevo_memo, sumar_ocupacion_rapida
 from motor.formato import numero_js, orden_utf16_js
 from motor.metricas import VENTANAS_ANTIGUO, metricas_alumno, modo_ventanas_de_config
-from motor.movimientos.estado import (bloques_con_movimiento, clonar_estado, id_numerico, mover_en_histograma,
-                                      sin_prototipo)
+from motor.movimientos.estado import (bloques_con_movimiento, clonar_estado, id_numerico,
+                                      mover_en_histograma_ordenado, sin_prototipo)
 from motor.movimientos.incremental import metricas_tras_mover, preparar_movimiento
 from motor.resumen import armar_resumen
 from motor.objeto_js import clave_js, igual_estricto, indice_js, ordenar_claves, verdadero
@@ -30,7 +29,17 @@ Movimiento = dict[str, Any]
 def _cambiar(ocupacion: dict[str, Any], paralelos: Any, signo: int) -> None:
     """``pfCambiarOcupacion_`` sin reordenar las claves: esta ocupación es interna."""
     for p in paralelos:
-        sumar_ocupacion(ocupacion, p, signo)
+        sumar_ocupacion_rapida(ocupacion, p, signo)
+
+
+def _curso(norm: Any, memo: dict[str, Any], p: object) -> Any:
+    """``norm.curso(p)``, una vez por paralelo de texto (es una función pura de ``p``)."""
+    if type(p) is not str:
+        return norm.curso(p)
+    c = memo.get(p)
+    if c is None:
+        c = memo[p] = norm.curso(p)
+    return c
 
 
 def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], paralelo: str,
@@ -55,6 +64,10 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
       aunque la ocupación haya cambiado, como el original. Se acepta si deja menos
       choques, o los mismos y menos ventana penalizada.
     - No modifica ``estado`` ni el contexto (la preparación queda como estaba).
+
+    Sesión Rendimiento: las reubicaciones de una llamada comparten un memo (``nuevo_memo``) de los
+    bloques nuevos, la asignatura de cada paralelo se calcula una vez y los histogramas se reordenan
+    solo cuando entra o sale una casilla. Mismo resultado.
 
     Origen: PF_Todo.gs › pfAplicarMovimiento_
     """
@@ -98,6 +111,8 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
         curso_paralelos = contexto["catalogo"]["cursoParalelos"]
     memo: dict[str, dict[str, Any]] = {}
     norm = normalizacion_de(contexto.get("catalogo"))  # el modo del catálogo (Sesión RC1b)
+    memo_bloques = nuevo_memo()  # bloques_nuevos no cambia en esta llamada
+    curso_de: dict[str, Any] = {}
 
     for i, idx in enumerate(afectados):
         paralelos = indice_js(fotografia, idx)
@@ -110,7 +125,7 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
 
         final = despues
         if reubicar and (despues["choques"] > antes["choques"] or despues["ventana"] > antes["ventana"]):
-            cursos = [norm.curso(p) for p in paralelos]
+            cursos = [_curso(norm, curso_de, p) for p in paralelos]
             _cambiar(ocupacion, paralelos, -1)
             firma = ",".join(sorted(cursos, key=orden_utf16_js))
             sin_prototipo(memo, firma, "combinación de asignaturas")
@@ -119,7 +134,7 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
                 otra, m = guardado["otra"], guardado["m"]
                 _cambiar(ocupacion, otra, 1)
             else:
-                otra = asignar_alumno(cursos, curso_paralelos, bloques_nuevos, ocupacion, cfg, rnd)
+                otra = asignar_alumno(cursos, curso_paralelos, bloques_nuevos, ocupacion, cfg, rnd, memo=memo_bloques)
                 m = metricas_alumno(otra, bloques_nuevos, ventana_ideal, modo_ventanas=modo_ventanas)
                 memo[firma] = {"otra": otra, "m": m}
             if m["choques"] < despues["choques"] or (
@@ -136,8 +151,9 @@ def aplicar_movimiento(estado: Mapping[str, Any], contexto: Mapping[str, Any], p
         if (antes["ventana"] == final["ventana"] and antes["ventanaCruda"] == final["ventanaCruda"]
                 and antes["choques"] == final["choques"]):
             continue
-        mover_en_histograma(nuevo["histVentanaCruda"], antes["ventanaCruda"], final["ventanaCruda"])
-        mover_en_histograma(nuevo["histChoques"], antes["choques"], final["choques"])
+        # clonar_estado los deja en el orden de JS (Sesión Rendimiento)
+        mover_en_histograma_ordenado(nuevo["histVentanaCruda"], antes["ventanaCruda"], final["ventanaCruda"])
+        mover_en_histograma_ordenado(nuevo["histChoques"], antes["choques"], final["choques"])
         nuevo["totVentana"] += final["ventana"] - antes["ventana"]
         nuevo["totVentanaCruda"] += final["ventanaCruda"] - antes["ventanaCruda"]
         nuevo["totChoques"] += final["choques"] - antes["choques"]
