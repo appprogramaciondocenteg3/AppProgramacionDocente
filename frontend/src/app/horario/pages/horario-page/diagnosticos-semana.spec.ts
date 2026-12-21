@@ -384,6 +384,58 @@ describe('Diagnósticos en la semana y en el detalle', () => {
       expect(texto('.estado-choques')).toContain('no está al día');
     });
 
+    it('un 409 después de que los choques dijeron «al día» marca la predicción vencida (O2)', async () => {
+      await abrir();
+      responderDiagnosticos();
+      pulsar(casilla('Alumnos con clase'));
+      esperar(300);
+      // Los choques de lo que se ve dicen que está al día…
+      for (const c of http.match((r) => r.url === `${API}/choques`))
+        c.flush({ version: 2, replicas: 7, bloques: [] });
+      harness.detectChanges();
+      // …y otra pestaña la cambió antes de este pedido.
+      pedido().flush(
+        { codigo: 'fotografia_desactualizada', mensaje: 'La fotografía está desactualizada.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      harness.detectChanges();
+      expect(texto('.estado-choques')).toContain(
+        '«Alumnos con clase» no se ve: la predicción no está al día con el horario.',
+      );
+      // Otros choques de la misma versión no la vuelven a dar por al día.
+      pulsar(boton('Elegir qué se ve'));
+      pulsar(boton('Ninguna'));
+      esperar(300);
+      for (const c of http.match((r) => r.url === `${API}/choques`))
+        c.flush({ version: 2, replicas: 7, bloques: [] });
+      harness.detectChanges();
+      // «Vencida» se dice antes que «marca asignaturas»: sigue vencida.
+      expect(texto('.estado-choques')).toContain('la predicción no está al día con el horario');
+    });
+
+    it('tras regenerar (versión nueva), el 409 de la anterior ya no la marca vencida (revisión)', async () => {
+      await abrir();
+      responderDiagnosticos();
+      pulsar(casilla('Alumnos con clase'));
+      esperar(300);
+      pedido().flush(
+        { codigo: 'fotografia_desactualizada', mensaje: 'La fotografía está desactualizada.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      harness.detectChanges();
+      expect(texto('.cifras .vencida')).toContain('no están al día');
+      pulsar(boton('Regenerar fotografía'));
+      http.expectOne(`${API}/fotografia`).flush({ ...ESCENARIO, version: 3 });
+      harness.detectChanges();
+      http.match((r) => /\/(diagnosticos|vigencia)$/.test(r.url));
+      esperar(300);
+      for (const c of http.match((r) => r.url === `${API}/choques`))
+        if (!c.cancelled) c.flush({ version: 3, replicas: 7, bloques: [] });
+      harness.detectChanges();
+      http.match((r) => r.url === `${API}/alumnos-con-clase`);
+      expect(pagina.querySelector('.cifras .vencida')).toBeNull();
+    });
+
     it('sin asignaturas marcadas, pide marcarlas', async () => {
       await abrir();
       responderDiagnosticos();
@@ -467,6 +519,35 @@ describe('Diagnósticos en la semana y en el detalle', () => {
         .flush({ version: 2, choque: MALLA, texto: '2 alumnos llevan ambas.', resaltados: [] });
       harness.detectChanges();
       expect(malla()).toContain('2 alumnos llevan ambas.');
+    });
+
+    it('un 409 de la frase marca la predicción vencida, y no la versión siguiente (O2, revisión)', async () => {
+      await abrir({}, '&clase=LLL3303-01&bloque=17');
+      responderDiagnosticos();
+      http
+        .expectOne((p) => p.url === `${API}/diagnosticos/malla`)
+        .flush(
+          { codigo: 'fotografia_desactualizada', mensaje: 'La fotografía está desactualizada.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      harness.detectChanges();
+      expect(texto('.cifras .vencida')).toContain('no están al día');
+      // Los choques de la misma versión no la vuelven a dar por al día.
+      esperar(300);
+      for (const c of http.match((r) => r.url === `${API}/choques`))
+        c.flush({ version: 2, replicas: 7, bloques: [] });
+      harness.detectChanges();
+      expect(texto('.cifras .vencida')).toContain('no están al día');
+      pulsar(boton('Regenerar fotografía'));
+      http.expectOne(`${API}/fotografia`).flush({ ...ESCENARIO, version: 3 });
+      harness.detectChanges();
+      http.match((r) => /\/(diagnosticos|vigencia)$/.test(r.url));
+      esperar(300);
+      for (const c of http.match((r) => r.url === `${API}/choques`))
+        if (!c.cancelled) c.flush({ version: 3, replicas: 7, bloques: [] });
+      harness.detectChanges();
+      http.match((r) => r.url === `${API}/diagnosticos/malla`);
+      expect(pagina.querySelector('.cifras .vencida')).toBeNull();
     });
 
     it('una clase sin choques de malla no tiene la sección', async () => {

@@ -65,15 +65,27 @@ export class EscenarioService {
     );
   }
 
-  /** Cuántas horas vale un bloque, para la carga. No pide regenerar la fotografía. */
+  /**
+   * Cuántas horas vale un bloque, para la carga. No pide regenerar la fotografía. Va tal como se
+   * escribió si no se lee como número: el error es el de la API (`{codigo, mensaje}`, 13h).
+   */
   fijarHorasPorBloque(
     id: string,
     version: number,
-    horasPorBloque: number,
+    horasPorBloque: number | string,
   ): Observable<Respuesta<ConfiguracionGuardada>> {
     const pedido = this.http.patch<unknown>(`${this.url(id)}/configuracion`, {
       version,
       horasPorBloque,
+    });
+    return responder(pedido, esConfiguracion);
+  }
+
+  /** Quita las horas por bloque: la carga vuelve a verse en bloques (13h). */
+  quitarHorasPorBloque(id: string, version: number): Observable<Respuesta<ConfiguracionGuardada>> {
+    const pedido = this.http.patch<unknown>(`${this.url(id)}/configuracion`, {
+      version,
+      quitarHorasPorBloque: true,
     });
     return responder(pedido, esConfiguracion);
   }
@@ -263,9 +275,16 @@ export class EscenarioService {
    * Cuántos inscritos pasarían a tener choque con una clase más en cada bloque, ya dividido por R.
    * `paralelo`: el id de `candidatosAgregar`. Necesita la fotografía al día.
    */
-  estimacionAgregar(id: string, paralelo: string): Observable<Respuesta<EstimacionAgregar>> {
+  estimacionAgregar(
+    id: string,
+    paralelo: string,
+    estudiantes?: number | null,
+  ): Observable<Respuesta<EstimacionAgregar>> {
     const url = `${this.url(id)}/agregar/estimacion`;
-    return responder(this.http.get<unknown>(url, { params: { paralelo } }), esEstimacionAgregar);
+    const params: Record<string, string | number> = { paralelo };
+    // Con la matrícula, las salas libres traen `cabe` (13h).
+    if (typeof estudiantes === 'number') params['estudiantes'] = estudiantes;
+    return responder(this.http.get<unknown>(url, { params }), esEstimacionAgregar);
   }
 
   /**
@@ -511,7 +530,11 @@ function esEstimacionAgregar(cuerpo: unknown): cuerpo is EstimacionAgregar {
     typeof e.paralelo === 'string' &&
     (e.bloques === null ||
       (Array.isArray(e.bloques) &&
-        e.bloques.every((b) => typeof b?.bloque === 'number' && typeof b.alumnos === 'number')))
+        e.bloques.every((b) => typeof b?.bloque === 'number' && typeof b.alumnos === 'number'))) &&
+    Array.isArray(e.salasLibres) &&
+    e.salasLibres.every((x) => typeof x?.bloque === 'number' && Array.isArray(x.salas)) &&
+    typeof e.profesorDeLaClase === 'object' &&
+    e.profesorDeLaClase !== null
   );
 }
 
@@ -519,7 +542,7 @@ function esSimulacionAgregar(cuerpo: unknown): cuerpo is SimulacionAgregar {
   const s = cuerpo as Partial<SimulacionAgregar> | null;
   return (
     typeof s?.version === 'number' &&
-    [s.delta, s.antes?.alumnosConChoque, s.despues?.alumnosConChoque].every(
+    [s.delta, s.deltaChoques, s.antes?.alumnosConChoque, s.despues?.alumnosConChoque].every(
       (x) => typeof x === 'number',
     )
   );

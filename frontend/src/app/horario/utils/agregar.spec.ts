@@ -1,10 +1,11 @@
 import { Entrada, EstimacionAgregar, SalaLibre } from '../../escenario/interfaces/escenario';
 import {
   armarDestinosAgregar,
-  bloquesPosibles,
+  impedimentosPorBloque,
   listaCandidatos,
   matriculaDe,
   primeraActividad,
+  profesorDeLaClase,
 } from './agregar';
 
 // Datos inventados.
@@ -39,13 +40,47 @@ const libre = (columna: number, cabe = true): SalaLibre => ({
   misma: false,
   cabe,
 });
-const estimacion = (bloques: EstimacionAgregar['bloques']): EstimacionAgregar => ({
+const SIN_PROFESOR = { profesores: [], conflictos: [] };
+const estimacion = (
+  bloques: EstimacionAgregar['bloques'],
+  salasLibres: EstimacionAgregar['salasLibres'] = [],
+  profesorDeLaClase: EstimacionAgregar['profesorDeLaClase'] = {},
+): EstimacionAgregar => ({
   version: 2,
   replicas: 7,
   paralelo: 'AAA1001-02',
   existente: true,
   bloques,
+  salasLibres,
+  profesorDeLaClase,
 });
+const ocupado = {
+  codigo: 'ocupado',
+  tipo: 'duro',
+  texto: 'ANA PEREZ ya hace clases en ese bloque (BBB2002-01)',
+  profesor: 'ANA PEREZ',
+  paralelos: ['BBB2002-01'],
+};
+const noDisponible = {
+  codigo: 'no_disponible',
+  tipo: 'blando',
+  texto: 'ANA PEREZ no está disponible en ese bloque',
+  profesor: 'ANA PEREZ',
+};
+const PROFESOR = {
+  CATEDRA: {
+    profesores: ['ANA PEREZ'],
+    conflictos: [
+      { bloque: 0, conflictos: [ocupado] },
+      { bloque: 2, conflictos: [noDisponible] },
+      // En un bloque que ya ocupa: la API lo trae, el panel no lo cuenta.
+      { bloque: 10, conflictos: [noDisponible] },
+    ],
+  },
+  AYUDANTIA: SIN_PROFESOR,
+  TALLER: SIN_PROFESOR,
+  LABORATORIO: SIN_PROFESOR,
+};
 const candidato = (faltan: Record<string, number>, mallas = 'presente') => ({
   paralelo: 'AAA1001-02',
   texto: 'AAA1001-2',
@@ -59,7 +94,7 @@ describe('armarDestinosAgregar', () => {
   it('sin la estimación todavía, no hay destinos', () => {
     const c = {
       estimacion: null,
-      salas: new Map(),
+      actividad: 'CATEDRA',
       simulaciones: new Map(),
       rechazados: new Map(),
     };
@@ -68,16 +103,19 @@ describe('armarDestinosAgregar', () => {
 
   it('la estimación ya viene dividida: no se vuelve a dividir; los suyos van bloqueados', () => {
     const destinos = armarDestinosAgregar('AAA1001-02', ENTRADAS, {
-      estimacion: estimacion([
-        { bloque: 0, alumnos: 0.55 },
-        { bloque: 1, alumnos: 0 },
-        { bloque: 2, alumnos: 3 },
-      ]),
-      salas: new Map([
-        [0, [libre(4)]],
-        [1, []],
-        [2, [libre(4, false), libre(9, false)]],
-      ]),
+      estimacion: estimacion(
+        [
+          { bloque: 0, alumnos: 0.55 },
+          { bloque: 1, alumnos: 0 },
+          { bloque: 2, alumnos: 3 },
+        ],
+        [
+          { bloque: 0, salas: [libre(4)] },
+          { bloque: 1, salas: [] },
+          { bloque: 2, salas: [libre(4, false), libre(9, false)] },
+        ],
+      ),
+      actividad: 'CATEDRA',
       simulaciones: new Map(),
       rechazados: new Map(),
     });
@@ -93,33 +131,74 @@ describe('armarDestinosAgregar', () => {
   });
 
   it('con `bloques: null` cada bloque dice que no se estima, y un rechazo lo bloquea', () => {
+    // Los de la grilla que no ocupa (sin el 10, el 15 ni el 20, que la grilla no tiene).
+    const enGrilla = Array.from({ length: 35 }, (_, b) => b).filter(
+      (b) => ![10, 15, 20].includes(b),
+    );
     const destinos = armarDestinosAgregar('AAA1001-02', ENTRADAS, {
-      estimacion: estimacion(null),
-      salas: new Map(),
+      estimacion: estimacion(
+        null,
+        enGrilla.map((bloque) => ({ bloque, salas: [libre(4)] })),
+      ),
+      actividad: 'CATEDRA',
       simulaciones: new Map(),
-      rechazados: new Map([[5, { codigo: 'movimiento_invalido', mensaje: 'No está en la hoja.' }]]),
+      rechazados: new Map([[5, { codigo: 'sin_sala_libre', mensaje: 'No quedó sala.' }]]),
     });
-    // Los 35 menos los dos que ya ocupa, y después esos dos.
-    expect(destinos.length).toBe(35);
+    // Los 32 de `salasLibres` y después los dos que ya ocupa; el 20 no es destino.
+    expect(destinos.length).toBe(34);
+    expect(destinos.find((d) => d.bloque === 20)).toBeUndefined();
     const libres = destinos.filter((d) => d.tipo === 'libre');
-    expect(libres.length).toBe(32);
+    expect(libres.length).toBe(31);
     expect(libres.every((d) => d.sinEstimar)).toBe(true);
     expect(destinos.find((d) => d.bloque === 5)).toMatchObject({
       tipo: 'bloqueado',
-      motivo: 'No está en la hoja.',
+      motivo: 'No quedó sala.',
     });
+  });
+
+  it('los impedimentos del profesor del tipo elegido van como avisos y no bloquean', () => {
+    const conocido = (actividad: string) => ({
+      estimacion: estimacion(
+        [0, 1, 2].map((bloque) => ({ bloque, alumnos: 0 })),
+        [0, 1, 2].map((bloque) => ({ bloque, salas: [libre(4)] })),
+        PROFESOR,
+      ),
+      actividad,
+      simulaciones: new Map(),
+      rechazados: new Map(),
+    });
+    const catedra = armarDestinosAgregar('AAA1001-02', ENTRADAS, conocido('CATEDRA'));
+    expect(catedra.slice(0, 3).map((d) => [d.tipo, d.avisos.map((a) => a.codigo)])).toEqual([
+      ['libre', ['ocupado']],
+      ['libre', []],
+      ['libre', ['no_disponible']],
+    ]);
+    // Otro tipo, con lo mismo que ya llegó: sin avisos.
+    const ayudantia = armarDestinosAgregar('AAA1001-02', ENTRADAS, conocido('AYUDANTIA'));
+    expect(ayudantia.every((d) => !d.avisos.length)).toBe(true);
   });
 });
 
-describe('bloquesPosibles', () => {
-  it('con estimación, los que trae; sin ella, todos menos los suyos', () => {
-    expect(
-      bloquesPosibles('AAA1001-02', ENTRADAS, estimacion([{ bloque: 7, alumnos: 0 }])),
-    ).toEqual([7]);
-    const todos = bloquesPosibles('AAA1001-02', ENTRADAS, estimacion(null));
-    expect(todos.length).toBe(33);
-    expect(todos).not.toContain(10);
-    expect(todos).toContain(3); // otro paralelo ahí no lo impide
+describe('profesorDeLaClase', () => {
+  const e = estimacion(
+    null,
+    [0, 1, 2].map((bloque) => ({ bloque, salas: [] })),
+    PROFESOR,
+  );
+
+  it('nombra al profesor y cuenta los bloques posibles donde no puede o ya hace clases', () => {
+    expect(profesorDeLaClase(e, 'CATEDRA')).toEqual({
+      profesores: ['ANA PEREZ'],
+      noPuede: 1,
+      ocupado: 1,
+    });
+    expect(profesorDeLaClase(e, 'TALLER')).toEqual({ profesores: [], noPuede: 0, ocupado: 0 });
+    expect(profesorDeLaClase(null, 'CATEDRA')).toBeNull();
+  });
+
+  it('los impedimentos por bloque, del tipo pedido', () => {
+    expect(impedimentosPorBloque(e, 'CATEDRA').get(2)).toEqual([noDisponible]);
+    expect(impedimentosPorBloque(e, 'TALLER').size).toBe(0);
   });
 });
 

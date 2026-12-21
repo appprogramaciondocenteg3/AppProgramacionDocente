@@ -756,6 +756,17 @@ describe('La lista y el detalle', () => {
     expect(clase(10).getAttribute('aria-current')).toBe('true');
   });
 
+  it('con ?columna= abre la clase de esa sala, no la primera del bloque (O1)', async () => {
+    // CCC3003-01 en dos salas el martes 3 - 4: la del sobrecupo es la segunda.
+    const otraSala = entrada({ ...CCC_MARTES, columna: 13, salaVisible: 'LAB 1' });
+    const cambios = {
+      catalogo: { ...ESCENARIO.catalogo, entradas: [...ESCENARIO.catalogo.entradas, otraSala] },
+    };
+    await abrir(cambios, '/horario?escenario=abc123&clase=CCC3003-01&bloque=8&columna=13');
+    expect(clase(10, 13).getAttribute('aria-current')).toBe('true');
+    expect(clase(10).getAttribute('aria-current')).toBeNull();
+  });
+
   it('con un bloque donde el paralelo no está, abre su primera clase', async () => {
     await abrir({}, '/horario?escenario=abc123&clase=CCC3003-01&bloque=99');
     expect(texto('app-detalle-clase h2')).toBe('CCC3003-01');

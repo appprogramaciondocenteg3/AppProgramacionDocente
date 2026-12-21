@@ -16,7 +16,8 @@ import { leerHoras } from '../../utils/horas';
 
 /**
  * Cuántas horas vale un bloque. Sin el valor, avisa que falta (lo tiene que decir Ignacio:
- * specs/carga-profesor, pregunta 1) y ofrece fijarlo; con él, lo dice y deja cambiarlo.
+ * specs/carga-profesor, pregunta 1) y ofrece fijarlo; con él, lo dice y deja cambiarlo o quitarlo.
+ * No revisa lo escrito: el error es el de la API (specs/interfaz-ajustes, punto 5).
  */
 @Component({
   selector: 'app-horas-bloque',
@@ -32,23 +33,26 @@ export class HorasBloque {
   readonly guardando = input(false);
   /** El `mensaje` de la API si no se pudo guardar. */
   readonly falla = input('');
-  readonly guardar = output<number>();
+  readonly guardar = output<number | string>();
+  readonly quitar = output<void>();
 
   protected readonly abierto = signal(false);
   protected readonly texto = signal('');
-  protected readonly malEscrito = signal(false);
+  /** Lo último que se pidió: el estado y el error dicen si fue fijar o quitar (revisión de la 16j, R3). */
+  protected readonly quitando = signal(false);
 
   private readonly campo = viewChild<ElementRef<HTMLInputElement>>('campo');
   private readonly cambiar = viewChild<ElementRef<HTMLElement>>('cambiar');
 
   constructor() {
-    // Guardado (también con el mismo valor): el campo se cierra y el foco vuelve a «Cambiar».
+    // Guardado (también con el mismo valor) o quitado: el campo se cierra y el foco vuelve a
+    // «Cambiar» o, sin valor, a «Fijar las horas por bloque».
     let antes = false;
     effect(() => {
       const ahora = this.guardando();
       const termino = antes && !ahora;
       antes = ahora;
-      if (!termino || untracked(this.falla) || !untracked(this.abierto)) return;
+      if (!termino || untracked(this.falla)) return;
       this.abierto.set(false);
       afterNextRender(() => this.cambiar()?.nativeElement.focus(), { injector: this.inyector });
     });
@@ -57,7 +61,6 @@ export class HorasBloque {
   protected abrir(): void {
     const h = this.horas();
     this.texto.set(h === null ? '' : String(h).replace('.', ','));
-    this.malEscrito.set(false);
     this.abierto.set(true);
     afterNextRender(() => this.campo()?.nativeElement.focus(), { injector: this.inyector });
   }
@@ -70,8 +73,13 @@ export class HorasBloque {
   protected enviar(evento: Event): void {
     evento.preventDefault();
     if (this.guardando()) return;
-    const horas = leerHoras(this.texto());
-    this.malEscrito.set(horas === null);
-    if (horas !== null) this.guardar.emit(horas);
+    this.quitando.set(false);
+    this.guardar.emit(leerHoras(this.texto()));
+  }
+
+  protected alQuitar(): void {
+    if (this.guardando()) return;
+    this.quitando.set(true);
+    this.quitar.emit();
   }
 }

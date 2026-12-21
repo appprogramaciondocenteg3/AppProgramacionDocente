@@ -24,7 +24,7 @@ import {
 import { trozos } from '../../../shared/utils/trozos';
 import { Carga } from '../../services/panel.service';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
-import { asignaturasPorParalelo, carrerasDe } from '../../utils/filtros';
+import { asignaturasPorParalelo, carrerasDe, nombreComparable } from '../../utils/filtros';
 import {
   capacidadSala,
   nombreActividad,
@@ -79,6 +79,8 @@ export class DetalleClase {
   readonly cerrar = output<void>();
   /** Ir a otra clase: un paralelo y, si importa, su bloque. */
   readonly ir = output<{ paralelo: string; bloque?: number }>();
+  /** Marcar a ese profesor y abrir la pestaña Profesores. Origen: PF_App.html › verProfesor */
+  readonly verProfesor = output<string>();
   /** El horario guardado ya no es el que se ve. */
   readonly cambio = output<void>();
   /** Volver a pedir la frase de `/malla` que falló (la pide el panel). */
@@ -119,6 +121,19 @@ export class DetalleClase {
       genesis: !clase.pideA3 && !!salas.find((s) => s.columna === clase.columna + 1)?.genesis,
       profesores: this.profesoresDelParalelo(catalogo.entradas, clase.paralelo),
     };
+  });
+
+  /** Quienes dictan alguna clase del paralelo, para «Ver en la semana», uno por profesor. */
+  protected readonly nombres = computed(() => {
+    const { paralelo } = this.clase();
+    // Uno por profesor: dos escrituras del mismo nombre («EVA LUNA», «Eva  Luna») marcan al mismo
+    // (`verProfesor` cruza por `nombreComparable`). Queda la primera (revisión de la 16j, R4).
+    const porClave = new Map<string, string>();
+    for (const e of this.escenario().catalogo.entradas)
+      if (e.paralelo === paralelo && !e.replica)
+        for (const n of e.profesores)
+          if (!porClave.has(nombreComparable(n))) porClave.set(nombreComparable(n), n);
+    return [...porClave.values()];
   });
 
   /**

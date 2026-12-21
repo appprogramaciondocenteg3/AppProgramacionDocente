@@ -115,6 +115,7 @@
       <label>
         <input
           type="checkbox"
+          [attr.data-profesor]="p.clave"
           [checked]="filtros().profesores.has(p.clave)"
           (change)="alternarMarca('profesores', p.clave)"
         />

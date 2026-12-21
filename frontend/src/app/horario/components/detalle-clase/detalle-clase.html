@@ -63,6 +63,16 @@
   </div>
 </dl>
 
+@if (nombres().length) {
+  <p class="ver-profesores">
+    @for (n of nombres(); track n) {
+      <button type="button" class="enlace" (click)="verProfesor.emit(n)">
+        Ver a {{ n }} en la semana
+      </button>
+    }
+  </p>
+}
+
 @if (malla().length) {
   <section class="malla" aria-labelledby="titulo-malla">
     <h3 id="titulo-malla">Coincide con otra del mismo semestre</h3>

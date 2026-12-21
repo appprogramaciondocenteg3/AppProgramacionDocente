@@ -107,7 +107,7 @@ Ninguna de interfaz está lista todavía: la 16j espera a la 13h y la 16g a la 1
 | [16g](sesiones/16g.md) | Exportar | Interfaz | 16d, 13c2 | Pendiente |
 | [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha y revisada (2026-12-16) |
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, 13f, 16b3 | Hecha y revisada (2026-12-19) |
-| [16j](sesiones/16j.md) | Ajustes de pantalla con los pedidos cortos | Interfaz | 13h | Pendiente |
+| [16j](sesiones/16j.md) | Ajustes de pantalla con los pedidos cortos | Interfaz | 13h | Hecha y revisada (2026-12-21) |
 
 ### Carril Operación
 

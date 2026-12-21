@@ -15,6 +15,14 @@
       >.</span
     >&ngsp;
     <button #cambiar type="button" class="boton chico" (click)="abrir()">Cambiar</button>
+    <button
+      type="button"
+      class="boton chico"
+      [attr.aria-disabled]="guardando() || null"
+      (click)="alQuitar()"
+    >
+      Quitar
+    </button>
   </p>
 } @else {
   <form (submit)="enviar($event)" (keydown.escape)="cancelar()">
@@ -27,8 +35,8 @@
         inputmode="decimal"
         autocomplete="off"
         placeholder="por ejemplo, 1,5"
-        [attr.aria-invalid]="malEscrito() || null"
-        [attr.aria-describedby]="malEscrito() ? 'horas-mal' : null"
+        [attr.aria-invalid]="(!guardando() && !!falla()) || null"
+        [attr.aria-describedby]="falla() ? 'horas-mal' : null"
         [value]="texto()"
         (input)="texto.set($any($event.target).value)"
       />
@@ -40,11 +48,11 @@
   </form>
 }
 <div role="status">
-  @if (abierto() && malEscrito()) {
-    <p id="horas-mal" class="mal">Escribe un número mayor que 0, por ejemplo 1,5.</p>
-  } @else if (guardando()) {
-    <p class="ayuda"><i class="giro"></i> Guardando…</p>
+  @if (guardando()) {
+    <p class="ayuda"><i class="giro"></i> {{ quitando() ? 'Quitando…' : 'Guardando…' }}</p>
   } @else if (falla()) {
-    <p class="mal">No se pudieron guardar las horas por bloque. {{ falla() }}</p>
+    <p id="horas-mal" class="mal">
+      No se pudieron {{ quitando() ? 'quitar' : 'guardar' }} las horas por bloque. {{ falla() }}
+    </p>
   }
 </div>

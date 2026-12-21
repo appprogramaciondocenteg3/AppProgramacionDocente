@@ -1,4 +1,13 @@
-import { Component, ElementRef, computed, input, model, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { tono } from '../../../shared/utils/tono';
 import { Escenario } from '../../../escenario/interfaces/escenario';
 import {
@@ -21,6 +30,7 @@ import {
 } from '../../utils/filtros';
 
 const PESTANAS = ['Asignaturas', 'Profesores', 'Salas'] as const;
+export type Pestana = (typeof PESTANAS)[number];
 const TIPOS: { tipo: Tipo; nombre: string }[] = [
   { tipo: 'PROPIA', nombre: 'Propias' },
   { tipo: 'PRESTACION', nombre: 'Prestación' },
@@ -43,9 +53,11 @@ export class ListaLateral {
   readonly filtros = model.required<Filtros>();
 
   protected readonly pestanas = PESTANAS;
-  protected readonly pestana = signal<(typeof PESTANAS)[number]>('Asignaturas');
+  /** La pestaña abierta. La página la cambia para «Ver en la semana» desde el detalle. */
+  readonly pestana = model<Pestana>('Asignaturas');
   protected readonly buscar = signal('');
   private readonly cajaBuscar = viewChild<ElementRef<HTMLElement>>('cajaBuscar');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly semestres = computed(() => semestresDisponibles(this.escenario()));
   protected readonly carreras = computed(() =>
@@ -130,6 +142,19 @@ export class ListaLateral {
   });
 
   protected readonly tono = tono;
+
+  /**
+   * Lleva el foco a la casilla de ese profesor (por `nombreComparable`), en la pestaña Profesores. Un
+   * marcado se ve aunque la búsqueda no lo nombre (`buscarProfesores`). Para «Ver a NOMBRE en la
+   * semana» con la lista plegada.
+   */
+  enfocarProfesor(clave: string): void {
+    const casilla = [
+      ...this.host.nativeElement.querySelectorAll<HTMLInputElement>('input[data-profesor]'),
+    ].find((x) => x.dataset['profesor'] === clave);
+    casilla?.focus();
+    casilla?.scrollIntoView?.({ block: 'center' }); // jsdom no lo tiene
+  }
 
   protected alternarFiltro(grupo: 'semestres' | 'carreras' | 'tipos', valor: string): void {
     const filtros = this.filtros();

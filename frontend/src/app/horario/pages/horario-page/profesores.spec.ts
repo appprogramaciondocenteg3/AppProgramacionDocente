@@ -295,7 +295,14 @@ describe('Profesores en el horario', () => {
       expect(d.request.body).toEqual({ version: 3 });
       responder(d, { ...ESCENARIO, version: 4 });
       expect(estado()).toBe('');
+      // Mientras llega la lista nueva se ve la anterior, pero no se corrige sobre ella (P4).
+      const corregir = boton('Corregir el profesor de la cátedra');
+      expect(bloqueado(corregir)).toBe(true);
+      expect(texto('app-profesor-actividad')).toContain('Leyendo quién dicta cada actividad…');
+      pulsar(corregir);
+      expect(pagina.querySelector('app-profesor-actividad form')).toBeNull();
       responder(profesores(), { ...PROFESORES, version: 4 });
+      expect(bloqueado(boton('Corregir el profesor de la cátedra'))).toBe(false);
       expect(lineas()[0]).toBe('Cátedra: EVA LUNA · deducido de la planilla');
     });
 
@@ -330,6 +337,69 @@ describe('Profesores en el horario', () => {
       expect(texto('app-detalle-clase h2')).toBe('CCC3003-01');
     });
 
+    it('«Ver en la semana» marca al profesor y abre su pestaña de la lista', async () => {
+      await abrir();
+      responder(profesores(), PROFESORES);
+      const ver = boton('Ver a EVA LUNA en la semana');
+      pulsar(ver);
+      expect(boton('Profesores').getAttribute('aria-pressed')).toBe('true');
+      expect(texto('.vista')).toContain('EVA LUNA');
+      // Bajo 1280 px la lista estaba plegada: se abre.
+      expect(boton('Ocultar la lista').getAttribute('aria-expanded')).toBe('true');
+      const eva = [
+        ...pagina.querySelectorAll<HTMLInputElement>('app-lista-lateral label input'),
+      ].find((i) => limpio(i.closest('label'))!.startsWith('EVA LUNA'))!;
+      expect(eva.checked).toBe(true);
+      // La hoja del detalle la taparía: se cierra, y el foco va a su casilla (revisión, R2).
+      expect(pagina.querySelector('app-detalle-clase')).toBeNull();
+      expect(document.activeElement).toBe(eva);
+    });
+
+    it('con una búsqueda que no lo nombra, se ve igual (está marcado) y recibe el foco (revisión, R2)', async () => {
+      await abrir();
+      responder(profesores(), PROFESORES);
+      pulsar(boton('Elegir qué se ve'));
+      pulsar(boton('Profesores'));
+      const buscar = pagina.querySelector<HTMLInputElement>(
+        'app-lista-lateral input[type=search]',
+      )!;
+      buscar.value = 'ANA';
+      buscar.dispatchEvent(new Event('input'));
+      harness.detectChanges();
+      pulsar(boton('Ver a EVA LUNA en la semana'));
+      harness.detectChanges();
+      const eva = pagina.querySelector<HTMLInputElement>('app-lista-lateral input[data-profesor]')!;
+      expect(limpio(eva.closest('label'))).toMatch(/^EVA LUNA/);
+      expect(
+        pagina.querySelector<HTMLInputElement>('app-lista-lateral input[type=search]')!.value,
+      ).toBe('ANA');
+      expect(document.activeElement).toBe(
+        [
+          ...pagina.querySelectorAll<HTMLInputElement>('app-lista-lateral input[data-profesor]'),
+        ].find((i) => limpio(i.closest('label'))!.startsWith('EVA LUNA')),
+      );
+    });
+
+    it('dos escrituras del mismo profesor dan un solo «Ver a …» (revisión, R4)', async () => {
+      const taller = entrada('CCC3003-01', {
+        bloque: 11,
+        fila: 13,
+        columna: 13,
+        actividad: 'TALLER',
+        profesores: ['Eva  Luna', 'ANA ROJAS'],
+      });
+      await abrir(undefined, {
+        catalogo: {
+          ...ESCENARIO.catalogo,
+          entradas: [CLASE, taller, ...ESCENARIO.catalogo.entradas.slice(2)],
+        },
+      });
+      responder(profesores(), PROFESORES);
+      expect(
+        [...pagina.querySelectorAll('app-detalle-clase .ver-profesores button')].map(limpio),
+      ).toEqual(['Ver a EVA LUNA en la semana', 'Ver a ANA ROJAS en la semana']);
+    });
+
     it('sin predicción no deja corregir y dice por qué', async () => {
       await abrir(undefined, { fotografia: null });
       responder(profesores(), PROFESORES);
@@ -352,6 +422,28 @@ describe('Profesores en el horario', () => {
       responder(profesores(), PROFESORES);
       expect(lineas().length).toBe(2);
     });
+  });
+
+  it('quien no tiene sigla toma su tipo de `profesoresSinSigla` y entra en «Marcar planta»', async () => {
+    await abrir('/horario?escenario=abc123', {
+      catalogo: {
+        ...ESCENARIO.catalogo,
+        entradas: [
+          ...ESCENARIO.catalogo.entradas,
+          entrada('DDD4004-01', { bloque: 30, fila: 32, profesores: ['Zoé Nueva'] }),
+        ],
+      },
+      // Cruza por nombre comparable, como `profesores[]`.
+      profesoresSinSigla: [{ nombre: 'ZOE NUEVA', tipo: 'PLANTA' }],
+    });
+    pulsar(boton('Profesores'));
+    const zoe = [...pagina.querySelectorAll('app-lista-lateral label')]
+      .map(limpio)
+      .find((l) => l!.startsWith('ZOÉ NUEVA'));
+    // Sin sigla, pero con su etiqueta.
+    expect(zoe).toMatch(/^ZOÉ NUEVA 1 clase.* Planta$/);
+    pulsar(boton('Marcar planta (3)'));
+    expect(texto('.vista')).toContain('ZOÉ NUEVA');
   });
 
   describe('la pestaña Profesores', () => {

@@ -172,10 +172,17 @@ export interface ProfesorConClases {
 
 /**
  * Quienes dictan alguna clase, por nombre. Una clase en dos salas cuenta una vez; las ayudantías no
- * cuentan (la API no les pone profesor). Origen: PF_App.html › profesores
+ * cuentan (la API no les pone profesor). El tipo de quien no tiene sigla sale de
+ * `profesoresSinSigla` (13h), cruzado por nombre comparable como `profesores[]`.
+ * Origen: PF_App.html › profesores y tipoProfesor
  */
-export function profesoresConClases({ catalogo, profesores }: Escenario): ProfesorConClases[] {
+export function profesoresConClases({
+  catalogo,
+  profesores,
+  profesoresSinSigla = [],
+}: Escenario): ProfesorConClases[] {
   const tabla = new Map(profesores.map((p) => [nombreComparable(p.nombre), p]));
+  const sinSigla = new Map(profesoresSinSigla.map((p) => [nombreComparable(p.nombre), p.tipo]));
   const suyas = new Map<string, { nombre: string; clases: Set<string> }>();
   for (const e of catalogo.entradas) {
     if (e.replica) continue;
@@ -191,7 +198,7 @@ export function profesoresConClases({ catalogo, profesores }: Escenario): Profes
       clave,
       nombre: tabla.get(clave)?.nombre ?? p.nombre,
       sigla: tabla.get(clave)?.sigla ?? '',
-      tipo: tabla.get(clave)?.tipo ?? '',
+      tipo: tabla.get(clave)?.tipo ?? sinSigla.get(clave) ?? '',
       noPuede: tabla.get(clave)?.noPuede ?? [],
       clases: p.clases.size,
     }))

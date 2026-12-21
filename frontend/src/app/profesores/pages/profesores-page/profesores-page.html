@@ -1,6 +1,6 @@
 <section class="tarjeta cabecera" aria-labelledby="titulo-pagina">
   <div class="fila">
-    <h1 id="titulo-pagina">Profesores</h1>
+    <h1 #titulo id="titulo-pagina" tabindex="-1">Profesores</h1>
     <span class="etiqueta">Todo el escenario</span>
     @if (escenario()) {
       <a class="boton" routerLink="/horario" [queryParams]="{ escenario: escenario() }">
@@ -25,6 +25,11 @@
         </p>
       } @else if (falla(); as f) {
         <p class="mal">No se pudo leer a los profesores. {{ f.mensaje }}</p>
+      } @else if (sinReleer(); as m) {
+        <p class="mal">
+          Las horas por bloque se {{ quitadas() ? 'quitaron' : 'guardaron' }}, pero no se pudo leer
+          la carga de nuevo. {{ m }}
+        </p>
       } @else if (!listo()) {
         <p class="ayuda">Leyendo a los profesores…</p>
       } @else if (cifras(); as c) {
@@ -38,7 +43,7 @@
         </p>
       }
     </div>
-    @if (cambiado() || falla()) {
+    @if (cambiado() || falla() || sinReleer()) {
       <button type="button" class="boton" (click)="cargar()">
         {{ cambiado() ? 'Cargar de nuevo' : 'Reintentar' }}
       </button>
@@ -55,6 +60,7 @@
         [guardando]="guardando()"
         [falla]="fallaHoras()"
         (guardar)="fijarHoras($event)"
+        (quitar)="quitarHoras()"
       />
       <app-carga-profesores [escenario]="escenario()!" [carga]="l.carga" />
     </section>

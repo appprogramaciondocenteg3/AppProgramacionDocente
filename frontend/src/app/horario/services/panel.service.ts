@@ -179,6 +179,16 @@ export class PanelService {
     return !!choques && choques.replicas !== null && !!codigo && SIN_PREDICCION_AL_DIA.has(codigo);
   });
 
+  /**
+   * Una frase de `/malla` respondió 409 por la fotografía: la predicción no está al día aunque los
+   * choques lo dijeran (otra pestaña la cambió entre medio; O2 de interfaz-diagnosticos-semana).
+   */
+  readonly mallaVencida = computed(() =>
+    Object.values(this.mallaAlumnos()).some(
+      (c) => !!c.falla && SIN_PREDICCION_AL_DIA.has(c.falla.codigo),
+    ),
+  );
+
   /** Una respuesta trajo otra versión: el horario guardado ya no es el que se ve. */
   readonly cambiado = computed(
     () =>

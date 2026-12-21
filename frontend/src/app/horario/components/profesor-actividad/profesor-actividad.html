@@ -5,8 +5,8 @@
 } @else if (!lineas()) {
   <p class="ayuda">Buscando quién dicta cada actividad…</p>
 } @else {
-  @if (sinEditar() && haciendo() !== 'profesor') {
-    <p class="ayuda">{{ sinEditar() }}</p>
+  @if (bloqueo() && haciendo() !== 'profesor') {
+    <p class="ayuda">{{ bloqueo() }}</p>
   }
   <ul aria-labelledby="titulo-profesor-actividad">
     @for (l of lineas(); track l.actividad) {
@@ -33,7 +33,7 @@
               <button
                 type="submit"
                 class="boton chico principal"
-                [attr.aria-disabled]="sinEditar() ? true : null"
+                [attr.aria-disabled]="bloqueo() ? true : null"
               >
                 Guardar
               </button>
@@ -47,7 +47,7 @@
             class="boton chico"
             [attr.data-actividad]="l.actividad"
             [attr.aria-label]="'Corregir el profesor ' + l.de"
-            [attr.aria-disabled]="sinEditar() ? true : null"
+            [attr.aria-disabled]="bloqueo() ? true : null"
             (click)="abrir(l.actividad, l.profesores)"
           >
             Corregir
