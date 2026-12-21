@@ -1,7 +1,7 @@
 # SPEC — pedidos-pantallas: lo que las pantallas hechas le pidieron a la API
 
 ## Encargo
-- Funcionalidad y responsable: seis datos o ajustes cortos que pidieron las pantallas de agregar (16e2, specs/interfaz-agregar, pedidos 1 a 3) y de profesores (16i, specs/interfaz-profesores, pedidos 1 y 2, y su «Revisión de planificación», P1 y P3). <nombre>, con Claude Code.
+- Funcionalidad y responsable: seis datos o ajustes cortos que pidieron las pantallas de agregar (16e2, specs/interfaz-agregar, pedidos 1 a 3) y de profesores (16i, specs/interfaz-profesores, pedidos 1 y 2, y su «Revisión de planificación», P1 y P3). Sofía, con Claude Code.
 - Sesión: **13h · Pedidos cortos de las pantallas** (`docs/sesiones/13h.md`). Tipo: API (`backend/app/`); el motor no se toca.
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación agrega una clase y quiere ver, sin un pedido por bloque, qué salas quedan libres en cada bloque, qué profesor tendría la clase y dónde no puede o ya hace clases, y en la verificación cuánto cambian los choques. En Profesores, quiere fijar y quitar las horas por bloque, ver un error legible si escribe mal, y marcar «planta» también a quien no tiene sigla.
@@ -97,7 +97,7 @@ Para Ignacio no hay preguntas nuevas.
 - A mano, con el servidor y `fixtures/importacion-a`: ver «Entrega».
 
 ## Entrega
-2026-12-21, <nombre>, rama `claude/kind-hamilton-y4dt4w`.
+2026-12-21, Sofía, rama `claude/kind-hamilton-y4dt4w`.
 
 - **Código:** `app/escenarios/agregar.py` (estimación y simular), `rutas_consultas.py` (`estudiantes`), `rutas.py` y `servicio.py` (quitar las horas), `vistas.py` y `servicio.py` (`profesoresSinSigla`), `main.py` y el nuevo `app/validacion.py` (el 422).
 - **Pruebas:** `tests/test_pedidos_pantallas.py`, 22 en verde; `pytest` completo, 1940 pasan y 1 se salta (la copia real, sin la variable). Una prueba anterior cambió a propósito (ver «Reglas»).
