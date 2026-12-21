@@ -10,11 +10,12 @@ from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictBool, StrictStr, model_validator
 
 from app.escenarios import agregar as consultas_agregar
 from app.escenarios import consultas, diagnosticos
 from app.escenarios.modelo import Escenario
+from app.validacion import ruta_con_sustituto
 
 _MAXIMO = 1_000_000  # de una fila, una columna o un Est.: un entero enorme no llega al motor
 
@@ -32,7 +33,18 @@ Actividad = Literal["CATEDRA", "AYUDANTIA", "TALLER", "LABORATORIO"]  # las del 
 
 
 class Pedido(BaseModel):
+    """La base de los cuerpos JSON de ``/escenarios``: sin claves de más ni textos con un sustituto UTF-16
+    suelto, que se guardarían y dejarían el escenario sin poder leerse (revisión de la 13c2, H4)."""
+
     model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _sin_sustitutos(cls, datos: Any) -> Any:
+        ruta = ruta_con_sustituto(datos)
+        if ruta:
+            raise ValueError(f"{ruta} trae un carácter que no es válido (un sustituto UTF-16 suelto).")
+        return datos
 
 
 class Clase(Pedido):

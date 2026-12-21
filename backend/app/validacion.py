@@ -23,6 +23,38 @@ _TIPOS = {
 }
 
 
+_SUSTITUTO = re.compile("[\ud800-\udfff]")
+
+
+def ruta_con_sustituto(valor: Any, ruta: str = "") -> str | None:
+    """La ruta (``cambio.profesores[0]``) del primer texto de ``valor`` (el cuerpo JSON ya leído) que
+    trae un sustituto UTF-16 suelto (U+D800 a U+DFFF), en un valor o en una clave; ``None`` si no hay.
+
+    JSON los admite escritos como ``\\ud800``, pero un texto con uno no se puede escribir en UTF-8: si
+    se guardara, el escenario ya no se podría leer por la API (500). Una clave que no parece un nombre
+    de campo no se repite, como en el mensaje del 422."""
+    if isinstance(valor, str):
+        return (ruta or "el pedido") if _SUSTITUTO.search(valor) else None
+    if isinstance(valor, Mapping):
+        for clave, dentro in valor.items():
+            if isinstance(clave, str) and _SUSTITUTO.search(clave):
+                return f"una clave de {ruta}" if ruta else "una clave del pedido"
+            if _NOMBRE.fullmatch(str(clave)):
+                aqui = f"{ruta}.{clave}" if ruta else str(clave)
+            else:
+                aqui = f"un campo de {ruta}" if ruta else "un campo"
+            encontrada = ruta_con_sustituto(dentro, aqui)
+            if encontrada:
+                return encontrada
+        return None
+    if isinstance(valor, list | tuple):
+        for i, dentro in enumerate(valor):
+            encontrada = ruta_con_sustituto(dentro, f"{ruta or 'el pedido'}[{i}]")
+            if encontrada:
+                return encontrada
+    return None
+
+
 def _campo(loc: Sequence[Any]) -> str:
     """El nombre del campo: el último nombre de ``loc`` que no es la ubicación ni la etiqueta del cambio;
     con su posición si es de una lista («profesores[2]»)."""

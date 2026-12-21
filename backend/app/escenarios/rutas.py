@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_
 from app.escenarios import profesores, servicio
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario
-from app.escenarios.rutas_consultas import agregar
+from app.escenarios.rutas_consultas import Pedido, agregar
 from app.escenarios.rutas_ediciones import agregar_ediciones
 from app.importacion import ResultadoImportacion
 from motor.metricas import VentanaIdealInvalida
@@ -24,8 +24,7 @@ _registro = logging.getLogger(__name__)
 Importar = Callable[[UploadFile, "str | None"], Awaitable["ResultadoImportacion | JSONResponse"]]
 
 
-class CambioConfiguracion(BaseModel):
-    model_config = ConfigDict(extra="forbid")  # siglasConGuion no se edita: que no se ignore en silencio
+class CambioConfiguracion(Pedido):  # extra="forbid": siglasConGuion no se edita, que no se ignore en silencio
     version: StrictInt
     usarBusquedaLocal: StrictBool | None = None  # noqa: N815 — nombre de la API
     # Sesión 13f: las horas que vale un bloque, para la carga (sin valor por defecto: RC6, pregunta 1)
@@ -43,6 +42,10 @@ class CambioConfiguracion(BaseModel):
 
 
 class PedidoPrediccion(BaseModel):
+    """No hereda de ``Pedido``: un sustituto en ``parametros`` ya es ``parametros_invalidos`` (revisión de la
+    13b, ``test_parametro_desconocido``), que la pantalla Predicción lee, y los parámetros guardados son
+    solo los que ``validar_parametros`` acepta."""
+
     model_config = ConfigDict(extra="forbid")
     version: StrictInt
     parametros: dict[str, Any] | None = None
