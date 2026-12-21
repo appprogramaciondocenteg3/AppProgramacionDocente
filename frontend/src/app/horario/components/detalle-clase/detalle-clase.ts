@@ -123,10 +123,6 @@ export class DetalleClase {
     };
   });
 
-  /**
-   * De cada profesor del paralelo, lo que dice la planilla: planta o agregado y los bloques donde no
-   * puede (`profesores[].tipo` y `noPuede` de la API). Solo los que tienen algo que decir.
-   */
   /** Quienes dictan alguna clase del paralelo, para «Ver en la semana». */
   protected readonly nombres = computed(() => {
     const { paralelo } = this.clase();
@@ -139,6 +135,10 @@ export class DetalleClase {
     ];
   });
 
+  /**
+   * De cada profesor del paralelo, lo que dice la planilla: planta o agregado y los bloques donde no
+   * puede (`profesores[].tipo` y `noPuede` de la API). Solo los que tienen algo que decir.
+   */
   protected readonly quienes = computed(() => {
     const { catalogo, profesores } = this.escenario();
     const { paralelo } = this.clase();

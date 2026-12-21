@@ -512,7 +512,6 @@ export class HorarioPage {
     });
   }
 
-  /** Lo que se marca en la lista. Como en la app antigua, cambiarlo sale del modo Combinación. */
   /**
    * Marca a ese profesor (sin desmarcar a los demás) y abre la pestaña Profesores de la lista, como
    * `verProfesor` de la app antigua. Con la lista plegada, la abre.
@@ -531,6 +530,7 @@ export class HorarioPage {
     } else this.listaAbierta.set(true);
   }
 
+  /** Lo que se marca en la lista. Como en la app antigua, cambiarlo sale del modo Combinación. */
   protected cambiarFiltros(filtros: Filtros): void {
     this.filtros.set(filtros);
     if (this.combinacion()) this.salirDeCombinacion();
