@@ -6,11 +6,12 @@ aquí, antes de llamar al motor.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StrictBool, StrictStr
 
 from app.escenarios import agregar as consultas_agregar
 from app.escenarios import consultas, diagnosticos
@@ -28,6 +29,18 @@ def _no_bool(v: Any) -> Any:
 Bloque = Annotated[int, BeforeValidator(_no_bool), Field(ge=0, le=34)]
 Indice = Annotated[int, BeforeValidator(_no_bool), Field(ge=0, le=_MAXIMO)]
 Sala = Annotated[int, BeforeValidator(_no_bool), Field(ge=1, le=_MAXIMO)]
+_SUSTITUTO = re.compile("[\ud800-\udfff]")
+
+
+def _sin_sustitutos(v: str) -> str:
+    """Un sustituto UTF-16 suelto (``"\\ud800"``) cabe en JSON, pero no en UTF-8: si se guarda en el escenario,
+    ninguna respuesta lo puede devolver y el escenario queda dando 500 (revisión de la 13c2, H4)."""
+    if _SUSTITUTO.search(v):
+        raise ValueError("tiene un carácter que no es válido (un sustituto UTF-16 suelto)")
+    return v
+
+
+Texto = Annotated[StrictStr, AfterValidator(_sin_sustitutos)]  # un texto que se puede guardar en el escenario
 Actividad = Literal["CATEDRA", "AYUDANTIA", "TALLER", "LABORATORIO"]  # las del cambio ``agregar`` (13c)
 
 

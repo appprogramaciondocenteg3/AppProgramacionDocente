@@ -16,6 +16,7 @@ from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario
 from app.escenarios.rutas_consultas import agregar
 from app.escenarios.rutas_ediciones import agregar_ediciones
+from app.escenarios.rutas_exportar import agregar_exportar
 from app.importacion import ResultadoImportacion
 from motor.metricas import VentanaIdealInvalida
 
@@ -119,6 +120,7 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
 
     agregar(rutas, lambda id_escenario: carpeta().obtener(id_escenario))
     agregar_ediciones(rutas, carpeta)
+    agregar_exportar(rutas, lambda id_escenario: carpeta().obtener(id_escenario))  # Sesión 13c2
 
     @app.exception_handler(ErrorEscenario)
     async def responder_error(pedido: Request, error: ErrorEscenario) -> JSONResponse:

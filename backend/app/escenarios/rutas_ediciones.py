@@ -1,4 +1,7 @@
-"""Rutas que editan ``/escenarios/{id}``: HTTP ⇄ ``ediciones``. specs/escenario-edicion/SPEC.md."""
+"""Rutas que editan ``/escenarios/{id}``: HTTP ⇄ ``ediciones``. specs/escenario-edicion/SPEC.md.
+
+Los textos son ``Texto``: uno con un sustituto UTF-16 suelto es un 422 y no llega a guardarse.
+"""
 
 from __future__ import annotations
 
@@ -6,15 +9,15 @@ from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
-from pydantic import Field, StrictBool, StrictInt, StrictStr
+from pydantic import Field, StrictBool, StrictInt
 
 from app.escenarios import ediciones, servicio
 from app.escenarios.almacen import Almacen
-from app.escenarios.rutas_consultas import Actividad, Bloque, Indice, Pedido, Sala
+from app.escenarios.rutas_consultas import Actividad, Bloque, Indice, Pedido, Sala, Texto
 
 
 class ClaseDelBloque(Pedido):
-    paralelo: StrictStr
+    paralelo: Texto
     columna: Indice
 
 
@@ -26,7 +29,7 @@ class Mover(Pedido):
     """Sin ``excepcion`` (espera el ingreso, 13d) ni ``profesorSupuesto`` (equipo, 2026-12-17): son un 422."""
 
     tipo: Literal["mover"]
-    paralelo: StrictStr
+    paralelo: Texto
     bloqueDesde: Bloque  # noqa: N815 — nombres de la API
     columna: Indice | None = None
     destino: Bloque
@@ -40,7 +43,7 @@ class CambiarSala(_DeClase):
 
 class Agregar(Pedido):
     tipo: Literal["agregar"]
-    paralelo: StrictStr
+    paralelo: Texto
     actividad: Actividad
     destino: Bloque
     salaDestino: Sala  # noqa: N815
@@ -68,18 +71,18 @@ class Intercambio(Pedido):
 
 class InvertirProfesores(Pedido):
     tipo: Literal["profesores"]
-    paralelo: StrictStr
+    paralelo: Texto
 
 
 class EliminarVarios(Pedido):
     tipo: Literal["eliminarVarios"]
-    fuera: list[StrictStr] = []
-    reservas: list[StrictStr] = []
+    fuera: list[Texto] = []
+    reservas: list[Texto] = []
 
 
 class Disponibilidad(Pedido):
     tipo: Literal["disponibilidad"]
-    sigla: StrictStr
+    sigla: Texto
     bloque: Bloque
 
 
@@ -87,9 +90,9 @@ class CorregirProfesor(Pedido):
     """Sesión 13f (V-10): los profesores de una actividad del paralelo, cada nombre por separado."""
 
     tipo: Literal["profesor"]
-    paralelo: StrictStr
+    paralelo: Texto
     actividad: Actividad
-    profesores: Annotated[list[StrictStr], Field(max_length=20)]
+    profesores: Annotated[list[Texto], Field(max_length=20)]
 
 
 Cambio = Annotated[Mover | CambiarSala | Agregar | CambiarActividad | AlternarA3 | Eliminar | Intercambio

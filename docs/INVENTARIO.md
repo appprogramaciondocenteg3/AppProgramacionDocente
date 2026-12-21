@@ -345,7 +345,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfHtmlApp_` | PF_Todo.gs:5066 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfAbrirApp` | PF_Todo.gs:5073 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfAppWeb` | PF_Todo.gs:5082 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
-| `pfHuellaGrilla_` | PF_Todo.gs:5090 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
+| `pfHuellaGrilla_` | PF_Todo.gs:5090 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (Sesión 13c2: la huella y el lock de R-GUA-02 los reemplaza la versión del escenario, A11; no hay «Guardar», A18) |
 | `pfFotoGrilla_` | PF_Todo.gs:5106 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
 | `pfLeerUltimaGrilla_` | PF_Todo.gs:5116 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfGuardarUltimaGrilla_` | PF_Todo.gs:5124 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
@@ -354,7 +354,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfLeerDirectorio_` | PF_Todo.gs:5163 | PF_App (servidor) | backend/app/importacion/hojas.py › leer_directorio | §4.10, §7.1 | probada (Sesión 13a: una fila sin nombre se salta con aviso; test_importacion.py) |
 | `pfDatosApp` | PF_Todo.gs:5182 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfAgregarClase_` | PF_Todo.gs:5239 | PF_App (servidor) | backend/motor/cambios/nuevo.py | §4.10, §7.1 | no migrar (plataforma Sheets); sus validaciones, en `validar_agregar` (Sesión 13c) |
-| `pfGuardarFotografiaApp` | PF_Todo.gs:5273 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
+| `pfGuardarFotografiaApp` | PF_Todo.gs:5273 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (Sesión 13c2: la fotografía ya queda guardada en el escenario con cada cambio, A11 y A18; escribía la hoja) |
 | `pfCeldaDeClase_` | PF_Todo.gs:5294 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
 | `pfCambiarActividad_` | PF_Todo.gs:5306 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfEliminarClase_` | PF_Todo.gs:5322 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
@@ -364,7 +364,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `pfEscribirMarcasA3_` | PF_Todo.gs:5410 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfEscribirProfesores_` | PF_Todo.gs:5444 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
 | `pfGuardarTodoApp` | PF_Todo.gs:5469 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (plataforma Sheets) |
-| `pfGuardarCambiosApp` | PF_Todo.gs:5586 | PF_App (servidor) | backend/app/ (API) | §4.10, §7.1 | pendiente |
+| `pfGuardarCambiosApp` | PF_Todo.gs:5586 | PF_App (servidor) | — | §4.10, §7.1 | no migrar (Sesión 13c2: ruta de respaldo R-GUA-05, propia de la planilla; lo que cambió se exporta, specs/escenario-exportar) |
 
 ## PF_Todo.gs › PF_Tests
 
@@ -655,7 +655,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `_tryParseNumber` | evaluar_fo.gs:1605 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | `_round` | evaluar_fo.gs:1610 | evaluar_fo.gs | backend/motor/fo.py | §4.3, §2.2 (E), V-12 | pendiente |
 | (archivo completo) | ConfiguracionFO.html | ConfiguracionFO.html | frontend/ (configuración de la FO) | §2.2 (E) | pendiente (UI) |
-| `copiarCursosAProfes` | copiarCursosAProfes.gs:23 | copiarCursosAProfes.gs | backend/ (revisar destino: copia de cursos sobre CursosYProfes importada) | §2.2 (F) | pendiente |
+| `copiarCursosAProfes` | copiarCursosAProfes.gs:23 | copiarCursosAProfes.gs | backend/ (revisar destino: copia de cursos sobre CursosYProfes importada) | §2.2 (F) | pendiente (Sesión 13c2: ninguna tabla de exportar lo cubre; pregunta para Ignacio en specs/escenario-exportar, pregunta 1) |
 | `letraAColumna_` | copiarCursosAProfes.gs:122 | copiarCursosAProfes.gs | backend/ (revisar destino: copia de cursos sobre CursosYProfes importada) | §2.2 (F) | pendiente |
 | `actualizarProbAprobacion` | test.gs:73 | test.gs | — | §2.2 (G) | no migrar (Sesión 13a: diálogo y escritura de Sheets; lo reemplaza la importación con la hoja AprobacionAnterior) |
 | `calcularProbAprobacion_` | test.gs:92 | test.gs | backend/app/importacion/aprobacion.py › calcular_prob_aprobacion | §2.2 (G) | con paridad (Sesión 13a: en vivo con Node sobre test.gs sin modificar, 21 MALLAS inventadas; test_importacion_aprobacion.py) |
