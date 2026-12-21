@@ -30,11 +30,15 @@ class CambioConfiguracion(BaseModel):
     usarBusquedaLocal: StrictBool | None = None  # noqa: N815 — nombre de la API
     # Sesión 13f: las horas que vale un bloque, para la carga (sin valor por defecto: RC6, pregunta 1)
     horasPorBloque: Annotated[float, Field(strict=True, gt=0, allow_inf_nan=False)] | None = None  # noqa: N815
+    # Sesión 13h: true quita horasPorBloque (``null`` en horasPorBloque sigue siendo «no cambiar»)
+    quitarHorasPorBloque: StrictBool | None = None  # noqa: N815
 
     @model_validator(mode="after")
     def _alguno(self) -> CambioConfiguracion:
-        if self.usarBusquedaLocal is None and self.horasPorBloque is None:
-            raise ValueError("Indica usarBusquedaLocal u horasPorBloque.")
+        if self.quitarHorasPorBloque and self.horasPorBloque is not None:
+            raise ValueError("Indica horasPorBloque o quitarHorasPorBloque, no los dos.")
+        if self.usarBusquedaLocal is None and self.horasPorBloque is None and not self.quitarHorasPorBloque:
+            raise ValueError("Indica usarBusquedaLocal, horasPorBloque o quitarHorasPorBloque.")
         return self
 
 
@@ -76,7 +80,7 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
     def configurar(id_escenario: str, cambio: CambioConfiguracion) -> dict[str, Any]:
         """Guarda la configuración y, si hay predicción, regenera la fotografía."""
         e = servicio.configurar(carpeta(), id_escenario, cambio.version, cambio.usarBusquedaLocal,
-                                cambio.horasPorBloque)
+                                cambio.horasPorBloque, bool(cambio.quitarHorasPorBloque))
         return {**base(e), "configuracion": e.configuracion, "fotografia": servicio.vista_fotografia(e),
                 "edicion": servicio.vista_edicion(e)}
 

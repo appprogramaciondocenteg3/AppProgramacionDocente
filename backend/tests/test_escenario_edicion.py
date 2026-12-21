@@ -244,7 +244,8 @@ def test_una_clase_fuera_de_la_simulacion_no_se_mueve_ni_se_agrega(c) -> None:
     {"tipo": "actividad", "paralelo": "AAA1001-01", "bloque": 0, "columna": 3, "actividad": "Lab"}])
 def test_un_cambio_mal_escrito_es_un_422(c, url, cambio) -> None:
     r = _pedir(c, url, cambio)
-    assert r.status_code == 422 and "codigo" not in r.json()
+    # Sesión 13h: el 422 de validación trae además su codigo propio, distinto de los del motor
+    assert r.status_code == 422 and r.json()["codigo"] == "pedido_mal_formado" and r.json()["detail"]
 
 
 # --- Criterio 4: versiones ---

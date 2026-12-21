@@ -14,7 +14,7 @@ from app.escenarios.vistas import resumen_visible
 from motor.cambios import estimar_por_bloque, fila_de_bloque, salas_libres, simular_agregar, validar_agregar
 from motor.catalogo import ParaleloInvalido, normalizacion_de
 from motor.constantes import etiqueta_bloque
-from motor.diagnosticos import candidatos_agregar
+from motor.diagnosticos import candidatos_agregar, conflictos_profesor_asig, profesores_asig
 from motor.prediccion import matriz_prediccion
 
 
@@ -55,7 +55,9 @@ def simular(e: Escenario, paralelo: str, actividad: str, destino: int, sala: int
             "delta": despues["alumnosConChoque"] - antes["alumnosConChoque"],
             "deltaVentanas": despues["ventanasPorAlumno"] - antes["ventanasPorAlumno"],
             "deltaDesbalance": despues["desbalance"] - antes["desbalance"],
-            "salaDestino": sala, "segundos": segundos}
+            "salaDestino": sala, "segundos": segundos,
+            # Sesión 13h: como en /simular, ya dividido por R
+            "deltaChoques": despues["choques"] - antes["choques"]}
 
 
 # --- Sesión 13e2 (specs/consultas-mover) ---
@@ -77,14 +79,40 @@ def _leer_paralelo(e: Escenario, escrito: str) -> str:
     return pid
 
 
+_ACTIVIDADES = ("CATEDRA", "AYUDANTIA", "TALLER", "LABORATORIO")  # las de ``rutas_consultas.Actividad``
+
+
+def _profesor_de_la_clase(e: Escenario, paralelo: str, ids: list[int]) -> dict[str, Any]:
+    """Para cada actividad, el profesor de la clase que se agregaría y, en cada bloque de ``ids`` donde
+    tiene alguno, sus impedimentos (V-07: ``no_disponible`` es blando y ``ocupado``, duro). Sesión 13h.
+
+    Origen: PF_App.html › profesoresAsig y conflictosProfesorAsig (vía ``motor.diagnosticos``)
+    """
+    cat, rec, cfg = e.catalogo, e.recursos, e.config_motor
+    cursos = e.datos["listas"].get("profesoresCursos")
+    salida: dict[str, Any] = {}
+    for a in _ACTIVIDADES:
+        conflictos = []
+        for b in ids:
+            c = conflictos_profesor_asig(b, paralelo, a, cat, rec, cfg, cursos, modo="v07")
+            if c:
+                conflictos.append({"bloque": b, "conflictos": c})
+        salida[a] = {"profesores": profesores_asig(paralelo, a, cat, rec, cfg, cursos), "conflictos": conflictos}
+    return salida
+
+
 @admitido
-def estimacion(e: Escenario, paralelo: str) -> dict[str, Any]:
+def estimacion(e: Escenario, paralelo: str, estudiantes: int | None = None) -> dict[str, Any]:
     """Cuántos inscritos de ``paralelo`` pasarían a tener choque si se le agrega una clase en cada bloque
     de la grilla donde aún no tiene (R-ASG-03), ya dividido por R. ``bloques`` es ``null`` si el
     paralelo no tiene clases o no tiene inscritos: la app antigua no estima y pide simular.
 
     ``paralelo`` se lee como en ``simular`` (Sesión 13g): ``CCC3003-1`` es ``CCC3003-01``, y un texto
     que no se lee como paralelo es un 422, no un paralelo sin clases.
+
+    Sesión 13h (specs/pedidos-pantallas): ``salasLibres``, las de cada bloque de la grilla donde el
+    paralelo no tiene clase, como las da ``salas-libres`` con ``estudiantes``; y ``profesorDeLaClase``,
+    por actividad, con los impedimentos en cada bloque de la grilla. Los dos, también sin estimación.
 
     Origen: PF_App.html › estimarAgregar (vía ``cambios.estimar_agregar``) y la condición de ``pintarGrilla``
     """
@@ -93,9 +121,13 @@ def estimacion(e: Escenario, paralelo: str) -> dict[str, Any]:
     if not existente and any(x["paralelo"] == paralelo for x in e.catalogo["excluidas"]):
         exigir_paralelo(e, paralelo)  # el 422 de un paralelo fuera de las listas, con su nota
     ctx = contexto_vigente(e)
-    bloques = None
+    grilla, bloques = e.grilla, None
+    en_grilla = [b for b in range(_TODOS) if fila_de_bloque(grilla, b) >= 0]
+    tiene = set(e.catalogo["bloquesPorParalelo"].get(paralelo) or [])
+    ids = [b for b in en_grilla if b not in tiene]
     if existente and ctx["indice"].get(paralelo):
-        tiene = set(e.catalogo["bloquesPorParalelo"].get(paralelo) or [])
-        ids = [b for b in range(_TODOS) if fila_de_bloque(e.grilla, b) >= 0 and b not in tiene]
         bloques = estimar_por_bloque(ctx, paralelo, ids, ctx["replicas"])
-    return {"replicas": ctx["replicas"], "paralelo": paralelo, "existente": existente, "bloques": bloques}
+    libres = [{"bloque": b, "salas": salas_libres(grilla, fila_de_bloque(grilla, b), None, estudiantes, e.config_motor)}
+              for b in ids]
+    return {"replicas": ctx["replicas"], "paralelo": paralelo, "existente": existente, "bloques": bloques,
+            "salasLibres": libres, "profesorDeLaClase": _profesor_de_la_clase(e, paralelo, en_grilla)}
