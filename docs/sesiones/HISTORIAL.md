@@ -76,6 +76,10 @@ Después de la 16c4, la 16f3, la 13e2 y la RC3, que la planificación leyó de n
 
 Con la 16i hecha no quedaba ninguna sesión que no esperara una decisión. Dos sesiones nuevas, cortas, con lo que estaba anotado «sin ficha» en «Qué sigue»: la **13h** (API: los pedidos que dejaron agregar una clase y profesores, más tres cosas de la segunda lectura de la 16i) y la **16j** (las pantallas los usan, y se cierra lo menor de las revisiones de la 16f2, la 16e y la 16i). MOCKUP 5, D2 y V-12 llevan ahora una propuesta de la planificación en `docs/PREGUNTAS.md`, para que el equipo solo tenga que aceptarla o cambiarla.
 
+## Qué cambió con las decisiones del equipo del 2026-12-21
+
+El equipo aprobó las tres propuestas de la planificación. **A17** (antes D2): la estimación no se duplica en TypeScript; la sesión Rendimiento deja de esperar y pasa a ser «Mover y verificar más rápido», en el motor. **A18** (antes MOCKUP 5): no hay «Guardar», se exporta; la 13c2 y la 16g dejan de esperar y pasan a llamarse «Exportar», con su encargo reescrito. **V-12:** el componente E (Sesión 15) se pospone; como Ignacio había dicho que E se migra (V-05, A6), queda como aviso para él en `docs/PREGUNTAS.md` y A6 no cambia mientras no lo acepte. Orden propuesto en el backend: 13c2, 13h, con Rendimiento en paralelo.
+
 ## Estado del código al 2026-12-16
 
 Este párrafo encabezaba la hoja de ruta y cada sesión lo reescribía. Ya no se mantiene: las cifras de pruebas están en la entrada de progreso de cada sesión.
