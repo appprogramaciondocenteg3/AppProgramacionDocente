@@ -1,3 +1,5 @@
+import { SelectorObjetivo } from '../../buscador/objetivo';
+import { cambio, ordenar } from '../../../utils/objetivos';
 import {
   Component,
   ElementRef,
@@ -13,7 +15,7 @@ import { nombreActividad, nombreBloque } from '../../../../shared/utils/bloques'
 import { CambiosService } from '../../../services/cambios.service';
 import { MoverService } from '../../../services/mover.service';
 import { PanelService } from '../../../services/panel.service';
-import { Destino, diferencia, efecto } from '../../../utils/destinos';
+import { Destino } from '../../../utils/destinos';
 
 /** Los destinos que se sugieren. Los demás se eligen en la semana. */
 const SUGERIDOS = 4;
@@ -35,7 +37,7 @@ export interface Movida {
  */
 @Component({
   selector: 'app-panel-mover',
-  imports: [CifraPipe],
+  imports: [CifraPipe, SelectorObjetivo],
   templateUrl: './panel-mover.html',
   styleUrl: './panel-mover.css',
 })
@@ -47,22 +49,30 @@ export class PanelMover {
   readonly aplicado = output<Movida>();
 
   protected readonly nombreBloque = nombreBloque;
-  protected readonly diferencia = diferencia;
-  protected readonly efecto = efecto;
+
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
 
   protected readonly actividad = computed(() =>
     nombreActividad(this.mover.clase()!.actividad).toLowerCase(),
   );
-  /**
-   * Los primeros destinos posibles, en el orden de la API, pero con los que tienen aviso (el
-   * profesor no está disponible o ninguna sala libre alcanza) después de los demás, como el V4 y
-   * como dice la ayuda. La API no mira la capacidad al ordenar.
-   */
-  protected readonly sugeridos = computed(() => {
-    const libres = this.mover.destinos().filter((d) => d.tipo === 'libre');
-    const conAviso = (d: Destino) => efecto(d) === 'aviso';
-    return [...libres.filter((d) => !conAviso(d)), ...libres.filter(conAviso)].slice(0, SUGERIDOS);
+  protected readonly ordenados = computed(() =>
+    ordenar(this.mover.destinos(), this.mover.objetivo()),
+  );
+  protected readonly sugeridos = computed(() => this.ordenados().slice(0, SUGERIDOS));
+  protected valor(d: Destino) {
+    return cambio(d, this.mover.objetivo());
+  }
+  protected readonly resumen = computed(() => {
+    const libres = this.ordenados();
+    const mejores = libres.filter(
+      (d) => !d.sinCupo && !d.avisos.length && (this.valor(d) ?? 0) < 0,
+    );
+    return {
+      total: libres.length,
+      verificados: libres.filter((d) => d.verificado).length,
+      mejores: mejores.length,
+      disponibles: libres.filter((d) => !d.avisos.length).length,
+    };
   });
   protected readonly bloqueados = computed(() =>
     this.mover.destinos().filter((d) => d.tipo === 'bloqueado'),

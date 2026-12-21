@@ -1,8 +1,8 @@
 @if (horas() === null && !abierto()) {
   <div class="caja ocre">
     <p>
-      <b>Falta saber cuántas horas vale un bloque.</b> Lo tiene que decir Ignacio; mientras tanto,
-      la carga se ve en bloques y la columna Horas queda vacía.
+      <b>Falta saber cuántas horas vale un bloque.</b> Define la equivalencia que usa tu
+      institución. Hasta entonces, la carga se ve en bloques y la columna Horas queda vacía.
     </p>
     <button #cambiar type="button" class="boton" (click)="abrir()">
       Fijar las horas por bloque

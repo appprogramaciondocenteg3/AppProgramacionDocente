@@ -1,3 +1,4 @@
+import { Buscador } from '../../components/buscador/buscador';
 import {
   Component,
   ElementRef,
@@ -87,6 +88,7 @@ const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualiz
 @Component({
   selector: 'app-horario',
   imports: [
+    Buscador,
     BarraAgregar,
     BarraCifras,
     BarraCombinacion,
@@ -537,6 +539,18 @@ export class HorarioPage {
     afterNextRender(() => this.lista()?.enfocarProfesor(clave), { injector: this.inyector });
   }
 
+  protected readonly totalClases = computed(
+    () => this.datos()?.catalogo.entradas.filter((e) => !e.replica).length ?? 0,
+  );
+  protected mostrarTodo() {
+    const datos = this.datos();
+    if (datos)
+      this.cambiarFiltros({
+        ...SIN_FILTROS,
+        asignaturas: new Set(Object.keys(datos.catalogo.cursoParalelos)),
+      });
+  }
+
   /** Lo que se marca en la lista. Como en la app antigua, cambiarlo sale del modo Combinación. */
   protected cambiarFiltros(filtros: Filtros): void {
     this.filtros.set(filtros);
@@ -548,7 +562,15 @@ export class HorarioPage {
     this.intentoChoques.update((n) => n + 1);
   }
 
-  protected entrarAMover(): void {
+  protected buscando = signal(false);
+  protected compararClase(clase: Entrada) {
+    this.buscando.set(false);
+    if (this.sinMover()) return;
+    this.irAClase(clase);
+    this.entrarAMover();
+  }
+  protected entrarAMover(sinChoque = false): void {
+    this.mover.sinChoqueInicial.set(sinChoque);
     const clase = this.elegida();
     if (!clase || this.sinMover()) return;
     this.hecho.set(null);

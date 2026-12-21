@@ -38,7 +38,11 @@
   </div>
   <p class="ayuda nota">
     Los alumnos nuevos son los de primer año que se esperan: toman los ramos de primer semestre de
-    su malla.
+    su malla. Deja 0 solo si no esperas nuevos ingresos en esa carrera.
+  </p>
+  <p class="ayuda nota">
+    <b>¿Qué es una réplica?</b> Es una simulación de las inscripciones. La app promedia los
+    resultados, por eso puedes ver cifras con decimales.
   </p>
 
   <details>
@@ -84,7 +88,12 @@
   <p class="ayuda nota">Con muchas réplicas, la predicción puede tardar un par de minutos.</p>
   <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
   <div class="acciones">
-    <button type="submit" class="boton principal" [attr.aria-disabled]="generando() || null">
+    <button
+      type="submit"
+      (click)="enviar($event)"
+      class="boton principal"
+      [attr.aria-disabled]="generando() || null"
+    >
       {{ generando() ? 'Generando…' : 'Generar predicción' }}
     </button>
     <button

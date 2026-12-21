@@ -13,6 +13,14 @@
   </div>
   <!-- Solo las pantallas que existen: cada sesión agrega la suya. -->
   <nav aria-label="Pantallas">
+    <a
+      routerLink="/inicio"
+      [queryParams]="{ escenario: ultimo() }"
+      routerLinkActive
+      [routerLinkActiveOptions]="sinParametros"
+      ariaCurrentWhenActive="page"
+      >Inicio</a
+    >
     <a routerLink="/importar" routerLinkActive ariaCurrentWhenActive="page">Importar</a>
     <a
       routerLink="/prediccion"
