@@ -27,7 +27,8 @@
         <p class="mal">No se pudo leer a los profesores. {{ f.mensaje }}</p>
       } @else if (sinReleer(); as m) {
         <p class="mal">
-          Las horas por bloque se guardaron, pero no se pudo leer la carga de nuevo. {{ m }}
+          Las horas por bloque se {{ quitadas() ? 'quitaron' : 'guardaron' }}, pero no se pudo leer
+          la carga de nuevo. {{ m }}
         </p>
       } @else if (!listo()) {
         <p class="ayuda">Leyendo a los profesores…</p>

@@ -209,6 +209,50 @@ describe('La pantalla Profesores', () => {
     expect(document.activeElement).toBe(boton('Fijar las horas por bloque'));
   });
 
+  it('si «Quitar» falla, dice que no se pudieron quitar (revisión, R3)', async () => {
+    await abrir({ ...CARGA, horasPorBloque: 2 });
+    pulsar(boton('Quitar'));
+    expect(texto('app-horas-bloque [role=status]')).toBe('Quitando…');
+    http
+      .expectOne(`${API}/configuracion`)
+      .flush({ codigo: 'x', mensaje: 'Se cortó.' }, { status: 500, statusText: 'x' });
+    harness.detectChanges();
+    expect(texto('app-horas-bloque [role=status]')).toBe(
+      'No se pudieron quitar las horas por bloque. Se cortó.',
+    );
+    // Después, fijarlas vuelve a decir «guardar».
+    pulsar(boton('Cambiar'));
+    escribir('abc');
+    pulsar(boton('Guardar'));
+    http
+      .expectOne(`${API}/configuracion`)
+      .flush(
+        { codigo: 'pedido_mal_formado', mensaje: 'No es un número.' },
+        { status: 422, statusText: 'x' },
+      );
+    harness.detectChanges();
+    expect(texto('app-horas-bloque [role=status]')).toBe(
+      'No se pudieron guardar las horas por bloque. No es un número.',
+    );
+  });
+
+  it('si se quitaron y falla leer la carga, dice que se quitaron (revisión, R3)', async () => {
+    await abrir({ ...CARGA, horasPorBloque: 2 });
+    pulsar(boton('Quitar'));
+    responder(http.expectOne(`${API}/configuracion`), {
+      escenarioId: 'abc123',
+      version: 5,
+      configuracion: {},
+    });
+    http
+      .expectOne(`${API}/profesores/carga`)
+      .flush({ codigo: 'x', mensaje: 'Se cortó.' }, { status: 500, statusText: 'x' });
+    harness.detectChanges();
+    expect(texto('.cabecera [role=status]')).toBe(
+      'Las horas por bloque se quitaron, pero no se pudo leer la carga de nuevo. Se cortó.',
+    );
+  });
+
   it('si se guardaron y falla leer la carga, no dice que no se guardaron', async () => {
     await abrir();
     pulsar(boton('Fijar las horas por bloque'));

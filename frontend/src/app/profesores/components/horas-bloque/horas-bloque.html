@@ -49,8 +49,10 @@
 }
 <div role="status">
   @if (guardando()) {
-    <p class="ayuda"><i class="giro"></i> Guardando…</p>
+    <p class="ayuda"><i class="giro"></i> {{ quitando() ? 'Quitando…' : 'Guardando…' }}</p>
   } @else if (falla()) {
-    <p id="horas-mal" class="mal">No se pudieron guardar las horas por bloque. {{ falla() }}</p>
+    <p id="horas-mal" class="mal">
+      No se pudieron {{ quitando() ? 'quitar' : 'guardar' }} las horas por bloque. {{ falla() }}
+    </p>
   }
 </div>

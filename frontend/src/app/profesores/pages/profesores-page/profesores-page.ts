@@ -48,6 +48,8 @@ export class ProfesoresPage {
   protected readonly fallaHoras = signal('');
   /** Las horas se guardaron, pero la carga no se pudo leer de nuevo: el `mensaje` de la API. */
   protected readonly sinReleer = signal('');
+  /** Lo último que se pidió fue quitar las horas, no fijarlas (revisión de la 16j, R3). */
+  protected readonly quitadas = signal(false);
   /** Otra ventana cambió el escenario: lo que se ve ya no es lo guardado. */
   protected readonly cambiado = signal(false);
   private readonly intento = signal(0);
@@ -106,21 +108,25 @@ export class ProfesoresPage {
 
   /** Guarda las horas tal como se escribieron (el error es el de la API) y vuelve a leer la carga. */
   protected fijarHoras(horas: number | string): void {
-    this.guardarHoras((id, version) => this.servicio.fijarHorasPorBloque(id, version, horas));
+    this.guardarHoras(false, (id, version) =>
+      this.servicio.fijarHorasPorBloque(id, version, horas),
+    );
   }
 
   /** Quita las horas por bloque: la carga vuelve a verse en bloques. */
   protected quitarHoras(): void {
-    this.guardarHoras((id, version) => this.servicio.quitarHorasPorBloque(id, version));
+    this.guardarHoras(true, (id, version) => this.servicio.quitarHorasPorBloque(id, version));
   }
 
   private guardarHoras(
+    quitar: boolean,
     pedir: (id: string, version: number) => Observable<Respuesta<ConfiguracionGuardada>>,
   ): void {
     const id = this.escenario();
     const carga = this.carga();
     if (!id || !carga || this.guardando()) return;
     this.guardando.set(true);
+    this.quitadas.set(quitar);
     this.fallaHoras.set('');
     this.sinReleer.set('');
     this.pedidoHoras = pedir(id, carga.version).subscribe((r) => {

@@ -38,6 +38,8 @@ export class HorasBloque {
 
   protected readonly abierto = signal(false);
   protected readonly texto = signal('');
+  /** Lo último que se pidió: el estado y el error dicen si fue fijar o quitar (revisión de la 16j, R3). */
+  protected readonly quitando = signal(false);
 
   private readonly campo = viewChild<ElementRef<HTMLInputElement>>('campo');
   private readonly cambiar = viewChild<ElementRef<HTMLElement>>('cambiar');
@@ -71,10 +73,13 @@ export class HorasBloque {
   protected enviar(evento: Event): void {
     evento.preventDefault();
     if (this.guardando()) return;
+    this.quitando.set(false);
     this.guardar.emit(leerHoras(this.texto()));
   }
 
   protected alQuitar(): void {
-    if (!this.guardando()) this.quitar.emit();
+    if (this.guardando()) return;
+    this.quitando.set(true);
+    this.quitar.emit();
   }
 }
