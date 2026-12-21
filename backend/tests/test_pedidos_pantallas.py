@@ -312,3 +312,42 @@ def test_error_igual_en_get_y_post(c, url_r3) -> None:
     assert list(get.json()) == list(post.json()) == ["detail", "codigo", "mensaje"]
     assert _mal_formado(get) == "Pedido mal formado: bloque tiene que ser como máximo 34."
     assert _mal_formado(post) == "Pedido mal formado: destino tiene que ser como máximo 34."
+
+
+# --- Revisión independiente de la 13h ---
+
+
+def test_revision_el_mensaje_no_repite_una_clave_enorme(c) -> None:
+    """Una clave que no se acepta se nombra solo si parece un nombre de campo: una enorme, con espacios o
+    con un sustituto suelto no vuelve en el mensaje. Una clave «query» no se confunde con la ubicación."""
+    url = crear_b(c)
+    for clave in ("Z" * 100_000, "a b", "x" * 65):
+        r = c.patch(f"{url}/configuracion", json={"version": 1, clave: 1})
+        assert _mal_formado(r) == "Pedido mal formado: un campo no se acepta en este pedido."
+    cambio = {"tipo": "mover", "paralelo": "AAA1001-01", "bloqueDesde": 0, "destino": 2, "Z" * 100_000: 1}
+    assert len(_mal_formado(c.post(f"{url}/cambios", json={"version": 1, "cambio": cambio}))) < 100
+    assert _mal_formado(c.patch(f"{url}/configuracion", json={"version": 1, "query": 1})).endswith(
+        "query no se acepta en este pedido.")
+
+
+def test_revision_un_error_propio_nombra_el_campo(c) -> None:
+    """``_no_bool`` (``true`` donde va un entero) dice en qué campo; el del modelo entero, no."""
+    url = crear_b(c)
+    r = c.post(f"{url}/simular", json={"paralelo": "CCC3003-01", "bloqueDesde": True, "destino": 1})
+    assert _mal_formado(r) == "Pedido mal formado: bloqueDesde: debe ser un número entero."
+    assert _mal_formado(c.patch(f"{url}/configuracion", json={"version": 1})).endswith(
+        ": Indica usarBusquedaLocal, horasPorBloque o quitarHorasPorBloque.")
+
+
+def test_revision_quitar_horas_con_busqueda_local(c, url_r3) -> None:
+    """Quitar las horas y cambiar ``usarBusquedaLocal`` a la vez: una sola versión, la fotografía se
+    regenera, y deshacer la regeneración no devuelve las horas (no se deshacen, SPEC pedido 5)."""
+    antes = _ok(c.get(url_r3))
+    v, otro = antes["version"], not antes["configuracion"]["usarBusquedaLocal"]
+    v = _ok(c.patch(f"{url_r3}/configuracion", json={"version": v, "horasPorBloque": 1.5}))["version"]
+    r = _ok(c.patch(f"{url_r3}/configuracion", json={"version": v, "quitarHorasPorBloque": True,
+                                                       "usarBusquedaLocal": otro}))
+    assert r["version"] == v + 1 and "horasPorBloque" not in r["configuracion"]
+    assert r["configuracion"]["usarBusquedaLocal"] is otro and r["edicion"]["porDeshacer"] == 1
+    d = _ok(c.post(f"{url_r3}/deshacer", json={"version": v + 1}))
+    assert "horasPorBloque" not in _ok(c.get(url_r3))["configuracion"] and d["version"] == v + 2
