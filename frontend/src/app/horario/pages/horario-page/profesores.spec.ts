@@ -350,6 +350,34 @@ describe('Profesores en el horario', () => {
         ...pagina.querySelectorAll<HTMLInputElement>('app-lista-lateral label input'),
       ].find((i) => limpio(i.closest('label'))!.startsWith('EVA LUNA'))!;
       expect(eva.checked).toBe(true);
+      // La hoja del detalle la taparía: se cierra, y el foco va a su casilla (revisión, R2).
+      expect(pagina.querySelector('app-detalle-clase')).toBeNull();
+      expect(document.activeElement).toBe(eva);
+    });
+
+    it('con una búsqueda que no lo nombra, se ve igual (está marcado) y recibe el foco (revisión, R2)', async () => {
+      await abrir();
+      responder(profesores(), PROFESORES);
+      pulsar(boton('Elegir qué se ve'));
+      pulsar(boton('Profesores'));
+      const buscar = pagina.querySelector<HTMLInputElement>(
+        'app-lista-lateral input[type=search]',
+      )!;
+      buscar.value = 'ANA';
+      buscar.dispatchEvent(new Event('input'));
+      harness.detectChanges();
+      pulsar(boton('Ver a EVA LUNA en la semana'));
+      harness.detectChanges();
+      const eva = pagina.querySelector<HTMLInputElement>('app-lista-lateral input[data-profesor]')!;
+      expect(limpio(eva.closest('label'))).toMatch(/^EVA LUNA/);
+      expect(
+        pagina.querySelector<HTMLInputElement>('app-lista-lateral input[type=search]')!.value,
+      ).toBe('ANA');
+      expect(document.activeElement).toBe(
+        [
+          ...pagina.querySelectorAll<HTMLInputElement>('app-lista-lateral input[data-profesor]'),
+        ].find((i) => limpio(i.closest('label'))!.startsWith('EVA LUNA')),
+      );
     });
 
     it('sin predicción no deja corregir y dice por qué', async () => {

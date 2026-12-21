@@ -345,6 +345,7 @@ export class HorarioPage {
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly semana = viewChild(Semana);
+  private readonly lista = viewChild(ListaLateral);
   private readonly detalle = viewChild(DetalleClase);
   private readonly diagnostico = viewChild(PanelDiagnostico);
   private readonly salas = viewChild(SalasBloque);
@@ -514,20 +515,26 @@ export class HorarioPage {
 
   /**
    * Marca a ese profesor (sin desmarcar a los demás) y abre la pestaña Profesores de la lista, como
-   * `verProfesor` de la app antigua. Con la lista plegada, la abre.
+   * `verProfesor` de la app antigua. Con la lista plegada (bajo 1280 px) la abre y cierra la hoja de
+   * abajo, que la taparía; el botón desaparece con ella, así que el foco va a la casilla del profesor
+   * (specs/interfaz-ajustes, revisión R2).
    * Origen: PF_App.html › verProfesor
    */
   protected verProfesor(nombre: string): void {
-    this.filtros.update((f) => ({
-      ...f,
-      profesores: new Set(f.profesores).add(nombreComparable(nombre)),
-    }));
+    const clave = nombreComparable(nombre);
+    this.filtros.update((f) => ({ ...f, profesores: new Set(f.profesores).add(clave) }));
     if (this.combinacion()) this.salirDeCombinacion();
     this.pestanaLista.set('Profesores');
     if (this.vista.ancha()) {
       this.vista.ampliada.set(false);
       this.vista.lista.set(true);
-    } else this.listaAbierta.set(true);
+      return;
+    }
+    this.listaAbierta.set(true);
+    this.elegida.set(null);
+    this.panel.bloque.set(null);
+    this.panel.hoja.set(false);
+    afterNextRender(() => this.lista()?.enfocarProfesor(clave), { injector: this.inyector });
   }
 
   /** Lo que se marca en la lista. Como en la app antigua, cambiarlo sale del modo Combinación. */
