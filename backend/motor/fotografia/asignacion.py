@@ -25,9 +25,13 @@ from motor.catalogo import (ParaleloInvalido, ceros, claves_texto, normalizacion
                             texto)
 from motor.config import config_por_defecto
 from motor.constantes import TOTAL_BLOQUES
+from motor.fotografia.enteros import (Memo, VentanaRapida, busqueda_enteros, enteros, nuevo_memo, sumar,
+                                     sumar_ocupacion_rapida)
+from motor.fotografia.enteros import ranuras as ranuras_de
+from motor.fotografia.lectura import _bloques, _es_propia_o_falta, _identicos, _indice_conteo
 from motor.formato import largo_js, numero_js
 from motor.metricas import VENTANAS_ANTIGUO, modo_ventanas_de_config, ventana_de_conteos
-from motor.objeto_js import (PROTOTIPO, clave_js, en_objeto, indice_js, leer, ordenar_claves, recorrer_js,
+from motor.objeto_js import (clave_js, en_objeto, indice_js, leer, ordenar_claves, recorrer_js,
                               verdadero)
 
 Fotografia = list[list[Any]]
@@ -40,12 +44,6 @@ _LARGO_PROTOTIPO: Mapping[str, int | None] = {
     "__lookupGetter__": 1, "__lookupSetter__": 1, "isPrototypeOf": 1, "propertyIsEnumerable": 1,
     "toString": 0, "valueOf": 0, "__proto__": None, "toLocaleString": 0,
 }
-
-
-def _es_propia_o_falta(d: Mapping[str, Any], k: str, que: str) -> None:
-    """Lanza ``NotImplementedError`` si ``k`` solo está en el prototipo (inalcanzable)."""
-    if k not in d and k in PROTOTIPO:
-        raise NotImplementedError(f"{que} {k!r}: clave de Object.prototype")
 
 
 def _paralelos(curso_paralelos: Mapping[str, Any], k: str) -> list[Any]:
@@ -73,66 +71,16 @@ def _tiene_paralelos(curso_paralelos: Mapping[str, Any], k: str) -> bool:
 def _carga(ocupacion: Mapping[str, Any], p: object) -> float:
     """``ocupacion[p] || 0`` como número, para el comparador ``a - b`` de JS."""
     k = clave_js(p)
-    _es_propia_o_falta(ocupacion, k, "ocupación del paralelo")
     v = ocupacion.get(k)
+    if type(v) is int:  # vía rápida: un int propio es su número (0 si es 0)
+        return v
+    _es_propia_o_falta(ocupacion, k, "ocupación del paralelo")
     if not verdadero(v):
         return 0
     n = v if isinstance(v, numbers.Real) and not isinstance(v, bool) else numero_js(v)
     if math.isnan(n):  # el orden dependería del sort de V8
         raise NotImplementedError(f"ocupación no numérica de {k!r}: {v!r}")
     return n
-
-
-def _bloques(bloques_por_paralelo: Mapping[str, Any], p: object) -> list[Any]:
-    """``bloquesPorParalelo[p] || []``, recorrido con ``length`` (``recorrer_js``).
-
-    Un valor sin ``length`` (número, bool, dict sin ``length``) no da bloques, un texto da
-    sus letras y un dict «array-like» sus índices, como en JS (revisión de la Sesión 7,
-    H4; dicts con ``length``: pendiente R2-H4, cerrado el 2026-12-11).
-    """
-    k = clave_js(p)
-    _es_propia_o_falta(bloques_por_paralelo, k, "bloques del paralelo")
-    v = bloques_por_paralelo.get(k)
-    return recorrer_js(v) if verdadero(v) else []
-
-
-def _ranura(b: object) -> int | None:
-    """Bit que el original marca para el bloque ``b`` en sus máscaras ``lo``/``hi``.
-
-    ``b < 0 || b >= 35`` salta; ``NaN`` pasa ese filtro, cae en ``hi`` y desplaza 0:
-    es el bloque 32. Un decimal se trunca en el desplazamiento (``1.5`` → 1,
-    ``33.7`` → 33); ``null`` y ``-0`` → 0. Comprobado en Node.
-    """
-    x = numero_js(b)
-    if math.isnan(x):
-        return 32
-    if x < 0 or x >= TOTAL_BLOQUES:
-        return None
-    return math.trunc(x)
-
-
-def _indice_conteo(b: object) -> int | None:
-    """Índice de ``counts[b]`` que JS lee con ``b >= 0 && b < 35``; ``None`` si no hay.
-
-    Igual que ``sumar_bloques``: solo un entero escrito de forma canónica (``5``, ``5.0``
-    o ``"5"``) es un índice; ``1.5``, ``NaN`` o ``"05"`` leen una propiedad que nunca es > 0.
-    """
-    n = b if isinstance(b, numbers.Real) and not isinstance(b, bool) else numero_js(b)
-    if not (0 <= n < TOTAL_BLOQUES):
-        return None
-    clave = clave_js(b)
-    if not clave.isascii() or not clave.isdigit() or (clave != "0" and clave.startswith("0")):
-        return None
-    return int(clave)
-
-
-def _identicos(a: object, b: object) -> bool:
-    """``a === b`` de JS para textos y números (``1 === 1.0``; ``NaN !== NaN``)."""
-    numero_a = isinstance(a, numbers.Real) and not isinstance(a, bool)
-    numero_b = isinstance(b, numbers.Real) and not isinstance(b, bool)
-    if numero_a or numero_b:
-        return numero_a and numero_b and a == b
-    return type(a) is type(b) and a == b
 
 
 def cursos_por_alumno(datos_matricula: Sequence[Any], catalogo: Mapping[str, Any],
@@ -197,7 +145,8 @@ def siglas_invalidas(datos_matricula: Sequence[Any], catalogo: Mapping[str, Any]
 
 
 def backtrack(cursos: Sequence[object], curso_paralelos: Mapping[str, Any],
-              bloques_por_paralelo: Mapping[str, Any], ocupacion: Mapping[str, Any]) -> dict[str, Any]:
+              bloques_por_paralelo: Mapping[str, Any], ocupacion: Mapping[str, Any], *,
+              memo: Memo | None = None) -> dict[str, Any]:
     """Paralelo por curso con el menor número de choques (branch and bound).
 
     Devuelve lo que el original deja en ``mejor``: ``{"choques", "path"}``, con
@@ -210,6 +159,8 @@ def backtrack(cursos: Sequence[object], curso_paralelos: Mapping[str, Any],
     - se poda con ``choques + nuevos >= mejor`` y el mejor empieza en infinito: la
       primera rama completa gana, y solo la reemplaza una con menos choques.
 
+    ``memo`` (de ``nuevo_memo``): guarda las ranuras de cada paralelo entre alumnos.
+
     Origen: PF_Todo.gs › pfBacktrack_
     """
     claves = [clave_js(c) for c in cursos]
@@ -218,8 +169,7 @@ def backtrack(cursos: Sequence[object], curso_paralelos: Mapping[str, Any],
         lista = _paralelos(curso_paralelos, k)
         # Con un solo paralelo, el sort de JS no llama al comparador (revisión, H3).
         orden = sorted(lista, key=lambda p: _carga(ocupacion, p)) if len(lista) > 1 else lista
-        opciones.append([(p, [r for b in _bloques(bloques_por_paralelo, p) if (r := _ranura(b)) is not None])
-                         for p in orden])
+        opciones.append([(p, ranuras_de(bloques_por_paralelo, p, memo)) for p in orden])
     n = len(claves)
     mejor: dict[str, Any] = {"choques": math.inf, "path": None}
     elegidos: list[Any] = [None] * n
@@ -257,7 +207,7 @@ def busqueda_local(cursos: Sequence[object], asignacion: MutableMapping[str, Any
                    conteos: MutableSequence[Any], ocupacion: MutableMapping[str, Any],
                    curso_paralelos: Mapping[str, Any], bloques_por_paralelo: Mapping[str, Any],
                    ventana_ideal: object, rnd: Callable[[], float], *,
-                   modo_ventanas: str = VENTANAS_ANTIGUO) -> None:
+                   modo_ventanas: str = VENTANAS_ANTIGUO, memo: Memo | None = None) -> None:
     """Mejora local de las ventanas del alumno, sin agregar choques (R-FOT-03).
 
     Baraja los cursos con ``rnd`` (consume ``len(cursos) − 1`` números) y, mientras
@@ -266,9 +216,16 @@ def busqueda_local(cursos: Sequence[object], asignacion: MutableMapping[str, Any
     **estrictamente** la ventana penalizada. Cambia ``asignacion``, ``conteos`` y
     ``ocupacion`` en el sitio. ``modo_ventanas``: el de ``motor.metricas.modo`` (RC3).
 
+    Con conteos ``int`` (siempre, desde ``asignar_alumno``) va por la vía rápida
+    (``fotografia.enteros`` y las casillas de ``memo``), que da lo mismo (Sesión Rendimiento).
+
     Origen: PF_Todo.gs › pfBusquedaLocal_
     """
     orden = barajar(list(cursos), rnd)
+    if enteros(conteos):
+        busqueda_enteros(orden, asignacion, conteos, ocupacion, curso_paralelos, bloques_por_paralelo,
+                          VentanaRapida(ventana_ideal, modo_ventanas), memo)
+        return
     mejora = True
     while mejora:
         mejora = False
@@ -302,7 +259,7 @@ def busqueda_local(cursos: Sequence[object], asignacion: MutableMapping[str, Any
 
 def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_por_paralelo: Mapping[str, Any],
                    ocupacion: MutableMapping[Any, Any], config: Mapping[str, Any],
-                   rnd: Callable[[], float]) -> list[Any]:
+                   rnd: Callable[[], float], *, memo: Memo | None = None) -> list[Any]:
     """Paralelos de un alumno: backtracking sobre choques y luego mejora local.
 
     Ignora los cursos sin paralelos, ordena el resto (estable) por cantidad de
@@ -314,10 +271,19 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
     Un curso que en JS es una función de ``Object.prototype`` con ``length`` ≥ 1
     (``constructor``…) lanza ``TypeError``, como el original.
 
+    ``memo`` (``nuevo_memo()``, Sesión Rendimiento): lo que no cambia entre alumnos repartidos
+    sobre el mismo ``bloques_por_paralelo``; pásalo solo con ese mismo dict, y con una ``ocupacion``
+    a la que entre llamadas solo se le sumen claves de texto (``sumar_ocupacion``). No cambia el resultado.
+
     Origen: PF_Todo.gs › pfAsignarAlumno_
     """
-    convertidas = not all(isinstance(k, str) for k in ocupacion)
-    claves_texto(ocupacion)
+    if memo is not None and memo.get("ocupacion") is ocupacion:
+        convertidas = False  # ya eran texto en la llamada anterior, y aquí solo se agregan claves de texto
+    else:
+        convertidas = not all(isinstance(k, str) for k in ocupacion)
+        claves_texto(ocupacion)
+        if memo is not None:
+            memo["ocupacion"] = ocupacion  # type: ignore[assignment]
     antes = len(ocupacion)
     cursos = [c for c in recorrer_js(crudos) if _tiene_paralelos(curso_paralelos, clave_js(c))]
     if not cursos:
@@ -326,7 +292,7 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
         _paralelos(curso_paralelos, clave_js(c))
     cursos.sort(key=lambda c: len(curso_paralelos[clave_js(c)]))
 
-    mejor = backtrack(cursos, curso_paralelos, bloques_por_paralelo, ocupacion)
+    mejor = backtrack(cursos, curso_paralelos, bloques_por_paralelo, ocupacion, memo=memo)
     path = mejor["path"] or {}
     asignacion: dict[str, Any] = {}
     conteos = ceros(TOTAL_BLOQUES)
@@ -335,13 +301,13 @@ def asignar_alumno(crudos: object, curso_paralelos: Mapping[str, Any], bloques_p
         if not verdadero(idp):
             continue
         asignacion[clave_js(c)] = idp
-        sumar_ocupacion(ocupacion, idp, 1)
-        sumar_bloques(conteos, _bloques(bloques_por_paralelo, idp), 1)
+        sumar_ocupacion_rapida(ocupacion, idp, 1)
+        sumar(conteos, bloques_por_paralelo, idp, 1, memo)
 
     if verdadero(config.get("usarBusquedaLocal")):
         busqueda_local(cursos, asignacion, conteos, ocupacion, curso_paralelos,
                        bloques_por_paralelo, config.get("ventanaIdeal"), rnd,
-                       modo_ventanas=modo_ventanas_de_config(config))
+                       modo_ventanas=modo_ventanas_de_config(config), memo=memo)
 
     # Un paralelo nuevo, o claves que no eran texto (revisión, H2): vuelven al orden de JS.
     if convertidas or len(ocupacion) != antes:
@@ -369,8 +335,9 @@ def construir_fotografia(cursos_alumnos: Sequence[object], catalogo: Mapping[str
         if k != "__proto__":  # JS ignora asignar un número a __proto__
             ocupacion[k] = 0
     rnd = mulberry32(cfg.get("semilla"))
+    memo = nuevo_memo()  # los bloques del catálogo no cambian mientras se reparte
     fotografia: Fotografia = []
     for crudos in recorrer_js(cursos_alumnos):
         fotografia.append(asignar_alumno(crudos if verdadero(crudos) else [], catalogo["cursoParalelos"],
-                                         catalogo["bloquesPorParalelo"], ocupacion, cfg, rnd))
+                                         catalogo["bloquesPorParalelo"], ocupacion, cfg, rnd, memo=memo))
     return {"fotografia": fotografia, "ocupacion": ordenar_claves(ocupacion)}

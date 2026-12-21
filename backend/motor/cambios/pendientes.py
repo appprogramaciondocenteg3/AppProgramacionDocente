@@ -22,6 +22,7 @@ from motor.catalogo.grilla import Grilla
 from motor.constantes import etiqueta_bloque
 from motor.fotografia import codificar_fotografia, construir_fotografia, cursos_por_alumno
 from motor.metricas import estado_desde_fotografia, modo_ventanas_de_config
+from motor.metricas.numeros import _dividir, _numero
 from motor.movimientos import contexto
 from motor.movimientos.analisis import NOMBRE_ACTIVIDAD
 from motor.movimientos.estado import sin_prototipo
@@ -75,6 +76,16 @@ def resumen_de_trabajo(trabajo: Mapping[str, Any], ctx: Mapping[str, Any]) -> di
     cat, foto = ctx["catalogo"], trabajo["fotografia"]
     return armar_resumen(cat, ocupacion_completa(cat, foto), trabajo["estado"], replicas_o_uno(trabajo["replicas"]),
                          trabajo["busquedaLocal"], 8, foto)
+
+
+def _con_choque(trabajo: Mapping[str, Any]) -> float:
+    """``resumen_de_trabajo(trabajo, ctx)["alumnosConChoque"]`` con la misma cuenta de ``armar_resumen``,
+    sin armar el resto del resumen (Sesión Rendimiento: ``mover_clase`` solo usa esta cifra)."""
+    estado = trabajo["estado"]
+    r = replicas_o_uno(trabajo["replicas"])
+    sin_choque = indice_js(estado["histChoques"], 0)
+    con_choque = float(_numero(estado["conCarga"]) - _numero(sin_choque if verdadero(sin_choque) else 0))
+    return _dividir(con_choque, _numero(r if verdadero(r) else 1))
 
 
 def celdas_de(grilla: Grilla, tocadas: Sequence[Sequence[int]]) -> list[dict[str, Any]]:
@@ -235,11 +246,11 @@ def mover_clase(trabajo: Mapping[str, Any], config: Mapping[str, Any], prediccio
     undo = {"celdas": celdas_de(grilla, tocadas), "fotografia": trabajo["fotografia"],
             "bloquesFoto": trabajo["bloquesFoto"], "estado": trabajo["estado"]}
     movida, nota, formatos = mover_juntas(grilla, clases, fd, paralelo, config, nombres_sala)
-    antes_con = resumen_de_trabajo(trabajo, ctx)["alumnosConChoque"]
+    antes_con = _con_choque(trabajo)
     rep = _repartir(trabajo, movida, prediccion, config)
     nuevo = dict(trabajo, grilla=movida, fotografia=rep["fotografia"], estado=rep["estado"],
                  bloquesFoto=rep["bloquesFoto"])
-    despues_con = resumen_de_trabajo(nuevo, contexto_de_trabajo(nuevo, config))["alumnosConChoque"]
+    despues_con = _con_choque(nuevo)
     salas = " y ".join([_nombre_sala(nombres_sala, cd, nombre_sala)]
                        + [_nombre_sala(nombres_sala, c["columnaDestino"], "") for c in clases[1:]])
     cambio = {"paralelo": paralelo, "fila": clases[0]["fila"] + 1, "columna": clases[0]["columna"] + 1,
