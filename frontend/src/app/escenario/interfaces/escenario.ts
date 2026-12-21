@@ -89,6 +89,12 @@ export interface Profesor {
   noPuede: number[];
 }
 
+/** Quien tiene clases y no tiene sigla: sin disponibilidad (R-PRO-04). */
+export interface ProfesorSinSigla {
+  nombre: string;
+  tipo: Profesor['tipo'];
+}
+
 /** Cifras por semestre: **ya vienen divididas por las réplicas**. Solo se les da formato. */
 export interface ResumenFotografia {
   alumnos: number;
@@ -127,6 +133,11 @@ export interface Escenario {
   profesores: Profesor[];
   /** Bloques de la clave protegida. */
   bloquesProtegidos: number[];
+  /**
+   * Quienes tienen clases y no están en la tabla de siglas, con su tipo del DIRECTORIO (13h). Lo
+   * trae la API; opcional porque las respuestas de prueba anteriores no lo escriben.
+   */
+  profesoresSinSigla?: ProfesorSinSigla[];
   avisos: Aviso[];
   /** El de la importación: qué filas y clases no se cargaron. */
   informe: Informe;
@@ -541,6 +552,10 @@ export interface Conflicto {
   codigo: string;
   texto: string;
   profesor?: string;
+  /** `duro` o `blando` (V-07), donde la API lo trae. */
+  tipo?: string;
+  /** En `ocupado`, los paralelos que ya dicta en ese bloque. */
+  paralelos?: string[];
 }
 
 /** Un destino posible. **`delta…`, en alumnos simulados: se divide por `replicas`.** */
@@ -720,6 +735,19 @@ export interface EstimacionAgregar {
   existente: boolean;
   /** Los bloques de la grilla donde no tiene clase. `null`: no se estima (sin clases o sin inscritos). */
   bloques: { bloque: number; alumnos: number }[] | null;
+  /**
+   * Las salas libres de cada bloque de la grilla donde no tiene clase, en orden, con `cabe` según la
+   * matrícula que se mandó (13h). Va también con `bloques: null`.
+   */
+  salasLibres: { bloque: number; salas: SalaLibre[] }[];
+  /** Por actividad (`CATEDRA`, `AYUDANTIA`, `TALLER`, `LABORATORIO`), quién la dictaría (13h). */
+  profesorDeLaClase: Record<string, ProfesorDeLaClase>;
+}
+
+/** El profesor de la clase que se agrega y, en cada bloque donde tiene alguno, sus impedimentos. */
+export interface ProfesorDeLaClase {
+  profesores: string[];
+  conflictos: { bloque: number; conflictos: Conflicto[] }[];
 }
 
 /** El semestre con la clase agregada (`POST …/agregar/simular`, 13e). **Ya viene dividido por R.** */
@@ -734,6 +762,8 @@ export interface SimulacionAgregar {
   delta: number;
   deltaVentanas: number;
   deltaDesbalance: number;
+  /** La diferencia de choques (13h). */
+  deltaChoques: number;
   /** Desde 1: la sala con la que se simuló. */
   salaDestino: number;
 }

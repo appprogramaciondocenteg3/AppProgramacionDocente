@@ -53,7 +53,7 @@ El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQ
 - Las respuestas de las pruebas están escritas a mano y pueden no ser las de la API. Si cambias lo que exige una guarda de `escenario.service.ts`, comprueba con el servidor real **cada ruta** que la usa (un GET y un POST pueden compartirla) antes de cerrar.
 - Al mostrar una sala usa `salaVisible` y `nombreVisible`; `sala` y `nombre` son los de la grilla, sin numerar.
 - **Cómo se ve la semana** (Compacta o Detallada, paneles plegados, «Ampliar»): `VistaService`, provisto en `HorarioPage`. Quien abra algo en el panel derecho llama a `mostrarPanel()`. Esc sale primero de «Ampliar», con `preventDefault()`: otro uso de Esc revisa `defaultPrevented`.
-- Para llevar a una clase desde otra pantalla: `/horario?escenario=<id>&clase=<paralelo>&bloque=<id>` (`app-enlace-clase`, en `shared/components/`).
+- Para llevar a una clase desde otra pantalla: `/horario?escenario=<id>&clase=<paralelo>&bloque=<id>` y, si importa la sala, `&columna=<n>` (`app-enlace-clase`, en `shared/components/`).
 - Bajo 1280 px la lista se pliega tras «Elegir qué se ve» y el detalle es una hoja fija abajo. El `title` no sirve para un dato necesario: no sale con teclado ni en pantalla táctil.
 - `app-semana` muestra un día a la vez hasta 700 px, y los días quedan fijos arriba al bajar. `app-lista-avisos` (`shared/components/`) sirve para cualquier lista de avisos de la API. Días, bloques y nombres de bloque, actividad y sala: `shared/utils/bloques.ts`.
 - Angular quita los espacios entre elementos que van en líneas distintas: donde el espacio importa, usa `&ngsp;`.

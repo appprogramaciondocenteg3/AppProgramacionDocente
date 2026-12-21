@@ -18,6 +18,22 @@
     Todavía no tiene clases: al agregar la primera se regenera la fotografía para darle alumnos.
   }
 </p>
+@if (agregar.estimacion()) {
+  <p class="profesor">
+    @if (agregar.actividad() === 'AYUDANTIA') {
+      Ayudantía: no se revisa la disponibilidad del profesor.
+    } @else if (agregar.profesor(); as p) {
+      @if (p.profesores.length) {
+        Profesor {{ deLaActividad() }}: <b>{{ p.profesores.join(', ') }}</b>
+        @if (enLaSemana(); as t) {
+          · en la semana: {{ t }}
+        }
+      } @else {
+        Sin profesor en CursosYProfes: no se revisa su disponibilidad.
+      }
+    }
+  </p>
+}
 
 <label class="campo">
   <span>Tipo de clase que se agrega</span>
@@ -39,13 +55,6 @@
 </div>
 @if (agregar.falla()) {
   <button type="button" class="boton" (click)="agregar.pedir()">Reintentar</button>
-}
-
-@if (agregar.fallaSalas()) {
-  <p class="mal">No se pudieron leer las salas libres de algunos bloques.</p>
-  <button type="button" class="boton" (click)="agregar.pedirSalas()">
-    Leer las salas de nuevo
-  </button>
 }
 
 @if (agregar.elegido(); as d) {
@@ -105,6 +114,17 @@
     </div>
     @if (agregar.fallaSimular()) {
       <button type="button" class="boton" (click)="agregar.reintentar()">Verificar de nuevo</button>
+    }
+
+    @for (c of agregar.impedimentos(); track $index) {
+      <p class="caja ocre">
+        <b>{{ c.texto }}.</b>
+        @if (c.codigo === 'no_disponible') {
+          Se puede agregar igual; su disponibilidad no cambia.
+        } @else {
+          Se puede agregar igual; quedará dictando dos clases a la vez.
+        }
+      </p>
     }
 
     @if (agregar.protegido()) {
@@ -188,8 +208,8 @@
     </p>
   } @else {
     <p class="ayuda">
-      Primero los que dejan menos alumnos con choque. También puedes elegir cualquier bloque de la
-      semana.
+      Primero los que no tienen avisos; luego, los que dejan menos alumnos con choque. También
+      puedes elegir cualquier bloque de la semana.
     </p>
     @for (d of sugeridos(); track d.bloque) {
       <button type="button" class="sugerido" (click)="agregar.elegir(d.bloque)">
@@ -203,14 +223,15 @@
           }
           · {{ d.libres }} {{ d.libres === 1 ? 'sala libre' : 'salas libres' }}
         </small>
+        @for (c of d.avisos; track $index) {
+          <small class="alerta">{{ c.texto }}</small>
+        }
         @if (d.sinCupo) {
           <small class="alerta">Ninguna sala libre alcanza para su matrícula (Est.)</small>
         }
       </button>
     } @empty {
-      <p class="ayuda">
-        {{ leyendoSalas() ? 'Leyendo las salas libres…' : 'No hay ningún bloque donde agregarla.' }}
-      </p>
+      <p class="ayuda">No hay ningún bloque donde agregarla.</p>
     }
   }
 

@@ -26,4 +26,9 @@ export class CeldaDestino {
     return d && efecto(d);
   });
   protected readonly diferencia = diferencia;
+
+  /** Al mover solo llega `no_disponible`; al agregar, también `ocupado` (avisa, no bloquea). */
+  protected tieneAviso(codigo: string): boolean {
+    return !!this.destino()?.avisos.some((a) => a.codigo === codigo);
+  }
 }

@@ -1,29 +1,28 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { Subscription, from, mergeMap, tap } from 'rxjs';
+import { Subscription } from 'rxjs';
 import {
   Candidato,
   Escenario,
   EstimacionAgregar,
   Falla,
-  SalaLibre,
   SimulacionAgregar,
 } from '../../escenario/interfaces/escenario';
 import { EscenarioService } from '../../escenario/services/escenario.service';
 import { textoPendiente } from '../../escenario/utils/cambio';
 import {
   armarDestinosAgregar,
-  bloquesPosibles,
+  impedimentosPorBloque,
   matriculaDe,
   primeraActividad,
+  profesorDeLaClase,
+  salasPorBloque,
 } from '../utils/agregar';
 import { CambiosService } from './cambios.service';
 import { PanelService } from './panel.service';
 
-/** Bloques cuyas salas se preguntan a la vez. */
-const SALAS_A_LA_VEZ = 4;
 /** El paralelo ya no se puede agregar como se veía: el horario cambió. */
 const YA_NO_ESTA = new Set(['paralelo_desconocido', 'paralelo_excluido']);
-/** La API dice que en ese bloque no se puede: es una respuesta, no un error. */
+/** La API dice que en ese bloque no se puede al simular: es una respuesta, no un error. */
 const NO_SE_PUEDE = new Set(['sin_sala_libre', 'movimiento_invalido', 'sala_no_disponible']);
 
 /** Lo que se aplicó, con la simulación con la que se decidió. */
@@ -61,8 +60,6 @@ export class AgregarService {
   /** Desde 1. `null` mientras no se elige. */
   readonly sala = signal<number | null>(null);
 
-  private readonly salas = signal<ReadonlyMap<number, SalaLibre[]>>(new Map());
-  readonly fallaSalas = signal(false);
   /** Del tipo elegido, por bloque. */
   private readonly simulaciones = signal<ReadonlyMap<number, SimulacionAgregar>>(new Map());
   private readonly rechazados = signal<ReadonlyMap<number, Falla>>(new Map());
@@ -94,7 +91,7 @@ export class AgregarService {
     if (!candidato || !escenario) return [];
     return armarDestinosAgregar(candidato.paralelo, escenario.catalogo.entradas, {
       estimacion: this.estimacion(),
-      salas: this.salas(),
+      actividad: this.actividad(),
       simulaciones: this.simulaciones(),
       rechazados: this.rechazados(),
     });
@@ -102,7 +99,16 @@ export class AgregarService {
   readonly elegido = computed(
     () => this.destinos().find((d) => d.bloque === this.destino()) ?? null,
   );
+  /** Las salas libres de cada bloque vienen con la estimación (13h). */
+  private readonly salas = computed(() => salasPorBloque(this.estimacion()));
   readonly salasLibres = computed(() => this.salas().get(this.destino() ?? -1) ?? null);
+  /** El profesor de la clase del tipo elegido, de la estimación: cambiar el tipo no pide nada. */
+  readonly profesor = computed(() => profesorDeLaClase(this.estimacion(), this.actividad()));
+  /** Los impedimentos del profesor en el bloque elegido. Avisan, no bloquean (PROP 1). */
+  readonly impedimentos = computed(
+    () =>
+      impedimentosPorBloque(this.estimacion(), this.actividad()).get(this.destino() ?? -1) ?? [],
+  );
   readonly porVerificar = computed(() =>
     this.destinos().filter((d) => d.tipo === 'libre' && !d.verificado),
   );
@@ -155,7 +161,10 @@ export class AgregarService {
     this.reintentar();
   }
 
-  /** Pide la estimación de la semana y, con ella, las salas libres de cada bloque. */
+  /**
+   * Pide la estimación de la semana, que trae también las salas libres de cada bloque (con la
+   * matrícula, para saber si cabe) y el profesor de cada tipo de clase: un solo pedido (13h).
+   */
   pedir(): void {
     const candidato = this.candidato();
     const escenario = this.panel.escenario();
@@ -163,51 +172,18 @@ export class AgregarService {
     this.cortar();
     this.borrar();
     this.consultas.add(
-      this.servicio.estimacionAgregar(escenario.escenarioId, candidato.paralelo).subscribe((r) => {
-        if (!r.ok) return this.falla.set(this.revisar(r.falla));
-        if (this.esDeOtra(r.valor.version, escenario)) return;
-        this.estimacion.set(r.valor);
-        this.pedirSalas();
-        const destino = this.destino();
-        if (destino !== null) this.encolar(destino);
-      }),
-    );
-  }
-
-  /** Las salas de los bloques que faltan, con la matrícula para saber si cabe. */
-  pedirSalas(): void {
-    const candidato = this.candidato();
-    const escenario = this.panel.escenario();
-    if (!candidato || !escenario) return;
-    const bloques = bloquesPosibles(
-      candidato.paralelo,
-      escenario.catalogo.entradas,
-      this.estimacion(),
-    ).filter((b) => !this.salas().has(b) && !this.rechazados().has(b));
-    this.fallaSalas.set(false);
-    this.consultas.add(
-      from(bloques)
-        .pipe(
-          mergeMap(
-            (bloque) =>
-              this.servicio
-                .salasLibres(escenario.escenarioId, bloque, undefined, this.matricula())
-                .pipe(
-                  tap((r) => {
-                    if (!r.ok) {
-                      // La planilla puede no traer todos los bloques.
-                      if (NO_SE_PUEDE.has(r.falla.codigo)) this.rechazar(bloque, r.falla);
-                      else this.fallaSalas.set(true);
-                    } else if (!this.esDeOtra(r.valor.version, escenario)) {
-                      this.salas.update((m) => new Map(m).set(bloque, r.valor.salas));
-                      if (bloque === this.destino()) this.proponerSala();
-                    }
-                  }),
-                ),
-            SALAS_A_LA_VEZ,
-          ),
-        )
-        .subscribe(),
+      this.servicio
+        .estimacionAgregar(escenario.escenarioId, candidato.paralelo, this.matricula())
+        .subscribe((r) => {
+          if (!r.ok) return this.falla.set(this.revisar(r.falla));
+          if (this.esDeOtra(r.valor.version, escenario)) return;
+          this.estimacion.set(r.valor);
+          const destino = this.destino();
+          if (destino !== null) {
+            this.proponerSala();
+            this.encolar(destino);
+          }
+        }),
     );
   }
 
@@ -362,8 +338,6 @@ export class AgregarService {
   private borrar(): void {
     this.estimacion.set(null);
     this.falla.set(null);
-    this.salas.set(new Map());
-    this.fallaSalas.set(false);
     this.simulaciones.set(new Map());
     this.rechazados.set(new Map());
     this.fallaSimular.set(null);

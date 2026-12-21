@@ -79,6 +79,8 @@ export class DetalleClase {
   readonly cerrar = output<void>();
   /** Ir a otra clase: un paralelo y, si importa, su bloque. */
   readonly ir = output<{ paralelo: string; bloque?: number }>();
+  /** Marcar a ese profesor y abrir la pestaña Profesores. Origen: PF_App.html › verProfesor */
+  readonly verProfesor = output<string>();
   /** El horario guardado ya no es el que se ve. */
   readonly cambio = output<void>();
   /** Volver a pedir la frase de `/malla` que falló (la pide el panel). */
@@ -125,6 +127,18 @@ export class DetalleClase {
    * De cada profesor del paralelo, lo que dice la planilla: planta o agregado y los bloques donde no
    * puede (`profesores[].tipo` y `noPuede` de la API). Solo los que tienen algo que decir.
    */
+  /** Quienes dictan alguna clase del paralelo, para «Ver en la semana». */
+  protected readonly nombres = computed(() => {
+    const { paralelo } = this.clase();
+    return [
+      ...new Set(
+        this.escenario()
+          .catalogo.entradas.filter((e) => e.paralelo === paralelo && !e.replica)
+          .flatMap((e) => e.profesores),
+      ),
+    ];
+  });
+
   protected readonly quienes = computed(() => {
     const { catalogo, profesores } = this.escenario();
     const { paralelo } = this.clase();

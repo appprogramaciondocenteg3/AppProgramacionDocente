@@ -151,16 +151,24 @@ describe('La pantalla Profesores', () => {
     expect(campo.getAttribute('type')).toBe('text');
     expect(document.activeElement).toBe(campo);
 
-    // Lo que no es un número mayor que 0 no se envía.
-    for (const mal of ['abc', '0', '1,5x']) {
-      escribir(mal);
-      pulsar(boton('Guardar'));
-      expect(texto('app-horas-bloque [role=status]')).toBe(
-        'Escribe un número mayor que 0, por ejemplo 1,5.',
-      );
-      expect(campo.getAttribute('aria-invalid')).toBe('true');
-    }
-    http.expectNone(`${API}/configuracion`);
+    // Lo que no se lee como número va tal como se escribió: el error es el de la API (13h).
+    escribir('abc');
+    pulsar(boton('Guardar'));
+    const mal = http.expectOne(`${API}/configuracion`);
+    expect(mal.request.body).toEqual({ version: 4, horasPorBloque: 'abc' });
+    mal.flush(
+      {
+        codigo: 'pedido_mal_formado',
+        mensaje: 'Pedido mal formado: horasPorBloque tiene que ser un número.',
+      },
+      { status: 422, statusText: 'x' },
+    );
+    harness.detectChanges();
+    expect(texto('app-horas-bloque [role=status]')).toBe(
+      'No se pudieron guardar las horas por bloque. Pedido mal formado: horasPorBloque tiene que ser un número.',
+    );
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(document.contains(campo)).toBe(true);
 
     escribir('1,5');
     pulsar(boton('Guardar'));
@@ -175,7 +183,7 @@ describe('La pantalla Profesores', () => {
       horasPorBloque: 1.5,
       carga: CARGA.carga.map((f) => ({ ...f, horas: f.bloques * 1.5 })),
     });
-    expect(texto('app-horas-bloque')).toBe('Un bloque vale 1,5 horas. Cambiar');
+    expect(texto('app-horas-bloque')).toBe('Un bloque vale 1,5 horas. Cambiar Quitar');
     expect(filas().map((f) => f[2])).toEqual(['4,5', '4,5']);
     expect(document.activeElement).toBe(boton('Cambiar'));
 
@@ -188,6 +196,45 @@ describe('La pantalla Profesores', () => {
       version: 5,
       horasPorBloque: 2,
     });
+  });
+
+  it('«Quitar» deja la carga en bloques, y el foco va a «Fijar las horas por bloque»', async () => {
+    await abrir({ ...CARGA, horasPorBloque: 2 });
+    pulsar(boton('Quitar'));
+    const p = http.expectOne(`${API}/configuracion`);
+    expect(p.request.body).toEqual({ version: 4, quitarHorasPorBloque: true });
+    responder(p, { escenarioId: 'abc123', version: 5, configuracion: {} });
+    responder(http.expectOne(`${API}/profesores/carga`), { ...CARGA, version: 5 });
+    expect(texto('app-horas-bloque')).toContain('Falta saber cuántas horas vale un bloque');
+    expect(document.activeElement).toBe(boton('Fijar las horas por bloque'));
+  });
+
+  it('si se guardaron y falla leer la carga, no dice que no se guardaron', async () => {
+    await abrir();
+    pulsar(boton('Fijar las horas por bloque'));
+    escribir('2');
+    pulsar(boton('Guardar'));
+    responder(http.expectOne(`${API}/configuracion`), {
+      escenarioId: 'abc123',
+      version: 5,
+      configuracion: { horasPorBloque: 2 },
+    });
+    http
+      .expectOne(`${API}/profesores/carga`)
+      .flush({ codigo: 'x', mensaje: 'Se cortó.' }, { status: 500, statusText: 'x' });
+    harness.detectChanges();
+    expect(texto('.cabecera [role=status]')).toBe(
+      'Las horas por bloque se guardaron, pero no se pudo leer la carga de nuevo. Se cortó.',
+    );
+    expect(texto('app-horas-bloque')).not.toContain('No se pudieron guardar');
+    // «Reintentar» desaparece al pulsarlo: el foco pasa al título.
+    const reintentar = boton('Reintentar');
+    reintentar.focus();
+    pulsar(reintentar);
+    expect(document.activeElement).toBe(pagina.querySelector('h1'));
+    responder(http.expectOne(`${API}/profesores/carga`), { ...CARGA, version: 5 });
+    responder(http.expectOne(`${API}/profesores`), { ...PROFESORES, version: 5 });
+    expect(texto('.cabecera [role=status]')).toContain('2 profesores');
   });
 
   it('si otra ventana cambió el escenario, lo dice y ofrece cargar de nuevo', async () => {
@@ -205,6 +252,7 @@ describe('La pantalla Profesores', () => {
     expect(texto('app-horas-bloque [role=status]')).toContain('Otra persona lo cambió.');
     expect(texto('.cabecera [role=status]')).toContain('El horario cambió');
     pulsar(boton('Cargar de nuevo'));
+    expect(document.activeElement).toBe(pagina.querySelector('h1'));
     responder(http.expectOne(`${API}/profesores/carga`), { ...CARGA, version: 6 });
     responder(http.expectOne(`${API}/profesores`), { ...PROFESORES, version: 6 });
     expect(texto('.cabecera [role=status]')).toContain('2 profesores');

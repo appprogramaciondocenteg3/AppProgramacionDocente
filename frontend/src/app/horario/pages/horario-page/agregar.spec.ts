@@ -107,7 +107,33 @@ const CANDIDATOS: CandidatosAgregar = {
   faltanHoras: [candidato('AAA1001-02', { CATEDRA: 2, AYUDANTIA: 2 })],
   prestacionSinHorario: [],
 };
-/** Ya dividida por R: 0,55 se muestra «+0,6», no 0,1. */
+const libre = (columna: number, capacidad: number | null, cabe = true): SalaLibre => ({
+  columna,
+  nombre: columna === 4 ? 'IBC 2-C' : 'LAB 1',
+  capacidad,
+  genesis: false,
+  misma: false,
+  cabe,
+});
+const SALAS = [libre(4, 40), libre(14, 10, false)];
+const SIN_PROFESOR = { profesores: [], conflictos: [] };
+const NO_DISPONIBLE = {
+  codigo: 'no_disponible',
+  tipo: 'blando',
+  texto: 'ANA PEREZ no está disponible en ese bloque',
+  profesor: 'ANA PEREZ',
+};
+const OCUPADO = {
+  codigo: 'ocupado',
+  tipo: 'duro',
+  texto: 'ANA PEREZ ya hace clases en ese bloque (BBB2002-01)',
+  profesor: 'ANA PEREZ',
+  paralelos: ['BBB2002-01'],
+};
+/**
+ * Ya dividida por R: 0,55 se muestra «+0,6», no 0,1. Trae las salas de cada bloque y el profesor de
+ * cada tipo (13h): ANA PEREZ ya hace clases en Lu 1 - 2 y no puede en Lu 5 - 6.
+ */
 const ESTIMACION: EstimacionAgregar = {
   version: 2,
   replicas: R,
@@ -118,15 +144,34 @@ const ESTIMACION: EstimacionAgregar = {
     { bloque: 1, alumnos: 0 },
     { bloque: 2, alumnos: 3 },
   ],
+  salasLibres: [0, 1, 2].map((bloque) => ({ bloque, salas: SALAS })),
+  profesorDeLaClase: {
+    CATEDRA: {
+      profesores: ['ANA PEREZ'],
+      conflictos: [
+        { bloque: 0, conflictos: [OCUPADO] },
+        { bloque: 2, conflictos: [NO_DISPONIBLE] },
+      ],
+    },
+    AYUDANTIA: SIN_PROFESOR,
+    TALLER: SIN_PROFESOR,
+    LABORATORIO: SIN_PROFESOR,
+  },
 };
-const libre = (columna: number, capacidad: number | null, cabe = true): SalaLibre => ({
-  columna,
-  nombre: columna === 4 ? 'IBC 2-C' : 'LAB 1',
-  capacidad,
-  genesis: false,
-  misma: false,
-  cabe,
-});
+/** Un paralelo sin clases: no se estima; las salas, de todos los bloques de la grilla. */
+const SIN_CLASES: EstimacionAgregar = {
+  ...ESTIMACION,
+  paralelo: 'BBB2002-02',
+  existente: false,
+  bloques: null,
+  salasLibres: Array.from({ length: 35 }, (_, bloque) => ({ bloque, salas: [libre(4, 40)] })),
+  profesorDeLaClase: {
+    CATEDRA: SIN_PROFESOR,
+    AYUDANTIA: SIN_PROFESOR,
+    TALLER: SIN_PROFESOR,
+    LABORATORIO: SIN_PROFESOR,
+  },
+};
 const cifras = (alumnosConChoque: number, choques: number) => ({
   alumnosConChoque,
   choques,
@@ -141,6 +186,7 @@ const simulacion = (actividad: string, despues = 9): SimulacionAgregar => ({
   antes: cifras(10, 12),
   despues: cifras(despues, 11),
   delta: despues - 10,
+  deltaChoques: -1.5,
   deltaVentanas: 0,
   deltaDesbalance: 0,
   salaDestino: 4,
@@ -198,7 +244,6 @@ describe('Agregar una clase', () => {
     http.expectOne(
       (r) => r.url === `${API}/agregar/estimacion` && r.params.get('paralelo') === paralelo,
     );
-  const salasLibres = () => http.match((r) => r.url === `${API}/salas-libres`);
   const simular = () => http.expectOne(`${API}/agregar/simular`);
 
   async function abrir(cambios: Partial<Escenario> = {}) {
@@ -211,23 +256,15 @@ describe('Agregar una clase', () => {
     flush(http.expectOne(`${API}/agregar/candidatos`), CANDIDATOS);
   }
 
-  /** Entra con AAA1001-02 y responde la estimación y las salas de los tres bloques. */
+  /** Entra con AAA1001-02 y responde la estimación, que trae las salas de cada bloque. */
   async function entrar() {
     await abrir();
     pulsar(boton('Asignar a AAA1001-02'));
-    flush(estimacion('AAA1001-02'), ESTIMACION);
-    const salas = salasLibres();
-    // Con la matrícula, para que la API diga si cabe.
-    expect(
-      salas.map((s) => [s.request.params.get('bloque'), s.request.params.get('estudiantes')]),
-    ).toEqual([
-      ['0', '20'],
-      ['1', '20'],
-      ['2', '20'],
-    ]);
-    for (const s of salas)
-      s.flush({ version: 2, bloque: 0, salas: [libre(4, 40), libre(14, 10, false)] });
-    harness.detectChanges();
+    const pedido = estimacion('AAA1001-02');
+    // Con la matrícula, para que la API diga si cabe; las salas no se piden aparte (13h).
+    expect(pedido.request.params.get('estudiantes')).toBe('20');
+    flush(pedido, ESTIMACION);
+    http.expectNone(`${API}/salas-libres`);
   }
 
   it('«Horas que faltan» entra al modo Asignar con una sola estimación, ya dividida', async () => {
@@ -242,12 +279,52 @@ describe('Agregar una clase', () => {
     expect(limpio(celda(1))).toContain('≈ 0');
     // Donde ya tiene clase, bloqueado.
     expect(texto('app-semana')).toContain('AAA1001-02 ya tiene clase aquí');
-    // Los sugeridos, de menor a mayor estimación.
+    // Los sugeridos: primero sin avisos, luego de menor a mayor estimación.
     expect(
       [...pagina.querySelectorAll('app-panel-agregar .sugerido b')].map((b) => limpio(b)),
     ).toEqual(['Lunes 3 - 4', 'Lunes 1 - 2', 'Lunes 5 - 6']);
     // Mientras tanto, no se puede deshacer ni abrir otra cosa.
     expect(boton('Deshacer').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('dice quién dictaría la clase y avisa dónde no puede o ya hace clases, sin bloquear', async () => {
+    await entrar();
+    expect(texto('app-panel-agregar .profesor')).toBe(
+      'Profesor de la cátedra: ANA PEREZ · en la semana: 1 bloque donde no puede (rayados), 1 donde ya hace clases',
+    );
+    expect(limpio(celda(0))).toContain('⚠ Profesor ya hace clases');
+    expect(limpio(celda(2))).toContain('⚠ Profesor no disponible');
+    expect(limpio(celda(1))).not.toContain('⚠');
+    // Rayado donde no puede, como la app antigua; donde ya hace clases, no.
+    expect(celda(2)!.closest('td')!.classList).toContain('no-puede');
+    expect(celda(0)!.closest('td')!.classList).not.toContain('no-puede');
+    // El aviso sale también en el sugerido.
+    const sugeridos = [...pagina.querySelectorAll('app-panel-agregar .sugerido')].map(limpio);
+    expect(sugeridos[1]).toContain('ANA PEREZ ya hace clases en ese bloque (BBB2002-01)');
+
+    // Se puede elegir: el aviso va en el panel.
+    pulsar(celda(0)!);
+    flush(simular(), simulacion('CATEDRA'));
+    expect(texto('app-panel-agregar')).toContain(
+      'ANA PEREZ ya hace clases en ese bloque (BBB2002-01). Se puede agregar igual',
+    );
+    expect(boton('Agregar la clase').getAttribute('aria-disabled')).toBeNull();
+    // La diferencia de choques viene de la API.
+    const choques = pagina.querySelectorAll('app-panel-agregar tbody tr')[1];
+    expect([...choques.children].map(limpio)).toEqual(['Choques', '12', '11', '-1,5']);
+
+    // Otro tipo, sin pedir de nuevo la estimación: la ayudantía no revisa al profesor.
+    pulsar(boton('Elegir otro bloque'));
+    const tipo = pagina.querySelector<HTMLSelectElement>('app-panel-agregar select')!;
+    tipo.value = 'AYUDANTIA';
+    tipo.dispatchEvent(new Event('change'));
+    harness.detectChanges();
+    http.expectNone(`${API}/agregar/estimacion`);
+    expect(texto('app-panel-agregar .profesor')).toBe(
+      'Ayudantía: no se revisa la disponibilidad del profesor.',
+    );
+    expect(texto('app-semana')).not.toContain('⚠ Profesor');
+    expect(pagina.querySelector('td.no-puede')).toBeNull();
   });
 
   it('elegir verifica; otro tipo corta la verificación anterior, que no pisa a la nueva', async () => {
@@ -329,21 +406,11 @@ describe('Agregar una clase', () => {
     await abrir();
     pulsar(boton('Asignar a BBB2002-02'));
     expect(texto('app-panel-agregar')).toContain('Tipo de clase');
-    flush(estimacion('BBB2002-02'), {
-      ...ESTIMACION,
-      paralelo: 'BBB2002-02',
-      existente: false,
-      bloques: null,
-    });
-    // Sin estimación se preguntan todos los bloques (de a cuatro), sin matrícula.
-    let preguntados = 0;
-    for (let salas = salasLibres(); salas.length; salas = salasLibres()) {
-      expect(salas.every((s) => !s.request.params.has('estudiantes'))).toBe(true);
-      preguntados += salas.length;
-      for (const s of salas) s.flush({ version: 2, bloque: 0, salas: [libre(4, 40)] });
-    }
-    expect(preguntados).toBe(35);
-    harness.detectChanges();
+    const pedido = estimacion('BBB2002-02');
+    // Sin clases no tiene matrícula: va sin `estudiantes`.
+    expect(pedido.request.params.has('estudiantes')).toBe(false);
+    flush(pedido, SIN_CLASES);
+    http.expectNone(`${API}/salas-libres`);
     expect(texto('app-barra-agregar .texto')).toContain('La app no estima los bloques');
     expect(texto('app-panel-agregar')).toContain('Laboratorio (faltan 2 h)');
     expect(texto('app-panel-agregar')).toContain('Todavía no tiene clases');
@@ -351,14 +418,18 @@ describe('Agregar una clase', () => {
     expect(texto('app-semana')).not.toContain('≈');
     expect(pagina.querySelector('app-panel-agregar .sugerido')).toBeNull();
 
+    expect(texto('app-panel-agregar .profesor')).toBe(
+      'Sin profesor en CursosYProfes: no se revisa su disponibilidad.',
+    );
+
     pulsar(celda(5)!);
-    const pedido = simular();
-    expect(pedido.request.body).toEqual({
+    const simulado = simular();
+    expect(simulado.request.body).toEqual({
       paralelo: 'BBB2002-02',
       actividad: 'LABORATORIO',
       destino: 5,
     });
-    flush(pedido, { ...simulacion('LABORATORIO', 10), paralelo: 'BBB2002-02' });
+    flush(simulado, { ...simulacion('LABORATORIO', 10), paralelo: 'BBB2002-02' });
     expect(texto('app-panel-agregar')).toContain('Falta elegir la sala de destino');
     const salasSelect = pagina.querySelectorAll<HTMLSelectElement>('app-panel-agregar select')[1];
     salasSelect.value = '4';
@@ -384,28 +455,17 @@ describe('Agregar una clase', () => {
     flush(http.expectOne(`${API}/agregar/candidatos`), { ...CANDIDATOS, version: 3 });
   });
 
-  it('salir corta la tanda de salas y la estimación, y el foco vuelve a «Asignar»', async () => {
+  it('salir corta la verificación y la estimación, y el foco vuelve a «Asignar»', async () => {
     await abrir();
     pulsar(boton('Asignar a BBB2002-02'));
-    flush(estimacion('BBB2002-02'), {
-      ...ESTIMACION,
-      paralelo: 'BBB2002-02',
-      existente: false,
-      bloques: null,
-    });
-    // Van cuatro de los 35; responde dos y sale con los otros en curso.
-    const primeras = salasLibres();
-    expect(primeras.length).toBe(4);
-    for (const s of primeras.slice(0, 2)) s.flush({ version: 2, bloque: 0, salas: [libre(4, 40)] });
-    // `match` ya no devuelve las dos sin responder: entraron otras dos.
-    const enCurso = [...primeras.slice(2), ...salasLibres()];
-    expect(enCurso.length).toBe(4);
+    flush(estimacion('BBB2002-02'), SIN_CLASES);
+    pulsar(celda(5)!);
+    const enCurso = simular();
     const cancelar = boton('Cancelar');
     cancelar.focus();
     pulsar(cancelar);
     await harness.fixture.whenStable();
-    expect(enCurso.every((s) => s.cancelled)).toBe(true);
-    http.expectNone(`${API}/salas-libres`);
+    expect(enCurso.cancelled).toBe(true);
     expect(pagina.querySelector('app-panel-agregar')).toBeNull();
     const asignar = boton('Asignar a BBB2002-02');
     expect(document.activeElement).toBe(asignar);
@@ -439,8 +499,6 @@ describe('Agregar una clase', () => {
     // Al entrar, la hoja se cierra: el panel es el de agregar.
     expect(pagina.querySelector('app-panel-diagnostico')).toBeNull();
     flush(estimacion('AAA1001-02'), ESTIMACION);
-    for (const s of salasLibres()) s.flush({ version: 2, bloque: 0, salas: [libre(4, 40)] });
-    harness.detectChanges();
 
     const cancelar = boton('Cancelar');
     cancelar.focus();

@@ -414,7 +414,9 @@ describe('La pantalla Diagnósticos', () => {
     const enlace = [...pagina.querySelectorAll('app-salas[seccion=distribucion] a')].find(
       (a) => limpio(a) === 'AAA1001-02',
     )!;
-    expect(enlace.getAttribute('href')).toBe('/horario?escenario=abc123&clase=AAA1001-02&bloque=6');
+    expect(enlace.getAttribute('href')).toBe(
+      '/horario?escenario=abc123&clase=AAA1001-02&bloque=6&columna=8',
+    );
   });
 
   it('sin disponibilidad ni horas en MALLAS lo dice, en vez de una sección vacía', async () => {

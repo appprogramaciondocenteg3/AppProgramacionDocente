@@ -62,19 +62,38 @@ export class PanelAgregar {
   protected readonly faltan = computed(() => this.tipos().filter((t) => t.faltan > 0));
 
   /**
-   * Los primeros bloques libres por la estimación, de menor a mayor (en empate, por bloque), con los
-   * que avisan que ninguna sala alcanza al final. Solo se ordena para mostrar (SPEC, propuesta 4).
+   * Los primeros bloques libres: primero los que no tienen avisos (profesor o sala que no alcanza,
+   * como el V4) y luego por la estimación, de menor a mayor (en empate, por bloque). Solo se ordena
+   * para mostrar (specs/interfaz-agregar, propuesta 4).
    */
   protected readonly sugeridos = computed(() => {
+    const conAviso = (d: { avisos: unknown[]; sinCupo: boolean }) =>
+      Number(d.avisos.length > 0 || d.sinCupo);
     const libres = this.agregar
       .destinos()
-      .filter((d) => d.tipo === 'libre' && !d.sinEstimar && d.libres !== null)
-      .sort((a, b) => Number(a.sinCupo) - Number(b.sinCupo) || a.estimado - b.estimado);
+      .filter((d) => d.tipo === 'libre' && !d.sinEstimar)
+      .sort((a, b) => conAviso(a) - conAviso(b) || a.estimado - b.estimado);
     return libres.slice(0, SUGERIDOS);
   });
-  protected readonly leyendoSalas = computed(() =>
-    this.agregar.destinos().some((d) => d.tipo === 'libre' && d.libres === null),
-  );
+
+  /** «3 bloques donde no puede (rayados), 1 donde ya hace clases», o vacío. */
+  protected readonly enLaSemana = computed(() => {
+    const p = this.agregar.profesor();
+    if (!p) return '';
+    return [
+      p.noPuede &&
+        `${p.noPuede} ${p.noPuede === 1 ? 'bloque' : 'bloques'} donde no puede (rayados)`,
+      p.ocupado && `${p.ocupado} donde ya hace clases`,
+    ]
+      .filter(Boolean)
+      .join(', ');
+  });
+
+  /** «de la cátedra», «del taller», «del laboratorio». */
+  protected readonly deLaActividad = computed(() => {
+    const tipo = this.agregar.actividad();
+    return `${tipo === 'CATEDRA' ? 'de la' : 'del'} ${this.actividad()}`;
+  });
   protected readonly bloqueados = computed(() =>
     this.agregar.destinos().filter((d) => d.tipo === 'bloqueado'),
   );
@@ -85,8 +104,7 @@ export class PanelAgregar {
     const { antes, despues } = s;
     return [
       ['Alumnos con choque', antes.alumnosConChoque, despues.alumnosConChoque, s.delta],
-      // `agregar/simular` no trae la diferencia de choques (SPEC, pedido 2).
-      ['Choques', antes.choques, despues.choques, null],
+      ['Choques', antes.choques, despues.choques, s.deltaChoques],
       ['Ventanas por alumno', antes.ventanasPorAlumno, despues.ventanasPorAlumno, s.deltaVentanas],
       ['Desbalance entre paralelos', antes.desbalance, despues.desbalance, s.deltaDesbalance],
     ].map(([nombre, antes, despues, delta]) => ({

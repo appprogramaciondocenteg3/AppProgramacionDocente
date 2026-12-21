@@ -197,6 +197,7 @@
           [escenario]="d"
           [filtros]="filtros()"
           (filtrosChange)="cambiarFiltros($event)"
+          [(pestana)]="pestanaLista"
         />
       </section>
 
@@ -314,6 +315,7 @@
           "
           [destinoElegido]="agregar.candidato() ? agregar.destino() : mover.destino()"
           [simulando]="agregar.candidato() ? agregar.simulando() : mover.simulando()"
+          [rayarNoDisponible]="!!agregar.candidato()"
           [comunes]="mover.comunes()"
           [a3]="a3()"
           [genesis]="capas.genesis()"
@@ -364,6 +366,7 @@
             (mover)="entrarAMover()"
             (cerrar)="cerrarDetalle()"
             (ir)="irA($event)"
+            (verProfesor)="verProfesor($event)"
             (cambio)="cambiado.set(true)"
             (reintentarMallaAlumnos)="panel.reintentar()"
           >

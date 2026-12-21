@@ -1,6 +1,7 @@
 import {
   Candidato,
   CandidatosAgregar,
+  Conflicto,
   Entrada,
   EstimacionAgregar,
   Falla,
@@ -13,39 +14,60 @@ import { Destino } from './destinos';
 /** Los tipos de clase que acepta el cambio `agregar`, en el orden de la app antigua. */
 export const ACTIVIDADES = ['CATEDRA', 'AYUDANTIA', 'TALLER', 'LABORATORIO'];
 
-/** Los 35 bloques de la semana. */
-const BLOQUES = Array.from({ length: 35 }, (_, i) => i);
-
 /** Lo que se sabe de los destinos de la clase que se agrega. */
 export interface ConocidoAgregar {
-  /** `null` mientras no llega. */
+  /** `null` mientras no llega. Trae también las salas libres y el profesor (13h). */
   estimacion: EstimacionAgregar | null;
-  salas: ReadonlyMap<number, SalaLibre[]>;
+  /** El tipo de clase que se agrega: de él depende el profesor. */
+  actividad: string;
   /** Las del tipo que se agrega, por bloque. */
   simulaciones: ReadonlyMap<number, SimulacionAgregar>;
-  /** Los bloques que la API rechazó (sin sala libre, fuera de la grilla). */
+  /** Los bloques que la API rechazó al simular (sin sala libre). */
   rechazados: ReadonlyMap<number, Falla>;
 }
 
-/**
- * Los bloques donde se puede pedir la estimación o la sala: los que no ocupa el paralelo. Con
- * estimación, los que ella trae (la API deja fuera los que la grilla no tiene); sin ella, todos.
- */
-export function bloquesPosibles(
-  paralelo: string,
-  entradas: Entrada[],
+/** Las salas libres de cada bloque de la estimación. */
+export function salasPorBloque(
   estimacion: EstimacionAgregar | null,
-): number[] {
-  if (estimacion?.bloques) return estimacion.bloques.map((b) => b.bloque);
-  const suyos = new Set(entradas.filter((e) => e.paralelo === paralelo).map((e) => e.bloque));
-  return BLOQUES.filter((b) => !suyos.has(b));
+): ReadonlyMap<number, SalaLibre[]> {
+  return new Map((estimacion?.salasLibres ?? []).map((x) => [x.bloque, x.salas]));
+}
+
+/** Los impedimentos del profesor de ese tipo de clase, por bloque. */
+export function impedimentosPorBloque(
+  estimacion: EstimacionAgregar | null,
+  actividad: string,
+): ReadonlyMap<number, Conflicto[]> {
+  const suyos = estimacion?.profesorDeLaClase?.[actividad]?.conflictos ?? [];
+  return new Map(suyos.map((x) => [x.bloque, x.conflictos]));
 }
 
 /**
- * Los bloques de la semana como destinos de la clase que se agrega. La estimación ya viene dividida
- * por R y es cuántos inscritos **pasan** a tener choque: va en `estimado`, sin `quedarian`. Con
- * `bloques: null` la API no estima y cada bloque lo dice (`sinEstimar`). Los que el paralelo ya
- * ocupa van bloqueados.
+ * El profesor de la clase que se agrega y en cuántos bloques de la semana no puede o ya hace clases,
+ * para la línea del panel. Solo cuenta filas de la respuesta; los bloques que el paralelo ya ocupa
+ * no se cuentan, porque ahí no se puede agregar (la app antigua los contaba, :2649).
+ *
+ * Origen: PF_App.html › pintarDetalleAsig (línea «Profesor de la cátedra»)
+ */
+export function profesorDeLaClase(
+  estimacion: EstimacionAgregar | null,
+  actividad: string,
+): { profesores: string[]; noPuede: number; ocupado: number } | null {
+  const p = estimacion?.profesorDeLaClase?.[actividad];
+  if (!p) return null;
+  const libres = new Set(estimacion!.salasLibres.map((x) => x.bloque));
+  const enLibres = p.conflictos.filter((x) => libres.has(x.bloque));
+  const con = (codigo: string) =>
+    enLibres.filter((x) => x.conflictos.some((c) => c.codigo === codigo)).length;
+  return { profesores: p.profesores, noPuede: con('no_disponible'), ocupado: con('ocupado') };
+}
+
+/**
+ * Los bloques de la semana como destinos de la clase que se agrega: los de la grilla donde el
+ * paralelo no tiene clase (los de `salasLibres`) y, bloqueados, los que ya ocupa. La estimación ya
+ * viene dividida por R y es cuántos inscritos **pasan** a tener choque: va en `estimado`, sin
+ * `quedarian`. Con `bloques: null` la API no estima y cada bloque lo dice (`sinEstimar`). Los
+ * impedimentos del profesor van en `avisos`: no bloquean (specs/interfaz-ajustes, PROP 1).
  *
  * Origen: PF_App.html › pintarGrilla (modo asignar) y bloquesPosiblesAsig
  */
@@ -56,26 +78,24 @@ export function armarDestinosAgregar(
 ): Destino<SimulacionAgregar>[] {
   if (!c.estimacion) return [];
   const estimados = new Map((c.estimacion.bloques ?? []).map((b) => [b.bloque, b.alumnos]));
-  const posibles = bloquesPosibles(paralelo, entradas, c.estimacion).map(
-    (bloque): Destino<SimulacionAgregar> => {
-      const salas = c.salas.get(bloque);
-      const motivo =
-        c.rechazados.get(bloque)?.mensaje ?? (salas?.length === 0 ? 'No hay salas libres' : '');
-      return {
-        bloque,
-        nombre: nombreBloque(bloque),
-        tipo: motivo ? 'bloqueado' : 'libre',
-        motivo,
-        estimado: estimados.get(bloque) ?? 0,
-        sinEstimar: c.estimacion!.bloques === null,
-        quedarian: null,
-        verificado: c.simulaciones.get(bloque) ?? null,
-        libres: salas?.length ?? null,
-        sinCupo: !!salas?.length && salas.every((x) => x.cabe === false),
-        avisos: [],
-      };
-    },
-  );
+  const impedimentos = impedimentosPorBloque(c.estimacion, c.actividad);
+  const posibles = c.estimacion.salasLibres.map(({ bloque, salas }): Destino<SimulacionAgregar> => {
+    const motivo =
+      c.rechazados.get(bloque)?.mensaje ?? (salas.length === 0 ? 'No hay salas libres' : '');
+    return {
+      bloque,
+      nombre: nombreBloque(bloque),
+      tipo: motivo ? 'bloqueado' : 'libre',
+      motivo,
+      estimado: estimados.get(bloque) ?? 0,
+      sinEstimar: c.estimacion!.bloques === null,
+      quedarian: null,
+      verificado: c.simulaciones.get(bloque) ?? null,
+      libres: salas.length,
+      sinCupo: !!salas.length && salas.every((x) => x.cabe === false),
+      avisos: impedimentos.get(bloque) ?? [],
+    };
+  });
   const suyos = [...new Set(entradas.filter((e) => e.paralelo === paralelo).map((e) => e.bloque))];
   const ocupados = suyos.map((bloque): Destino<SimulacionAgregar> => ({
     bloque,

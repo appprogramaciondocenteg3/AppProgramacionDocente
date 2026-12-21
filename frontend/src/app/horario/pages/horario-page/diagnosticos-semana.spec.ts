@@ -384,6 +384,35 @@ describe('Diagnósticos en la semana y en el detalle', () => {
       expect(texto('.estado-choques')).toContain('no está al día');
     });
 
+    it('un 409 después de que los choques dijeron «al día» marca la predicción vencida (O2)', async () => {
+      await abrir();
+      responderDiagnosticos();
+      pulsar(casilla('Alumnos con clase'));
+      esperar(300);
+      // Los choques de lo que se ve dicen que está al día…
+      for (const c of http.match((r) => r.url === `${API}/choques`))
+        c.flush({ version: 2, replicas: 7, bloques: [] });
+      harness.detectChanges();
+      // …y otra pestaña la cambió antes de este pedido.
+      pedido().flush(
+        { codigo: 'fotografia_desactualizada', mensaje: 'La fotografía está desactualizada.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      harness.detectChanges();
+      expect(texto('.estado-choques')).toContain(
+        '«Alumnos con clase» no se ve: la predicción no está al día con el horario.',
+      );
+      // Otros choques de la misma versión no la vuelven a dar por al día.
+      pulsar(boton('Elegir qué se ve'));
+      pulsar(boton('Ninguna'));
+      esperar(300);
+      for (const c of http.match((r) => r.url === `${API}/choques`))
+        c.flush({ version: 2, replicas: 7, bloques: [] });
+      harness.detectChanges();
+      // «Vencida» se dice antes que «marca asignaturas»: sigue vencida.
+      expect(texto('.estado-choques')).toContain('la predicción no está al día con el horario');
+    });
+
     it('sin asignaturas marcadas, pide marcarlas', async () => {
       await abrir();
       responderDiagnosticos();

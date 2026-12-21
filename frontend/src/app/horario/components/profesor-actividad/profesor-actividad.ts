@@ -83,6 +83,18 @@ export class ProfesorActividad {
     },
   );
 
+  /**
+   * Se ve la lista anterior mientras llega la de la versión nueva (tras corregir o deshacer):
+   * corregir sobre ella podría volver a aplicar lo deshecho (revisión de planificación, P4).
+   */
+  private readonly releyendo = computed(
+    () => !this.actividades().valor && !this.actividades().falla && this.respuesta() !== null,
+  );
+  /** Por qué no se puede corregir ahora. Vacío si se puede. */
+  protected readonly bloqueo = computed(
+    () => this.sinEditar() || (this.releyendo() ? 'Leyendo quién dicta cada actividad…' : ''),
+  );
+
   protected readonly lineas = computed(() => {
     const { paralelo } = this.clase();
     return this.respuesta()
@@ -115,7 +127,7 @@ export class ProfesorActividad {
   }
 
   protected abrir(actividad: string, profesores: string[]): void {
-    if (this.sinEditar()) return;
+    if (this.bloqueo()) return;
     this.texto.set(profesores.join(', '));
     this.abierta.set(actividad);
     afterNextRender(() => this.campos()[0]?.nativeElement.focus(), { injector: this.inyector });
@@ -130,7 +142,7 @@ export class ProfesorActividad {
   protected guardar(evento: Event): void {
     evento.preventDefault();
     const actividad = this.abierta();
-    if (actividad === null || this.sinEditar()) return;
+    if (actividad === null || this.bloqueo()) return;
     this.corregir.emit({ actividad, profesores: leerNombres(this.texto()) });
   }
 

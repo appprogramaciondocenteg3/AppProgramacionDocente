@@ -198,6 +198,14 @@ small {
   color: var(--suave);
 }
 
+.ver-profesores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
 .enlace {
   padding: 0;
   border: 0;

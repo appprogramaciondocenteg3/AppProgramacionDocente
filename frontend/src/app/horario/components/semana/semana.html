@@ -42,7 +42,9 @@
             [class.otro-dia]="dia() !== d"
             [class.mover]="destinos()"
             [class.protegido]="celda.protegido && !destinos()"
-            [class.no-puede]="!destinos() && celda.noPueden.rayado === 'todos'"
+            [class.no-puede]="
+              destinos() ? noPuedeEnDestino().has(celda.id) : celda.noPueden.rayado === 'todos'
+            "
             [class.no-pueden-algunos]="!destinos() && celda.noPueden.rayado === 'algunos'"
             [class.con-choque]="
               !destinos() && celda.choque?.alumnosConChoque && choques()?.replicas

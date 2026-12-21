@@ -46,11 +46,12 @@ import {
   clasesVisibles,
   compararSemestres,
   filtrosIniciales,
+  nombreComparable,
   profesoresConClases,
 } from '../../utils/filtros';
 import { PanelDiagnostico } from '../../components/panel-diagnostico/panel-diagnostico';
 import { SalasBloque } from '../../components/salas-bloque/salas-bloque';
-import { ListaLateral } from '../../components/lista-lateral/lista-lateral';
+import { ListaLateral, Pestana } from '../../components/lista-lateral/lista-lateral';
 import { BarraAgregar } from '../../components/agregar/barra-agregar/barra-agregar';
 import { PanelAgregar } from '../../components/agregar/panel-agregar/panel-agregar';
 import { BarraMover } from '../../components/mover/barra-mover/barra-mover';
@@ -74,6 +75,9 @@ type Hecho = Movida | Agregada | { eliminada: string } | 'deshecho' | 'regenerad
 
 /** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
 export const ESPERA_CHOQUES = 300;
+
+/** Los 409 de lo que necesita la fotografía al día. */
+const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualizada']);
 
 /**
  * Pantalla `/horario?escenario=<id>`: las cifras, la lista para elegir qué se ve, la semana y, a la
@@ -141,6 +145,10 @@ export class HorarioPage {
     transform: (v) =>
       v !== undefined && /^\d+$/.test(v) && Number(v) <= 34 ? Number(v) : undefined,
   });
+  /** `&columna=<índice desde 0>`: la sala de la clase, si el paralelo está en dos (O1). */
+  readonly columna = input<number | undefined, string | undefined>(undefined, {
+    transform: (v) => (v !== undefined && /^\d+$/.test(v) ? Number(v) : undefined),
+  });
 
   /**
    * Modo Combinación (R-UI-01): `?combinacion=A-01,B-02`, los paralelos de una de las mejores
@@ -161,6 +169,8 @@ export class HorarioPage {
   private filtrosDe?: string;
   /** Con poco ancho, la lista parte plegada. */
   protected readonly listaAbierta = signal(false);
+  /** La pestaña de la lista: «Ver en la semana» abre la de Profesores. */
+  protected readonly pestanaLista = signal<Pestana>('Asignaturas');
 
   protected readonly elegida = this.panel.elegida;
   /** Las clases de lo marcado en la lista. */
@@ -263,6 +273,8 @@ export class HorarioPage {
    * otra vez. Se recuerda mientras llegan los de otras clases.
    */
   protected readonly prediccionVencida = signal(false);
+  /** La versión en la que un 409 de la fotografía dijo que no está al día (O2). */
+  private readonly vencidaEn = signal<number | null>(null);
 
   /** Por qué las cifras no están al día. */
   protected readonly motivoVencida = signal('');
@@ -370,7 +382,9 @@ export class HorarioPage {
           this.pidiendoChoques.set(false);
           if (r.ok && r.valor.version === pedido.version) {
             this.choques.set(r.valor);
-            this.prediccionVencida.set(r.valor.replicas === null);
+            this.prediccionVencida.set(
+              r.valor.replicas === null || untracked(this.vencidaEn) === pedido.version,
+            );
           } else if (r.ok || r.falla.codigo === 'clase_desconocida') this.cambiado.set(true);
           else this.fallaChoques.set(r.falla);
         });
@@ -400,10 +414,15 @@ export class HorarioPage {
     // Lo que el panel derecho supo del horario vale también para el resto de la página.
     effect(() => {
       if (this.panel.cambiado() || this.capas.cambiado()) this.cambiado.set(true);
-      if (this.capas.fallaConClase()?.codigo === 'fotografia_desactualizada')
-        this.prediccionVencida.set(true);
+      // Un 409 de «Alumnos con clase» o de `/malla` dice que la fotografía no está al día: vale para
+      // esta versión aunque los choques digan otra cosa (O2). Al marcarla, esos pedidos se borran.
+      const version = this.datos()?.version ?? null;
+      const conClase = this.capas.fallaConClase()?.codigo;
+      if (this.panel.mallaVencida() || (conClase && SIN_PREDICCION_AL_DIA.has(conClase)))
+        this.vencidaEn.set(version);
       const choques = this.panel.choques().valor;
-      if (choques) this.prediccionVencida.set(choques.replicas === null);
+      if (version !== null && this.vencidaEn() === version) this.prediccionVencida.set(true);
+      else if (choques) this.prediccionVencida.set(choques.replicas === null);
       if (this.mover.cambiado() || this.agregar.cambiado()) this.cambiado.set(true);
     });
 
@@ -494,6 +513,24 @@ export class HorarioPage {
   }
 
   /** Lo que se marca en la lista. Como en la app antigua, cambiarlo sale del modo Combinación. */
+  /**
+   * Marca a ese profesor (sin desmarcar a los demás) y abre la pestaña Profesores de la lista, como
+   * `verProfesor` de la app antigua. Con la lista plegada, la abre.
+   * Origen: PF_App.html › verProfesor
+   */
+  protected verProfesor(nombre: string): void {
+    this.filtros.update((f) => ({
+      ...f,
+      profesores: new Set(f.profesores).add(nombreComparable(nombre)),
+    }));
+    if (this.combinacion()) this.salirDeCombinacion();
+    this.pestanaLista.set('Profesores');
+    if (this.vista.ancha()) {
+      this.vista.ampliada.set(false);
+      this.vista.lista.set(true);
+    } else this.listaAbierta.set(true);
+  }
+
   protected cambiarFiltros(filtros: Filtros): void {
     this.filtros.set(filtros);
     if (this.combinacion()) this.salirDeCombinacion();
@@ -772,15 +809,25 @@ export class HorarioPage {
   }
 
   /**
-   * Elige la clase de ese paralelo en ese bloque (o la primera de la semana).
+   * Elige la clase de ese paralelo en ese bloque y esa sala (o la primera del bloque, o la primera de
+   * la semana).
    * Origen: PF_App.html › irAClase y primerBloque
    */
-  protected irA({ paralelo, bloque }: { paralelo: string; bloque?: number }): void {
-    const clase = this.datos()
+  protected irA({
+    paralelo,
+    bloque,
+    columna,
+  }: {
+    paralelo: string;
+    bloque?: number;
+    columna?: number;
+  }): void {
+    const delBloque = this.datos()
       ?.catalogo.entradas.filter(
         (e) => e.paralelo === paralelo && !e.replica && (bloque ?? e.bloque) === e.bloque,
       )
-      .sort((a, b) => a.bloque - b.bloque)[0];
+      .sort((a, b) => a.bloque - b.bloque);
+    const clase = delBloque?.find((e) => e.columna === columna) ?? delBloque?.[0];
     if (clase) this.irAClase(clase);
   }
 
@@ -846,7 +893,7 @@ export class HorarioPage {
       this.datos.set(r.valor);
       const paralelo = untracked(this.clase);
       if (paralelo) {
-        this.irA({ paralelo, bloque: untracked(this.bloque) });
+        this.irA({ paralelo, bloque: untracked(this.bloque), columna: untracked(this.columna) });
         // Si en ese bloque ya no está, se abre su primera clase.
         if (!this.elegida()) this.irA({ paralelo });
       }

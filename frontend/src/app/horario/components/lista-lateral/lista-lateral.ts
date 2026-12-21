@@ -21,6 +21,7 @@ import {
 } from '../../utils/filtros';
 
 const PESTANAS = ['Asignaturas', 'Profesores', 'Salas'] as const;
+export type Pestana = (typeof PESTANAS)[number];
 const TIPOS: { tipo: Tipo; nombre: string }[] = [
   { tipo: 'PROPIA', nombre: 'Propias' },
   { tipo: 'PRESTACION', nombre: 'Prestación' },
@@ -43,7 +44,8 @@ export class ListaLateral {
   readonly filtros = model.required<Filtros>();
 
   protected readonly pestanas = PESTANAS;
-  protected readonly pestana = signal<(typeof PESTANAS)[number]>('Asignaturas');
+  /** La pestaña abierta. La página la cambia para «Ver en la semana» desde el detalle. */
+  readonly pestana = model<Pestana>('Asignaturas');
   protected readonly buscar = signal('');
   private readonly cajaBuscar = viewChild<ElementRef<HTMLElement>>('cajaBuscar');
 

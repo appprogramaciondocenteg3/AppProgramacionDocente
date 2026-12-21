@@ -59,8 +59,11 @@
             · {{ d.libres }} {{ d.libres === 1 ? 'sala libre' : 'salas libres' }}
           }
         </small>
-        @if (d.avisos.length) {
+        @if (tieneAviso('no_disponible')) {
           <small class="alerta">⚠ Profesor no disponible</small>
+        }
+        @if (tieneAviso('ocupado')) {
+          <small class="alerta">⚠ Profesor ya hace clases</small>
         }
         @if (d.sinCupo) {
           <small class="alerta">⚠ Ninguna sala libre alcanza</small>

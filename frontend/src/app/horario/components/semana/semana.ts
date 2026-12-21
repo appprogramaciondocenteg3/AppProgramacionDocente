@@ -69,6 +69,11 @@ export class Semana {
   readonly bloqueElegido = input<number | null>(null);
   /** En el modo mover, los destinos. `null` fuera de él. */
   readonly destinos = input<Destino<Verificacion>[] | null>(null);
+  /**
+   * Al agregar, los bloques donde el profesor no puede van rayados, como en la app antigua
+   * (`pintarGrilla`, modo asignar). Al mover no: el destino ya lo avisa.
+   */
+  readonly rayarNoDisponible = input(false);
   readonly destinoElegido = input<number | null>(null);
   /** El destino que se está verificando. */
   readonly simulando = input<number | null>(null);
@@ -163,6 +168,17 @@ export class Semana {
       };
     });
   });
+
+  protected readonly noPuedeEnDestino = computed(
+    () =>
+      new Set(
+        this.rayarNoDisponible()
+          ? (this.destinos() ?? [])
+              .filter((d) => d.avisos.some((a) => a.codigo === 'no_disponible'))
+              .map((d) => d.bloque)
+          : [],
+      ),
+  );
 
   protected readonly filas = computed(() => {
     const { catalogo, asignaturas, bloquesProtegidos, salas } = this.escenario();
