@@ -107,3 +107,17 @@ Con el servidor real y `fixtures/importacion-a/planilla.xlsx` (datos inventados)
 - **Abierto:** preguntas 3 y 4 para el equipo. Sin probar con un lector de pantalla real.
 
 Verificado: `npm test -- --watch=false`, 453 en verde; `npm run build` sin avisos; `python3 tools/revisar_documentos.py` sin nada por corregir.
+
+### Revisión de planificación (2026-12-21)
+
+Segunda lectura, después de fusionar (`docs/progreso/2026-12-21-planificacion.md`). Sin correcciones: nada grave. Comprobado con el servidor real y `fixtures/importacion-a` en Chromium: generar la predicción desde su pantalla, fijar las horas por bloque («abc», «0» y «-2» no se envían; «1,5» sí, y la tabla pasa a horas), corregir la cátedra de CCC3003-01 dos veces y deshacer una, y la carga releída con el cambio. Las tres guardas nuevas calzan con lo que entrega cada ruta que las usa (leído en `backend/app/escenarios/`).
+
+Queda anotado para la 13h y la 16j (sus fichas), leído en el código y sin ejecutar:
+
+- **P1.** «Marcar planta», «Marcar agregados» y la etiqueta toman el tipo de `profesores[]` del escenario, que solo trae a quienes están en la tabla de siglas. La app antigua (`tipoProfesor`) y `profesores/carga` miran primero el DIRECTORIO por nombre: quien tenga clases y tipo en el DIRECTORIO, pero no sigla, sale «Planta» en la pantalla Profesores y queda fuera de «Marcar planta (n)».
+- **P2.** Si las horas se guardaron y falla la relectura de la carga, la pantalla dice «No se pudieron guardar las horas por bloque».
+- **P3.** Más de 20 nombres al corregir: la API responde un 422 sin `codigo` y la pantalla lo muestra como respuesta perdida, aunque no se aplicó nada.
+- **P4.** Mientras se relee `GET …/profesores` tras corregir o deshacer, «Corregir» sigue activo sobre la lista vieja; un clic en ese instante después de deshacer puede volver a aplicar lo deshecho.
+- **P5.** En la pantalla Profesores, «Cargar de nuevo» y «Reintentar» desaparecen al pulsarlos sin mover el foco.
+
+Descartado: un número enorme en las horas por bloque (1e308) no rompe la pantalla; la carga responde con `horas: null`.
