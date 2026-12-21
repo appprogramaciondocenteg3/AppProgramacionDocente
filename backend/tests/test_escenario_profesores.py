@@ -278,3 +278,29 @@ def test_tabla_antes_y_volver() -> None:
         guardada = tabla_antes(antes, despues)
         assert volver_tabla(guardada, despues) == antes
         assert list((volver_tabla(guardada, despues) or {}).items()) == list((antes or {}).items())
+
+
+def test_un_sustituto_suelto_no_llega_a_guardarse(tmp_path: Path) -> None:
+    """Revisión de la 13c2, H4: un nombre con un sustituto UTF-16 suelto (cabe en JSON, no en UTF-8) se
+    guardaba, la respuesta daba 500 y desde entonces el escenario también, tras reiniciar. Ahora es un 422,
+    sin eco del valor, y el escenario no cambia. Lo mismo con los demás textos de ``/cambios``."""
+    import json
+
+    c, url = _b_predicho(tmp_path)
+    archivo = tmp_path / (url.rsplit("/", 1)[1] + ".json")
+    antes = archivo.read_bytes()
+    cambios = [
+        {"tipo": "profesor", "paralelo": "AAA1001-01", "actividad": "CATEDRA", "profesores": ["ANA", "\ud800EVA"]},
+        {"tipo": "agregar", "paralelo": "CCC3003-01\udfff", "actividad": "CATEDRA", "destino": 2, "salaDestino": 4},
+        {"tipo": "eliminarVarios", "fuera": ["\ud800"]}, {"tipo": "disponibilidad", "sigla": "\ud800", "bloque": 3}]
+    for cambio in cambios:
+        cuerpo = json.dumps({"version": 2, "cambio": cambio})  # json.dumps escribe «\ud800» escapado
+        r = c.post(f"{url}/cambios", content=cuerpo, headers={"content-type": "application/json"})
+        assert r.status_code == 422, cambio
+        assert r.json()["codigo"] == "pedido_mal_formado" and "sustituto" in r.json()["mensaje"]
+        assert "\ud800" not in r.text and "\\ud800" not in r.text
+    assert archivo.read_bytes() == antes
+    for otra in (c, cliente(tmp_path)):  # también tras reiniciar
+        assert otra.get(url).status_code == 200 and otra.get(url).json()["version"] == 2
+    assert _corregir(c, url, 2, "AAA1001-01", ["ANA", "😀EVA"]).status_code == 200  # un par completo sí vale
+    assert _de(c.get(f"{url}/profesores").json()["actividades"], "AAA1001-01")["profesores"] == ["ANA", "😀EVA"]

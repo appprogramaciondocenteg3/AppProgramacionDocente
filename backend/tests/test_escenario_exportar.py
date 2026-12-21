@@ -7,12 +7,13 @@ from __future__ import annotations
 import csv
 import io
 import json
+import zipfile
 from datetime import datetime
 
 import pytest
 from openpyxl import load_workbook
 
-from apoyo_escenario import alterar, cliente, crear_b, predecir
+from apoyo_escenario import alterar, cliente, crear_b, importar, planilla_b, predecir
 from app.escenarios.archivos import Tabla, csv_de, xlsx
 from app.escenarios.exportar import HOJAS, TABLAS
 from app.importacion.libro import referencia
@@ -259,3 +260,58 @@ def test_nada_se_vuelve_formula():
     hoja = load_workbook(io.BytesIO(xlsx([t], datetime(2026, 12, 21))))["Uno"]
     assert hoja["A2"].value == "=1+1" and hoja["A2"].data_type == "s"
     assert _csv(csv_de(t)) == [["Curso", "Profesor"], ["'=1+1", "'+56 9"], ["'@x", "normal"]]
+
+
+# --- Revisión independiente (2026-12-21): specs/escenario-exportar, «Revisión» ---
+
+
+def test_estimacion_redondea_medio_hacia_arriba_y_sigue_cursosyprofes(tmp_path):
+    """H2: con R = 1 (el escenario B) la estimación nunca tiene ½. Con R = 2, 5 / 2 da 3 (``Math.round``)
+    y no 2 (``round`` de Python); los paralelos de CursosYProfes van primero y con «Sí». CCC3003-1 no
+    está en CursosYProfes: no se simula ni sale en la tabla."""
+    from test_escenario_edicion import CURSOS
+
+    c = cliente(tmp_path)
+    r = importar(c, planilla_b(CursosYProfes=CURSOS))
+    u = f"/escenarios/{r.json()['escenarioId']}"
+    _ok(predecir(c, u, 1, N_SIMULACIONES=2))
+    d = _guardado(tmp_path, u)
+    assert d["prediccion"]["replicas"] == 2
+    cat = construir_catalogo(d["importacion"]["datos"]["horarios"], d["configuracion"] | {
+        "paralelosCursos": d["importacion"]["datos"]["listas"]["paralelos"]})
+    ocupacion = ocupacion_completa(cat, d["fotografia"]["alumnos"])
+    assert any(n % 2 for n in ocupacion.values())  # hay al menos un ½ que redondear
+    hoja = _libro(_ok(_exportar(c, u, ["estimacion"])).content)["Estimación"]
+    # Math.round(n / 2) de un entero n ≥ 0 es (n + 1) // 2: sin pasar por redondear_js del motor.
+    assert hoja[1:] == [[p, (ocupacion[p] + 1) // 2, "Sí"] for p in (
+        "AAA1001-01", "AAA1001-02", "BBB2002-01", "BBB2002-02", "DDD4004-01", "MAT1000-XX")]
+
+
+def test_textos_que_no_caben_en_un_xlsx():
+    """H1: un sustituto UTF-16 suelto o U+FFFE daban un XLSX que no se abre (y el CSV, un 500); un texto
+    de más de 32 767 caracteres, un libro «dañado» en Excel."""
+    t = Tabla("Uno", [["Curso"], ["\ud800X"], ["A\ufffeB\uffff"], ["N\x00U\x1fL"], ["Z" * 40_000], ["=\ud800"]])
+    hoja = load_workbook(io.BytesIO(xlsx([t], datetime(2026, 12, 21))))["Uno"]
+    assert [hoja.cell(row=i, column=1).value for i in range(2, 5)] == ["X", "AB", "NUL"]
+    assert len(hoja["A5"].value) == 32_767 and hoja["A6"].value == "=" and hoja["A6"].data_type == "s"
+    assert _csv(csv_de(t))[1:] == [["\ufffdX"], ["A\ufffeB\uffff"], ["N\x00U\x1fL"], ["Z" * 40_000], ["'=\ufffd"]]
+
+
+def test_un_profesor_con_un_caracter_que_xml_no_admite(editado):
+    """H1 por HTTP: el nombre llega por ``/cambios`` (la API lo acepta) y la hoja se puede abrir."""
+    c, u = editado
+    cambio = {"tipo": "profesor", "paralelo": "AAA1001-01", "actividad": "CATEDRA", "profesores": ["EVA\ufffe"]}
+    _ok(c.post(f"{u}/cambios", json={"version": _version(c, u), "cambio": cambio}))
+    hoja = _libro(_ok(_exportar(c, u, ["profesores"])).content)["ProfesoresPorActividad"]
+    assert ["AAA1001-01", "CATEDRA", "EVA", "editada"] in hoja
+    assert ["AAA1001-01", "CATEDRA", "EVA\ufffe", "editada"] in _csv(_ok(_exportar(c, u, ["profesores"],
+                                                                                    formato="csv")).content)
+
+
+def test_el_zip_no_depende_del_sistema():
+    """H3: ``ZipInfo`` marca el sistema que creó el archivo (0 en Windows, 3 en los demás): fijo, el mismo
+    escenario da los mismos bytes en el servidor y en el computador del equipo."""
+    contenido = xlsx([Tabla("Uno", [["a"]])], datetime(2026, 12, 21, 10, 30))
+    with zipfile.ZipFile(io.BytesIO(contenido)) as z:
+        assert {(i.create_system, i.date_time) for i in z.infolist()} == {(0, (1980, 1, 1, 0, 0, 0))}
+        assert b"<dcterms:modified xsi:type=\"dcterms:W3CDTF\">2026-12-21T10:30:00Z<" in z.read("docProps/core.xml")

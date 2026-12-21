@@ -12,12 +12,12 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import zipfile
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from openpyxl import Workbook
-from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font
 
 Celda = str | int | float
@@ -25,6 +25,11 @@ _FECHA_ZIP = (1980, 1, 1, 0, 0, 0)  # la mínima del formato ZIP
 _INICIO_FORMULA = ("=", "+", "-", "@", "\t", "\r")  # lo que una planilla lee como fórmula (OWASP)
 _NEGRITA = Font(bold=True)
 _ANCHO_MAXIMO = 60
+_LARGO_CELDA = 32_767  # lo más que admite una celda de Excel; más largo, el libro sale «dañado»
+# Lo que no cabe en el XML del XLSX: los controles que XML 1.0 no admite, los sustitutos UTF-16
+# sueltos y U+FFFE/U+FFFF (con ellos, openpyxl escribe un libro que no se puede abrir; revisión H1).
+_NO_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+_SUSTITUTO = re.compile("[\ud800-\udfff]")  # un sustituto suelto no se puede escribir en UTF-8
 
 
 @dataclass(frozen=True)
@@ -38,8 +43,8 @@ class Tabla:
 
 
 def _texto_xlsx(v: str) -> str:
-    """Sin los caracteres de control que el XLSX no admite (openpyxl los rechaza)."""
-    return ILLEGAL_CHARACTERS_RE.sub("", v)
+    """Sin los caracteres que el XML del XLSX no admite y hasta el largo máximo de una celda de Excel."""
+    return _NO_XML.sub("", v)[:_LARGO_CELDA]
 
 
 def xlsx(tablas: Sequence[Tabla], fecha: datetime) -> bytes:
@@ -79,7 +84,9 @@ def _zip_fijo(contenido: bytes, fecha: datetime) -> bytes:
             datos = entrada.read(info.filename)
             if info.filename == "docProps/core.xml":
                 datos = _fechas_core(datos, marca)
-            z.writestr(zipfile.ZipInfo(info.filename, _FECHA_ZIP), datos, zipfile.ZIP_DEFLATED)
+            entrada_fija = zipfile.ZipInfo(info.filename, _FECHA_ZIP)
+            entrada_fija.create_system = 0  # ZipInfo pone 0 en Windows y 3 en los demás: igual en todos (H3)
+            z.writestr(entrada_fija, datos, zipfile.ZIP_DEFLATED)
     return salida.getvalue()
 
 
@@ -96,8 +103,11 @@ def _fechas_core(xml: bytes, marca: bytes) -> bytes:
 
 
 def _texto_csv(v: Celda) -> str:
+    """Con un apóstrofo delante si una planilla la leería como fórmula; un sustituto UTF-16 suelto, que
+    no se puede escribir en UTF-8, pasa a ser U+FFFD (revisión H1)."""
     if not isinstance(v, str):
         return str(v)
+    v = _SUSTITUTO.sub("\ufffd", v)
     return "'" + v if v.startswith(_INICIO_FORMULA) else v
 
 
