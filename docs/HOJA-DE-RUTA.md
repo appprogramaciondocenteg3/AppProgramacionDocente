@@ -81,7 +81,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [RC3](sesiones/RC3.md) | Ventanas corregidas | Regla confirmada | — | Hecha y revisada (2026-12-18) |
 | [RC5](sesiones/RC5.md) | Profesor por actividad | Regla confirmada | — | Hecha y revisada (2026-12-17) |
 | [RC6](sesiones/RC6.md) | Carga del profesor | Regla confirmada | RC5 | Hecha y revisada (2026-12-17) |
-| [Rendimiento](sesiones/rendimiento.md) | Mover y verificar más rápido | Operación | — | Hecha (2026-12-21) |
+| [Rendimiento](sesiones/rendimiento.md) | Mover y verificar más rápido | Operación | — | Hecha y revisada (2026-12-21) |
 
 ### Carril Interfaz
 
