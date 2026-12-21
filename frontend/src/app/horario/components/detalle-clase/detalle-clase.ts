@@ -24,7 +24,7 @@ import {
 import { trozos } from '../../../shared/utils/trozos';
 import { Carga } from '../../services/panel.service';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
-import { asignaturasPorParalelo, carrerasDe } from '../../utils/filtros';
+import { asignaturasPorParalelo, carrerasDe, nombreComparable } from '../../utils/filtros';
 import {
   capacidadSala,
   nombreActividad,
@@ -123,16 +123,17 @@ export class DetalleClase {
     };
   });
 
-  /** Quienes dictan alguna clase del paralelo, para «Ver en la semana». */
+  /** Quienes dictan alguna clase del paralelo, para «Ver en la semana», uno por profesor. */
   protected readonly nombres = computed(() => {
     const { paralelo } = this.clase();
-    return [
-      ...new Set(
-        this.escenario()
-          .catalogo.entradas.filter((e) => e.paralelo === paralelo && !e.replica)
-          .flatMap((e) => e.profesores),
-      ),
-    ];
+    // Uno por profesor: dos escrituras del mismo nombre («EVA LUNA», «Eva  Luna») marcan al mismo
+    // (`verProfesor` cruza por `nombreComparable`). Queda la primera (revisión de la 16j, R4).
+    const porClave = new Map<string, string>();
+    for (const e of this.escenario().catalogo.entradas)
+      if (e.paralelo === paralelo && !e.replica)
+        for (const n of e.profesores)
+          if (!porClave.has(nombreComparable(n))) porClave.set(nombreComparable(n), n);
+    return [...porClave.values()];
   });
 
   /**

@@ -380,6 +380,26 @@ describe('Profesores en el horario', () => {
       );
     });
 
+    it('dos escrituras del mismo profesor dan un solo «Ver a …» (revisión, R4)', async () => {
+      const taller = entrada('CCC3003-01', {
+        bloque: 11,
+        fila: 13,
+        columna: 13,
+        actividad: 'TALLER',
+        profesores: ['Eva  Luna', 'ANA ROJAS'],
+      });
+      await abrir(undefined, {
+        catalogo: {
+          ...ESCENARIO.catalogo,
+          entradas: [CLASE, taller, ...ESCENARIO.catalogo.entradas.slice(2)],
+        },
+      });
+      responder(profesores(), PROFESORES);
+      expect(
+        [...pagina.querySelectorAll('app-detalle-clase .ver-profesores button')].map(limpio),
+      ).toEqual(['Ver a EVA LUNA en la semana', 'Ver a ANA ROJAS en la semana']);
+    });
+
     it('sin predicción no deja corregir y dice por qué', async () => {
       await abrir(undefined, { fotografia: null });
       responder(profesores(), PROFESORES);
