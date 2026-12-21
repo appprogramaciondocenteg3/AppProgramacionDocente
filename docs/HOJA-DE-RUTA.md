@@ -51,7 +51,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13b](sesiones/13b.md) | Escenario: importar, predicción, fotografía y persistencia | API | 13a, 14b, RC1b | Hecha (2026-12-15) |
 | [13b2](sesiones/13b2.md) | Vigencia, diagnósticos y sugerencias | API | 13b | Hecha (2026-12-15) |
 | [13c](sesiones/13c.md) | Edición: cambios, deshacer y regenerar | API | 13b, 11b | Hecha y revisada (2026-12-17) |
-| [13c2](sesiones/13c2.md) | Guardar y exportar | API | 13c | Espera decisión: MOCKUP 5 |
+| [13c2](sesiones/13c2.md) | Exportar | API | 13c | Pendiente |
 | [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente (antes, lo de «Necesita antes» de su ficha) |
 | [13e](sesiones/13e.md) | Consultas que pide la interfaz | API | 13b2 | Hecha y revisada (2026-12-17) |
 | [13e2](sesiones/13e2.md) | Consultas para mover y agregar | API | 13e, 13c | Hecha y revisada (2026-12-18) |
@@ -81,11 +81,11 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [RC3](sesiones/RC3.md) | Ventanas corregidas | Regla confirmada | — | Hecha y revisada (2026-12-18) |
 | [RC5](sesiones/RC5.md) | Profesor por actividad | Regla confirmada | — | Hecha y revisada (2026-12-17) |
 | [RC6](sesiones/RC6.md) | Carga del profesor | Regla confirmada | RC5 | Hecha y revisada (2026-12-17) |
-| [Rendimiento](sesiones/rendimiento.md) | Verificación de destinos más rápida | Operación | — | Espera decisión: D2 |
+| [Rendimiento](sesiones/rendimiento.md) | Mover y verificar más rápido | Operación | — | Pendiente |
 
 ### Carril Interfaz
 
-Ninguna de interfaz está lista: la 16j espera a la 13h y la 16g espera MOCKUP 5. Las dos tocan la página del horario y van de a una.
+Ninguna de interfaz está lista todavía: la 16j espera a la 13h y la 16g a la 13c2. Las dos tocan la página del horario y van de a una.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ Ninguna de interfaz está lista: la 16j espera a la 13h y la 16g espera MOCKUP 5
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Hecha y revisada (2026-12-17) |
 | [16f2](sesiones/16f2.md) | Diagnósticos en la semana y en el detalle | Interfaz | 16f, 13e | Hecha y revisada (2026-12-18) |
 | [16f3](sesiones/16f3.md) | Editar desde Diagnósticos | Interfaz | 16f, 13c | Hecha y revisada (2026-12-18) |
-| [16g](sesiones/16g.md) | Guardar y exportar | Interfaz | 16d, 13c2 | Pendiente |
+| [16g](sesiones/16g.md) | Exportar | Interfaz | 16d, 13c2 | Pendiente |
 | [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha y revisada (2026-12-16) |
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, 13f, 16b3 | Hecha y revisada (2026-12-19) |
 | [16j](sesiones/16j.md) | Ajustes de pantalla con los pedidos cortos | Interfaz | 13h | Pendiente |
@@ -119,19 +119,19 @@ Ninguna de interfaz está lista: la 16j espera a la 13h y la 16g espera MOCKUP 5
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
-| [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 |
+| [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 (pospuesta por el equipo el 2026-12-21; falta avisar a Ignacio) |
 | [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **cumplido**. Funciona en local desde la 16b (2026-12-15) y está publicada en el servidor desde el 2026-12-17, con datos inventados; falta probar con la planilla real, que espera el ingreso (13d) y el respaldo de los escenarios. (2) *Mover una clase*: **cumplido el 2026-12-17** (13c y 16d): se mueve, se deshace y se regenera desde la pantalla. Mover tarda unos 5 s con todos los alumnos simulados, y verificar un destino, 11 a 12 s (Rendimiento, D2). (3) El resto: guardar y exportar (13c2 y 16g), ingreso (13d) y los ajustes cortos (13h y 16j). Hecho el 2026-12-19: profesores en la pantalla (16i: marcar planta o agregados con el rayado donde no pueden, corregir el profesor de una actividad y la pantalla Profesores con la carga) y agregar una clase desde «Horas que faltan» (16e2). Hecho el 2026-12-18: se edita también desde Diagnósticos (16f3), las demás ediciones de una clase (16e), mover con las consultas nuevas (16d2), los diagnósticos en la semana y el modo Combinación (16f2), los escenarios nuevos cuentan las ventanas como las confirmó Ignacio (13g) y la API ya corrige profesores y entrega la carga (13f).
+**Hitos.** (1) *Ver la semana con datos importados*: **cumplido**. Funciona en local desde la 16b (2026-12-15) y está publicada en el servidor desde el 2026-12-17, con datos inventados; falta probar con la planilla real, que espera el ingreso (13d) y el respaldo de los escenarios. (2) *Mover una clase*: **cumplido el 2026-12-17** (13c y 16d): se mueve, se deshace y se regenera desde la pantalla. Mover tarda unos 5 s con todos los alumnos simulados, y verificar un destino, 11 a 12 s (sesión Rendimiento, A17). (3) El resto: exportar (13c2 y 16g; no hay «Guardar», A18), ingreso (13d), los ajustes cortos (13h y 16j) y que mover y verificar tarden menos (Rendimiento, A17). Hecho el 2026-12-19: profesores en la pantalla (16i: marcar planta o agregados con el rayado donde no pueden, corregir el profesor de una actividad y la pantalla Profesores con la carga) y agregar una clase desde «Horas que faltan» (16e2). Hecho el 2026-12-18: se edita también desde Diagnósticos (16f3), las demás ediciones de una clase (16e), mover con las consultas nuevas (16d2), los diagnósticos en la semana y el modo Combinación (16f2), los escenarios nuevos cuentan las ventanas como las confirmó Ignacio (13g) y la API ya corrige profesores y entrega la carga (13f).
 
 ## Qué sigue
 
-(Lo mantiene la planificación. Al 2026-12-21, después de releer la 16i.)
+(Lo mantiene la planificación. Al 2026-12-21, con las decisiones del equipo de ese día: A17, A18 y V-12.)
 
 - **En curso:** ninguna. (La rama `claude/eloquent-hawking-k8ysx7` es una planificación del 2026-12-17 que quedó sin fusionar y ya no vale: la reemplazaron las siguientes.)
-- **Lista:** la **13h** (API: los pedidos cortos que dejaron agregar una clase y profesores). Cuando esté, la **16j** (las pantallas los usan y se cierra lo menor que quedó de las revisiones: 16f2, 16e, 16i). Ninguna depende de una decisión.
-- **Backend:** además, la **13d**, si ya se sabe lo de «Necesita antes» de su ficha.
-- **Frenadas por una decisión:** la 13c2 y la 16g (MOCKUP 5: qué significa «Guardar»), Rendimiento (D2) y la 15 (V-12).
-- **Lo más útil que puede hacer el equipo ahora:** decidir MOCKUP 5, que frena guardar y exportar, y D2 y V-12, que tienen propuesta de la planificación en `docs/PREGUNTAS.md`; y averiguar si el servidor permite el inicio de sesión institucional (13d): sin ingreso no se puede cargar la planilla real. Después, las preguntas de specs/interfaz-profesores (1, 3 y 4, y sus propuestas), que no frenan.
+- **Backend, listas:** la **13c2** (exportar; abre la 16g) y la **13h** (pedidos cortos de las pantallas; abre la 16j), de a una porque tocan los mismos archivos. Orden propuesto: 13c2, 13h. **Rendimiento** trabaja en el motor y puede ir en paralelo con cualquiera de las dos.
+- **Interfaz:** la **16g** cuando esté la 13c2 y la **16j** cuando esté la 13h; de a una, tocan la página del horario.
+- **Espera un dato:** la **13d** (ingreso), saber si el servidor permite el inicio de sesión institucional. **Pospuesta:** la 15 (V-12), salvo que Ignacio la pida.
+- **Lo más útil que puede hacer el equipo ahora:** averiguar lo del inicio de sesión institucional (sin ingreso no se puede cargar la planilla real) y avisarle a Ignacio que la evaluación de la FO quedó para después (`docs/PREGUNTAS.md`, V-12).
 
 Cómo cambió el plan hasta aquí: `docs/sesiones/HISTORIAL.md`.
