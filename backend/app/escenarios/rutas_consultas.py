@@ -194,7 +194,9 @@ def agregar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> None:
         return con_base(e, consultas.en_comun(e, paralelo))
 
     @rutas.get("/{id_escenario}/agregar/estimacion")
-    def estimacion_agregar(id_escenario: str, paralelo: str) -> dict[str, Any]:
-        """La estimación por bloque de agregar una clase al paralelo (R-ASG-03), ya dividida por R."""
+    def estimacion_agregar(id_escenario: str, paralelo: str,
+                           estudiantes: Annotated[Indice | None, Query()] = None) -> dict[str, Any]:
+        """La estimación por bloque de agregar una clase al paralelo (R-ASG-03), ya dividida por R, con
+        las salas libres de cada bloque (``estudiantes``, como en ``salas-libres``) y el profesor (13h)."""
         e = obtener(id_escenario)
-        return con_base(e, consultas_agregar.estimacion(e, paralelo))
+        return con_base(e, consultas_agregar.estimacion(e, paralelo, estudiantes))

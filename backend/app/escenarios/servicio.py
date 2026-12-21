@@ -153,10 +153,11 @@ def regenerar(escenario: Escenario, usar_busqueda_local: bool) -> Escenario:
 
 
 def configurar(almacen: Almacen, id_escenario: str, version: int, usar_busqueda_local: bool | None,
-               horas_por_bloque: float | None = None) -> Escenario:
+               horas_por_bloque: float | None = None, quitar_horas: bool = False) -> Escenario:
     """Guarda ``usarBusquedaLocal`` y, si cambia y hay predicción, regenera la fotografía, que se
     puede deshacer. Conserva los cambios pendientes. Guarda también ``horasPorBloque`` (Sesión 13f),
     que no pide regenerar. ``None``: no se cambia. Con los mismos valores no cambia nada.
+    ``quitar_horas`` (Sesión 13h) borra ``horasPorBloque``; si no estaba, no cambia nada.
 
     Origen: PF_Todo.gs › pfFijarMejoraLocal_ (``usarBusquedaLocal``)
     """
@@ -164,6 +165,8 @@ def configurar(almacen: Almacen, id_escenario: str, version: int, usar_busqueda_
         nuevo = actual
         if horas_por_bloque is not None and horas_por_bloque != actual.configuracion.get(CLAVE_HORAS):
             nuevo = replace(nuevo, configuracion={**nuevo.configuracion, CLAVE_HORAS: horas_por_bloque})
+        if quitar_horas and CLAVE_HORAS in actual.configuracion:
+            nuevo = replace(nuevo, configuracion={k: v for k, v in nuevo.configuracion.items() if k != CLAVE_HORAS})
         if usar_busqueda_local is not None and usar_busqueda_local != actual.configuracion["usarBusquedaLocal"]:
             if actual.fotografia is not None:
                 nuevo = regenerar(nuevo, usar_busqueda_local)
@@ -300,6 +303,7 @@ def vista_escenario(escenario: Escenario) -> dict[str, Any]:
         "cargada": True, "informe": escenario.importacion["informe"], "resumen": escenario.importacion["resumen"],
         "catalogo": {**{k: catalogo[k] for k in _CATALOGO}, "entradas": campos["entradas"]},
         **{k: campos[k] for k in ("salas", "asignaturas", "profesores", "bloquesProtegidos")},
+        "profesoresSinSigla": campos["profesoresSinSigla"],  # Sesión 13h
         "avisos": avisos(escenario), "fotografia": vista_fotografia(escenario),
         "edicion": vista_edicion(escenario),
     }

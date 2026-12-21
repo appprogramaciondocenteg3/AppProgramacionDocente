@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from app.escenarios import Almacen, instalar
 from app.escenarios.modelo import utf8
+from app.validacion import mensaje_de_validacion
 from app.importacion import ResultadoImportacion, importar_xlsx
 from motor.catalogo import SIGLAS_CON_GUION
 
@@ -71,10 +72,15 @@ async def importar(archivo: Annotated[UploadFile, File(description="La planilla 
 
 
 async def _pedido_mal_formado(_: Request, error: RequestValidationError) -> JSONResponse:
-    """El 422 de FastAPI sin repetir el valor recibido: un ``NaN`` no cabe en JSON y daba un 500."""
+    """El 422 de FastAPI sin repetir el valor recibido: un ``NaN`` no cabe en JSON y daba un 500.
+
+    Desde la Sesión 13h trae además ``codigo`` (``pedido_mal_formado``) y ``mensaje``, en español, como
+    los demás errores de la API (specs/pedidos-pantallas). ``detail`` sigue igual."""
+    errores = error.errors()
     detalle = [{"type": e["type"], "loc": [utf8(x) if isinstance(x, str) else x for x in e["loc"]],
-                "msg": utf8(e["msg"])} for e in error.errors()]
-    return JSONResponse(status_code=422, content={"detail": detalle})
+                "msg": utf8(e["msg"])} for e in errores]
+    return JSONResponse(status_code=422, content={"detail": detalle, "codigo": "pedido_mal_formado",
+                                                  "mensaje": mensaje_de_validacion(errores)})
 
 
 def crear_app(carpeta_escenarios: str | Path | None = None) -> FastAPI:

@@ -18,7 +18,7 @@ from motor.diagnosticos import (
     tipo_profesor,
 )
 from motor.formato import orden_utf16_js
-from motor.recursos import lista_profesores, puede_en_bloque
+from motor.recursos import lista_profesores, nombre_comparable, puede_en_bloque, sigla_de_profesor
 
 
 def numero_real(paralelo: str, normalizacion: Normalizacion) -> str:
@@ -107,13 +107,35 @@ def _profesores(escenario: Escenario) -> list[dict[str, Any]]:
             for p in lista_profesores(rec)]
 
 
+def _sin_sigla(escenario: Escenario, entradas: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Quienes dictan alguna clase (``entradas[].profesores``, sin réplicas) y no están en la tabla
+    sigla/profesor, con su ``tipo`` (``tipoProfesor``: del DIRECTORIO por nombre). Uno por nombre
+    comparable, con el nombre de su primera clase, ordenados como ``lista_profesores``. Sesión 13h."""
+    rec = escenario.recursos
+    directorio = directorio_por_nombre(escenario.datos.get("directorio"))
+    siglas = siglas_por_tipo(escenario.grilla)
+    vistos: dict[str, str] = {}
+    for e in entradas:
+        if e["replica"]:
+            continue
+        for n in e["profesores"]:
+            clave = nombre_comparable(n)
+            if clave and clave not in vistos and not sigla_de_profesor(rec, n):
+                vistos[clave] = n
+    filas = [{"nombre": n, "tipo": tipo_profesor(n, directorio, rec, siglas)} for n in vistos.values()]
+    return sorted(filas, key=lambda p: orden_utf16_js(p["nombre"]))
+
+
 def campos_interfaz(escenario: Escenario) -> dict[str, Any]:
-    """``{entradas, salas, asignaturas, profesores, bloquesProtegidos}`` con los campos nuevos."""
+    """``{entradas, salas, asignaturas, profesores, bloquesProtegidos}`` con los campos nuevos, y desde la
+    13h ``profesoresSinSigla``."""
     nombres = nombres_visibles(escenario)
+    entradas = _entradas(escenario, nombres)
     return {
-        "entradas": _entradas(escenario, nombres),
+        "entradas": entradas,
         "salas": _salas(escenario, nombres),
         "asignaturas": _asignaturas(escenario),
         "profesores": _profesores(escenario),
         "bloquesProtegidos": list(ids_bloques(escenario.config_motor.get("bloquesProtegidos"))),
+        "profesoresSinSigla": _sin_sigla(escenario, entradas),
     }
