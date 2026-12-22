@@ -1,4 +1,4 @@
-# 2026-12-21 · Claude Code (planificación) · claude/dreamy-babbage-yohuox (segunda lectura de la 16i)
+# 2026-12-21 · Samuel Astudillo (planificación; asignada por reparto del equipo) · claude/dreamy-babbage-yohuox (segunda lectura de la 16i)
 Solo documentos. No cambia `frontend/`, `backend/` ni `legacy/`.
 - Hecho:
   - **Segunda lectura de la 16i** contra su ficha, su SPEC, el código y la API: sin nada grave ni correcciones. Cinco hallazgos menores, en specs/interfaz-profesores («Revisión de planificación») y en las fichas nuevas.

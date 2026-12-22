@@ -1,4 +1,4 @@
-# 2026-12-22 · Claude Code (revisión de la planificación) · claude/stoic-clarke-3yudj3 (PR 89)
+# 2026-12-22 · Felipe (revisión de la planificación; asignada por reparto del equipo) · claude/stoic-clarke-3yudj3 (PR 89)
 Solo documentos. Revisión independiente del plan contra `main` (7ce1de3); las correcciones las pidió el equipo y las hizo el mismo chat que revisó, así que nadie más las ha revisado.
 - Hecho:
   - **Orden:** la BD1 espera V-25 (si hay base y qué se quiere consultar). Respaldo ya no depende de la BD1 y queda lista. La BD5 espera también V-15.

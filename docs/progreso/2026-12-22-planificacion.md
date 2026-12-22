@@ -1,4 +1,4 @@
-# 2026-12-22 · Claude Code (planificación) · claude/stoic-clarke-3yudj3 (base histórica, consola e IA de consultas)
+# 2026-12-22 · Samuel Astudillo (planificación; asignada por reparto del equipo) · claude/stoic-clarke-3yudj3 (base histórica, consola e IA de consultas)
 Solo documentos. No cambia `frontend/src/`, `backend/`, `deploy/` ni `legacy/`. No hay SPEC: cada sesión nueva escribe el suyo.
 - Hecho:
   - **Pedido de Ignacio del 2026-12-22**, registrado en HANDOFF §13 como V-25: una IA integrada que responda consultas en lenguaje natural generando un script, solo para él. La base de datos y la consola son propuesta del equipo (**A19** y la sección «Base histórica (A19)» de ARQUITECTURA). A2, «sin base de datos en v1», queda «en revisión» y no se corrige.

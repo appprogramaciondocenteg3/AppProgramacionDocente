@@ -1,4 +1,4 @@
-# 2026-12-22 · Claude Code (planificación) · claude/hopeful-lamport-02seo5 (respuestas de Ignacio: cuentas, base de datos, IA y RUT)
+# 2026-12-22 · Sofía (planificación; asignada por reparto del equipo) · claude/hopeful-lamport-02seo5 (respuestas de Ignacio: cuentas, base de datos, IA y RUT)
 Solo documentos. No cambia código.
 - Hecho:
   - **Respuestas de Ignacio** en HANDOFF §13 (V-15, V-25 y V-26) y en ARQUITECTURA (A2, A7 y A19): cuentas de administrador y de lector, base de datos por periodo, Claude como proveedor de la IA solo para administradores, y el RUT guardado en la base.

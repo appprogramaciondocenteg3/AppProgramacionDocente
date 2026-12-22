@@ -1,4 +1,4 @@
-# 2026-12-21 · Claude Code (planificación) · claude/dreamy-babbage-yohuox (decisiones del equipo: A17, A18 y V-12)
+# 2026-12-21 · Samuel Astudillo (planificación; asignada por reparto del equipo) · claude/dreamy-babbage-yohuox (decisiones del equipo: A17, A18 y V-12)
 Solo documentos. No cambia `frontend/`, `backend/` ni `legacy/`.
 - Hecho:
   - **Tres decisiones del equipo** registradas, las que la planificación había propuesto: A17 (antes D2: todo el cálculo en Python, sin duplicar la estimación en TypeScript), A18 (antes MOCKUP 5: no hay «Guardar», se exporta) y V-12 (el componente E se pospone).
