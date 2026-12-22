@@ -4,6 +4,8 @@ Cómo fue cambiando el plan y qué sesiones se hicieron antes de que cada una tu
 
 ## Cambios del plan
 
+**Qué cambió el 2026-12-22 (noche), con las respuestas escritas de Ignacio.** La **BD4** deja de esperar una decisión: Ignacio respondió V-15 (se registra a la persona, visible solo para administradores) y solo depende de la BD3. **Scraping** queda pospuesta por el equipo: el script de K1 llegó e Ignacio dijo que no hace falta usarlo (V-06). El equipo decidió, en la sesión 13d, que **la 13d y la 16k se fusionan juntas** y que la 16k parte de la rama de la 13d: el ingreso es siempre obligatorio y sin la pantalla de ingreso la app publicada no se podría usar. La BD2 suma el promedio ponderado y el año de ingreso (V-26). No cambia el orden de las demás.
+
 **Qué cambió el 2026-12-17 (13f).** La 13f depende también de la 13c en el tablero y en su ficha: corregir el profesor va por la ruta de cambios de la 13c, y la ficha ya lo decía en su encargo. No cambia el orden de ninguna otra sesión.
 
 **Qué cambió con la planificación del 2026-12-17, después de la RC5 y la 16f.** La 16f dejó en la página del horario lo que toca la semana y el detalle (modo Combinación, A3 repetida, choques de malla de la clase, Génesis libres y «Alumnos con clase») y la pantalla sin botones de edición hasta la 13c. Entran dos sesiones: la **16f2**, que hace lo primero y depende de la 13e (que suma tres puntos de solo lectura: carreras en común en `/combinaciones`, Génesis libres y alumnos con clase por bloque) y va de a una con la 16c4 y la 16d; y la **16f3**, que agrega los botones de edición y depende de la 13c. La 16d y la 16c4 no cambian.

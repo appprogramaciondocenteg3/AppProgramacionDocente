@@ -2,11 +2,16 @@
 
 - **Tipo:** API. **Carril:** Histórico. **Módulo:** `backend/app/historico/` (nuevo).
 - **Depende de:** 13c2, hecha. No va a la vez que la 13d (tocan los mismos archivos).
-- **Lee antes:** ARQUITECTURA A19 y su sección «Base histórica (A19)», A2, A11 y A15; `backend/app/escenarios/almacen.py` y `modelo.py`; `vistas.py`, `profesores.py` y `exportar.py` de la misma carpeta (de ahí sale lo que se archiva); `docs/PREGUNTAS.md`, V-25 e Histórico 1 a 3.
+- **Lee antes:** ARQUITECTURA A19 y su sección «Base histórica (A19)», A2, A11 y A15; `backend/app/escenarios/almacen.py` y `modelo.py`; `vistas.py`, `profesores.py` y `exportar.py` de la misma carpeta (de ahí sale lo que se archiva); HANDOFF §13, V-25 (los seis ejemplos de consulta); `docs/PREGUNTAS.md`, Histórico 1 a 3 y 7.
 
 ## Encargo
 
-**Por qué existe.** Ignacio pidió el 2026-12-22 una base de datos para consultar por semestre, de distintos años o el actual, con código SQL y la ayuda de una IA que lo escribe (V-25, [CONF]). El equipo eligió SQLite (A19). Esta sesión crea la base y lo primero que guarda. Se trabaja solo con datos inventados hasta la 13d y Respaldo (A15). Faltan ejemplos de lo que quiere preguntar (V-25): no detienen la sesión, pero si llegan antes, comprueba que el esquema los responda.
+**Por qué existe.** Ignacio pidió el 2026-12-22 una base de datos para consultar por semestre, de distintos años o el actual, con código SQL y la ayuda de una IA que lo escribe (V-25, [CONF]). El equipo eligió SQLite (A19). Esta sesión crea la base y lo primero que guarda. Se trabaja solo con datos inventados hasta la 13d y Respaldo (A15).
+
+**Los ejemplos de Ignacio llegaron el 2026-12-22** (HANDOFF V-25, punto 10). Tu SPEC dice, para cada uno, con qué tablas se responde o qué le falta:
+
+- De esta sesión: qué asignaturas y cuántas horas dictó cada profesor por semestre; qué salas y bloques se usan más y cuáles quedan libres; y la predicción por asignatura y paralelo, que es una mitad de «cuánto se alejó de la predicción».
+- Esperan a la BD2 (alumnos por periodo): quién cursa una asignatura por segunda vez o más; quién cursaba el semestre pasado y no aparece en este; quién está por egresar y qué le falta, y los alumnos que tuvo de verdad cada paralelo (Histórico 7). Deja las claves de periodo, asignatura y paralelo de modo que la BD2 pueda unirse a ellas.
 
 **Qué hace.**
 
@@ -29,6 +34,6 @@
 - Los parámetros de la predicción y la configuración del escenario se guardan con la carga: sin ellos una cifra no se puede explicar.
 - Una vista por tabla ya unida con la carga vigente: una consulta que olvide ese filtro duplica.
 
-**Fuera de alcance.** Los alumnos (BD2), la consola (BD3), `app.db` (BD4), la hoja AprobacionAnterior (la importación la aplica sobre MALLAS y la hoja de asignaturas y no conserva la hoja; el resumen de esos cambios queda en `datos["aprobacion"]` y tampoco se vuelca), el informe de avisos (copia el texto de las celdas: specs/escenario, pregunta 8), el correo del DIRECTORIO (Histórico 3), las asignaciones por alumno simulado, y borrar escenarios (lo decide Respaldo). El motor no se toca: no puede hacer E/S. **Tampoco tienen tabla, salvo que los ejemplos de V-25 pidan otra cosa** [PROP planificación]: los cambios aplicados y sus excepciones (`edicion.pendientes`), la pila de deshacer, la disponibilidad de los profesores y la matriz de co-ocurrencia de la predicción. De las listas del semestre se guarda lo que describe a la asignatura (nombre, semestre, carreras y tipo). El SPEC lleva la lista completa de lo que queda fuera.
+**Fuera de alcance.** Los alumnos (BD2), la consola (BD3), `app.db` (BD4), la hoja AprobacionAnterior (la importación la aplica sobre MALLAS y la hoja de asignaturas y no conserva la hoja; el resumen de esos cambios queda en `datos["aprobacion"]` y tampoco se vuelca), la hoja `ProgramacionEnNavegador`, que la importación no lee (V-18; Histórico 7), el informe de avisos (copia el texto de las celdas: specs/escenario, pregunta 8), el correo del DIRECTORIO (Histórico 3), las asignaciones por alumno simulado, y borrar escenarios (lo decide Respaldo). El motor no se toca: no puede hacer E/S. **Tampoco tienen tabla** [PROP planificación; los ejemplos de V-25 no los piden]: los cambios aplicados y sus excepciones (`edicion.pendientes`), la pila de deshacer, la disponibilidad de los profesores y la matriz de co-ocurrencia de la predicción. De las listas del semestre se guarda lo que describe a la asignatura (nombre, semestre, carreras y tipo). El SPEC lleva la lista completa de lo que queda fuera.
 
 **Cierre.** Pruebas de la API con los fixtures inventados: se archiva un escenario, las claves foráneas calzan, archivar dos veces deja una sola carga vigente, un fallo a mitad no deja nada escrito, 503 sin `BD_RUTA` y el servidor no arranca con la carpeta dentro del repositorio. En «Para las siguientes», el esquema que deben leer BD2, BD3 y Respaldo.
