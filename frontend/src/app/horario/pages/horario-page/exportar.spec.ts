@@ -68,6 +68,16 @@ const ESCENARIO = {
   edicion: { pendientes: [{ texto: 'Primero' }, { texto: 'Segundo' }], porDeshacer: 1 },
 } as unknown as Escenario;
 
+const RESUMEN = {
+  alumnos: 30,
+  alumnosConChoque: 10,
+  porcentajeConChoque: 33,
+  choques: 12,
+  ventanasPorAlumno: 2,
+  desbalance: 1,
+  choquesTop: [],
+};
+
 const tabla = (id: string, hoja: string, motivo: string | null = null) => ({
   tabla: id,
   hoja,
@@ -181,6 +191,7 @@ describe('HorarioPage: exportar', () => {
   it('ofrece las tablas de la API, también una que no conoce, con el motivo de la bloqueada', async () => {
     await abrir();
     await abrirDialogo();
+    expect(pagina.querySelector('dialog .falta')).toBeNull();
     expect(texto('dialog')).toContain('4 celdas cambiadas, 1 marca A3 y 0 excepciones');
     expect(casilla(fila('Estimación')).disabled).toBe(true);
     expect(fila('Estimación').textContent).toContain('Falta la fotografía.');
@@ -263,6 +274,10 @@ describe('HorarioPage: exportar', () => {
     // Al abrir solo está marcado el semestre 1: BBB2002 es del 2.
     await abrirDialogo();
     expect(fila('Semana').textContent).toContain('Trae la combinación que se ve.');
+    // Horarios trae las asignaturas completas (R-EXP-01), no solo esos paralelos.
+    expect(fila('Horarios').textContent).toContain(
+      'todos los paralelos de las asignaturas de la combinación: 2 asignaturas',
+    );
     pulsar(boton('CSV de Semana'));
     const { body } = http.expectOne({ method: 'POST', url: `${API}/exportar` }).request;
     expect(body.seleccion).toMatchObject({
@@ -288,6 +303,150 @@ describe('HorarioPage: exportar', () => {
     entregar('escenario-v8.xlsx');
     expect(descargas).toEqual([]);
     expect(texto('dialog')).toContain('El horario cambió desde que lo abriste');
+  });
+
+  it('si el horario cambió al bajar, el foco no se sale del diálogo', async () => {
+    await abrir();
+    await abrirDialogo();
+    pagina.querySelector('dialog')!.setAttribute('open', ''); // showModal está simulado
+    boton('Descargar Excel').focus();
+    expect(document.activeElement).toBe(boton('Descargar Excel'));
+    pulsar(boton('Descargar Excel'));
+    entregar('escenario-v8.xlsx');
+    expect(document.activeElement).toBe(pagina.querySelector('dialog'));
+  });
+
+  it('una respuesta que no es el archivo no se guarda como si lo fuera', async () => {
+    await abrir();
+    await abrirDialogo();
+    pulsar(boton('Descargar Excel'));
+    http
+      .expectOne({ method: 'POST', url: `${API}/exportar` })
+      .flush(new Blob(['<html>portal</html>'], { type: 'text/html' }));
+    harness.detectChanges();
+    expect(descargas).toEqual([]);
+    expect(texto('footer')).toContain('No se pudo exportar. El servidor respondió algo');
+  });
+
+  it('sin conexión al bajar, lo dice y se puede reintentar', async () => {
+    await abrir();
+    await abrirDialogo();
+    pulsar(boton('CSV de Celdas cambiadas'));
+    http
+      .expectOne({ method: 'POST', url: `${API}/exportar` })
+      .error(new ProgressEvent('error'), { status: 0 });
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      expect(texto('footer')).toContain('No hay conexión con el servidor');
+    });
+    pulsar(boton('CSV de Celdas cambiadas'));
+    entregar('escenario-v7-celdas.csv');
+    expect(descargas).toEqual(['escenario-v7-celdas.csv']);
+    expect(texto('footer')).not.toContain('No hay conexión');
+  });
+
+  it('cerrar el diálogo cancela la descarga', async () => {
+    await abrir();
+    await abrirDialogo();
+    pulsar(boton('Descargar Excel'));
+    const pedido = http.expectOne({ method: 'POST', url: `${API}/exportar` });
+    pagina.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true })); // Esc
+    harness.detectChanges();
+    expect(pagina.querySelector('dialog')).toBeNull();
+    expect(pedido.cancelled).toBe(true);
+    expect(descargas).toEqual([]);
+  });
+
+  it('con un profesor y una sala marcados, van en el pedido y la columna Profesor parte marcada', async () => {
+    const salas = [{ ...ESCENARIO.salas[0], columna: 9 }];
+    const profesor = { sigla: 'E', nombre: 'EVA LUNA', bloques: [], tipo: 'Planta' };
+    await abrir('', { salas, profesores: [profesor] } as unknown as Partial<Escenario>);
+    const marcar = (pestana: string, nombre: string) => {
+      pulsar(boton(pestana, 'app-lista-lateral .pestanas'));
+      pulsar(
+        casilla(
+          [...pagina.querySelectorAll('app-lista-lateral label')].find((l) =>
+            l.textContent!.includes(nombre),
+          )!,
+        ),
+      );
+    };
+    pulsar(boton('Ninguna', 'app-lista-lateral'));
+    marcar('Profesores', 'EVA LUNA');
+    marcar('Salas', 'LAB 1');
+    marcar('Salas', 'A3');
+    await abrirDialogo();
+    const columna = [...pagina.querySelectorAll('dialog .campos label')].find((l) =>
+      l.textContent!.includes('Profesor'),
+    )!;
+    expect(casilla(columna).checked).toBe(true);
+    pulsar(boton('CSV de Horarios'));
+    const { body } = http.expectOne({ method: 'POST', url: `${API}/exportar` }).request;
+    expect(body.seleccion).toEqual({
+      asignaturas: [],
+      profesores: ['EVA LUNA'],
+      salas: [9, 'A3'],
+      campos: {},
+    });
+  });
+
+  it('en el modo mover no se abre', async () => {
+    const fotografia = { resumen: RESUMEN, replicas: 20 } as unknown as Escenario['fotografia'];
+    await abrir('&clase=AAA1001-01&bloque=0', { fotografia });
+    expect(boton('Exportar', '.acciones').getAttribute('aria-disabled')).toBeNull();
+    pulsar(boton('Mover esta clase'));
+    expect(boton('Exportar', '.acciones').getAttribute('aria-disabled')).toBe('true');
+    pulsar(boton('Exportar', '.acciones'));
+    expect(pagina.querySelector('app-exportar')).toBeNull();
+    http.match(() => true);
+  });
+
+  it('avisa que una disponibilidad aceptada no va en ningún archivo', async () => {
+    const pendientes = [
+      { texto: 'B disponible en Mi 7 - 8', tipo: 'disponibilidad' },
+      { texto: 'Otro', tipo: 'a3' },
+    ];
+    await abrir('', { edicion: { pendientes, porDeshacer: 2 } });
+    await abrirDialogo();
+    expect(texto('dialog .falta')).toBe(
+      'Una disponibilidad aceptada no va en ningún archivo: anótala en la planilla a mano.',
+    );
+  });
+
+  it('mientras se genera la predicción no se abre', async () => {
+    await abrir();
+    pulsar(boton('Generar predicción'));
+    expect(boton('Exportar', '.acciones').getAttribute('aria-disabled')).toBe('true');
+    http.expectOne(`${API}/prediccion`);
+  });
+
+  it('tras cerrar el aviso de otra versión no se vuelve a abrir: hay que cargar de nuevo', async () => {
+    await abrir();
+    await abrirDialogo({ version: 8 });
+    pulsar(boton('Cerrar', 'dialog'));
+    expect(boton('Exportar', '.acciones').getAttribute('aria-disabled')).toBe('true');
+    pulsar(boton('Exportar', '.acciones'));
+    expect(pagina.querySelector('dialog')).toBeNull();
+  });
+
+  it('si falla la lista de tablas, «Reintentar» la pide otra vez', async () => {
+    await abrir();
+    pulsar(boton('Exportar', '.acciones'));
+    http
+      .expectOne(`${API}/exportar`)
+      .flush({ codigo: 'x', mensaje: 'No se pudo leer.' }, { status: 500, statusText: 'Error' });
+    harness.detectChanges();
+    expect(texto('dialog')).toContain('No se pudo ver qué se puede exportar. No se pudo leer.');
+    pulsar(boton('Reintentar', 'dialog'));
+    http.expectOne(`${API}/exportar`).flush(EXPORTABLES);
+    harness.detectChanges();
+    expect(pagina.querySelectorAll('dialog li').length).toBe(5);
+  });
+
+  it('abrir el diálogo no corre la franja: su etiqueta no ocupa lugar', async () => {
+    await abrir();
+    await abrirDialogo();
+    expect(getComputedStyle(pagina.querySelector('app-exportar')!).display).toBe('contents');
   });
 
   it('Ctrl + Z dentro del diálogo no deshace', async () => {

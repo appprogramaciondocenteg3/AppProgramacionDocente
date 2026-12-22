@@ -20,7 +20,6 @@ import {
   DESCRIPCIONES,
   seleccionDe,
   textoSeleccion,
-  versionDeArchivo,
 } from '../../utils/exportar';
 import { asignaturasDeParalelos } from '../../utils/capas';
 import { Filtros, alternar } from '../../utils/filtros';
@@ -70,6 +69,10 @@ export class Exportar {
     const deLaCombinacion = asignaturasDeParalelos(this.escenario().catalogo, this.combinacion());
     return { ...filtros, asignaturas: new Set([...filtros.asignaturas, ...deLaCombinacion]) };
   });
+  /** Cuántas disponibilidades se aceptaron: la API no las pone en ninguna tabla. */
+  protected readonly disponibilidades = computed(
+    () => this.escenario().edicion.pendientes.filter((p) => p.tipo === 'disponibilidad').length,
+  );
   protected readonly marcado = computed(() => textoSeleccion(this.alcance()));
 
   protected readonly filas = computed(() =>
@@ -124,9 +127,9 @@ export class Exportar {
   /** Qué parte del horario trae la tabla: al abrir, la lista solo marca el primer semestre. */
   private textoAlcance(tabla: string): string {
     if (!this.combinacion().length) return `lo marcado en la lista: ${this.marcado()}`;
-    return tabla === 'semana'
-      ? 'la combinación que se ve'
-      : `lo marcado en la lista y la combinación: ${this.marcado()}`;
+    if (tabla === 'semana') return 'la combinación que se ve';
+    // R-EXP-01: una asignatura va completa, no solo con el paralelo de la combinación.
+    return `lo marcado en la lista y todos los paralelos de las asignaturas de la combinación: ${this.marcado()}`;
   }
 
   protected reintentar(): void {
@@ -165,8 +168,10 @@ export class Exportar {
         this.bajando.set(null);
         if (!r.ok) return this.fallaAlBajar.set(r.falla);
         // Pudo cambiar con el diálogo abierto: el archivo no sería el de lo que se ve.
-        const version = versionDeArchivo(r.valor.nombre);
-        if (version !== null && version !== escenario.version) return this.avisarOtraVersion();
+        if (r.valor.version !== escenario.version) {
+          this.dialogo().nativeElement.focus(); // el botón de la descarga desaparece
+          return this.avisarOtraVersion();
+        }
         this.servicio.guardar(r.valor);
         this.bajado.set(r.valor.nombre);
       });

@@ -7,13 +7,15 @@ import {
   PedidoExportar,
   Respuesta,
 } from '../../escenario/interfaces/escenario';
-import { leerFalla } from '../../escenario/utils/falla';
+import { RESPUESTA_INESPERADA, leerFalla } from '../../escenario/utils/falla';
 import { responder } from '../../escenario/utils/responder';
 import { API_URL } from '../../shared/api-url';
-import { nombreDeArchivo } from '../utils/exportar';
+import { nombreDeArchivo, versionDeArchivo } from '../utils/exportar';
 
 export interface Archivo {
   nombre: string;
+  /** La del horario que trae, según su nombre. */
+  version: number;
   contenido: Blob;
 }
 
@@ -38,14 +40,14 @@ export class ExportarService {
     return this.http
       .post(this.url(escenarioId), pedido, { observe: 'response', responseType: 'blob' })
       .pipe(
-        map((r: HttpResponse<Blob>): Respuesta<Archivo> => ({
-          ok: true,
-          valor: {
-            nombre:
-              nombreDeArchivo(r.headers.get('Content-Disposition')) ?? `horario.${pedido.formato}`,
-            contenido: r.body ?? new Blob(),
-          },
-        })),
+        map((r: HttpResponse<Blob>): Respuesta<Archivo> => {
+          const nombre = nombreDeArchivo(r.headers.get('Content-Disposition'));
+          const version = versionDeArchivo(nombre);
+          // Un 200 sin el nombre que pone la API no es el archivo (la página de un proxy, por ejemplo).
+          if (!nombre || version === null || !r.body)
+            return { ok: false, falla: { codigo: '', mensaje: RESPUESTA_INESPERADA } };
+          return { ok: true, valor: { nombre, version, contenido: r.body } };
+        }),
         catchError((e: HttpErrorResponse) =>
           from(conCuerpoLeido(e)).pipe(
             map((leido): Respuesta<Archivo> => ({ ok: false, falla: leerFalla(leido) })),

@@ -33,6 +33,16 @@
           Ninguna celda cambió desde la importación.
         }
       </p>
+      @if (disponibilidades(); as n) {
+        <p class="falta">
+          @if (n === 1) {
+            Una disponibilidad aceptada no va en ningún archivo: anótala en la planilla a mano.
+          } @else {
+            {{ n }} disponibilidades aceptadas no van en ningún archivo: anótalas en la planilla a
+            mano.
+          }
+        </p>
+      }
     } @else {
       <p class="ayuda">Viendo qué se puede exportar…</p>
     }

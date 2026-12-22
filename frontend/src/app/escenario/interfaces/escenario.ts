@@ -153,7 +153,7 @@ export interface Edicion {
    * hizo, salvo en el cambio `profesores`, donde es lo que se escribe en la planilla y lo que se
    * hizo va en `descripcion`.
    */
-  pendientes: { texto: string; descripcion?: string }[];
+  pendientes: { texto: string; descripcion?: string; tipo?: string }[];
   /** Cuántas veces se puede deshacer. No es el largo de `pendientes`. */
   porDeshacer: number;
 }

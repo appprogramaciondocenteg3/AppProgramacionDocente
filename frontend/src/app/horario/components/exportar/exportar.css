@@ -1,3 +1,8 @@
+/* El diálogo flota: su etiqueta no ocupa un lugar en la franja, que se corría al abrirlo. */
+:host {
+  display: contents;
+}
+
 dialog {
   width: min(620px, 94vw);
   max-height: 92dvh;
@@ -42,6 +47,11 @@ h2 {
 p {
   margin: 8px 0;
   overflow-wrap: anywhere;
+}
+
+.falta {
+  font-size: 13px;
+  color: var(--ocre-t);
 }
 
 dialog > .boton {

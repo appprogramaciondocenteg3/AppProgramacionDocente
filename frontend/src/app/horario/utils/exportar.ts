@@ -14,7 +14,7 @@ export const DESCRIPCIONES: Readonly<Record<string, string>> = {
   semana: 'Las clases por bloque y día.',
   resumen: 'El horario y la sala de cada paralelo, por tipo de clase.',
   ocupacionSalas: 'Qué hay en cada sala y bloque.',
-  profesores: 'Quién dicta cada actividad.',
+  profesores: 'Quién dicta cada actividad, con lo corregido aquí.',
   configuracion: 'La configuración del escenario y su versión.',
 };
 
