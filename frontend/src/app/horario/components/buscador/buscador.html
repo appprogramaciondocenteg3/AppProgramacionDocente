@@ -1,0 +1,99 @@
+<dialog
+  #dialogo
+  aria-labelledby="titulo-buscar"
+  (cancel)="salir()"
+  (keydown.escape)="$event.stopPropagation()"
+>
+  <header>
+    <h2 id="titulo-buscar">Clases que conviene revisar</h2>
+    <button class="boton" (click)="salir()">Cerrar</button>
+  </header>
+  <app-objetivo />
+  @let o = mover.objetivo();
+  @if (sinIngresos()) {
+    <p class="nota">
+      La predicción tiene 0 alumnos nuevos en todas las carreras. Esto puede subestimar la demanda
+      de primer año.
+      <a routerLink="/prediccion" [queryParams]="{ escenario: datos().escenarioId }"
+        >Revisar ingresos</a
+      >
+    </p>
+  }
+  <p class="explica">
+    @switch (o) {
+      @case ('choques') {
+        Se priorizan los cruces de un solo bloque y luego la cantidad de alumnos afectados. Si hay
+        varios, se muestra el mayor.
+      }
+      @case ('docente') {
+        Se muestran clases fuera de la disponibilidad docente o con dos clases simultáneas.
+      }
+      @case ('ventanas') {
+        Se priorizan los paralelos con más ventanas por alumno. El promedio corresponde al paralelo
+        completo.
+      }
+      @case ('equilibrio') {
+        Se priorizan los paralelos con más alumnos respecto del grupo más pequeño del mismo ramo.
+      }
+    }
+    @if (necesitaReparto()) {
+      &ngsp;Solo se incluyen ramos con varios paralelos y datos de reparto.
+    }
+    Se revisa todo el horario. Compara destinos para comprobar si el cambio ayuda.
+  </p>
+  <input
+    type="search"
+    #q
+    aria-label="Filtrar clases"
+    placeholder="Buscar ramo, paralelo o profesor"
+    [value]="filtro()"
+    (input)="filtro.set(q.value)"
+  />
+  <div role="status">
+    @if (error() || (o === 'docente' && panel.diagnosticos().falla) || fallos()) {
+      <p class="nota">
+        {{ error() || 'No se pudieron revisar todos los datos.' }}
+        <button
+          class="boton"
+          (click)="o === 'docente' ? panel.reintentar() : reintento.set(reintento() + 1)"
+        >
+          Reintentar
+        </button>
+      </p>
+    } @else if ((o === 'choques' && !pares()) || (o === 'docente' && !panel.diagnosticos().valor)) {
+      <p>Buscando clases…</p>
+    } @else if (pendientes()) {
+      <p>Revisando asignaturas · {{ cursos().length - pendientes() }} de {{ cursos().length }}</p>
+      <progress [max]="cursos().length" [value]="cursos().length - pendientes()"></progress>
+    } @else {
+      <p>{{ visibles().length }} clases para revisar</p>
+      @if (!visibles().length) {
+        <p>
+          {{
+            filtro()
+              ? 'Prueba otra búsqueda.'
+              : 'No hay candidatos con los datos disponibles. Prueba otro objetivo.'
+          }}
+        </p>
+      }
+    }
+  </div>
+  <div class="resultados">
+    @for (c of visibles(); track c.clase) {
+      @let e = c.clase;
+      <button class="resultado" (click)="salir(e)">
+        <span
+          ><b>{{ e.paralelo }} · {{ nombreBloque(e.bloque) }}</b
+          ><small>{{ nombres().get(e.paralelo) }} · {{ actividad(e.actividad) }}</small>
+          <small>{{ c.motivo }}</small></span
+        >
+        <span>
+          @if (o !== 'docente') {
+            <strong>{{ c.valor | cifra }} {{ c.unidad }}</strong>
+          }
+          Comparar destinos →</span
+        >
+      </button>
+    }
+  </div>
+</dialog>

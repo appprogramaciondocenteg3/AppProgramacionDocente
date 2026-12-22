@@ -166,6 +166,7 @@ describe('Predicción', () => {
     expect(
       enlaces.map((a) => [limpio(a), a.getAttribute('href'), a.getAttribute('aria-current')]),
     ).toEqual([
+      ['Inicio', '/inicio?escenario=abc123', null],
       ['Importar', '/importar', null],
       ['Predicción', '/prediccion?escenario=abc123', 'page'],
       ['Horario', '/horario?escenario=abc123', null],

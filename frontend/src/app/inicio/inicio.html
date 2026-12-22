@@ -1,0 +1,206 @@
+@let d = datos();
+@let foto = d?.fotografia;
+@let params = { escenario: id() };
+@if (error()) {
+  <p role="alert" class="aviso">
+    {{ error() }}
+    <button class="boton" (click)="id() ? intento.update(incrementar) : ejemplo()">
+      Reintentar
+    </button>
+    <a routerLink="/importar">Importar otra planilla</a>
+  </p>
+}
+@if (!id() || d) {
+  <section class="portada">
+    <div>
+      <span class="rotulo">PROGRAMACIÓN DOCENTE</span>
+      <h1>
+        {{ !d ? 'Planifica tu semestre' : foto ? 'Revisa tu horario' : 'Prepara la predicción' }}
+      </h1>
+      <p>
+        {{
+          !d
+            ? 'Desde la planilla de cursos hasta la revisión de salas, profesores y choques.'
+            : foto
+              ? 'Revisa los conflictos de toda la semana antes de mover una clase.'
+              : 'Revisa la importación y define cuántos alumnos nuevos esperas para cada carrera.'
+        }}
+      </p>
+      <div class="acciones">
+        @if (!d) {
+          @if (anterior) {
+            <a class="boton principal" routerLink="/inicio" [queryParams]="{ escenario: anterior }"
+              >Continuar planificación →</a
+            >
+          }
+          <a class="boton" [class.principal]="!anterior" routerLink="/importar"
+            >Importar planilla →</a
+          >
+          <button class="boton" (click)="ejemplo()" [disabled]="creando()">
+            {{ creando() ? 'Cargando ejemplo…' : 'Probar con datos ficticios' }}
+          </button>
+        } @else {
+          <a
+            class="boton principal"
+            [routerLink]="foto ? '/horario' : '/prediccion'"
+            [queryParams]="params"
+            >{{ foto ? 'Abrir horario semanal' : 'Configurar predicción' }} →</a
+          >
+          <a class="boton" routerLink="/importar">Nueva planificación</a>
+        }
+      </div>
+    </div>
+    <div class="mini" aria-hidden="true">
+      @for (dia of ['L', 'M', 'M', 'J', 'V']; track $index) {
+        <b>{{ dia }}</b>
+      }
+      @for (x of [1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 2, 0, 1, 0]; track $index) {
+        <i [class]="'c' + x"></i>
+      }
+    </div>
+  </section>
+  @if (d) {
+    <div class="cifras">
+      <div>
+        <b>{{ clases() }}</b> Clases
+      </div>
+      <div>
+        <b>{{ d.asignaturas.length }}</b> Asignaturas
+      </div>
+      <div>
+        <b>{{ d.salas.length }}</b> Salas
+      </div>
+      <div>
+        <b>{{ foto?.replicas ?? '—' }}</b> Réplicas
+      </div>
+    </div>
+  }
+  <div class="columnas">
+    <section class="panel">
+      <h2>{{ d ? 'Tu planificación' : 'Cómo empezar' }}</h2>
+      @for (
+        p of [
+          [
+            'Importar planilla',
+            'Carga una copia de Google Sheets en formato Excel (.xlsx).',
+            '/importar',
+          ],
+          ['Validar datos', 'Revisa qué se cargó y corrige las omisiones en el Excel.', '/inicio'],
+          [
+            'Predecir inscripciones',
+            'Simula la demanda para detectar choques de alumnos.',
+            '/prediccion',
+          ],
+          ['Ajustar el horario', 'Compara alternativas antes de aplicar un cambio.', '/horario'],
+        ];
+        track $index
+      ) {
+        <div class="paso" [class.activo]="$index === (!d ? 0 : !foto ? 2 : 3)">
+          <span>{{ $index + 1 }}</span>
+          <div>
+            @if ($index === 1 && d) {
+              <a href="#revision" (click)="$event.preventDefault(); revisar()">Validar datos</a>
+            } @else if (d || !$index) {
+              <a [routerLink]="p[2]" [queryParams]="$index ? params : {}">{{ p[0] }}</a>
+            } @else {
+              <b>{{ p[0] }}</b>
+            }
+            <p>{{ p[1] }}</p>
+          </div>
+        </div>
+      }
+    </section>
+    <section class="panel" id="revision" tabindex="-1">
+      @if (d) {
+        <h2>Qué revisar primero</h2>
+        @if (avisos().length) {
+          <details>
+            <summary>
+              {{ omitidas() }} filas o clases sin cargar · {{ avisos().length - omitidas() }} avisos
+              adicionales
+            </summary>
+            <p>
+              Las omisiones afectan las cifras. Corrige las celdas en una copia del Excel e importa
+              la versión corregida.
+            </p>
+            <app-lista-avisos [avisos]="avisos()" />
+          </details>
+        } @else {
+          <p>Importación sin avisos.</p>
+        }
+        @if (diag(); as g) {
+          @for (
+            fila of [
+              {
+                nombre: 'Profesores con conflictos',
+                n: g.profesores.length,
+                seccion: 'profesores',
+              },
+              {
+                nombre: 'Clases con sobrecupo',
+                n: g.distribucion.sobrecupo.clases,
+                seccion: 'distribucion',
+              },
+              { nombre: 'Choques de malla', n: g.malla.length, seccion: 'malla' },
+            ];
+            track fila.seccion
+          ) {
+            <a
+              class="fila"
+              routerLink="/diagnosticos"
+              [queryParams]="{ escenario: id(), seccion: fila.seccion }"
+              ><strong [class.cero]="!fila.n">{{ fila.n }}</strong
+              >{{ fila.nombre }}<span>→</span></a
+            >
+          }
+          <a class="mas" routerLink="/diagnosticos" [queryParams]="params"
+            >Ver todos los diagnósticos →</a
+          >
+          @if (foto) {
+            <details class="glosario">
+              <summary>Cómo leer las cifras del horario</summary>
+              <p>
+                <b>Choques.</b> Clases que un alumno tendría al mismo tiempo. Un alumno puede tener
+                varios choques.
+              </p>
+              <p><b>Ventanas.</b> Tiempo libre entre clases del mismo día.</p>
+              <p>
+                <b>Desbalance.</b> Diferencia de matrícula entre paralelos. Un valor menor indica
+                grupos más parejos.
+              </p>
+              <p>
+                Las cifras son promedios de {{ foto.replicas }} simulaciones. Revisa los ingresos
+                previstos antes de tomar decisiones.
+              </p>
+            </details>
+          }
+        } @else if (falloDiag()) {
+          <button class="boton" (click)="intento.update(incrementar)">
+            Reintentar diagnósticos
+          </button>
+        } @else {
+          <p role="status">Revisando el horario…</p>
+        }
+      } @else {
+        <h2>Antes de empezar</h2>
+        <h3>¿Qué archivo necesito?</h3>
+        <p>
+          Abre la planilla de programación en Google Sheets y elige Archivo → Descargar → Microsoft
+          Excel. Conserva los nombres de las hojas.
+        </p>
+        <h3>¿Puedo practicar?</h3>
+        <p>
+          Usa el ejemplo con datos ficticios. Prueba a detectar un sobrecupo y abre la clase para
+          comparar salas.
+        </p>
+        <h3>¿Dónde quedan mis cambios?</h3>
+        <p>
+          Cada importación crea un escenario independiente. Guarda el enlace del horario para volver
+          a abrirlo. El Excel original queda intacto.
+        </p>
+      }
+    </section>
+  </div>
+} @else if (!error()) {
+  <p role="status">Abriendo la planificación…</p>
+}

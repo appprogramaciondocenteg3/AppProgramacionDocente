@@ -31,6 +31,18 @@
     @if (datos(); as d) {
       <section #cifras class="cifras" tabindex="-1" aria-label="Cifras del semestre">
         @if (d.fotografia; as fotografia) {
+          @if (!enModo() && !sinMover()) {
+            <button type="button" class="boton principal" (click)="buscando.set(true)">
+              Buscar clases que conviene mover
+            </button>
+            @if (buscando()) {
+              <app-buscador
+                [datos]="d"
+                (cerrar)="buscando.set(false)"
+                (comparar)="compararClase($event)"
+              />
+            }
+          }
           <app-barra-cifras [fotografia]="fotografia" />
           @if (prediccionVencida()) {
             <p class="vencida">
@@ -211,10 +223,17 @@
                 (verTodos)="verTodos()"
               />
             } @else {
-              <p class="vista" role="status">
-                Se ve: {{ descripcion() }} ·&ngsp;
-                <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
-              </p>
+              <div class="alcance">
+                <p class="vista" role="status">
+                  Se ve: {{ descripcion() }} ·&ngsp;
+                  <b>{{ visibles().length }} {{ visibles().length === 1 ? 'clase' : 'clases' }}</b>
+                </p>
+                @if (visibles().length < totalClases()) {
+                  <button type="button" class="boton" (click)="mostrarTodo()">
+                    Ver todo el horario ({{ totalClases() }})
+                  </button>
+                }
+              </div>
             }
           }
         </app-barra-semana>
@@ -356,6 +375,7 @@
           <app-panel-agregar (aplicado)="alAgregar($event)" />
         } @else if (elegida(); as clase) {
           <app-detalle-clase
+            #detalleActual
             [escenario]="d"
             [clase]="clase"
             [cambiado]="!!avisarCambio"
@@ -363,7 +383,7 @@
             [malla]="panel.malla()"
             [mallaAlumnos]="panel.mallaAlumnos()"
             [vencida]="prediccionVencida()"
-            (mover)="entrarAMover()"
+            (mover)="entrarAMover(detalleActual.analisis()?.analisis?.alumnosConChoque === 0)"
             (cerrar)="cerrarDetalle()"
             (ir)="irA($event)"
             (verProfesor)="verProfesor($event)"
