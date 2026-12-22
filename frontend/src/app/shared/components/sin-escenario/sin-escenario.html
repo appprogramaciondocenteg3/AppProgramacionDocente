@@ -1,0 +1,8 @@
+@if (editable()) {
+  <p>Para {{ para() }}, primero importa la planilla.</p>
+  <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+} @else {
+  <p>
+    Para {{ para() }}, abre el enlace de un horario. Si no lo tienes, pídeselo a un administrador.
+  </p>
+}

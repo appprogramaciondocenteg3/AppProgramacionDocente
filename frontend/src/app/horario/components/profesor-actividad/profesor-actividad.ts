@@ -56,6 +56,8 @@ export class ProfesorActividad {
   readonly clase = input.required<Entrada>();
   /** `GET …/profesores`: las actividades de todo el horario. */
   readonly actividades = input.required<Carga<ProfesoresEscenario>>();
+  /** Un lector no corrige: solo ve quién dicta. */
+  readonly editable = input.required<boolean>();
   /** Por qué no se puede corregir ahora. Vacío si se puede. */
   readonly sinEditar = input('');
   readonly haciendo = input<Accion | null>(null);

@@ -7,7 +7,9 @@
     <button class="boton" (click)="id() ? intento.update(incrementar) : ejemplo()">
       Reintentar
     </button>
-    <a routerLink="/importar">Importar otra planilla</a>
+    @if (editable()) {
+      <a routerLink="/importar">Importar otra planilla</a>
+    }
   </p>
 }
 @if (!id() || d) {
@@ -15,16 +17,10 @@
     <div>
       <span class="rotulo">PROGRAMACIÓN DOCENTE</span>
       <h1>
-        {{ !d ? 'Planifica tu semestre' : foto ? 'Revisa tu horario' : 'Prepara la predicción' }}
+        {{ portada().titulo }}
       </h1>
       <p>
-        {{
-          !d
-            ? 'Desde la planilla de cursos hasta la revisión de salas, profesores y choques.'
-            : foto
-              ? 'Revisa los conflictos de toda la semana antes de mover una clase.'
-              : 'Revisa la importación y define cuántos alumnos nuevos esperas para cada carrera.'
-        }}
+        {{ portada().texto }}
       </p>
       <div class="acciones">
         @if (!d) {
@@ -33,20 +29,28 @@
               >Continuar planificación →</a
             >
           }
-          <a class="boton" [class.principal]="!anterior" routerLink="/importar"
-            >Importar planilla →</a
-          >
-          <button class="boton" (click)="ejemplo()" [disabled]="creando()">
-            {{ creando() ? 'Cargando ejemplo…' : 'Probar con datos ficticios' }}
-          </button>
+          @if (editable()) {
+            <a class="boton" [class.principal]="!anterior" routerLink="/importar"
+              >Importar planilla →</a
+            >
+            <button class="boton" (click)="ejemplo()" [disabled]="creando()">
+              {{ creando() ? 'Cargando ejemplo…' : 'Probar con datos ficticios' }}
+            </button>
+          } @else if (!anterior) {
+            <p>
+              Para ver un horario, abre su enlace. Si no lo tienes, pídeselo a un administrador.
+            </p>
+          }
         } @else {
           <a
             class="boton principal"
-            [routerLink]="foto ? '/horario' : '/prediccion'"
+            [routerLink]="foto || !editable() ? '/horario' : '/prediccion'"
             [queryParams]="params"
-            >{{ foto ? 'Abrir horario semanal' : 'Configurar predicción' }} →</a
+            >{{ foto || !editable() ? 'Abrir horario semanal' : 'Configurar predicción' }} →</a
           >
-          <a class="boton" routerLink="/importar">Nueva planificación</a>
+          @if (editable()) {
+            <a class="boton" routerLink="/importar">Nueva planificación</a>
+          }
         }
       </div>
     </div>
@@ -77,37 +81,58 @@
   }
   <div class="columnas">
     <section class="panel">
-      <h2>{{ d ? 'Tu planificación' : 'Cómo empezar' }}</h2>
-      @for (
-        p of [
-          [
-            'Importar planilla',
-            'Carga una copia de Google Sheets en formato Excel (.xlsx).',
-            '/importar',
-          ],
-          ['Validar datos', 'Revisa qué se cargó y corrige las omisiones en el Excel.', '/inicio'],
-          [
-            'Predecir inscripciones',
-            'Simula la demanda para detectar choques de alumnos.',
-            '/prediccion',
-          ],
-          ['Ajustar el horario', 'Compara alternativas antes de aplicar un cambio.', '/horario'],
-        ];
-        track $index
-      ) {
-        <div class="paso" [class.activo]="$index === (!d ? 0 : !foto ? 2 : 3)">
-          <span>{{ $index + 1 }}</span>
-          <div>
-            @if ($index === 1 && d) {
-              <a href="#revision" (click)="$event.preventDefault(); revisar()">Validar datos</a>
-            } @else if (d || !$index) {
-              <a [routerLink]="p[2]" [queryParams]="$index ? params : {}">{{ p[0] }}</a>
-            } @else {
-              <b>{{ p[0] }}</b>
-            }
-            <p>{{ p[1] }}</p>
+      @if (editable()) {
+        <h2>{{ d ? 'Tu planificación' : 'Cómo empezar' }}</h2>
+        @for (
+          p of [
+            [
+              'Importar planilla',
+              'Carga una copia de Google Sheets en formato Excel (.xlsx).',
+              '/importar',
+            ],
+            [
+              'Validar datos',
+              'Revisa qué se cargó y corrige las omisiones en el Excel.',
+              '/inicio',
+            ],
+            [
+              'Predecir inscripciones',
+              'Simula la demanda para detectar choques de alumnos.',
+              '/prediccion',
+            ],
+            ['Ajustar el horario', 'Compara alternativas antes de aplicar un cambio.', '/horario'],
+          ];
+          track $index
+        ) {
+          <div class="paso" [class.activo]="$index === (!d ? 0 : !foto ? 2 : 3)">
+            <span>{{ $index + 1 }}</span>
+            <div>
+              @if ($index === 1 && d) {
+                <a href="#revision" (click)="$event.preventDefault(); revisar()">Validar datos</a>
+              } @else if (d || !$index) {
+                <a [routerLink]="p[2]" [queryParams]="$index ? params : {}">{{ p[0] }}</a>
+              } @else {
+                <b>{{ p[0] }}</b>
+              }
+              <p>{{ p[1] }}</p>
+            </div>
           </div>
-        </div>
+        }
+      } @else {
+        <h2>Qué puedes ver</h2>
+        @for (p of paraVer; track p[2]) {
+          <div class="paso">
+            <span>{{ $index + 1 }}</span>
+            <div>
+              @if (d) {
+                <a [routerLink]="p[2]" [queryParams]="params">{{ p[0] }}</a>
+              } @else {
+                <b>{{ p[0] }}</b>
+              }
+              <p>{{ p[1] }}</p>
+            </div>
+          </div>
+        }
       }
     </section>
     <section class="panel" id="revision" tabindex="-1">
@@ -120,8 +145,10 @@
               adicionales
             </summary>
             <p>
-              Las omisiones afectan las cifras. Corrige las celdas en una copia del Excel e importa
-              la versión corregida.
+              Las omisiones afectan las cifras.
+              @if (editable()) {
+                Corrige las celdas en una copia del Excel e importa la versión corregida.
+              }
             </p>
             <app-lista-avisos [avisos]="avisos()" />
           </details>
@@ -181,6 +208,15 @@
         } @else {
           <p role="status">Revisando el horario…</p>
         }
+      } @else if (!editable()) {
+        <h2>Antes de empezar</h2>
+        <h3>¿Cómo abro un horario?</h3>
+        <p>Con su enlace. Te lo puede enviar un administrador de la app.</p>
+        <h3>¿Puedo cambiar algo?</h3>
+        <p>
+          No: tu cuenta es de lector. Puedes ver todas las pantallas del horario y exportarlo, pero
+          los cambios los hace un administrador.
+        </p>
       } @else {
         <h2>Antes de empezar</h2>
         <h3>¿Qué archivo necesito?</h3>

@@ -37,6 +37,8 @@ import { Salas, SugerenciaPropia } from '../../components/salas/salas';
 import { Consulta } from '../../interfaces/consulta';
 import { AvisoEdicion, Haciendo } from '../../interfaces/edicion';
 import { fueraDeLaLista } from '../../utils/diagnosticos';
+import { SinEscenario } from '../../../shared/components/sin-escenario/sin-escenario';
+import { SesionService } from '../../../shared/services/sesion.service';
 
 /** Una entrada del índice: la sección, su cifra y su color. */
 interface Entrada {
@@ -64,12 +66,15 @@ interface Entrada {
     Reparto,
     RouterLink,
     Salas,
+    SinEscenario,
   ],
   templateUrl: './diagnosticos-page.html',
   styleUrl: './diagnosticos-page.css',
 })
 export class DiagnosticosPage {
   private readonly servicio = inject(EscenarioService);
+  /** Un lector solo mira (specs/interfaz-ingreso). */
+  protected readonly editable = inject(SesionService).puedeEditar;
   private readonly ediciones = inject(EdicionesService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -106,6 +111,7 @@ export class DiagnosticosPage {
    */
   protected readonly edicionBloqueada = computed(
     () =>
+      !this.editable() ||
       !this.conFotografia() ||
       !!this.haciendo() ||
       this.actualizando() ||

@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Entrada, Escenario, Falla, Respuesta } from '../../escenario/interfaces/escenario';
-import { EdicionesService } from '../../escenario/services/ediciones.service';
+import { EdicionesService, Excepcion } from '../../escenario/services/ediciones.service';
 import { ConflictoCambio, enviarCambio } from '../../escenario/utils/cambio';
 import { PanelService } from './panel.service';
 
@@ -45,6 +45,7 @@ export class CambiosService {
     aceptadas: Aceptada[],
     listo: (antes: Escenario, ahora: Escenario) => void,
     alAceptar: (nombres: string[]) => void,
+    excepcion?: Excepcion,
   ): void {
     const inicial = this.panel.escenario();
     if (!inicial) return;
@@ -54,7 +55,7 @@ export class CambiosService {
         'mover',
         falta
           ? this.ediciones.disponibilidad(base, falta.sigla, destino)
-          : this.ediciones.mover(base, clase, destino, sala),
+          : this.ediciones.mover(base, clase, destino, sala, excepcion),
         (e) => {
           if (falta) paso(e, i + 1);
           else {

@@ -11,6 +11,8 @@ import { EscenarioService } from '../../../escenario/services/escenario.service'
 import { App } from '../../../app';
 import { routes } from '../../../app.routes';
 import { API_URL } from '../../../shared/api-url';
+import { conCuenta, sesionDe } from '../../../shared/pruebas/cuenta';
+import { SesionService } from '../../../shared/services/sesion.service';
 
 registerLocaleData(localeEsCl);
 
@@ -75,6 +77,7 @@ describe('Predicción', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),
@@ -460,5 +463,15 @@ describe('Predicción', () => {
     harness.detectChanges();
     expect(boton('Generar predicción')!.getAttribute('aria-disabled')).toBeNull();
     expect(pagina.querySelector('table')).toBeNull();
+  });
+
+  it('un lector ve la última predicción y su matriz, sin el formulario', async () => {
+    TestBed.inject(SesionService).actual.set(sesionDe('lector'));
+    await abrirCon(CON_PREDICCION);
+    expect(pagina.querySelector('form')).toBeNull();
+    expect(boton('Generar predicción')).toBeUndefined();
+    expect(texto()).toContain('Última predicción');
+    expect(texto()).toContain('solo un administrador puede generar otra');
+    expect(harness.fixture.nativeElement.querySelector('app-matriz-demanda')).not.toBeNull();
   });
 });

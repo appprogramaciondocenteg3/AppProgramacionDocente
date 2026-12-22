@@ -10,6 +10,7 @@ import { routes } from '../../../app.routes';
 import { Asignatura, Entrada, Escenario } from '../../../escenario/interfaces/escenario';
 import { API_URL } from '../../../shared/api-url';
 import { ESPERA_CHOQUES } from './horario-page';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -103,6 +104,7 @@ describe('Las vistas de la semana y los paneles', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),

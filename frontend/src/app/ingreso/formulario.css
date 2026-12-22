@@ -1,0 +1,62 @@
+/* Lo común del ingreso y del cambio de contraseña: una tarjeta angosta al centro. */
+:host {
+  display: block;
+  max-width: 420px;
+  margin: clamp(14px, 9vh, 88px) auto 24px;
+  padding: 26px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  color: var(--verde);
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+form p {
+  margin: 0;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acciones .boton {
+  padding-block: 10px;
+}
+
+.acciones .principal {
+  flex: 1;
+  text-align: center;
+}
+
+.pie {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+}
+
+@media (max-width: 460px) {
+  :host {
+    margin-inline: 10px;
+    padding: 18px 16px;
+  }
+}

@@ -1,4 +1,17 @@
-@if (horas() === null && !abierto()) {
+@if (!editable()) {
+  @if (horas() === null) {
+    <p class="ayuda">
+      Falta saber cuántas horas vale un bloque: la carga se ve en bloques y la columna Horas queda
+      vacía.
+    </p>
+  } @else {
+    <p>
+      Un bloque vale&ngsp;<b
+        >{{ horas() | number: '1.0-2' }} {{ horas() === 1 ? 'hora' : 'horas' }}</b
+      >.
+    </p>
+  }
+} @else if (horas() === null && !abierto()) {
   <div class="caja ocre">
     <p>
       <b>Falta saber cuántas horas vale un bloque.</b> Define la equivalencia que usa tu

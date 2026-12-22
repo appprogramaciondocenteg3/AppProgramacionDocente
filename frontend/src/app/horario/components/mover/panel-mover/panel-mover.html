@@ -204,6 +204,30 @@
       </p>
     }
 
+    @if (d.excepcion) {
+      <div class="caja ocre">
+        <b>{{ d.excepcion }}.</b>
+        <label>
+          <input
+            type="checkbox"
+            [checked]="mover.confirmaExcepcion()"
+            (change)="mover.confirmaExcepcion.set($any($event.target).checked)"
+          />
+          Autorizo la excepción. Quedan registrados mi cuenta y la fecha.
+        </label>
+        <label>
+          Motivo (opcional)
+          <textarea
+            rows="2"
+            maxlength="500"
+            [value]="mover.motivo()"
+            (input)="mover.motivo.set($any($event.target).value)"
+          ></textarea>
+        </label>
+        <small>El motivo lo ve quien abra el horario: no escribas datos personales.</small>
+      </div>
+    }
+
     @if (mover.porAceptar().length) {
       <div class="caja ocre">
         @for (p of mover.porAceptar(); track p.nombre) {
@@ -363,6 +387,9 @@
             · {{ d.libres }} {{ d.libres === 1 ? 'sala libre' : 'salas libres' }}
           }
         </small>
+        @if (d.excepcion) {
+          <small class="alerta">Clave protegida: pide confirmar una excepción</small>
+        }
         @if (d.avisos.length) {
           <small class="alerta">{{ d.avisos[0].texto }}</small>
         }

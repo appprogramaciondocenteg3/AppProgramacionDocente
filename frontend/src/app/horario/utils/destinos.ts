@@ -39,6 +39,11 @@ export interface Destino<V extends Verificacion = Simulacion> {
   sinCupo: boolean;
   /** Lo que hay que aceptar para mover ahí: el profesor no está disponible. */
   avisos: Conflicto[];
+  /**
+   * Lo único que lo impide es la clave protegida, que un administrador puede autorizar: su texto. Se
+   * elige como los libres, pero hay que confirmar la excepción (specs/interfaz-ingreso).
+   */
+  excepcion?: string;
 }
 
 /** Lo que se sabe de los destinos de una clase. */
@@ -61,14 +66,20 @@ export function armarDestinos(clase: Entrada, entradas: Entrada[], c: Conocido):
   const { replicas, sugerencias } = c.sugerencias;
   const posibles = sugerencias.map((s): Destino => {
     const salas = c.salas.get(s.idHasta);
-    const motivo = s.bloqueado
+    const duros = s.conflictosDetallados.filter((x) => x.tipo === 'duro');
+    const excepcion =
+      s.bloqueado && duros.length && duros.every((x) => x.codigo === 'clave_protegida')
+        ? duros[0].texto
+        : undefined;
+    const bloqueado = s.bloqueado && !excepcion;
+    const motivo = bloqueado
       ? (s.motivo ?? '')
       : (c.rechazados.get(s.idHasta)?.mensaje ??
         (salas?.length === 0 ? 'No hay salas libres' : ''));
     return {
       bloque: s.idHasta,
       nombre: nombreBloque(s.idHasta),
-      tipo: s.bloqueado || motivo ? 'bloqueado' : 'libre',
+      tipo: bloqueado || motivo ? 'bloqueado' : 'libre',
       motivo,
       estimado: s.deltaAlumnosConChoque / replicas,
       sinEstimar: false,
@@ -78,6 +89,7 @@ export function armarDestinos(clase: Entrada, entradas: Entrada[], c: Conocido):
       libres: salas?.length ?? null,
       sinCupo: !!salas?.length && salas.every((x) => x.cabe === false),
       avisos: s.conflictosDetallados.filter((x) => x.codigo === 'no_disponible'),
+      ...(excepcion && { excepcion }),
     };
   });
   const suyos = new Set(entradas.filter((e) => e.paralelo === clase.paralelo).map((e) => e.bloque));
@@ -102,7 +114,7 @@ export const diferencia = (d: Destino<Verificacion>) => d.verificado?.delta ?? d
 
 /** Como las celdas del V4: los avisos mandan sobre el efecto. Una diferencia que se lee «≈0» es igual. */
 export function efecto(d: Destino<Verificacion>): 'aviso' | 'mejora' | 'peor' | 'igual' {
-  if (d.avisos.length || d.sinCupo) return 'aviso';
+  if (d.avisos.length || d.sinCupo || d.excepcion) return 'aviso';
   if (d.sinEstimar && !d.verificado) return 'igual';
   const delta = diferencia(d);
   if (Math.abs(delta) < 0.05) return 'igual';

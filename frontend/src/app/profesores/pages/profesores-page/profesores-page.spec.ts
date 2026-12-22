@@ -18,6 +18,8 @@ import {
 import { EscenarioService } from '../../../escenario/services/escenario.service';
 import { routes } from '../../../app.routes';
 import { API_URL } from '../../../shared/api-url';
+import { conCuenta, sesionDe } from '../../../shared/pruebas/cuenta';
+import { SesionService } from '../../../shared/services/sesion.service';
 
 registerLocaleData(localeEsCl);
 
@@ -72,6 +74,7 @@ describe('La pantalla Profesores', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),
@@ -359,5 +362,21 @@ describe('La pantalla Profesores', () => {
     responder(http.expectOne(`${API}/profesores/carga`), CARGA);
     responder(http.expectOne(`${API}/profesores`), PROFESORES);
     expect(filas().length).toBe(2);
+  });
+
+  it('un lector ve las horas por bloque, sin poder cambiarlas', async () => {
+    TestBed.inject(SesionService).actual.set(sesionDe('lector'));
+    await abrir({ ...CARGA, horasPorBloque: 1.5 });
+    expect(texto('app-horas-bloque')).toBe('Un bloque vale 1,5 horas.');
+    expect(pagina.querySelector('app-horas-bloque button')).toBeNull();
+    expect(texto()).not.toContain('orrég');
+  });
+
+  it('un lector sin escenario no se manda a importar', async () => {
+    TestBed.inject(SesionService).actual.set(sesionDe('lector'));
+    harness = await RouterTestingHarness.create('/profesores');
+    pagina = harness.routeNativeElement!;
+    expect(texto()).toContain('pídeselo a un administrador');
+    expect(pagina.querySelector('a[href="/importar"]')).toBeNull();
   });
 });

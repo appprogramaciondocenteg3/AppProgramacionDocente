@@ -67,6 +67,8 @@ export class DetalleClase {
   readonly clase = input.required<Entrada>();
   /** El horario guardado ya no es el que se ve: no hay cifras que mostrar. */
   readonly cambiado = input(false);
+  /** Un lector no genera la predicción: cambia el texto que la pide. */
+  readonly editable = input.required<boolean>();
   /** Por qué no se puede mover ahora. Vacío si se puede. */
   readonly sinMover = input('');
   /** Los choques de malla de su paralelo (de `GET …/diagnosticos`). */

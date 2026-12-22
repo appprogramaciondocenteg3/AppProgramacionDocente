@@ -20,6 +20,7 @@ import {
 } from '../../../escenario/interfaces/escenario';
 import { API_URL } from '../../../shared/api-url';
 import { ESPERA_CHOQUES } from './horario-page';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -289,6 +290,7 @@ describe('El panel derecho sin una clase elegida', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),

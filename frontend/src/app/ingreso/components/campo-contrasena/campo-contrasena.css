@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.caja {
+  position: relative;
+}
+
+input {
+  padding-right: 84px;
+}
+
+button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--verde);
+}
+
+small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}

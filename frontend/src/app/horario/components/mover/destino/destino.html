@@ -73,6 +73,9 @@
         @if (tieneAviso('ocupado')) {
           <small class="alerta">⚠ Profesor ya hace clases</small>
         }
+        @if (d.excepcion) {
+          <small class="alerta">⚠ Clave protegida</small>
+        }
         @if (d.sinCupo) {
           <small class="alerta">⚠ Ninguna sala libre alcanza</small>
         }

@@ -20,6 +20,7 @@ import {
   Sugerencia,
 } from '../../../escenario/interfaces/escenario';
 import { API_URL } from '../../../shared/api-url';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -180,6 +181,7 @@ describe('Mover con las consultas nuevas', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),

@@ -14,8 +14,7 @@
   </p>
 
   @if (!escenario()) {
-    <p>Para ver los diagnósticos, primero importa la planilla.</p>
-    <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+    <app-sin-escenario para="ver los diagnósticos" [editable]="editable()" />
   } @else {
     <div role="status">
       @if (cambiado()) {
@@ -32,10 +31,14 @@
       } @else {
         <p class="ayuda">
           Sin predicción: los controles que no dependen de los alumnos ya funcionan. Para el reparto
-          y los alumnos de un choque de malla,
-          <a routerLink="/prediccion" [queryParams]="{ escenario: escenario() }"
-            >genera la predicción</a
-          >.
+          y los alumnos de un choque de malla,&ngsp;
+          @if (editable()) {
+            <a routerLink="/prediccion" [queryParams]="{ escenario: escenario() }"
+              >genera la predicción</a
+            >.
+          } @else {
+            un administrador tiene que generar la predicción.
+          }
         </p>
       }
     </div>
@@ -112,6 +115,7 @@
           <h2 id="titulo-a3" tabindex="-1">Sala A3</h2>
           <app-salas
             seccion="a3"
+            [editable]="false"
             [escenario]="e.escenarioId"
             [diagnosticos]="d"
             [salas]="e.salas"
@@ -125,6 +129,7 @@
             [escenario]="e.escenarioId"
             [diagnosticos]="d"
             [salas]="e.salas"
+            [editable]="editable()"
             [bloqueado]="edicionBloqueada()"
             (aplicarPropia)="aplicarPropia($event)"
           />
@@ -137,6 +142,7 @@
             [escenario]="e.escenarioId"
             [diagnosticos]="d"
             [salas]="e.salas"
+            [editable]="editable()"
             [bloqueado]="edicionBloqueada()"
             (aplicarDistribucion)="aplicarDistribucion($event)"
           />
@@ -147,6 +153,7 @@
           <app-fuera
             [fuera]="d.fuera"
             [asignaturas]="e.asignaturas"
+            [editable]="editable()"
             [bloqueado]="edicionBloqueada()"
             (eliminar)="eliminarFuera($event)"
           />
@@ -186,18 +193,20 @@
         </section>
       </div>
     </div>
-    <app-barra-edicion
-      [escenario]="e.escenarioId"
-      [conFotografia]="conFotografia()"
-      [aplicados]="e.edicion.pendientes.length"
-      [porDeshacer]="e.edicion.porDeshacer"
-      [haciendo]="haciendo()"
-      [aviso]="aviso()"
-      [bloqueado]="edicionBloqueada()"
-      [cambiado]="cambiado()"
-      [listaVieja]="!!falla() && diagnosticos()?.version !== e.version"
-      (deshacer)="deshacer()"
-      (cargar)="cargar()"
-    />
+    @if (editable()) {
+      <app-barra-edicion
+        [escenario]="e.escenarioId"
+        [conFotografia]="conFotografia()"
+        [aplicados]="e.edicion.pendientes.length"
+        [porDeshacer]="e.edicion.porDeshacer"
+        [haciendo]="haciendo()"
+        [aviso]="aviso()"
+        [bloqueado]="edicionBloqueada()"
+        [cambiado]="cambiado()"
+        [listaVieja]="!!falla() && diagnosticos()?.version !== e.version"
+        (deshacer)="deshacer()"
+        (cargar)="cargar()"
+      />
+    }
   }
 }

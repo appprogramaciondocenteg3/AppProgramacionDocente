@@ -1,7 +1,7 @@
 @let f = fuera();
 @if (!f.grupos.length && !f.reservas.length) {
   <p class="cero">Todas las celdas de la planilla entran en la semana.</p>
-} @else {
+} @else if (editable()) {
   <p>Marca lo que quieras borrar de la grilla. Se borra todo junto y se puede deshacer.</p>
 }
 
@@ -15,23 +15,27 @@
     <details open>
       <summary>{{ t.tipo }} · {{ t.grupos.length }}</summary>
       @let todosFuera = todos('fuera', textos(t.grupos));
-      <button
-        type="button"
-        class="enlace"
-        [attr.aria-label]="(todosFuera ? 'Desmarcar' : 'Marcar') + ' todos: ' + t.tipo"
-        (click)="marcarTodos('fuera', textos(t.grupos))"
-      >
-        {{ todosFuera ? 'Desmarcar' : 'Marcar' }} todos
-      </button>
+      @if (editable()) {
+        <button
+          type="button"
+          class="enlace"
+          [attr.aria-label]="(todosFuera ? 'Desmarcar' : 'Marcar') + ' todos: ' + t.tipo"
+          (click)="marcarTodos('fuera', textos(t.grupos))"
+        >
+          {{ todosFuera ? 'Desmarcar' : 'Marcar' }} todos
+        </button>
+      }
       <ul class="filas">
         @for (g of t.grupos; track g.texto) {
           <li>
             <label class="marcar">
-              <input
-                type="checkbox"
-                [checked]="marcado('fuera', g.texto)"
-                (change)="alternar('fuera', g.texto)"
-              />
+              @if (editable()) {
+                <input
+                  type="checkbox"
+                  [checked]="marcado('fuera', g.texto)"
+                  (change)="alternar('fuera', g.texto)"
+                />
+              }
               <span>
                 <b>{{ g.texto }}</b>&ngsp;
                 <span class="sub">
@@ -52,7 +56,7 @@
 @if (f.reservas.length; as n) {
   <h3>Reservas de sala · {{ n }}</h3>
   <p>La sala queda ocupada en ese bloque: no se ofrece como libre.</p>
-  @if (reservas().length > 1) {
+  @if (editable() && reservas().length > 1) {
     @let todasReservas = todos('reservas', textos(reservas()));
     <button
       type="button"
@@ -67,11 +71,13 @@
     @for (r of reservas(); track r.texto) {
       <li>
         <label class="marcar">
-          <input
-            type="checkbox"
-            [checked]="marcado('reservas', r.texto)"
-            (change)="alternar('reservas', r.texto)"
-          />
+          @if (editable()) {
+            <input
+              type="checkbox"
+              [checked]="marcado('reservas', r.texto)"
+              (change)="alternar('reservas', r.texto)"
+            />
+          }
           <span>
             <b>{{ r.texto }}</b>&ngsp;
             @for (c of r.celdas; track $index) {
@@ -84,7 +90,7 @@
   </ul>
 }
 
-@if (f.grupos.length || f.reservas.length) {
+@if (editable() && (f.grupos.length || f.reservas.length)) {
   <div class="acciones">
     <button
       type="button"

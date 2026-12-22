@@ -1,0 +1,27 @@
+<label [attr.for]="nombre()">{{ etiqueta() }}</label>
+<div class="caja">
+  <input
+    #campo
+    required
+    [id]="nombre()"
+    [attr.name]="nombre()"
+    [type]="visible() ? 'text' : 'password'"
+    [attr.autocomplete]="autocompletar()"
+    [attr.aria-describedby]="ayuda() ? nombre() + '-ayuda' : null"
+    autocapitalize="none"
+    spellcheck="false"
+    [value]="valor()"
+    (input)="valor.set(campo.value)"
+  />
+  <button
+    type="button"
+    [attr.aria-pressed]="visible()"
+    [attr.aria-label]="'Mostrar: ' + etiqueta()"
+    (click)="visible.set(!visible())"
+  >
+    {{ visible() ? 'Ocultar' : 'Mostrar' }}
+  </button>
+</div>
+@if (ayuda()) {
+  <small class="ayuda" [id]="nombre() + '-ayuda'">{{ ayuda() }}</small>
+}

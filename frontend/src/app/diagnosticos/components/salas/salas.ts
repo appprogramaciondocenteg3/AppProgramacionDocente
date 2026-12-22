@@ -26,6 +26,8 @@ export class Salas {
   readonly seccion = input.required<'a3' | 'propias' | 'distribucion'>();
   readonly diagnosticos = input.required<Diagnosticos>();
   readonly salas = input.required<Sala[]>();
+  /** Un lector ve las sugerencias, sin los botones que las aplican. */
+  readonly editable = input.required<boolean>();
   /** Sin predicción, o mientras se aplica algo o se piden los diagnósticos: los botones no envían. */
   readonly bloqueado = input(false);
 

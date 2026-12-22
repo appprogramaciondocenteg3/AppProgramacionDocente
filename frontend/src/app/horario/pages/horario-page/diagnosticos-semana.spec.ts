@@ -12,6 +12,7 @@ import {
   Escenario,
 } from '../../../escenario/interfaces/escenario';
 import { API_URL } from '../../../shared/api-url';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 const API = 'https://api.ejemplo.test/escenarios/abc123';
 
@@ -201,6 +202,7 @@ describe('Diagnósticos en la semana y en el detalle', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),
@@ -240,7 +242,7 @@ describe('Diagnósticos en la semana y en el detalle', () => {
   };
   /** Espera a que el router cambie la dirección (`whenStable` esperaría los pedidos sin responder). */
   const navegacion = async () => {
-    for (let i = 0; i < 20; i++) await Promise.resolve();
+    for (let i = 0; i < 60; i++) await Promise.resolve();
     harness.detectChanges();
   };
   /** Los paralelos que se ven en la semana. */

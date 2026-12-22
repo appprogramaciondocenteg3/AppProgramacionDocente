@@ -28,6 +28,7 @@ export function ordenar(destinos: Destino[], o: Objetivo) {
     .filter((d) => d.tipo === 'libre')
     .sort(
       (a, b) =>
+        Number(!!a.excepcion) - Number(!!b.excepcion) ||
         (o === 'docente' ? Number(!!a.avisos.length) - Number(!!b.avisos.length) : 0) ||
         aviso(a) - aviso(b) ||
         (verificados

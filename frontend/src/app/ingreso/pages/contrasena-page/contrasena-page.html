@@ -1,0 +1,62 @@
+@if (lista()) {
+  <h1>Contraseña cambiada</h1>
+  <p role="status">Se cerraron tus otras sesiones abiertas. Esta sigue.</p>
+  <div class="acciones">
+    <a class="boton principal" [routerLink]="destino()">Continuar</a>
+  </div>
+} @else {
+  <h1>{{ obligatoria() ? 'Elige tu contraseña' : 'Cambiar la contraseña' }}</h1>
+  @if (obligatoria()) {
+    <p class="guia">
+      La que usaste la conoce quien creó tu cuenta. Cámbiala por una que solo sepas tú para seguir.
+    </p>
+  } @else {
+    <p class="ayuda">Al cambiarla se cierran tus otras sesiones abiertas.</p>
+  }
+
+  <form (submit)="guardar($event)">
+    <!-- Para que el gestor de contraseñas del navegador sepa de qué cuenta es. -->
+    <input
+      class="solo-lector"
+      type="text"
+      name="correo"
+      autocomplete="username"
+      tabindex="-1"
+      aria-hidden="true"
+      readonly
+      [value]="sesion.actual()?.correo ?? ''"
+    />
+    <app-campo-contrasena
+      nombre="actual"
+      etiqueta="Contraseña actual"
+      autocompletar="current-password"
+      [(valor)]="actual"
+    />
+    <app-campo-contrasena
+      nombre="nueva"
+      etiqueta="Contraseña nueva"
+      autocompletar="new-password"
+      ayuda="Entre 10 y 200 caracteres. Una frase es más fácil de recordar."
+      [(valor)]="nueva"
+    />
+    <app-campo-contrasena
+      nombre="repetida"
+      etiqueta="Repite la contraseña nueva"
+      autocompletar="new-password"
+      [(valor)]="repetida"
+    />
+    <div role="alert">
+      @if (falla()) {
+        <p class="mal">{{ falla() }}</p>
+      }
+    </div>
+    <div class="acciones">
+      <button type="submit" class="boton principal" [attr.aria-disabled]="esperando() || null">
+        {{ esperando() ? 'Guardando…' : 'Guardar la contraseña' }}
+      </button>
+      @if (!obligatoria()) {
+        <a class="boton" [routerLink]="destino()">Cancelar</a>
+      }
+    </div>
+  </form>
+}

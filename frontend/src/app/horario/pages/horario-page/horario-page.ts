@@ -65,6 +65,8 @@ import {
   buscarCombinacion,
   leerCombinacion,
 } from '../../utils/capas';
+import { SinEscenario } from '../../../shared/components/sin-escenario/sin-escenario';
+import { SesionService } from '../../../shared/services/sesion.service';
 import { Agregada, AgregarService } from '../../services/agregar.service';
 import { CambiosService } from '../../services/cambios.service';
 import { CapasService } from '../../services/capas.service';
@@ -78,6 +80,9 @@ type Hecho = Movida | Agregada | { eliminada: string } | 'deshecho' | 'regenerad
 
 /** Lo que se espera sin cambios en lo visible antes de pedir sus choques. */
 export const ESPERA_CHOQUES = 300;
+
+/** El mismo aviso del V4 para «Solo lectura». */
+const SOLO_LECTURA = 'Tu cuenta es de lector: puedes ver el horario, pero no cambiarlo.';
 
 /** Los 409 de lo que necesita la fotografía al día. */
 const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualizada']);
@@ -109,6 +114,7 @@ const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualiz
     RouterLink,
     SalasBloque,
     Semana,
+    SinEscenario,
   ],
   providers: [
     AgregarService,
@@ -129,6 +135,8 @@ const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualiz
 })
 export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
+  /** Un lector solo mira (specs/interfaz-ingreso). */
+  protected readonly editable = inject(SesionService).puedeEditar;
   private readonly ediciones = inject(EdicionesService);
   private readonly inyector = inject(Injector);
   private readonly router = inject(Router);
@@ -291,6 +299,7 @@ export class HorarioPage {
   protected readonly aplicado = signal('');
   /** Por qué no se puede mover la clase elegida. Vacío si se puede. */
   protected readonly sinMover = computed(() => {
+    if (!this.editable()) return SOLO_LECTURA;
     if (!this.datos()?.fotografia) return 'Para mover una clase hace falta la predicción.';
     if (this.prediccionVencida()) return 'Regenera la fotografía para poder mover clases.';
     if (this.cambiado() || this.cambios.conflicto())
@@ -302,6 +311,7 @@ export class HorarioPage {
 
   /** Por qué no se puede agregar una clase (specs/interfaz-agregar). Vacío si se puede. */
   protected readonly sinAgregar = computed(() => {
+    if (!this.editable()) return SOLO_LECTURA;
     if (!this.datos()?.fotografia) return 'Para agregar una clase hace falta la predicción.';
     if (this.prediccionVencida()) return 'Regenera la fotografía para poder agregar clases.';
     if (this.cambiado() || this.cambios.conflicto())
@@ -313,6 +323,7 @@ export class HorarioPage {
 
   /** Por qué no se puede editar la clase elegida (sala, tipo, A3, profesores). Vacío si se puede. */
   protected readonly sinEditar = computed(() => {
+    if (!this.editable()) return SOLO_LECTURA;
     if (!this.datos()?.fotografia) return 'Para editar una clase hace falta la predicción.';
     if (this.cambiado() || this.cambios.conflicto())
       return 'Carga el horario de nuevo para editarla.';
@@ -431,6 +442,15 @@ export class HorarioPage {
       if (version !== null && this.vencidaEn() === version) this.prediccionVencida.set(true);
       else if (choques) this.prediccionVencida.set(choques.replicas === null);
       if (this.mover.cambiado() || this.agregar.cambiado()) this.cambiado.set(true);
+    });
+
+    // La cuenta pasó a lector con la pantalla abierta: no queda a medio mover ni a medio asignar.
+    effect(() => {
+      if (this.editable()) return;
+      untracked(() => {
+        this.mover.cerrar();
+        this.agregar.cerrar();
+      });
     });
 
     // Lo que necesita la fotografía al día no se pide con ella vencida (409).
@@ -706,6 +726,7 @@ export class HorarioPage {
 
   protected readonly puedeDeshacer = computed(
     () =>
+      this.editable() &&
       this.cambios.porDeshacer() > 0 &&
       !this.enModo() &&
       !this.cambios.haciendo() &&
@@ -727,7 +748,7 @@ export class HorarioPage {
   );
 
   protected regenerar(): void {
-    if (this.generando() || this.cambios.haciendo()) return;
+    if (!this.editable() || this.generando() || this.cambios.haciendo()) return;
     this.mover.cerrar();
     this.agregar.cerrar();
     this.hecho.set(null);
@@ -887,7 +908,7 @@ export class HorarioPage {
 
   protected generar(): void {
     const datos = this.datos();
-    if (!datos || this.generando() || this.cambios.haciendo()) return;
+    if (!datos || !this.editable() || this.generando() || this.cambios.haciendo()) return;
     this.mover.cerrar();
     this.agregar.cerrar();
     this.hecho.set(null);

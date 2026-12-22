@@ -9,13 +9,17 @@
     }
   </div>
   <p class="ayuda">
-    La carga de cada profesor y lo dudoso de quién dicta cada actividad. Para corregir el profesor
-    de una actividad, abre su clase en el horario: cada paralelo subrayado lleva a ella.
+    La carga de cada profesor y lo dudoso de quién dicta cada actividad.
+    {{
+      editable()
+        ? 'Para corregir el profesor de una actividad, abre su clase en el horario: cada'
+        : 'Cada'
+    }}
+    paralelo subrayado lleva a {{ editable() ? 'ella' : 'su clase en el horario' }}.
   </p>
 
   @if (!escenario()) {
-    <p>Para ver a los profesores, primero importa la planilla.</p>
-    <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+    <app-sin-escenario para="ver a los profesores" [editable]="editable()" />
   } @else {
     <div role="status">
       @if (cambiado()) {
@@ -56,6 +60,7 @@
     <section class="tarjeta" aria-labelledby="titulo-carga">
       <h2 id="titulo-carga">Carga por profesor</h2>
       <app-horas-bloque
+        [editable]="editable()"
         [horas]="l.carga.horasPorBloque"
         [guardando]="guardando()"
         [falla]="fallaHoras()"
@@ -68,8 +73,11 @@
     <section class="tarjeta" aria-labelledby="titulo-dudosos">
       <h2 id="titulo-dudosos">Casos dudosos</h2>
       <p class="ayuda">
-        Lo que la importación no pudo decidir con certeza: revisa quién dicta esas actividades y
-        corrígelo en el detalle de la clase si hace falta.
+        Lo que la importación no pudo decidir con certeza{{
+          editable()
+            ? ': revisa quién dicta esas actividades y corrígelo en el detalle de la clase si hace falta'
+            : ''
+        }}.
       </p>
       @if (l.profesores.dudosos.length) {
         <ul class="dudosos">

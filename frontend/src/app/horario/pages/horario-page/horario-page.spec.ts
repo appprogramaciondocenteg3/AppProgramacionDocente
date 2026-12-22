@@ -10,6 +10,7 @@ import { API_URL } from '../../../shared/api-url';
 import { appConfig } from '../../../app.config';
 import { routes } from '../../../app.routes';
 import { Entrada, Escenario, Fotografia } from '../../../escenario/interfaces/escenario';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -186,6 +187,7 @@ describe('Horario', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),
@@ -595,7 +597,7 @@ describe('Horario', () => {
 
 it('con la configuración de la app, lee el id de la dirección y escribe la coma decimal', async () => {
   TestBed.configureTestingModule({
-    providers: [...appConfig.providers, provideHttpClientTesting()],
+    providers: [conCuenta('administrador'), ...appConfig.providers, provideHttpClientTesting()],
   });
   const harness = await RouterTestingHarness.create('/horario?escenario=abc123');
   TestBed.inject(HttpTestingController)

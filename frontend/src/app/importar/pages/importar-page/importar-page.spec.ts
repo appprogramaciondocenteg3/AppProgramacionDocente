@@ -9,6 +9,7 @@ import { API_URL } from '../../../shared/api-url';
 import { Aviso, Informe } from '../../../escenario/interfaces/informe';
 import { Resumen } from '../../../escenario/interfaces/importacion';
 import { ImportarPage } from './importar-page';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -110,6 +111,7 @@ describe('Importar', () => {
     TestBed.configureTestingModule({
       imports: [ImportarPage],
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),

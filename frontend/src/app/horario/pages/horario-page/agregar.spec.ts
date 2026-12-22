@@ -20,6 +20,7 @@ import {
   SimulacionAgregar,
 } from '../../../escenario/interfaces/escenario';
 import { API_URL } from '../../../shared/api-url';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -206,6 +207,7 @@ describe('Agregar una clase', () => {
     }));
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),

@@ -131,7 +131,13 @@
 
 <div role="status">
   @if (!escenario().fotografia) {
-    <p class="ayuda">Para ver sus alumnos y sus choques, genera la predicción de inscripciones.</p>
+    <p class="ayuda">
+      {{
+        editable()
+          ? 'Para ver sus alumnos y sus choques, genera la predicción de inscripciones.'
+          : 'Sus alumnos y sus choques se verán cuando un administrador genere la predicción.'
+      }}
+    </p>
   } @else if (falla(); as f) {
     <p class="mal">No se pudo analizar la clase. {{ f.mensaje }}</p>
   } @else if (cambiado() && !analisis()) {
