@@ -17,6 +17,8 @@
 - Extiende a los respaldos, y a las bases, la regla de `deploy/CLAUDE.md` de no copiar, mostrar enteros ni subir los archivos de datos, y pone `chmod 700` donde queden los respaldos.
 - Una forma de comprobar que un respaldo se puede restaurar.
 
+**Desde el 2026-12-22:** `datos.db` llevará el RUT de los alumnos (V-26) y `app.db`, las cuentas (13d). Los respaldos se cuidan igual que las bases, y se borran al cumplir su plazo.
+
 **Fuera de alcance.** Subir respaldos fuera del servidor: tendrían datos reales, y eso lo decide el equipo.
 
 **Cierre.** Con datos inventados: el script respalda los escenarios (y las bases, si existen) mientras el servidor escribe, y lo respaldado se restaura y se lee.
