@@ -1,4 +1,4 @@
-import { repartoEnAlumnos } from '../../../diagnosticos/utils/diagnosticos';
+import { repartoEnAlumnos } from '../../../escenario/utils/reparto';
 import {
   Component,
   ElementRef,
@@ -21,7 +21,7 @@ import { MoverService } from '../../services/mover.service';
 import { PanelService } from '../../services/panel.service';
 import { buscarClases } from '../../utils/objetivos';
 import { asignaturasPorParalelo } from '../../utils/filtros';
-import { SelectorObjetivo } from './objetivo';
+import { SelectorObjetivo } from '../objetivo/objetivo';
 
 @Component({
   selector: 'app-buscador',

@@ -4,18 +4,18 @@ import { HttpClient } from '@angular/common/http';
 import { finalize, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { EscenarioService } from '../escenario/services/escenario.service';
-import { Diagnosticos, Escenario } from '../escenario/interfaces/escenario';
-import { ImportarService } from '../importar/services/importar.service';
-import { ListaAvisos } from '../shared/components/lista-avisos/lista-avisos';
+import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { Diagnosticos, Escenario } from '../../../escenario/interfaces/escenario';
+import { ImportarService } from '../../../escenario/services/importar.service';
+import { ListaAvisos } from '../../../shared/components/lista-avisos/lista-avisos';
 
 @Component({
   selector: 'app-inicio',
   imports: [RouterLink, ListaAvisos],
-  templateUrl: './inicio.html',
-  styleUrl: './inicio.css',
+  templateUrl: './inicio-page.html',
+  styleUrl: './inicio-page.css',
 })
-export class Inicio {
+export class InicioPage {
   protected readonly anterior = (() => {
     try {
       return sessionStorage.getItem('docencia.ultimo');

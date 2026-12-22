@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { Asignatura, RepartoAsignatura } from '../../../escenario/interfaces/escenario';
 import { CifraPipe } from '../../../shared/pipes/cifra.pipe';
 import { Consulta } from '../../interfaces/consulta';
-import { repartoEnAlumnos } from '../../utils/diagnosticos';
+import { repartoEnAlumnos } from '../../../escenario/utils/reparto';
 import { EnlaceClase } from '../../../shared/components/enlace-clase/enlace-clase';
 
 /**

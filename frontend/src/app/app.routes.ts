@@ -36,7 +36,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {
     path: 'inicio',
-    loadComponent: () => import('./inicio/inicio').then((m) => m.Inicio),
+    loadComponent: () => import('./inicio/pages/inicio-page/inicio-page').then((m) => m.InicioPage),
     title: 'Inicio · Programación docente',
   },
   { path: '**', redirectTo: 'importar' },

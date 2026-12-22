@@ -7,7 +7,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { API_URL } from '../../../shared/api-url';
 import { Aviso, Informe } from '../../../escenario/interfaces/informe';
-import { Resumen } from '../../interfaces/importacion';
+import { Resumen } from '../../../escenario/interfaces/importacion';
 import { ImportarPage } from './importar-page';
 
 registerLocaleData(localeEsCl);

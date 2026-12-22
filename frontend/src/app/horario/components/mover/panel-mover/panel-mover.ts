@@ -1,4 +1,4 @@
-import { SelectorObjetivo } from '../../buscador/objetivo';
+import { SelectorObjetivo } from '../../objetivo/objetivo';
 import { cambio, ordenar } from '../../../utils/objetivos';
 import {
   Component,

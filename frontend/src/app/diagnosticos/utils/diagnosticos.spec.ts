@@ -3,13 +3,8 @@ import {
   GrupoFuera,
   RepartoAsignatura,
 } from '../../escenario/interfaces/escenario';
-import {
-  asignaturaDe,
-  gruposPorTipo,
-  primerasDelBloque,
-  repartoEnAlumnos,
-  reservasPorTexto,
-} from './diagnosticos';
+import { asignaturaDe, gruposPorTipo, primerasDelBloque, reservasPorTexto } from './diagnosticos';
+import { repartoEnAlumnos } from '../../escenario/utils/reparto';
 import { trozos } from '../../shared/utils/trozos';
 
 const grupo = (tipo: string, texto: string): GrupoFuera => ({

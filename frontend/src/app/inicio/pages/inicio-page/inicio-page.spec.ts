@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Inicio } from './inicio';
+import { InicioPage } from './inicio-page';
 
 describe('Inicio', () => {
   beforeEach(() => {
@@ -13,7 +13,7 @@ describe('Inicio', () => {
   });
 
   it('permite comenzar sin enviar datos ni cargar un escenario automáticamente', () => {
-    const fixture = TestBed.createComponent(Inicio);
+    const fixture = TestBed.createComponent(InicioPage);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('a[href="/importar"]')).toBeTruthy();
@@ -22,7 +22,7 @@ describe('Inicio', () => {
   });
 
   it('ofrece un reintento si no se pudo descargar el ejemplo', () => {
-    const fixture = TestBed.createComponent(Inicio);
+    const fixture = TestBed.createComponent(InicioPage);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
     const boton = host.querySelector<HTMLButtonElement>('.acciones button')!;
