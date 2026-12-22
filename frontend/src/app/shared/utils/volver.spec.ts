@@ -7,6 +7,10 @@ describe('rutaInterna', () => {
     );
   });
 
+  it('con `volver` repetido en la dirección, que llega como lista, va a Inicio', () => {
+    expect(rutaInterna(['/horario', '/profesores'] as unknown as string)).toBe('/inicio');
+  });
+
   it.each([
     undefined,
     '',
@@ -18,6 +22,11 @@ describe('rutaInterna', () => {
     '/ingreso',
     '/ingreso?volver=/horario',
     '/ingreso/contrasena',
+    '/ingreso;a=1',
+    '/%69ngreso',
+    '/%',
+    '/horario?x=%',
+    '/horario(aux:x)',
   ])('con «%s» va a Inicio', (volver) => {
     expect(rutaInterna(volver)).toBe('/inicio');
   });

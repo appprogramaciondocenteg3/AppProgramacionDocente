@@ -395,6 +395,36 @@ def test_solo_un_administrador_ve_quien_autorizo(tmp_path) -> None:
     assert ADMIN in str(_guardado(tmp_path, url)["edicion"]["pendientes"])
 
 
+def test_una_excepcion_guardada_antes_del_ajuste_se_ve_igual(tmp_path) -> None:
+    """Las de antes de V-15 guardaron el rol: se leen y se exportan sin error, para los dos tipos de cuenta."""
+    c = cliente(tmp_path)
+    url = crear_b(c)
+    predecir(c, url, 1)
+    assert c.post(f"{url}/cambios", json={"version": 2, "cambio": {**MOVER, "excepcion": {}}}).status_code == 200
+    archivo = next(tmp_path.glob("*.json"))
+    archivo.write_text(archivo.read_text(encoding="utf-8").replace(ADMIN, "Administrador"), encoding="utf-8")
+    app = cliente(tmp_path).app  # otra aplicación: lee el archivo de nuevo
+    for tipo in ("administrador", "lector"):
+        quien = ingresar(app, tipo)
+        (cambio,) = quien.get(url).json()["edicion"]["pendientes"]
+        assert cambio["excepcion"]["autorizadoPor"] == "Administrador"
+        assert "Administrador" in _tabla_excepciones(quien, url, "csv")
+
+
+def test_la_excepcion_no_levanta_un_profesor_ocupado(tmp_path) -> None:
+    """En Ju 7-8, protegido, EVA ya hace clases: ni un administrador con excepción mueve ahí otra suya."""
+    c = cliente(tmp_path)
+    url = crear_b(c)
+    predecir(c, url, 1)
+    assert c.post(f"{url}/cambios", json={"version": 2, "cambio": {**MOVER, "excepcion": {}}}).status_code == 200
+    eva = {"tipo": "profesor", "paralelo": "AAA1001-02", "actividad": "CATEDRA", "profesores": ["EVA"]}
+    assert c.post(f"{url}/cambios", json={"version": 3, "cambio": eva}).status_code == 200
+    otra = {"tipo": "mover", "paralelo": "AAA1001-02", "bloqueDesde": 1, "destino": 24, "salaDestino": 4}
+    r = c.post(f"{url}/cambios", json={"version": 4, "cambio": {**otra, "excepcion": {"motivo": "x"}}})
+    assert r.status_code == 422 and "EVA ya hace clases" in r.json()["mensaje"], r.text
+    assert len(_guardado(tmp_path, url)["edicion"]["pendientes"]) == 2
+
+
 def test_una_excepcion_que_no_hace_falta_no_se_registra(tmp_path) -> None:
     c = cliente(tmp_path)
     url = crear_b(c)

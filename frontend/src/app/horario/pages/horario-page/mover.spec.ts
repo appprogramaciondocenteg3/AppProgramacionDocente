@@ -778,16 +778,48 @@ describe('Mover una clase', () => {
       elegir(24);
       simular();
       marcar(casillas()[0]);
+      const motivo = pagina.querySelector('textarea')!;
+      motivo.value = 'Era para el jueves';
+      motivo.dispatchEvent(new Event('input'));
       elegir(2);
       simular();
       expect(casillas()).toEqual([]);
       elegir(24);
+      expect(pagina.querySelector('textarea')!.value).toBe('');
       expect(bloqueado(boton('Aplicar movimiento'))).toBe(true);
       marcar(casillas()[0]);
       pulsar(boton('Aplicar movimiento'));
       const m = pedido('cambios');
       expect(m.request.body.cambio.excepcion).toEqual({});
       responder(m, movido(3));
+    });
+
+    it('la confirmación y el motivo no pasan a otra persona que entró en otra pestaña', async () => {
+      await entrarCon([PROTEGIDA]);
+      elegir(24);
+      simular();
+      marcar(casillas()[0]);
+      expect(bloqueado(boton('Aplicar movimiento'))).toBe(false);
+      TestBed.inject(SesionService).actual.set(
+        sesionDe('administrador', { correo: 'otra@ejemplo.invalid' }),
+      );
+      harness.detectChanges();
+      expect(pagina.querySelector('app-panel-mover')).toBeNull();
+      expect(boton('Mover esta clase')).toBeDefined();
+    });
+
+    it('si la cuenta cambia mientras se aplica, espera la respuesta', async () => {
+      await entrarCon([PROTEGIDA]);
+      elegir(24);
+      simular();
+      marcar(casillas()[0]);
+      pulsar(boton('Aplicar movimiento'));
+      const m = pedido('cambios');
+      TestBed.inject(SesionService).actual.set(sesionDe('lector'));
+      harness.detectChanges();
+      responder(m, movido(3));
+      expect(texto('.hecho')).toContain('Cambio aplicado.');
+      expect(pagina.querySelector('app-panel-mover')).toBeNull();
     });
 
     it('si además el profesor no está disponible, hay que aceptar las dos cosas', async () => {

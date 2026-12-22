@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  Injector,
   afterNextRender,
   inject,
   input,
@@ -26,6 +27,7 @@ import { CampoContrasena } from '../../components/campo-contrasena/campo-contras
 export class IngresoPage {
   protected readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
+  private readonly inyector = inject(Injector);
 
   /** A dónde iba, desde la dirección. */
   readonly volver = input<string>();
@@ -39,7 +41,11 @@ export class IngresoPage {
   private readonly campoContrasena = viewChild(CampoContrasena);
 
   constructor() {
-    afterNextRender(() => this.campoCorreo()?.nativeElement.focus());
+    this.enfocarCorreo();
+  }
+
+  private enfocarCorreo(): void {
+    afterNextRender(() => this.campoCorreo()?.nativeElement.focus(), { injector: this.inyector });
   }
 
   protected entrar(evento: Event): void {
@@ -62,6 +68,7 @@ export class IngresoPage {
     this.sesion.preguntar().subscribe((s) => {
       this.esperando.set(false);
       if (s) this.seguir();
+      else if (!this.sesion.falla()) this.enfocarCorreo(); // «Reintentar» desaparece
     });
   }
 

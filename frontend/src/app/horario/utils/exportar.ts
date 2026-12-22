@@ -8,7 +8,8 @@ export const CON_SELECCION: ReadonlySet<string> = new Set(['horarios', 'semana']
 export const DESCRIPCIONES: Readonly<Record<string, string>> = {
   celdas: 'Las celdas que cambiaron desde la importación, con su antes y después.',
   marcasA3: 'Las marcas de sala A3 que hay que poner o quitar.',
-  excepciones: 'Las excepciones autorizadas, con quién las autorizó.',
+  excepciones:
+    'Las excepciones autorizadas, con su motivo. Quién las autorizó, solo si eres administrador.',
   estimacion: 'Los alumnos estimados de cada paralelo.',
   horarios: 'Los paralelos con sus horarios, por asignatura.',
   semana: 'Las clases por bloque y día.',

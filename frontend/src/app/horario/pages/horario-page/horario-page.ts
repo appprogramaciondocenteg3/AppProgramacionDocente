@@ -136,7 +136,8 @@ const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualiz
 export class HorarioPage {
   private readonly servicio = inject(EscenarioService);
   /** Un lector solo mira (specs/interfaz-ingreso). */
-  protected readonly editable = inject(SesionService).puedeEditar;
+  private readonly sesion = inject(SesionService);
+  protected readonly editable = this.sesion.puedeEditar;
   private readonly ediciones = inject(EdicionesService);
   private readonly inyector = inject(Injector);
   private readonly router = inject(Router);
@@ -444,9 +445,15 @@ export class HorarioPage {
       if (this.mover.cambiado() || this.agregar.cambiado()) this.cambiado.set(true);
     });
 
-    // La cuenta pasó a lector con la pantalla abierta: no queda a medio mover ni a medio asignar.
+    // La cuenta pasó a lector con la pantalla abierta, o entró otra en otra pestaña: no queda a medio
+    // mover ni a medio asignar, y lo que confirmó una persona no lo aplica otra. Lo que ya se mandó
+    // termina antes: su respuesta todavía necesita el panel.
+    const quien = computed(() => this.sesion.actual()?.correo);
+    let anterior = untracked(quien);
     effect(() => {
-      if (this.editable()) return;
+      const ahora = quien();
+      if (this.cambios.haciendo() || (this.editable() && ahora === anterior)) return;
+      anterior = ahora;
       untracked(() => {
         this.mover.cerrar();
         this.agregar.cerrar();

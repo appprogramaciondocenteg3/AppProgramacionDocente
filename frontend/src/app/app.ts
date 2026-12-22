@@ -27,6 +27,11 @@ export class App {
   protected readonly fallaAlSalir = signal('');
 
   constructor() {
+    this.sesion.vincularPestanas();
+    // «Tu sesión sigue abierta» deja de ser cierto si la sesión terminó por otro lado.
+    effect(() => {
+      if (!this.sesion.actual()) this.fallaAlSalir.set('');
+    });
     effect(() => {
       const id = this.ultimo();
       if (id) {

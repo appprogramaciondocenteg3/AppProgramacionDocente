@@ -107,6 +107,7 @@ Ninguna fila de `docs/INVENTARIO.md`: la app antigua no tiene ingreso.
 1. ¿Sirven las 12 horas de sesión y los 10 caracteres mínimos?
 2. ¿El lector puede exportar? Hoy sí: ve los mismos datos en la pantalla.
 3. ¿Se acepta el bloqueo por correo de la propuesta 4?
+4. (Revisión del ajuste) El archivo que exporta un administrador lleva el correo de quien autorizó, y al compartirlo lo ve cualquiera. ¿Se deja así, o ahí también va «Administrador»?
 
 ## Criterios de aceptación
 - Dada la aplicación completa, cuando se pide **cada** ruta sin sesión, entonces 401, salvo las tres públicas. Una ruta nueva sin clasificar cae en el mismo recorrido.
@@ -140,6 +141,7 @@ Después de la revisión, en un commit aparte de la Sesión 16k. Ignacio respond
 - Prueba: `test_solo_un_administrador_ve_quien_autorizo`, que recorre también cada `GET` del escenario (una ruta nueva entra sola).
 - Lo que dice «Revisión», abajo, sobre `autorizadoPor` es de antes de este ajuste.
 - Verificado: toda la suite del backend (2055 pasan, 1 se salta: la de la copia real)
+- Revisión independiente: hecha el 2026-12-22 («Revisión del ajuste por V-15», al final).
 
 ## Revisión
 
@@ -165,3 +167,14 @@ Hecha el 2026-12-22 en otro chat (`docs/progreso/2026-12-22-13d-revision.md`). M
 - `deploy/`: en una copia con `main` instalado, la actualización normal deja todo en 503 `sin_base`, `iniciar.sh` no lo arregla y `actualizar.sh --forzar` sí, como dice la guía. `bases/` queda en 700 y `app.db` en 600.
 - **Sin comprobar:** el servidor real, el túnel y sus cabeceras; Safari; la pantalla (16k).
 - **Verificado:** `pytest` completo, 2054 pasan y 1 se salta (antes, 2053); `python3 tools/revisar_documentos.py` sin nada por corregir.
+
+### Revisión del ajuste por V-15 (2026-12-22)
+
+En otro chat, con la revisión de la 16k. **No se encontró dónde un lector vea el correo de quien autorizó.** No se cambió el código del servidor.
+
+- **Recorrido:** como lector, 774 pedidos a todas las rutas de `/escenarios`, con `GET`, `HEAD`, `OPTIONS` y su método, con parámetros buenos y malos y seis cuerpos. Se buscó el correo en las respuestas, los errores, las cabeceras y dentro de cada XLSX: ninguno. Tampoco en el registro del servidor. En el archivo del escenario está una sola vez, en `autorizadoPor`.
+- **Excepciones de antes del ajuste** (con el rol, sin el campo o vacío): se leen y se exportan sin error. El administrador ve lo que quedó guardado; el lector, «Administrador».
+- **«Ocupado»** con excepción, por HTTP: 422 y nada cambia. La revisión de la 13d solo lo había leído.
+- **Agregado (sin defecto detrás):** `test_una_excepcion_guardada_antes_del_ajuste_se_ve_igual` y `test_la_excepcion_no_levanta_un_profesor_ocupado`.
+- **Las pruebas detectan el error:** se rompió el ajuste en 6 puntos, en una copia, y las 6 veces falló alguna.
+- **Anotado:** la interfaz podía registrar a otra persona con dos pestañas abiertas; corregido en la 16k (specs/interfaz-ingreso, H1). La pregunta 4 es nueva.

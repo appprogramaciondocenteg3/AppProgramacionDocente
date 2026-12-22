@@ -23,6 +23,22 @@ registerLocaleData(localeEsCl);
 const API = 'https://api.ejemplo.test';
 const SESION = `${API}/sesion`;
 
+/** Las otras pestañas. El de Node llega también a las pruebas que corren en otros hilos. */
+class CanalFalso {
+  static ultimo: CanalFalso;
+  onmessage?: () => void;
+  readonly avisos: unknown[] = [];
+  constructor() {
+    CanalFalso.ultimo = this;
+  }
+  postMessage(aviso: unknown): void {
+    this.avisos.push(aviso);
+  }
+  close(): void {
+    this.onmessage = undefined;
+  }
+}
+
 /** La aplicación completa: la cabecera, las rutas con sus guards y el interceptor. */
 describe('El ingreso', () => {
   let http: HttpTestingController;
@@ -35,6 +51,7 @@ describe('El ingreso', () => {
       import('./ingreso.routes'),
       import('./pages/ingreso-page/ingreso-page'),
       import('./pages/contrasena-page/contrasena-page'),
+      import('../importar/pages/importar-page/importar-page'),
       import('../inicio/pages/inicio-page/inicio-page'),
       import('../prediccion/pages/prediccion-page/prediccion-page'),
       import('../profesores/pages/profesores-page/profesores-page'),
@@ -43,6 +60,7 @@ describe('El ingreso', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
+    vi.stubGlobal('BroadcastChannel', CanalFalso);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([sesionInterceptor])),
@@ -59,6 +77,7 @@ describe('El ingreso', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     pagina.remove();
     http.verify();
   });
@@ -185,12 +204,30 @@ describe('El ingreso', () => {
     expect(url()).toBe('/profesores');
   });
 
+  it('si al reintentar no había nadie, el foco va al correo', async () => {
+    void TestBed.inject(Router).navigateByUrl('/ingreso');
+    await vueltas();
+    await fallar(preguntan(), 503, 'sin_base');
+    boton('Reintentar').focus();
+    await pulsar(boton('Reintentar'));
+    await fallar(preguntan(), 401, 'sin_sesion');
+    expect(document.activeElement).toBe(pagina.querySelector('#correo'));
+  });
+
+  it('con un `volver` que el router no puede abrir, al entrar va a Inicio', async () => {
+    await abrir('/ingreso?volver=' + encodeURIComponent('/horario(aux:x)'));
+    await responder(await entrar(), sesionDe('lector'));
+    expect(url()).toBe('/inicio');
+  });
+
   it('«Mostrar» deja ver la contraseña', async () => {
     await abrir('/ingreso');
     const campo = pagina.querySelector<HTMLInputElement>('#contrasena')!;
     expect(campo.type).toBe('password');
     await pulsar(boton('Mostrar'));
     expect(campo.type).toBe('text');
+    // El nombre accesible empieza con lo que se lee en el botón.
+    expect(boton('Ocultar').getAttribute('aria-label')).toBe('Ocultar: Contraseña');
     await pulsar(boton('Ocultar'));
     expect(campo.type).toBe('password');
   });
@@ -225,6 +262,7 @@ describe('El ingreso', () => {
       });
       await responder(p, sesionDe('lector'));
       expect(texto('h1')).toBe('Contraseña cambiada');
+      expect(document.activeElement).toBe(pagina.querySelector('h1'));
       await pulsar(pagina.querySelector('main a.principal')!);
       expect(url()).toBe('/inicio');
     });
@@ -278,11 +316,101 @@ describe('El ingreso', () => {
       expect(texto('.tipo')).toBe('Lector');
     });
 
+    it('si pasa a lector en Importar, sale de esa pantalla', async () => {
+      await abrir('/importar', sesionDe('administrador'));
+      TestBed.inject(SesionService).revisar();
+      await responder(preguntan(), sesionDe('lector', { correo: 'administrador@ejemplo.invalid' }));
+      expect(url()).toBe('/inicio');
+    });
+
     it('una respuesta atrasada de quien salió no cierra la sesión de quien entró', async () => {
       await abrir('/prediccion?escenario=abc', sesionDe('lector'));
       TestBed.inject(SesionService).actual.set(sesionDe('administrador'));
       await fallar(lectura(), 401, 'sin_sesion');
       expect(url()).toBe('/prediccion?escenario=abc');
+    });
+  });
+
+  describe('con otra pestaña', () => {
+    /** En la otra pestaña se entró o se salió. */
+    const avisan = async () => {
+      CanalFalso.ultimo.onmessage!();
+      await vueltas();
+    };
+
+    it('avisa al entrar y al salir, sin datos', async () => {
+      await abrir('/ingreso');
+      expect(CanalFalso.ultimo.avisos).toEqual([]);
+      await responder(await entrar(), sesionDe('lector'));
+      expect(CanalFalso.ultimo.avisos).toEqual(['cambio']);
+      await pulsar(boton('Salir'));
+      http
+        .expectOne({ method: 'DELETE', url: SESION })
+        .flush(null, { status: 204, statusText: 'No Content' });
+      expect(CanalFalso.ultimo.avisos).toEqual(['cambio', 'cambio']);
+    });
+
+    it('si allá se salió, aquí también', async () => {
+      await abrir('/profesores', sesionDe('administrador'));
+      await avisan();
+      await fallar(preguntan(), 401, 'sin_sesion');
+      expect(url()).toBe('/ingreso?volver=%2Fprofesores');
+      expect(texto('main [role=status]')).toContain('Tu sesión terminó');
+    });
+
+    it('si allá entró otra persona, aquí se ve quién es y qué puede', async () => {
+      await abrir('/importar', sesionDe('administrador'));
+      expect(url()).toBe('/importar');
+      await avisan();
+      await responder(preguntan(), sesionDe('lector'));
+      expect(texto('.cuenta')).toContain('lector@ejemplo.invalid Lector');
+      expect(url()).toBe('/inicio');
+    });
+
+    it('si allá entró alguien que debe cambiar su contraseña, aquí tampoco se salta', async () => {
+      await abrir('/profesores', sesionDe('administrador'));
+      await avisan();
+      await responder(preguntan(), sesionDe('lector', { debeCambiarContrasena: true }));
+      expect(url()).toBe('/ingreso/contrasena?volver=%2Fprofesores');
+    });
+
+    it('si allá se entró, el ingreso de aquí sigue a donde iba', async () => {
+      await abrir('/profesores');
+      await avisan();
+      await responder(preguntan(), sesionDe('lector'));
+      expect(url()).toBe('/profesores');
+    });
+
+    it('con dos avisos seguidos (salir y entrar) vale la última respuesta', async () => {
+      await abrir('/profesores', sesionDe('administrador'));
+      await avisan();
+      const primera = preguntan();
+      await avisan();
+      expect(primera.cancelled).toBe(true);
+      await responder(preguntan(), sesionDe('lector'));
+      expect(texto('.tipo')).toBe('Lector');
+    });
+
+    it('sin conexión no se pierde la sesión que se conocía', async () => {
+      await abrir('/profesores', sesionDe('administrador'));
+      await avisan();
+      preguntan().error(new ProgressEvent('error'));
+      await vueltas();
+      expect(texto('.cuenta')).toContain('administrador@ejemplo.invalid');
+      expect(url()).toBe('/profesores');
+    });
+
+    it('una respuesta de antes de salir no vuelve a abrir la sesión', async () => {
+      await abrir('/profesores', sesionDe('administrador'));
+      await avisan();
+      const atrasada = preguntan();
+      await pulsar(boton('Salir'));
+      http
+        .expectOne({ method: 'DELETE', url: SESION })
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await responder(atrasada, sesionDe('administrador'));
+      expect(TestBed.inject(SesionService).actual()).toBeNull();
+      expect(url()).toBe('/ingreso');
     });
   });
 
@@ -313,5 +441,9 @@ describe('El ingreso', () => {
     await vueltas();
     expect(limpio(pagina.querySelector('.falla'))).toContain('Tu sesión sigue abierta');
     expect(url()).toBe('/profesores');
+    // Si después la sesión termina sola, ese aviso ya no es cierto.
+    TestBed.inject(SesionService).terminar();
+    await vueltas();
+    expect(pagina.querySelector('.falla')).toBeNull();
   });
 });

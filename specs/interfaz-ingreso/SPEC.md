@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación (administrador) entra desde una dirección pública y edita; un lector entra con la cuenta que le crearon y solo mira.
 - Estado: acordada en lo de A7 y V-15; lo marcado [PROP] lo revisa el equipo.
-- Fecha y resultado de la revisión: pendiente, en otro chat.
+- Fecha y resultado de la revisión: 2026-12-22, revisión independiente en otro chat: siete correcciones (H1 a H7). Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 
@@ -31,7 +31,7 @@
 Las rutas son de la 13d (specs/ingreso, «Rutas nuevas»): `POST`, `GET` y `DELETE /sesion`, `PUT /sesion/contrasena`. La cookie es `HttpOnly`: **no se guarda nada en el navegador**.
 
 Archivos (`frontend/src/app/`):
-- `shared/services/sesion.service.ts`: la sesión que entrega la API, en una señal. `puedeEditar` y `puedeUsarConsultas` (para la 16l) salen de `permisos`, nunca de `tipo`.
+- `shared/services/sesion.service.ts`: la sesión que entrega la API, en una señal, y el aviso entre pestañas (`revisar`, `vincularPestanas`). `puedeEditar` y `puedeUsarConsultas` (para la 16l) salen de `permisos`, nunca de `tipo`.
 - `shared/guards/sesion.guard.ts`: `conSesion`, `paraEditar`, `sinSesion` y `paraCambiarContrasena`.
 - `shared/interceptors/sesion.interceptor.ts`: lee los 401 y 403 de cualquier pedido.
 - `shared/components/sin-escenario/`: lo que dice una pantalla sin escenario, según la cuenta.
@@ -42,11 +42,13 @@ Archivos (`frontend/src/app/`):
 | 401 en cualquier pedido, salvo los de entrar y preguntar la sesión | Va a `/ingreso?volver=<dirección>` y dice que la sesión terminó. Al entrar, vuelve ahí |
 | 401 `credenciales_invalidas` | Su `mensaje`, en la pantalla de ingreso |
 | 403 `debe_cambiar_contrasena`, o `debeCambiarContrasena` al entrar | Va a `/ingreso/contrasena` |
-| 403 `sin_permiso` | Pregunta la sesión de nuevo: cambiaron el tipo de la cuenta |
+| 403 `sin_permiso` | Pregunta la sesión de nuevo, porque cambiaron el tipo de la cuenta, y los guards revisan la pantalla abierta |
 | 429 `demasiados_intentos` | Su `mensaje` y, al entrar, que una contraseña nueva no quita la espera (H4 de la 13d) |
-| Sin respuesta o 5xx al preguntar la sesión | El ingreso muestra la falla y «Reintentar». No deja pasar |
+| Sin respuesta o 5xx al preguntar la sesión | Si no se sabe quién entró, el ingreso muestra la falla y «Reintentar», y no deja pasar. Si ya se sabía, sigue la que había |
 
-`volver` solo acepta una ruta de la propia app: empieza con una sola `/` y no lleva al ingreso.
+Las pestañas comparten la cookie. Al entrar, salir o cambiar la contraseña en una, las otras preguntan de nuevo quién entró (`BroadcastChannel` «docencia.sesion», sin datos).
+
+`volver` solo acepta una ruta de la propia app: empieza con una sola `/`, el router la puede leer y no lleva al ingreso.
 
 **La excepción:** `{"tipo": "mover", …, "excepcion": {"motivo": "Única sala libre"}}`. Sin motivo va `{}`. Nunca se manda quién ni cuándo.
 
@@ -79,6 +81,7 @@ Ninguna fila de `docs/INVENTARIO.md`.
 **Preguntas (equipo; ninguna frena)**
 1. Un lector que entra por primera vez no tiene cómo encontrar un horario: la API no lista los escenarios y necesita que le manden el enlace. ¿Se agrega una lista? Es una sesión de la API.
 2. ¿El lector debe ver la predicción? Hoy sí, sin el formulario.
+3. (Revisión) Si la sesión vence sola y en la misma pestaña entra otra persona, vuelve a la pantalla que estaba abierta y sigue con ese horario; con «Salir», no. ¿Se deja así?
 
 ## Criterios de aceptación
 - Dada una dirección cualquiera sin sesión, cuando se abre, entonces lleva al ingreso; al entrar, vuelve a esa dirección.
@@ -103,7 +106,30 @@ Hecha el 2026-12-22.
 
 **Límites**
 - A 390 px la cabecera ocupa tres filas más la marca (163 px): se sumó la de la cuenta.
-- Si el tipo de la cuenta cambia con la pantalla abierta, la interfaz se entera en el primer 403 o al recargar.
+- Si el tipo de la cuenta cambia con la pantalla abierta, la interfaz se entera en el primer 403 o al recargar. Al pasar a lector en medio de mover o agregar, el panel se cierra sin otro aviso que el de la ficha de la clase.
 - El motivo de la excepción lo ve también el lector: la pantalla pide no escribir datos personales.
 - Sin comprobar: Safari, y el servidor publicado.
-- Falta la revisión independiente.
+- Revisión independiente: hecha el 2026-12-22 (abajo).
+
+## Revisión
+
+Hecha el 2026-12-22 en otro chat (`docs/progreso/2026-12-22-16k-revision.md`). Se atacó el sitio completo (`app.sitio`) en Chromium, con carpetas temporales y cuentas inventadas. **No se encontró cómo ver una pantalla sin sesión, salir de la app con `volver`, saltarse la primera contraseña ni aplicar la excepción sin confirmarla.** Lo del ajuste a V-15 está en specs/ingreso, «Revisión del ajuste por V-15».
+
+**Corregido, cada uno con su prueba**
+- **H1 (alta). Dos pestañas, dos personas.** Si en una se salía y entraba otra cuenta, la otra seguía mostrando a la primera, con sus botones. Lo que se hiciera ahí, también autorizar una excepción, quedaba a nombre de quien entró después: lo contrario de V-15. Con una cuenta de lector en la segunda, la primera seguía ofreciendo editar. Ahora las pestañas se avisan: la cabecera, los permisos y los guards se ponen al día, y si cambió la persona se cierran «Mover» y «Asignar», con lo confirmado. Lo que ya se mandó espera su respuesta.
+- **H2 (media). Un administrador que pasaba a lector en «Importar» seguía en esa pantalla.** Los guards solo corrían al llegar. Ahora corren también al revisar la sesión, y lleva a Inicio.
+- **H3 (media, por lectura del código). La sesión preguntada de nuevo podía pisar la actual.** Una respuesta atrasada, después de «Salir», volvía a mostrar a quien salió; y sin conexión, la pantalla perdía la cuenta y los botones. Ahora la atrasada no cuenta y, sin respuesta, sigue la que había.
+- **H4 (baja). Un `volver` que el router no puede abrir** («/horario(aux:x)», «/%69ngreso») dejaba en el ingreso a quien ya había entrado. Ahora va a Inicio.
+- **H5 (baja). «Tu sesión sigue abierta» quedaba en pantalla** aunque la sesión terminara después, junto a «Tu sesión terminó».
+- **H6 (baja). El foco se perdía** al desaparecer «Reintentar» y el formulario de la contraseña. Ahora va al correo y a «Contraseña cambiada». Además, «Ocultar» se anunciaba como «Mostrar».
+- **H7 (baja). Exportar le prometía al lector «quién las autorizó».** El archivo le trae el rol. El texto ahora lo dice.
+
+**Comprobado, sin cambios**
+- Ingreso: 14 direcciones sin sesión; 20 valores de `volver` (externos, codificados una y dos veces, con tabulador y salto de línea); 429; servidor caído al preguntar, al entrar y al salir; doble clic en «Ingresar», «Guardar la contraseña» y «Salir», un pedido cada uno; «atrás» después de «Salir»; la sesión perdida justo antes de «Mover esta clase».
+- Lector: cinco pantallas con predicción, sin ella y con una excepción aplicada, a 1440 y 390 px (30 recorridos), con los desplegables abiertos y Ctrl + Z: nada ofrece un cambio, ningún pedido cambia algo y nada se desborda. Pasar a lector al aplicar un movimiento, al guardar las horas por bloque y al generar la predicción: la API lo niega y los botones desaparecen.
+- Excepción: con teclado; al ir a otro destino y volver, y con otra clase, la confirmación y el motivo parten vacíos. Con el profesor ocupado en el bloque protegido, la celda sigue bloqueada, y la API también lo rechaza.
+- Las pruebas detectan el error: se rompió la interfaz en 18 puntos, de a uno, en una copia. En 17 falló alguna prueba. En una no: que el motivo pasara a otro destino. El código lo hacía bien; se agregó la comprobación, y ahora falla.
+
+**Sin comprobar:** Safari y Firefox; un lector de pantalla real (se revisaron nombres, foco y regiones `alert`); el servidor publicado. Pasar a lector en medio de «Asignar» se revisó en el código, que es el mismo de «Mover», y no en Chromium.
+
+**Verificado:** `npm test`, 570 pasan (antes, 551); `npm run build` sin avisos; `npx prettier --check src`; `pytest` completo, 2057 pasan y 1 se salta (antes, 2055); `python3 tools/revisar_documentos.py`.

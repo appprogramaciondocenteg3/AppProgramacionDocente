@@ -15,8 +15,7 @@
   />
   <button
     type="button"
-    [attr.aria-pressed]="visible()"
-    [attr.aria-label]="'Mostrar: ' + etiqueta()"
+    [attr.aria-label]="(visible() ? 'Ocultar: ' : 'Mostrar: ') + etiqueta()"
     (click)="visible.set(!visible())"
   >
     {{ visible() ? 'Ocultar' : 'Mostrar' }}

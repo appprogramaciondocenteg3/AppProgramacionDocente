@@ -32,7 +32,7 @@ export const sesionInterceptor: HttpInterceptorFn = (pedido, seguir) => {
           if (codigo === 'debe_cambiar_contrasena') {
             sesion.exigirCambio();
             void router.navigate(['/ingreso/contrasena'], { queryParams: { volver: router.url } });
-          } else if (codigo === 'sin_permiso') sesion.preguntar().subscribe();
+          } else if (codigo === 'sin_permiso') sesion.revisar();
         }
       },
     }),

@@ -1,6 +1,6 @@
 @if (lista()) {
-  <h1>Contraseña cambiada</h1>
-  <p role="status">Se cerraron tus otras sesiones abiertas. Esta sigue.</p>
+  <h1 #titulo tabindex="-1">Contraseña cambiada</h1>
+  <p>Se cerraron tus otras sesiones abiertas. Esta sigue.</p>
   <div class="acciones">
     <a class="boton principal" [routerLink]="destino()">Continuar</a>
   </div>

@@ -1,10 +1,13 @@
 import {
   Component,
+  ElementRef,
+  Injector,
   afterNextRender,
   computed,
   inject,
   input,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -25,6 +28,7 @@ import { CampoContrasena } from '../../components/campo-contrasena/campo-contras
 export class ContrasenaPage {
   protected readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
+  private readonly inyector = inject(Injector);
 
   /** A dónde iba, desde la dirección. */
   readonly volver = input<string>();
@@ -39,6 +43,7 @@ export class ContrasenaPage {
   protected readonly destino = computed(() => this.router.parseUrl(rutaInterna(this.volver())));
 
   private readonly campos = viewChildren(CampoContrasena);
+  private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
 
   constructor() {
     afterNextRender(() => this.campos()[0]?.enfocar());
@@ -56,7 +61,12 @@ export class ContrasenaPage {
     this.falla.set('');
     this.sesion.cambiarContrasena(this.actual(), this.nueva()).subscribe((r) => {
       this.esperando.set(false);
-      if (r.ok) return this.lista.set(true);
+      if (r.ok) {
+        this.lista.set(true);
+        // El formulario desaparece: el foco va al resultado, que así también se anuncia.
+        afterNextRender(() => this.titulo()?.nativeElement.focus(), { injector: this.inyector });
+        return;
+      }
       this.falla.set(r.falla.mensaje);
       this.campos()[r.falla.codigo === 'contrasena_actual_incorrecta' ? 0 : 1]?.enfocar();
     });
