@@ -111,6 +111,7 @@ Al 2026-12-22 la única de interfaz lista es la 16g: la 13c2 y la 16j ya se fusi
 | [16k](sesiones/16k.md) | Ingreso en la pantalla: sesión, guard y rol | Interfaz | 13d | Pendiente |
 | [16l](sesiones/16l.md) | Pantalla Consultas | Interfaz | BD3, 16k | Pendiente |
 | [16m](sesiones/16m.md) | La IA en la pantalla Consultas | Interfaz | BD5, 16l | Pendiente |
+| [16n](sesiones/16n.md) | Inicio y buscador de clases para mover | Interfaz | 16d2, 16j | Hecha y revisada (2026-12-22) |
 
 ### Carril Histórico
 

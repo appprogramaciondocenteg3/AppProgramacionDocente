@@ -84,10 +84,37 @@
         <p class="mal">No se pudo verificar. {{ f.mensaje }}</p>
       } @else if (mover.vista() && d.verificado) {
         <p class="bien">✓ Verificado con la simulación completa</p>
+        @if (mover.vista(); as sim) {
+          <p class="guia">
+            <b>Impacto previsto</b><br />
+            {{
+              sim.delta < 0
+                ? 'Menos alumnos con choque'
+                : sim.delta > 0
+                  ? 'Más alumnos con choque'
+                  : 'Igual número de alumnos con choque'
+            }}.
+            {{
+              sim.deltaVentanas < 0
+                ? 'Disminuyen las ventanas'
+                : sim.deltaVentanas > 0
+                  ? 'Aumentan las ventanas'
+                  : 'Las ventanas se mantienen'
+            }}.
+            {{
+              sim.deltaDesbalance < 0
+                ? 'Los paralelos quedan más equilibrados'
+                : sim.deltaDesbalance > 0
+                  ? 'Aumenta el desbalance entre paralelos'
+                  : 'Se mantiene el equilibrio entre paralelos'
+            }}.
+          </p>
+        }
       } @else {
         <p class="espera">
           <i class="giro"></i> Verificando con la simulación completa… Con muchos alumnos puede
-          tardar varios segundos. Estimado: {{ d.estimado | cifra: 'signo' }} alumnos con choque.
+          tardar varios segundos. Variación estimada de alumnos con choque:
+          {{ d.estimado | cifra: 'signo' }}.
         </p>
       }
     </div>
@@ -250,16 +277,81 @@
       </p>
     }
 
-    <h3>Destinos sugeridos</h3>
+    <app-objetivo />
+    @let o = mover.objetivo();
+    @let r = resumen();
+    <div class="guia" role="status">
+      @if (mover.sinChoqueInicial() && o === 'choques') {
+        <b>Esta clase tiene 0 alumnos con choque en su bloque.</b>
+      }
+      @if (!r.total) {
+        No hay destinos disponibles.
+      } @else if (o === 'docente') {
+        @if (mover.sinProfesor() && !mover.supuesto()) {
+          Selecciona un profesor para revisar su disponibilidad.
+        } @else {
+          {{ r.disponibles }} de {{ r.total }} destinos sin aviso de indisponibilidad. Comprueba la
+          sala y los choques antes de aplicar.
+        }
+      } @else {
+        {{ r.verificados }} de {{ r.total }} destinos verificados.
+        @if (r.verificados === r.total) {
+          @if (!r.mejores) {
+            Ningún destino sin avisos mejora este objetivo. Puedes conservar el bloque o cambiar de
+            objetivo.
+          } @else {
+            {{ r.mejores }} con mejora y sin avisos.
+          }
+        } @else if (o === 'choques') {
+          @if (!r.mejores) {
+            Por ahora no se ve una mejora sin avisos.
+          }
+          Los alumnos con choque corresponden a todo el semestre.
+        } @else {
+          Usa «Verificar todos» para comparar este objetivo. Las cifras de la semana siguen
+          mostrando alumnos con choque.
+        }
+      }
+    </div>
+    <h3>
+      {{
+        (o === 'ventanas' || o === 'equilibrio') && !r.verificados
+          ? 'Destinos por verificar'
+          : 'Destinos sugeridos'
+      }}
+    </h3>
     <p class="ayuda">
-      Primero los que no tienen avisos; luego, menos alumnos con choque y menos ventanas. También
-      puedes elegir cualquier bloque de la semana.
+      Primero los destinos sin avisos, luego el objetivo elegido. Los cambios se comparan con el
+      horario actual al repartir de nuevo a todos.
     </p>
     @for (d of sugeridos(); track d.bloque) {
       <button type="button" class="sugerido" (click)="mover.elegir(d.bloque)">
-        <span class="delta {{ efecto(d) }}">{{ diferencia(d) | cifra: 'signo' }}</span>
+        @let valorObjetivo = valor(d);
+        @if (o === 'docente') {
+          <span class="delta">{{ d.avisos.length ? 'Con aviso' : 'Sin aviso' }}</span>
+        } @else if (valorObjetivo !== null) {
+          <span class="delta" [class.mejora]="valorObjetivo < 0" [class.peor]="valorObjetivo > 0">
+            @if (valorObjetivo !== 0 && valorObjetivo < 0.05 && valorObjetivo > -0.05) {
+              {{ valorObjetivo < 0 ? 'Baja < 0,05' : 'Sube < 0,05' }}
+            } @else {
+              {{ valorObjetivo | cifra: 'signo' }}
+            }
+          </span>
+        }
+
         <b>{{ d.nombre }}</b>
         <small>
+          @if (o === 'ventanas' || o === 'equilibrio') {
+            {{ o === 'ventanas' ? 'Ventanas por alumno' : 'Desbalance' }} ·
+            @if (d.verificado; as sim) {
+              {{
+                (o === 'ventanas' ? sim.despues.ventanasPorAlumno : sim.despues.desbalance) | cifra
+              }}
+            } @else {
+              Por verificar
+            }
+            <br />
+          }
           @if (d.verificado; as v) {
             {{ v.despues.alumnosConChoque | cifra }} con choque · ✓ verificado
           } @else if (d.quedarian !== null) {

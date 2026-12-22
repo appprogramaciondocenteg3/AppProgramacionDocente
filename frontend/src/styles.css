@@ -146,3 +146,22 @@ input:disabled + .boton {
   color: var(--bloq-t);
   cursor: default;
 }
+
+.guia,
+.alcance {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--verde-f);
+  color: var(--cabecera);
+  border-left: 3px solid var(--verde2);
+}
+.alcance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 8px;
+}
+.alcance .boton {
+  padding: 4px 8px;
+}

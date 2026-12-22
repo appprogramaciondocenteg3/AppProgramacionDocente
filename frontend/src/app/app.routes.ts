@@ -33,5 +33,11 @@ export const routes: Routes = [
       import('./profesores/pages/profesores-page/profesores-page').then((m) => m.ProfesoresPage),
     title: 'Profesores · Programación docente',
   },
+  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+  {
+    path: 'inicio',
+    loadComponent: () => import('./inicio/pages/inicio-page/inicio-page').then((m) => m.InicioPage),
+    title: 'Inicio · Programación docente',
+  },
   { path: '**', redirectTo: 'importar' },
 ];

@@ -1,3 +1,4 @@
+import { Objetivo } from '../utils/objetivos';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription, from, mergeMap, tap } from 'rxjs';
 import {
@@ -33,6 +34,8 @@ const NO_SE_PUEDE = new Set(['sin_sala_libre', 'movimiento_invalido']);
  */
 @Injectable()
 export class MoverService {
+  readonly objetivo = signal<Objetivo>('choques');
+  readonly sinChoqueInicial = signal(false);
   private readonly servicio = inject(EscenarioService);
   private readonly panel = inject(PanelService);
   private readonly cambios = inject(CambiosService);

@@ -1,5 +1,6 @@
 import {
   Component,
+  afterRenderEffect,
   DestroyRef,
   ElementRef,
   computed,
@@ -166,7 +167,22 @@ export class DiagnosticosPage {
     ];
   });
 
+  readonly seccion = input<string>();
   constructor() {
+    let anterior = '';
+    afterRenderEffect(() => {
+      const destino = this.seccion();
+      const clave = this.escenario() + '-' + destino;
+      if (
+        this.diagnosticos() &&
+        destino &&
+        ['malla', 'profesores', 'distribucion'].includes(destino) &&
+        clave !== anterior
+      ) {
+        anterior = clave;
+        this.irA(destino);
+      }
+    });
     effect(() => {
       const id = this.escenario();
       untracked(() => this.cargar(id));

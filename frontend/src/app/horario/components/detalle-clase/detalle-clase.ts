@@ -86,7 +86,7 @@ export class DetalleClase {
   /** Volver a pedir la frase de `/malla` que falló (la pide el panel). */
   readonly reintentarMallaAlumnos = output<void>();
 
-  protected readonly analisis = signal<RespuestaAnalisis | null>(null);
+  readonly analisis = signal<RespuestaAnalisis | null>(null);
   protected readonly falla = signal<Falla | null>(null);
   private readonly intento = signal(0);
 

@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { Informe } from '../../../escenario/interfaces/informe';
-import { Resumen } from '../../interfaces/importacion';
+import { Resumen } from '../../../escenario/interfaces/importacion';
 import { ListaAvisos } from '../../../shared/components/lista-avisos/lista-avisos';
 
 const CIFRAS: readonly (readonly [keyof Resumen, string])[] = [

@@ -43,7 +43,7 @@
           <p class="mal">No se pudo generar la predicción. {{ falla.mensaje }}</p>
         }
       } @else if (recienGenerada()) {
-        <span class="solo-lector">Predicción lista</span>
+        <p class="guia">Predicción lista</p>
       }
     </div>
     @if (fallaAlGenerar()?.codigo === 'version_desactualizada') {

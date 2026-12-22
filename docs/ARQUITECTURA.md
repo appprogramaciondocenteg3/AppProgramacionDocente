@@ -53,16 +53,15 @@ src/app/
 │   └── utils/tono.ts
 ├── escenario/                     datos comunes del escenario, sin pantallas
 │   ├── interfaces/                los tipos de lo que entrega la API
-│   ├── services/escenario.service.ts
-│   └── utils/falla.ts
+│   ├── services/                  escenario.service.ts · ediciones.service.ts · importar.service.ts
+│   └── utils/                     falla.ts · cambio.ts · reparto.ts
+├── inicio/pages/inicio-page/      (16n)
 ├── importar/
 │   ├── pages/importar-page/       .ts · .html · .css · .spec.ts
-│   ├── components/informe-vista/
-│   ├── services/importar.service.ts
-│   └── interfaces/
+│   └── components/informe-vista/
 ├── horario/
 │   ├── pages/horario-page/
-│   ├── components/                barra-cifras/ · barra-semana/ · semana/ · lista-lateral/ · detalle-clase/ · panel-diagnostico/ · salas-bloque/ · boton-salas/ · mover/
+│   ├── components/                barra-cifras/ · barra-semana/ · semana/ · lista-lateral/ · detalle-clase/ · buscador/ · objetivo/ · panel-diagnostico/ · salas-bloque/ · boton-salas/ · mover/
 │   ├── services/                  vista.service.ts (cómo se ve la semana) · panel.service.ts (qué va en el panel derecho) · cambios.service.ts (aplicar y deshacer) · mover.service.ts (el modo mover); provistos en la página
 │   └── utils/                     bloques.ts · filtros.ts
 ├── prediccion/                    pages/prediccion-page/ · components/ · utils/

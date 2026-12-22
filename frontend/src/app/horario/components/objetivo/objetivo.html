@@ -1,0 +1,8 @@
+<label
+  >¿Qué quieres mejorar?
+  <select #campo [value]="mover.objetivo()" (change)="elegir(campo.value)">
+    @for (k of claves; track k) {
+      <option [value]="k" [selected]="mover.objetivo() === k">{{ opciones[k] }}</option>
+    }
+  </select></label
+>

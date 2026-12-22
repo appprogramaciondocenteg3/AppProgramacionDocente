@@ -1,4 +1,9 @@
 <h1>Importar planilla</h1>
+@if (!resultado()) {
+  <p class="guia">
+    1. Importa tu Excel → 2. Revisa los avisos → 3. Genera la predicción → 4. Ajusta el horario
+  </p>
+}
 <p class="ayuda">
   En Google Sheets, descarga la planilla como Microsoft Excel (.xlsx) y elígela aquí. La planilla
   original no cambia.
@@ -42,7 +47,9 @@
 
 <div role="status">
   @if (subiendo()) {
-    <p class="ayuda">Leyendo y revisando la planilla…</p>
+    <p class="ayuda">
+      Leyendo y revisando la planilla… <progress aria-label="Importando planilla"></progress>
+    </p>
   }
   @if (resultado(); as r) {
     @switch (r.tipo) {
@@ -80,12 +87,21 @@
 @if (resultado(); as r) {
   @switch (r.tipo) {
     @case ('cargada') {
+      <p class="guia">
+        Revisa los avisos del informe antes de generar la predicción. Si corriges el Excel,
+        impórtalo de nuevo.
+      </p>
       <p>
         <a
           class="boton principal"
-          routerLink="/horario"
+          routerLink="/prediccion"
           [queryParams]="{ escenario: r.escenarioId }"
-        >
+          >Configurar predicción →</a
+        >&ngsp;
+        <a class="boton" routerLink="/inicio" [queryParams]="{ escenario: r.escenarioId }"
+          >Ver resumen</a
+        >&ngsp;
+        <a class="boton" routerLink="/horario" [queryParams]="{ escenario: r.escenarioId }">
           Ver la semana
         </a>
       </p>
