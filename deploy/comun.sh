@@ -8,6 +8,7 @@ REPO_DIR="$(cd "$DEPLOY_DIR/.." && pwd)"
 PUERTO=8080
 RAMA=main
 ESCENARIOS_DIR="$HOME/programacion-docente-datos/escenarios"
+BD_RUTA="$HOME/programacion-docente-datos/bases"
 ESTADO_DIR="$HOME/programacion-docente-datos/estado"
 TUNEL=1
 NODE_VERSION=22
@@ -40,8 +41,8 @@ PID_TUNEL="$ESTADO_DIR/tunel.pid"
 ARCHIVO_URL="$ESTADO_DIR/url.txt"
 CANDADO="$ESTADO_DIR/actualizar.lock"
 
-mkdir -p "$ESTADO_DIR" "$ESCENARIOS_DIR"
-chmod 700 "$ESCENARIOS_DIR"
+mkdir -p "$ESTADO_DIR" "$ESCENARIOS_DIR" "$BD_RUTA"
+chmod 700 "$ESCENARIOS_DIR" "$BD_RUTA"
 
 decir() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 
@@ -78,7 +79,7 @@ iniciar_app() {
   [ -f "$INTERFAZ_DIR/index.html" ] || { decir "ERROR: falta la interfaz compilada; corre deploy/actualizar.sh --forzar."; return 1; }
   (
     cd "$REPO_DIR/backend"
-    INTERFAZ_DIR="$INTERFAZ_DIR" ESCENARIOS_DIR="$ESCENARIOS_DIR" \
+    INTERFAZ_DIR="$INTERFAZ_DIR" ESCENARIOS_DIR="$ESCENARIOS_DIR" BD_RUTA="$BD_RUTA" \
       nohup "$VENV/bin/python" -m uvicorn app.sitio:sitio --host 127.0.0.1 --port "$PUERTO" \
       >> "$LOG_APP" 2>&1 9>&- &  # 9>&-: sin heredar el candado de actualizar.sh
     echo $! > "$PID_APP"

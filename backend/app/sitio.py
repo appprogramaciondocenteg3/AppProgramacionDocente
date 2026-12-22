@@ -2,7 +2,7 @@
 (Sesión Despliegue, specs/despliegue/SPEC.md; D5: todo en el mismo servidor).
 
     INTERFAZ_DIR=../frontend/dist/frontend/browser ESCENARIOS_DIR=~/escenarios-pd \\
-        uvicorn app.sitio:sitio --host 127.0.0.1 --port 8080
+        BD_RUTA=~/bases-pd uvicorn app.sitio:sitio --host 127.0.0.1 --port 8080
 
 La API es la misma de ``app.main`` (sus rutas no cambian: ``/api/salud`` llega como ``/salud``,
 igual que con el proxy de ``ng serve``). Las rutas de Angular que no son archivos devuelven
@@ -77,20 +77,21 @@ class TopeCuerpo:
 
 
 def crear_sitio(carpeta_interfaz: str | Path | None, carpeta_escenarios: str | Path | None = None,
-                tope: int = TOPE_CUERPO) -> ASGIApp:
-    """El sitio: la API de ``crear_app(carpeta_escenarios)`` en ``/api`` y la interfaz compilada de
+                tope: int = TOPE_CUERPO, carpeta_bd: str | Path | None = None) -> ASGIApp:
+    """El sitio: la API de ``crear_app(carpeta_escenarios, carpeta_bd)`` en ``/api`` y la interfaz compilada de
     ``carpeta_interfaz`` en ``/``. ``ValueError`` si la carpeta de la interfaz no tiene
     ``index.html`` (falta ``npm run build``)."""
     if not carpeta_interfaz or not (Path(carpeta_interfaz) / "index.html").is_file():
         raise ValueError("INTERFAZ_DIR debe ser la carpeta compilada de la interfaz, con index.html "
                          "(frontend/dist/frontend/browser después de `npm run build`).")
-    api = crear_app(carpeta_escenarios)
+    api = crear_app(carpeta_escenarios, carpeta_bd)
     sitio = Starlette(routes=[Mount("/api", app=api),
                               Mount("/", app=InterfazSPA(directory=str(carpeta_interfaz), html=True))])
     return TopeCuerpo(sitio, tope)
 
 
-sitio = crear_sitio(os.environ.get("INTERFAZ_DIR"), os.environ.get("ESCENARIOS_DIR")) \
+sitio = crear_sitio(os.environ.get("INTERFAZ_DIR"), os.environ.get("ESCENARIOS_DIR"),
+                    carpeta_bd=os.environ.get("BD_RUTA")) \
     if os.environ.get("INTERFAZ_DIR") else None
 """Para ``uvicorn app.sitio:sitio``. Sin ``INTERFAZ_DIR`` queda en ``None`` (las pruebas usan
 ``crear_sitio``), y uvicorn se niega a arrancar."""

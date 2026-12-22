@@ -6,7 +6,9 @@ Las carpetas son siempre temporales (``tmp_path``): nunca se usa ``ESCENARIOS_DI
 from __future__ import annotations
 
 import json
+import tempfile
 from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +16,10 @@ from fastapi.testclient import TestClient
 
 from apoyo import FIXTURES
 from apoyo_importacion import ALUMNOS_MINIMA, MALLAS_MINIMA, xlsx
+from app.cuentas.modelo import ErrorCuenta, Tipo
 from app.main import crear_app
+
+CLAVE = "clave-inventada-1"  # la contraseña de las cuentas de prueba
 
 # 1 réplica (R del escenario B) y sin ruido: cada alumno toma justo lo que tiene pendiente.
 PARAMETROS_B = {"N_SIMULACIONES": 1, "SEMILLA": 12345, "MAX_CREDITOS": 23, "RUIDO_PROB": 0, "RUIDO_PRIORIDAD": 0,
@@ -36,9 +41,27 @@ def planilla_b(**cambios: list[list[Any]]) -> bytes:
     return xlsx({"HorariosYSalas": leer_b("horario.json"), "MALLAS": mallas, "ALUMNOS": alumnos, **cambios})
 
 
-def cliente(carpeta: Path) -> TestClient:
-    """Una aplicación recién arrancada sobre ``carpeta``."""
-    return TestClient(crear_app(carpeta), raise_server_exceptions=False)
+def carpeta_bd(carpeta: Path) -> Path:
+    """Al lado de ``carpeta`` y no dentro: hay pruebas que miran qué quedó en la de los escenarios."""
+    return carpeta.parent / f"{carpeta.name}-bd"
+
+
+def ingresar(app: Any, tipo: Tipo = "administrador", correo: str = "") -> TestClient:
+    """Un cliente que ya entró a ``app`` (Sesión 13d) con una cuenta inventada, que se crea si falta. Va por
+    ``https``: la cookie es ``Secure``."""
+    correo = correo or f"{tipo}@ejemplo.invalid"
+    with suppress(ErrorCuenta):  # ya existe: otra aplicación sobre la misma carpeta
+        app.state.cuentas.crear(correo, tipo, CLAVE, debe_cambiar=False)
+    c = TestClient(app, base_url="https://testserver", raise_server_exceptions=False)
+    r = c.post("/sesion", json={"correo": correo, "contrasena": CLAVE})
+    assert r.status_code == 200, r.text
+    return c
+
+
+def cliente(carpeta: Path | None) -> TestClient:
+    """Una aplicación recién arrancada sobre ``carpeta``, con un administrador ya dentro."""
+    bd = carpeta_bd(carpeta) if carpeta else Path(tempfile.mkdtemp(prefix="pd-bd-"))
+    return ingresar(crear_app(carpeta, bd))
 
 
 def importar(c: TestClient, contenido: bytes, **form: str) -> Any:

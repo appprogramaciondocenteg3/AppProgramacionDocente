@@ -15,9 +15,9 @@ from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
+from app.carpetas import carpeta_de_datos
 from app.escenarios.modelo import ErrorEscenario, Escenario
 
-REPOSITORIO = Path(__file__).resolve().parents[3]
 EN_MEMORIA = 8  # escenarios abiertos a la vez; el resto se lee del disco
 _ID = re.compile(r"[0-9a-f]{32}")
 _TEMPORAL = re.compile(r"[0-9a-f]{32}-\w+\.tmp")
@@ -25,11 +25,7 @@ _TEMPORAL = re.compile(r"[0-9a-f]{32}-\w+\.tmp")
 
 class Almacen:
     def __init__(self, carpeta: str | Path) -> None:
-        self.carpeta = Path(carpeta).expanduser().resolve()
-        if self.carpeta.is_relative_to(REPOSITORIO):
-            raise ValueError(f"ESCENARIOS_DIR ({self.carpeta}) está dentro del repositorio: los escenarios tienen "
-                             "datos reales y nunca se suben. Usa una carpeta fuera de él.")
-        self.carpeta.mkdir(parents=True, exist_ok=True)
+        self.carpeta = carpeta_de_datos(carpeta, "ESCENARIOS_DIR", "los escenarios tienen datos reales y")
         # Los temporales que dejó un proceso que murió a media escritura: tienen datos reales.
         for p in self.carpeta.glob("*.tmp"):
             if _TEMPORAL.fullmatch(p.name):

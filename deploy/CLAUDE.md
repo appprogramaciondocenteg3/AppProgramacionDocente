@@ -19,12 +19,15 @@ cambiar código. Guía completa: `deploy/README.md`.
 - **No edites código ni hagas commits en el servidor**: la llave del servidor solo lee GitHub, y
   `actualizar.sh` se niega a avanzar si hay cambios locales. Si hace falta un arreglo, descríbelo
   para que el equipo lo haga en una sesión normal.
-- **Nunca** copies, muestres enteros ni subas archivos de `~/programacion-docente-datos/escenarios`:
-  pueden tener datos reales de alumnos y profesores. Para diagnosticar, mira solo nombres, tamaños y
+- **Nunca** copies, muestres enteros ni subas archivos de `~/programacion-docente-datos/escenarios` ni de
+  `~/programacion-docente-datos/bases`: pueden tener datos reales de alumnos y profesores, y `app.db`
+  tiene las cuentas. No abras `app.db` con `sqlite3`. Para diagnosticar, mira solo nombres, tamaños y
   fechas.
 - Te hablan por Remote Control, que corre en `screen` (`claude-pd`, abierto desde `deploy/`). No
   cierres esa sesión de screen ni el proceso `claude remote-control`: cortarías la conexión. Si
   preguntan si sigue en pie, `screen -ls`.
+- **No pidas, recibas ni escribas contraseñas.** Si piden crear la primera cuenta o recuperar el acceso,
+  di que una persona corra `deploy/cuenta-admin.sh` en su propia terminal del servidor.
 - No instales paquetes del sistema ni uses `sudo`. No cambies `crontab` más allá de
   `deploy/instalar-cron.sh`; la línea `# claude-remote` (Remote Control al encender) no se toca.
 - Responde en español.

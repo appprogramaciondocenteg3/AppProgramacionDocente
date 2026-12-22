@@ -12,6 +12,7 @@ lo tiene el equipo) y `specs/despliegue/SPEC.md`.
 | Actualizar **ahora** (sin esperar las 12 h) | `deploy/actualizar.sh` |
 | Reinstalar y reiniciar aunque no haya nada nuevo | `deploy/actualizar.sh --forzar` |
 | Apagar la app y el túnel | `deploy/detener.sh` (cron los levanta en 10 min; para que no, `deploy/instalar-cron.sh --quitar`) |
+| Crear la primera cuenta de administrador, o recuperar el acceso | `deploy/cuenta-admin.sh` (en una terminal del servidor) |
 | Ver qué pasó en las actualizaciones | `tail -n 40 ~/programacion-docente-datos/estado/actualizar.log` |
 | Ver errores de la app | `tail -n 40 ~/programacion-docente-datos/estado/app.log` |
 
@@ -126,14 +127,37 @@ La primera vez tarda unos minutos (instala el backend y compila la interfaz). Al
 deploy/instalar-cron.sh
 ```
 
-Con eso queda permanente: se levanta sola si se cae o si se reinicia la máquina, y se actualiza cada
+### 5. Crear la primera cuenta
+
+Nadie entra sin una cuenta, y no hay ninguna por defecto. En una terminal del servidor (por SSH, no por
+Remote Control: la contraseña no debe pasar por un chat):
+
+```bash
+deploy/cuenta-admin.sh
+```
+
+Pide el correo y la contraseña (10 caracteres o más; no se ve al escribirla). Las demás cuentas las crea un
+administrador desde la app. El mismo comando sirve si el único administrador olvidó su contraseña.
+
+**Una sola vez, en el servidor que ya estaba instalado antes del ingreso:** la actualización que trae el
+ingreso levanta la app sin `BD_RUTA`, porque corre con la versión anterior de estos scripts, y todo responde
+«falta configurar BD_RUTA». Se arregla con esto, que reinicia solo la app (la URL no cambia), y después se crea la cuenta:
+
+```bash
+deploy/actualizar.sh --forzar
+```
+
+## Qué queda permanente
+
+Con el paso 4 queda permanente: se levanta sola si se cae o si se reinicia la máquina, y se actualiza cada
 12 horas.
 
 ## Cuidados
 
-- **Sin contraseña por ahora** (decisión del equipo, 2026-12-17): cualquiera con la URL entra, y con
-  el id de un escenario puede verlo y cambiarlo. Mientras no esté el ingreso (Sesión 13d), **no
-  subas la planilla real**: usa solo datos inventados (`fixtures/`).
+- **Se entra con correo y contraseña** (Sesión 13d, `specs/ingreso/SPEC.md`). Aun así, **no subas la
+  planilla real** hasta que exista el respaldo (Sesión Respaldo): usa solo datos inventados (`fixtures/`).
+- **Las cuentas** quedan en `~/programacion-docente-datos/bases/app.db`, con el hash de cada contraseña. No
+  copies, muestres ni subas ese archivo.
 - **Los escenarios guardados** quedan en `~/programacion-docente-datos/escenarios`, fuera del
   repositorio. Cuando haya datos reales, respalda esa carpeta.
 - **Comparte la máquina con otros:** apaga solo lo tuyo (`deploy/detener.sh`). Nunca `pkill

@@ -55,7 +55,8 @@ def _mover(e: Escenario, t: dict[str, Any], c: Mapping[str, Any]) -> motor.Traba
     prediccion = _prediccion(e)
     try:
         return motor.mover_clase(t, e.config_motor, prediccion, clase, c["paralelo"], c["bloqueDesde"], c["destino"],
-                                 c["salaDestino"], nombres_sala=nombres_visibles(e), modo="v07")
+                                 c["salaDestino"], nombres_sala=nombres_visibles(e), modo="v07",
+                                 excepcion=c.get("excepcion"))
     except motor.MovimientoBloqueado as x:
         raise _no(x.codigo or "movimiento_invalido", str(x)) from x
 
