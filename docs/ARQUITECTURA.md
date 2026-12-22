@@ -95,12 +95,35 @@ Cuándo volver a discutir esta decisión, en vez de torcerla en una sesión:
 - Se quiere duplicar la estimación en TypeScript, contra A17: sería la única excepción a la regla 7 y necesita su propia decisión.
 - Una sesión necesita saltarse una regla: lo anota como pregunta para el equipo en su SPEC y no lo resuelve sola.
 
+## Base histórica (A19)
+
+Decisión del equipo (2026-12-22), no de Ignacio. Lo que Ignacio pidió ese día es una IA que responda consultas en lenguaje natural generando un script (HANDOFF V-25); la base de datos es el medio que propone el equipo, y A2 no se corrige hasta que él responda. **Nada de esto está hecho:** lo construye el carril Histórico (BD1 a BD5). Las reglas salen de leer el código y de dos experimentos con SQLite y datos inventados (2026-12-21 y 2026-12-22); el esquema lo escribe la BD1 en su SPEC.
+
+Dos archivos en una carpeta fuera del repositorio (`BD_RUTA`, con las reglas de `ESCENARIOS_DIR`, A11):
+
+- `datos.db`: el histórico por periodo. Es lo único que abre la consola.
+- `app.db`: lo propio de la aplicación, como las consultas guardadas. La consola no lo abre.
+
+Los escenarios siguen siendo un archivo JSON cada uno (A11). El código vive en `backend/app/historico/`; el motor no hace E/S y no conoce la base.
+
+Reglas:
+
+1. **Lo que no debe verse no se vuelca.** El autorizador de SQLite no permite garantizar «solo las vistas»: un CTE con el nombre de una vista la suplanta. La seguridad de la consola es que `datos.db` contenga solo lo que un administrador puede ver entero. Sin RUT, sin correos y sin el texto de los avisos de importación, que copia celdas.
+2. **Se archiva un escenario, no una importación** [PROP, `docs/PREGUNTAS.md` Histórico 1]: la grilla vigente, con las ediciones, cuando la coordinación la archiva para un periodo. Todo cuelga de esa carga. El periodo lo da quien archiva: ninguna estructura de hoy lo trae.
+3. **El periodo de los alumnos no es el de la planilla.** La hoja ALUMNOS de la planilla con que se planifica un periodo dice lo que se cursa en el anterior: es el insumo de la predicción. Una carga de alumnos dice qué periodo cursan.
+4. **Cada cifra dice su unidad y se divide por R una sola vez**, al volcar. Los totales de la predicción ya vienen divididos, salvo `max_real`; la fotografía está en alumnos simulados.
+5. **Las claves son las que el código usa**, no los nombres: una sala es (carga, columna) y su nombre puede repetirse; un profesor puede tener dos siglas; una clase es (carga, bloque, sala), con la réplica marcada.
+6. **La fila de un alumno no conserva el orden de la hoja**, que trae el RUT. Si Ignacio no acepta un seudónimo estable (V-26), no hay columna de seudónimo.
+7. **La consola solo lee:** lista blanca en el autorizador, que niega `PRAGMA`, `ATTACH` y toda creación; `SQLITE_LIMIT_ATTACHED` en 0 (ni `mode=ro` ni `query_only` bloquean `ATTACH`); tope de tiempo muy por debajo de los 100 s de la dirección pública, y tope de filas aparte.
+8. **Un solo proceso** (A11, A15): una conexión por pedido, WAL, un solo escritor con candado, y las bases se respaldan con la copia de SQLite, no copiando el archivo.
+9. **A la IA van la estructura y la pregunta, nunca filas.** La llave va fuera del repositorio (A16).
+
 ## Decisiones tomadas
 
 | # | Decisión | Quién | Fuente |
 |---|---|---|---|
 | A1 | Angular + TypeScript para la interfaz; FastAPI + Python para el cálculo | Ignacio | Bitácora 07-12-2026 |
-| A2 | Sin base de datos en v1 | Ignacio | Bitácora 07-12-2026 |
+| A2 | Sin base de datos en v1. (2026-12-22) **En revisión:** Ignacio pidió una IA de consultas, que necesita un histórico que se pueda consultar; el equipo propone A19 y espera su respuesta (HANDOFF V-25). Mientras no responda, esta decisión sigue en pie y la base trabaja solo con datos inventados | Ignacio | Bitácora 07-12-2026 |
 | A3 | Datos por importación de CSV o XLSX con formato definido. [CONF Ignacio 2026-12-10] Se importa la planilla actual descargada como XLSX (opción A); si da muchos problemas, se evalúa la de archivos normalizados (opción B, HANDOFF §9.1). La carga la hace la coordinación. Columnas leídas por encabezado, no por posición: si falta uno obligatorio, la carga se detiene e indica cuál. Un dato malo solo salta la fila, con aviso (V-03). Al final, un informe de validación: filas cargadas y saltadas, y advertencias, con hoja y celda. [CONF Ignacio 2026-12-14] Regla mixta: un error en el bloque horario salta la fila completa; un error en una sola celda salta solo esa clase (V-03). No se importan PREDICCION (A9) ni «Tabla horarios» (V-18); si viene la hoja opcional «ProfesoresPorActividad», manda sobre la regla «A, B» (V-10). [Decisión del equipo 2026-12-15, V-02] El caso de prueba del repositorio es un XLSX inventado con la forma de la planilla (`fixtures/importacion-a/`); la copia real queda solo en local, y su prueba (`tests/test_importacion_copia_local.py`) se activa con la variable `IMPORTACION_COPIA_REAL` y no corre en el CI. Hecha en la Sesión 13a (specs/importacion) | Equipo, con Ignacio | CLAUDE.md del proyecto; respuestas del 2026-12-10 y del 2026-12-14 (HANDOFF V-02, V-03) |
 | A4 | El motor es lógica pura, separada de la API, y se verifica con pruebas de paridad contra el código antiguo | Propuesta del equipo | Guía «Línea Aplicaciones» §6–7 |
 | A5 | (Antes D1.) El Python corre como FastAPI en un servidor propio entregado al equipo. (2026-12-14) Ignacio entregó los datos de acceso a un integrante del equipo; no van al repositorio. Se descartan Pyodide y el motor en TypeScript | Ignacio | Respuesta del 2026-12-09 (HANDOFF V-15) |
@@ -117,6 +140,7 @@ Cuándo volver a discutir esta decisión, en vez de torcerla en una sesión:
 | A16 | El repositorio de GitHub es **público**. El CI corre sin límite de minutos, y el servidor puede leerlo sin llave. Nada de lo que se sube puede ser un dato real ni un secreto, tampoco en el historial, los PR o sus comentarios (regla de `CLAUDE.md`) | Ignacio | Lo autorizó el 2026-12-17, cuando el CI se quedó sin minutos en privado. Revisado ese día: sin correos reales, llaves, direcciones ni archivos de datos en el árbol ni en el historial |
 | A17 | (Antes D2.) La estimación de movimientos **no se duplica en TypeScript**: todo el cálculo sigue en Python, como pide A12, y lo que tarda se optimiza en el motor (sesión Rendimiento), sin cambiar ningún resultado | Equipo | Decisión del 2026-12-21, con la sugerencia de Ignacio del 2026-12-14 (HANDOFF V-13) y las mediciones de specs/movimientos y specs/escenario-consultas |
 | A18 | **No hay «Guardar».** Cada cambio queda guardado en el servidor al aplicarlo (A11). En su lugar va «Exportar», que descarga los archivos con el horario y con las celdas que cambiaron desde la importación. La lista se llama «Cambios aplicados» y exportar no la vacía | Equipo | Decisión del 2026-12-21 (antes MOCKUP 5); specs/interfaz-mover, propuesta 6 |
+| A19 | **Base histórica en SQLite, aparte de los escenarios.** Para la IA de consultas que pidió Ignacio (HANDOFF V-25), el equipo guarda un histórico por periodo en `datos.db` y lo muestra con una consola que solo lee; lo propio de la aplicación va en `app.db`, que la consola no abre. Los dos archivos van fuera del repositorio (`BD_RUTA`). Los escenarios siguen en JSON (A11 no cambia) y el motor no conoce la base. En `datos.db` solo entra lo que un administrador puede ver entero. No reemplaza a A2, que es de Ignacio: espera su respuesta. Detalle en «Base histórica (A19)», más arriba | Equipo | Decisión del 2026-12-22, con el pedido de Ignacio de ese día; planificación del 2026-12-22 (`docs/progreso/2026-12-22-planificacion.md`) |
 
 ## Decisiones abiertas
 
