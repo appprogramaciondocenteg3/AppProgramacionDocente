@@ -1,7 +1,7 @@
 # Scraping de profesores
 
-- **Depende de:** nada. Espera el archivo de Ignacio (V-06).
+- **Depende de:** nada. Pospuesta por el equipo el 2026-12-22: no entra en esta versión (`docs/PREGUNTAS.md`, V-06).
 
 ## Encargo
 
-- Programa de la celda K1 (V-06). Espera el archivo de Ignacio. Entra en `legacy/` como referencia; sus datos son reales y no van al repositorio.
+- **Estado:** pospuesta. El archivo llegó el 2026-12-22 e Ignacio dijo que no es necesario usarlo: es para entender cómo se obtienen los datos. Qué hace está en HANDOFF §13, V-06. El archivo no se sube al repositorio y sus datos son reales. Si el equipo decide portarlo, esta ficha necesita un encargo.
