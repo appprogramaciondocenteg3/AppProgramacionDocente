@@ -5,7 +5,7 @@
 } @else if (!lineas()) {
   <p class="ayuda">Buscando quién dicta cada actividad…</p>
 } @else {
-  @if (bloqueo() && haciendo() !== 'profesor') {
+  @if (editable() && bloqueo() && haciendo() !== 'profesor') {
     <p class="ayuda">{{ bloqueo() }}</p>
   }
   <ul aria-labelledby="titulo-profesor-actividad">
@@ -40,7 +40,7 @@
               <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
             </div>
           </form>
-        } @else {
+        } @else if (editable()) {
           <button
             #botonCorregir
             type="button"

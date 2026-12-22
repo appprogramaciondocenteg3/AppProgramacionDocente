@@ -52,6 +52,8 @@ export class PanelDiagnostico {
   readonly diagnosticos = input.required<Carga<Diagnosticos>>();
   /** Los paralelos a los que les faltan horas (specs/interfaz-agregar). */
   readonly candidatos = input.required<Carga<CandidatosAgregar>>();
+  /** Un lector no asigna: solo ve las horas que faltan. */
+  readonly editable = input.required<boolean>();
   /** Por qué no se puede agregar una clase ahora. Vacío si se puede. */
   readonly sinAgregar = input('');
   /** El horario guardado ya no es el que se ve: no hay respuesta que esperar. */

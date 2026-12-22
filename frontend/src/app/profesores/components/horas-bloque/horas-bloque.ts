@@ -28,6 +28,8 @@ import { leerHoras } from '../../utils/horas';
 export class HorasBloque {
   private readonly inyector = inject(Injector);
 
+  /** Un lector ve el valor, sin los botones que lo cambian. */
+  readonly editable = input.required<boolean>();
   /** `null` si el escenario no lo tiene. */
   readonly horas = input.required<number | null>();
   readonly guardando = input(false);

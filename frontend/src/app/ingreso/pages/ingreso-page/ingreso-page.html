@@ -1,0 +1,63 @@
+<h1>Ingresa a Programación docente</h1>
+
+@if (sesion.falla(); as f) {
+  <p class="mal" role="alert">No se pudo comprobar tu sesión. {{ f.mensaje }}</p>
+  <button
+    type="button"
+    class="boton"
+    [attr.aria-disabled]="esperando() || null"
+    (click)="reintentar()"
+  >
+    {{ esperando() ? 'Comprobando…' : 'Reintentar' }}
+  </button>
+} @else {
+  @if (sesion.terminada()) {
+    <p class="guia" role="status">
+      Tu sesión terminó. Ingresa de nuevo y volverás a la pantalla en la que estabas.
+    </p>
+  } @else {
+    <p class="ayuda">Usa el correo y la contraseña de tu cuenta.</p>
+  }
+
+  <form (submit)="entrar($event)">
+    <div>
+      <label for="correo">Correo</label>
+      <input
+        #campoCorreo
+        id="correo"
+        name="correo"
+        type="email"
+        required
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        [value]="correo()"
+        (input)="correo.set(campoCorreo.value)"
+      />
+    </div>
+    <app-campo-contrasena
+      nombre="contrasena"
+      etiqueta="Contraseña"
+      autocompletar="current-password"
+      [(valor)]="contrasena"
+    />
+    <div role="alert">
+      @if (falla(); as f) {
+        <p class="mal">
+          {{ f.mensaje }}
+          @if (f.codigo === 'demasiados_intentos') {
+            Una contraseña nueva no quita esa espera.
+          }
+        </p>
+      }
+    </div>
+    <div class="acciones">
+      <button type="submit" class="boton principal" [attr.aria-disabled]="esperando() || null">
+        {{ esperando() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </div>
+  </form>
+  <p class="pie ayuda">
+    ¿No tienes cuenta o no recuerdas la contraseña? Pídele una a un administrador de la app.
+  </p>
+}

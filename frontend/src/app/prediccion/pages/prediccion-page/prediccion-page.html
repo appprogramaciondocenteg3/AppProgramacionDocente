@@ -1,13 +1,14 @@
 <section class="tarjeta" aria-labelledby="titulo-pagina">
-  <h1 #titulo id="titulo-pagina" tabindex="-1">Generar la predicción de inscripciones</h1>
+  <h1 #titulo id="titulo-pagina" tabindex="-1">
+    {{ editable() ? 'Generar la predicción de inscripciones' : 'Predicción de inscripciones' }}
+  </h1>
   <p class="ayuda">
     La app simula qué asignaturas inscribirá cada alumno y con eso calcula los choques y las
     ventanas. No se importa desde la planilla.
   </p>
 
   @if (!escenario()) {
-    <p>Para generar la predicción, primero importa la planilla.</p>
-    <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+    <app-sin-escenario para="ver la predicción" [editable]="editable()" />
   } @else {
     <div role="status">
       @if (fallaAlLeer(); as falla) {
@@ -23,7 +24,7 @@
   }
 
   @if (datos(); as d) {
-    @if (valores(); as v) {
+    @if (editable() && valores(); as v) {
       <app-formulario-parametros
         [valores]="v"
         (valoresChange)="valores.set($event)"
@@ -59,7 +60,11 @@
       <div class="pie">
         <span class="ayuda">
           @if (d.prediccion) {
-            Puedes cambiar los parámetros y generarla otra vez.
+            {{
+              editable()
+                ? 'Puedes cambiar los parámetros y generarla otra vez.'
+                : 'Tu cuenta es de lector: solo un administrador puede generar otra.'
+            }}
           } @else {
             Todavía no hay una predicción: el horario no muestra cifras de alumnos.
           }

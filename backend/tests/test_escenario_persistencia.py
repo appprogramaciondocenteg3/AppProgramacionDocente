@@ -10,8 +10,9 @@ import pytest
 
 from apoyo_escenario import cliente, crear_b, importar, planilla_b, predecir
 from apoyo_importacion import PLANILLA_A
+from app.carpetas import REPOSITORIO
 from app.escenarios import almacen as modulo
-from app.escenarios.almacen import EN_MEMORIA, REPOSITORIO, Almacen
+from app.escenarios.almacen import EN_MEMORIA, Almacen
 from app.main import crear_app
 
 

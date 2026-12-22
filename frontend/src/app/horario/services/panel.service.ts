@@ -8,6 +8,7 @@ import {
   Falla,
   Respuesta,
 } from '../../escenario/interfaces/escenario';
+import { SesionService } from '../../shared/services/sesion.service';
 import { EscenarioService } from '../../escenario/services/escenario.service';
 import { mallaDelParalelo } from '../utils/capas';
 import { VistaService } from './vista.service';
@@ -45,6 +46,7 @@ const igual = (x: Clave | null, y: Clave | null) =>
 @Injectable()
 export class PanelService {
   private readonly servicio = inject(EscenarioService);
+  private readonly editable = inject(SesionService).puedeEditar;
   private readonly vista = inject(VistaService);
 
   readonly escenario = signal<Escenario | null>(null);
@@ -108,13 +110,15 @@ export class PanelService {
   );
   /**
    * Lo que se puede editar de la clase elegida: sus salas en el bloque y si se invierte. Sin la
-   * fotografía no se pide: la API no acepta cambios (409 `sin_fotografia`).
+   * fotografía no se pide: la API no acepta cambios (409 `sin_fotografia`). A un lector no le sirve.
    */
   private readonly pedidoOpciones = this.consultar(
     () => {
       const horario = this.horario();
       const clase = this.elegida();
-      return horario && clase && this.escenario()?.fotografia ? { ...horario, clase } : null;
+      return horario && clase && this.escenario()?.fotografia && this.editable()
+        ? { ...horario, clase }
+        : null;
     },
     ({ id, clase }) => this.servicio.opcionesEdicion(id, clase!),
   );

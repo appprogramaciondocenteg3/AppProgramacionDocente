@@ -15,6 +15,7 @@ from app.escenarios import profesores
 from app.escenarios.archivos import Celda, Tabla
 from app.escenarios.consultas import admitido, contexto_vigente
 from app.escenarios.modelo import ErrorEscenario, Escenario
+from app.escenarios.servicio import cambio_visible
 from app.importacion.libro import referencia
 from motor.cambios import celdas_cambiadas, marcas_a3_cambiadas
 from motor.catalogo import normalizacion_de, ocupacion_completa, texto
@@ -95,12 +96,13 @@ def tabla_marcas(e: Escenario) -> Tabla:
     return Tabla("Marcas A3", filas)
 
 
-def tabla_excepciones(e: Escenario) -> Tabla:
-    """El registro de las excepciones autorizadas (el que pidió Ignacio): una fila por Cambio."""
+def tabla_excepciones(e: Escenario, con_personas: bool = False) -> Tabla:
+    """El registro de las excepciones autorizadas (el que pidió Ignacio): una fila por Cambio. Quién la
+    autorizó, solo ``con_personas`` (V-15); si no, su rol."""
     filas: list[list[Celda]] = [["Cambio", "Fecha del cambio", "Regla", "Bloque", "Texto de la celda",
                                  "Autorizado por", "Fecha de la autorización", "Motivo"]]
     for c in _excepciones(e):
-        x = c["excepcion"]
+        x = cambio_visible(c, con_personas)["excepcion"]
         bloque = x.get("bloque")
         filas.append([texto(c.get("texto")), texto(c.get("fecha")), texto(x.get("regla")),
                       etiqueta_bloque(bloque) if isinstance(bloque, int) and 0 <= bloque < 35 else texto(bloque),
@@ -215,7 +217,7 @@ def tabla_configuracion(e: Escenario) -> Tabla:
 # --- El catálogo de tablas ---
 
 _SIN_SELECCION: dict[str, Callable[[Escenario], Tabla]] = {
-    "celdas": tabla_celdas, "marcasA3": tabla_marcas, "excepciones": tabla_excepciones,
+    "celdas": tabla_celdas, "marcasA3": tabla_marcas,
     "estimacion": tabla_estimacion, "resumen": tabla_resumen, "ocupacionSalas": tabla_ocupacion,
     "profesores": tabla_profesores, "configuracion": tabla_configuracion}
 _CON_SELECCION: dict[str, Callable[[Escenario, Mapping[str, Any]], Tabla]] = {
@@ -228,10 +230,17 @@ TABLAS = tuple(HOJAS)
 
 
 @admitido
-def tablas(e: Escenario, ids: Sequence[str], seleccion: Mapping[str, Any] | None) -> list[Tabla]:
-    """Las tablas pedidas, en el orden pedido."""
+def tablas(e: Escenario, ids: Sequence[str], seleccion: Mapping[str, Any] | None,
+           con_personas: bool = False) -> list[Tabla]:
+    """Las tablas pedidas, en el orden pedido. ``con_personas``: dice quién autorizó cada excepción."""
     sel = seleccion_motor(e, seleccion)
-    return [_CON_SELECCION[t](e, sel) if t in _CON_SELECCION else _SIN_SELECCION[t](e) for t in ids]
+
+    def una(t: str) -> Tabla:
+        if t == "excepciones":
+            return tabla_excepciones(e, con_personas)
+        return _CON_SELECCION[t](e, sel) if t in _CON_SELECCION else _SIN_SELECCION[t](e)
+
+    return [una(t) for t in ids]
 
 
 @admitido

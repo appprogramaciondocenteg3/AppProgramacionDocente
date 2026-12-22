@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import pytest
-from fastapi.testclient import TestClient
 
+from apoyo_escenario import cliente as arrancar
 from apoyo_importacion import PLANILLA_A, grilla_minima, planilla_minima
 from app import main
-from app.main import app
 
-cliente = TestClient(app)
+cliente = arrancar(None)
 TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 

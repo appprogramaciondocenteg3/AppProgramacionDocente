@@ -9,6 +9,7 @@ import { MoverService } from '../../services/mover.service';
 import { PanelService } from '../../services/panel.service';
 import { Objetivo } from '../../utils/objetivos';
 import { Buscador } from './buscador';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 const clase = (paralelo: string) =>
   ({ paralelo, bloque: 1, actividad: 'CATEDRA', profesor: '' }) as Entrada;
@@ -52,6 +53,7 @@ describe('Buscador de clases para mover', () => {
   async function abrir(version: number) {
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideRouter([]),
         { provide: MoverService, useValue: { objetivo: signal<Objetivo>('choques') } },
         {

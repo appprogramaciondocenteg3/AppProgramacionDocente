@@ -30,6 +30,10 @@ from typing import Any, Callable
 
 import pytest
 
+from app.cuentas import contrasenas
+
+contrasenas.COSTO = (2**4, 8, 1)  # las pruebas entran cientos de veces; el costo real, en test_ingreso.py
+
 RAIZ = Path(__file__).resolve().parents[2]
 ESPERADOS = RAIZ / "tools" / "paridad" / "esperados"
 CARGAR_LEGACY = RAIZ / "tools" / "paridad" / "cargar-legacy.js"

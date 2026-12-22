@@ -20,6 +20,8 @@ import {
 } from '../../../escenario/interfaces/escenario';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
 import { EnlaceClase } from '../../../shared/components/enlace-clase/enlace-clase';
+import { SinEscenario } from '../../../shared/components/sin-escenario/sin-escenario';
+import { SesionService } from '../../../shared/services/sesion.service';
 import { CargaProfesoresTabla } from '../../components/carga-profesores/carga-profesores';
 import { HorasBloque } from '../../components/horas-bloque/horas-bloque';
 
@@ -30,12 +32,14 @@ import { HorasBloque } from '../../components/horas-bloque/horas-bloque';
  */
 @Component({
   selector: 'app-profesores',
-  imports: [CargaProfesoresTabla, EnlaceClase, HorasBloque, RouterLink],
+  imports: [CargaProfesoresTabla, EnlaceClase, HorasBloque, RouterLink, SinEscenario],
   templateUrl: './profesores-page.html',
   styleUrl: './profesores-page.css',
 })
 export class ProfesoresPage {
   private readonly servicio = inject(EscenarioService);
+  /** Un lector solo mira (specs/interfaz-ingreso). */
+  protected readonly editable = inject(SesionService).puedeEditar;
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
 
   /** El id, desde la dirección (`withComponentInputBinding`). */

@@ -10,16 +10,17 @@
 <div role="status">
   @if (!escenario().fotografia) {
     <p class="ayuda">
-      Sin predicción no se pueden detectar choques de alumnos: genérala arriba. Los controles que no
-      dependen de los alumnos ya funcionan.
+      Sin predicción no se pueden detectar choques de alumnos{{
+        editable() ? ': genérala arriba' : ''
+      }}. Los controles que no dependen de los alumnos ya funcionan.
     </p>
   } @else if (fallaChoques(); as f) {
     <p class="mal">No se pudieron calcular los choques. {{ f.mensaje }}</p>
   } @else if (choques().valor; as c) {
     @if (c.replicas === null) {
       <p class="ayuda">
-        Los choques no se muestran: la predicción no está al día con el horario. Genérala de nuevo
-        arriba.
+        Los choques no se muestran: la predicción no está al día con el horario.
+        {{ editable() ? 'Genérala de nuevo arriba.' : '' }}
       </p>
     } @else if (pares(); as lista) {
       @if (lista.length) {
@@ -183,9 +184,12 @@
     <details class="horas">
       <summary>Horas que faltan · {{ n }} {{ n === 1 ? 'paralelo' : 'paralelos' }}</summary>
       <p class="ayuda">
-        Según MALLAS. «Asignar» muestra en la semana dónde agregarle la clase que le falta.
+        Según MALLAS.
+        @if (editable()) {
+          «Asignar» muestra en la semana dónde agregarle la clase que le falta.
+        }
       </p>
-      @if (sinAgregar()) {
+      @if (editable() && sinAgregar()) {
         <p class="ayuda">{{ sinAgregar() }}</p>
       }
       @for (x of l.propios; track x.candidato.paralelo) {
@@ -239,15 +243,17 @@
         }
       </small>
     </p>
-    <button
-      type="button"
-      class="boton"
-      [attr.data-asignar]="x.candidato.paralelo"
-      [attr.aria-disabled]="sinAgregar() ? true : null"
-      (click)="!sinAgregar() && asignar.emit(x.candidato)"
-    >
-      Asignar<span class="solo-lector">&ngsp;a {{ x.candidato.paralelo }}</span>
-    </button>
+    @if (editable()) {
+      <button
+        type="button"
+        class="boton"
+        [attr.data-asignar]="x.candidato.paralelo"
+        [attr.aria-disabled]="sinAgregar() ? true : null"
+        (click)="!sinAgregar() && asignar.emit(x.candidato)"
+      >
+        Asignar<span class="solo-lector">&ngsp;a {{ x.candidato.paralelo }}</span>
+      </button>
+    }
   </div>
 </ng-template>
 

@@ -4,11 +4,18 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { InicioPage } from './inicio-page';
+import { conCuenta, sesionDe } from '../../../shared/pruebas/cuenta';
+import { SesionService } from '../../../shared/services/sesion.service';
 
 describe('Inicio', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        conCuenta('administrador'),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
   });
 
@@ -35,5 +42,17 @@ describe('Inicio', () => {
     expect(host.querySelector('[role=alert]')?.textContent).toContain('No se pudo abrir');
     expect(boton.disabled).toBe(false);
     http.verify();
+  });
+
+  it('a un lector no le ofrece importar ni probar el ejemplo', () => {
+    sessionStorage.clear();
+    TestBed.inject(SesionService).actual.set(sesionDe('lector'));
+    const fixture = TestBed.createComponent(InicioPage);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('a[href="/importar"]')).toBeNull();
+    expect(host.querySelector('button')).toBeNull();
+    expect(host.textContent).toContain('tu cuenta es de lector');
+    expect(host.textContent).toContain('pídeselo a un administrador');
   });
 });

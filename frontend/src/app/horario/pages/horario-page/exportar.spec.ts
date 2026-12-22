@@ -9,6 +9,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { API_URL } from '../../../shared/api-url';
 import { routes } from '../../../app.routes';
 import { Entrada, Escenario, Exportables } from '../../../escenario/interfaces/escenario';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -120,6 +121,7 @@ describe('HorarioPage: exportar', () => {
     });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),

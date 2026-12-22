@@ -52,7 +52,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 | [13b2](sesiones/13b2.md) | Vigencia, diagnósticos y sugerencias | API | 13b | Hecha (2026-12-15) |
 | [13c](sesiones/13c.md) | Edición: cambios, deshacer y regenerar | API | 13b, 11b | Hecha y revisada (2026-12-17) |
 | [13c2](sesiones/13c2.md) | Exportar | API | 13c | Hecha y revisada (2026-12-21) |
-| [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Pendiente |
+| [13d](sesiones/13d.md) | Ingreso y roles | API | 13b | Hecha y revisada (2026-12-22) |
 | [13e](sesiones/13e.md) | Consultas que pide la interfaz | API | 13b2 | Hecha y revisada (2026-12-17) |
 | [13e2](sesiones/13e2.md) | Consultas para mover y agregar | API | 13e, 13c | Hecha y revisada (2026-12-18) |
 | [13f](sesiones/13f.md) | Profesores en la API: actividad y carga | API | RC5, RC6, 13c | Hecha y revisada (2026-12-18) |
@@ -108,7 +108,7 @@ Al 2026-12-22 no queda ninguna de interfaz lista desde `main`: la 16g ya se hizo
 | [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha y revisada (2026-12-16) |
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, 13f, 16b3 | Hecha y revisada (2026-12-19) |
 | [16j](sesiones/16j.md) | Ajustes de pantalla con los pedidos cortos | Interfaz | 13h | Hecha y revisada (2026-12-21) |
-| [16k](sesiones/16k.md) | Ingreso en la pantalla: sesión, guard y rol | Interfaz | 13d | Pendiente |
+| [16k](sesiones/16k.md) | Ingreso en la pantalla: sesión, guard y rol | Interfaz | 13d | Hecha y revisada (2026-12-22) |
 | [16l](sesiones/16l.md) | Pantalla Consultas | Interfaz | BD3, 16k | Pendiente |
 | [16m](sesiones/16m.md) | La IA en la pantalla Consultas | Interfaz | BD5, 16l | Pendiente |
 | [16n](sesiones/16n.md) | Inicio y buscador de clases para mover | Interfaz | 16d2, 16j | Hecha y revisada (2026-12-22) |

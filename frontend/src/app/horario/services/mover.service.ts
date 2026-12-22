@@ -55,6 +55,9 @@ export class MoverService {
   /** Desde 1. `null` mientras no se elige. */
   readonly sala = signal<number | null>(null);
   readonly acepta = signal(false);
+  /** Se confirmó la excepción de la clave protegida, con su motivo opcional. */
+  readonly confirmaExcepcion = signal(false);
+  readonly motivo = signal('');
   /** Las disponibilidades que sí quedaron guardadas aunque mover falló. */
   readonly guardadas = signal<string[]>([]);
 
@@ -136,6 +139,7 @@ export class MoverService {
     () =>
       this.elegido()?.tipo === 'libre' &&
       !!this.elegido()?.verificado &&
+      (!this.elegido()?.excepcion || this.confirmaExcepcion()) &&
       this.sala() !== null &&
       (!this.porAceptar().length || (this.acepta() && this.porAceptar().every((p) => p.sigla))) &&
       !this.cambios.haciendo() &&
@@ -240,11 +244,9 @@ export class MoverService {
   pedirSalas(): void {
     const clase = this.clase();
     const escenario = this.panel.escenario();
-    const bloques = (this.sugerencias()?.sugerencias ?? [])
-      .filter(
-        (s) => !s.bloqueado && !this.salas().has(s.idHasta) && !this.rechazados().has(s.idHasta),
-      )
-      .map((s) => s.idHasta);
+    const bloques = this.destinos()
+      .filter((d) => d.tipo === 'libre' && !this.salas().has(d.bloque))
+      .map((d) => d.bloque);
     if (!clase || !escenario) return;
     this.fallaSalas.set(false);
     this.consultas.add(
@@ -288,6 +290,8 @@ export class MoverService {
     this.forma.set('repartir');
     this.sala.set(null);
     this.acepta.set(false);
+    this.confirmaExcepcion.set(false);
+    this.motivo.set('');
     this.fallaSimular.set(null);
     this.cambios.falla.set(null);
   }
@@ -349,6 +353,7 @@ export class MoverService {
         this.clase.set(this.panel.elegida());
         this.pedir();
       },
+      elegido.excepcion ? { motivo: this.motivo().trim() } : undefined,
     );
   }
 

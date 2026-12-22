@@ -12,48 +12,70 @@
     Programación docente
   </div>
   <!-- Solo las pantallas que existen: cada sesión agrega la suya. -->
-  <nav aria-label="Pantallas">
-    <a
-      routerLink="/inicio"
-      [queryParams]="{ escenario: ultimo() }"
-      routerLinkActive
-      [routerLinkActiveOptions]="sinParametros"
-      ariaCurrentWhenActive="page"
-      >Inicio</a
-    >
-    <a routerLink="/importar" routerLinkActive ariaCurrentWhenActive="page">Importar</a>
-    <a
-      routerLink="/prediccion"
-      [queryParams]="{ escenario: ultimo() }"
-      routerLinkActive
-      [routerLinkActiveOptions]="sinParametros"
-      ariaCurrentWhenActive="page"
-      >Predicción</a
-    >
-    <a
-      routerLink="/horario"
-      [queryParams]="{ escenario: ultimo() }"
-      routerLinkActive
-      [routerLinkActiveOptions]="sinParametros"
-      ariaCurrentWhenActive="page"
-      >Horario</a
-    >
-    <a
-      routerLink="/diagnosticos"
-      [queryParams]="{ escenario: ultimo() }"
-      routerLinkActive
-      [routerLinkActiveOptions]="sinParametros"
-      ariaCurrentWhenActive="page"
-      >Diagnósticos</a
-    >
-    <a
-      routerLink="/profesores"
-      [queryParams]="{ escenario: ultimo() }"
-      routerLinkActive
-      [routerLinkActiveOptions]="sinParametros"
-      ariaCurrentWhenActive="page"
-      >Profesores</a
-    >
-  </nav>
+  @if (conPantallas()) {
+    <nav aria-label="Pantallas">
+      <a
+        routerLink="/inicio"
+        [queryParams]="{ escenario: ultimo() }"
+        routerLinkActive
+        [routerLinkActiveOptions]="sinParametros"
+        ariaCurrentWhenActive="page"
+        >Inicio</a
+      >
+      @if (sesion.puedeEditar()) {
+        <a routerLink="/importar" routerLinkActive ariaCurrentWhenActive="page">Importar</a>
+      }
+      <a
+        routerLink="/prediccion"
+        [queryParams]="{ escenario: ultimo() }"
+        routerLinkActive
+        [routerLinkActiveOptions]="sinParametros"
+        ariaCurrentWhenActive="page"
+        >Predicción</a
+      >
+      <a
+        routerLink="/horario"
+        [queryParams]="{ escenario: ultimo() }"
+        routerLinkActive
+        [routerLinkActiveOptions]="sinParametros"
+        ariaCurrentWhenActive="page"
+        >Horario</a
+      >
+      <a
+        routerLink="/diagnosticos"
+        [queryParams]="{ escenario: ultimo() }"
+        routerLinkActive
+        [routerLinkActiveOptions]="sinParametros"
+        ariaCurrentWhenActive="page"
+        >Diagnósticos</a
+      >
+      <a
+        routerLink="/profesores"
+        [queryParams]="{ escenario: ultimo() }"
+        routerLinkActive
+        [routerLinkActiveOptions]="sinParametros"
+        ariaCurrentWhenActive="page"
+        >Profesores</a
+      >
+    </nav>
+  }
+  @if (sesion.actual(); as s) {
+    <div class="cuenta" role="group" aria-label="Tu cuenta">
+      <span class="quien" [title]="s.correo">{{ s.correo }}</span>&ngsp;
+      <span class="tipo">{{ s.permisos.editar ? 'Administrador' : 'Lector' }}</span>&ngsp;
+      <button type="button" (click)="cambiarContrasena()">Cambiar contraseña</button>
+      <button type="button" [attr.aria-disabled]="saliendo() || null" (click)="salir()">
+        {{ saliendo() ? 'Saliendo…' : 'Salir' }}
+      </button>
+    </div>
+  }
 </header>
+<div role="alert">
+  @if (fallaAlSalir(); as mensaje) {
+    <p class="falla">
+      <b>Tu sesión sigue abierta:</b> no se pudo cerrar. {{ mensaje }}
+      <button type="button" class="boton" (click)="fallaAlSalir.set('')">Entendido</button>
+    </p>
+  }
+</div>
 <main><router-outlet /></main>

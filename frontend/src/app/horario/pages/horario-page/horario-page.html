@@ -4,14 +4,13 @@
   <div class="franja" [class.con-datos]="datos()">
     <div class="titulo">
       <h1 #titulo tabindex="-1">Horario</h1>
-      @if (escenario()) {
+      @if (escenario() && editable()) {
         <a routerLink="/importar">Importar otra planilla</a>
       }
     </div>
 
     @if (!escenario()) {
-      <p>Para ver la semana, primero importa la planilla.</p>
-      <p><a class="boton principal" routerLink="/importar">Importar planilla</a></p>
+      <app-sin-escenario para="ver la semana" [editable]="editable()" />
     } @else {
       <div role="status">
         @if (fallaAlLeer(); as falla) {
@@ -31,7 +30,7 @@
     @if (datos(); as d) {
       <section #cifras class="cifras" tabindex="-1" aria-label="Cifras del semestre">
         @if (d.fotografia; as fotografia) {
-          @if (!enModo() && !sinMover()) {
+          @if (editable() && !enModo() && !sinMover()) {
             <button type="button" class="boton principal" (click)="buscando.set(true)">
               Buscar clases que conviene mover
             </button>
@@ -50,25 +49,35 @@
               @if (motivoVencida()) {
                 Motivo: {{ motivoVencida() }}.
               }
+              @if (!editable()) {
+                Un administrador tiene que regenerar la fotografía.
+              }
             </p>
-            <button
-              type="button"
-              class="boton principal"
-              [attr.aria-disabled]="cambios.haciendo() || generando() ? true : null"
-              (click)="regenerar()"
-            >
-              {{ cambios.haciendo() === 'regenerar' ? 'Regenerando…' : 'Regenerar fotografía' }}
-            </button>
+            @if (editable()) {
+              <button
+                type="button"
+                class="boton principal"
+                [attr.aria-disabled]="cambios.haciendo() || generando() ? true : null"
+                (click)="regenerar()"
+              >
+                {{ cambios.haciendo() === 'regenerar' ? 'Regenerando…' : 'Regenerar fotografía' }}
+              </button>
+            }
           } @else {
             <span class="al-dia">✓ Fotografía al día</span>
           }
         } @else {
           <p>
-            Para ver los alumnos con choque, las ventanas y el desbalance, genera la predicción de
-            inscripciones.
+            @if (editable()) {
+              Para ver los alumnos con choque, las ventanas y el desbalance, genera la predicción de
+              inscripciones.
+            } @else {
+              Los alumnos con choque, las ventanas y el desbalance se verán cuando un administrador
+              genere la predicción.
+            }
           </p>
         }
-        @if (!d.fotografia) {
+        @if (!d.fotografia && editable()) {
           <!-- aria-disabled y no disabled: así el botón no pierde el foco del teclado. -->
           <button
             #botonGenerar
@@ -103,7 +112,7 @@
           <button type="button" class="boton" (click)="cargarDeNuevo()">Cargar de nuevo</button>
         }
         <a class="boton" routerLink="/prediccion" [queryParams]="{ escenario: d.escenarioId }">
-          Parámetros de la predicción
+          {{ editable() ? 'Parámetros de la predicción' : 'Ver la predicción' }}
         </a>
         <!-- Al final de la franja, como en el V4. No hay «Guardar»: cada cambio ya quedó en el
              servidor (ARQUITECTURA A18). -->
@@ -115,7 +124,7 @@
               Sin cambios
             }
           </small>
-          @if (d.fotografia) {
+          @if (d.fotografia && editable()) {
             <button
               type="button"
               class="boton"
@@ -310,10 +319,12 @@
             } @else if (d.fotografia) {
               <p class="ayuda">
                 No se ven los alumnos con choque: la predicción no está al día con el horario.
-                Genérala de nuevo arriba.
+                {{ editable() ? 'Genérala de nuevo arriba.' : '' }}
               </p>
-            } @else {
+            } @else if (editable()) {
               <p class="ayuda">Para ver los alumnos con choque, genera la predicción.</p>
+            } @else {
+              <p class="ayuda">Todavía no hay una predicción: no se ven alumnos con choque.</p>
             }
           } @else if (!visibles().length) {
             <p class="ayuda">
@@ -411,6 +422,7 @@
             [clase]="clase"
             [cambiado]="!!avisarCambio"
             [sinMover]="sinMover()"
+            [editable]="editable()"
             [malla]="panel.malla()"
             [mallaAlumnos]="panel.mallaAlumnos()"
             [vencida]="prediccionVencida()"
@@ -424,6 +436,7 @@
             <app-profesor-actividad
               [clase]="clase"
               [actividades]="panel.actividades()"
+              [editable]="editable()"
               [sinEditar]="sinEditar()"
               [haciendo]="cambios.haciendo()"
               [falla]="fallaProfesor()"
@@ -431,22 +444,24 @@
               (corregir)="corregirProfesor($event)"
               (reintentar)="panel.reintentar()"
             />
-            <app-editar-clase
-              [escenario]="d"
-              [clase]="clase"
-              [opciones]="panel.opciones()"
-              [sinEditar]="sinEditar()"
-              [sinEliminar]="sinEliminar()"
-              [haciendo]="cambios.haciendo()"
-              [falla]="fallaEdicion()"
-              [aplicado]="aplicado()"
-              (cambiarSala)="cambiarSala($event)"
-              (cambiarTipo)="cambiarTipo($event)"
-              (alternarA3)="alternarA3()"
-              (invertir)="invertir()"
-              (eliminar)="eliminar()"
-              (reintentar)="panel.reintentar()"
-            />
+            @if (editable()) {
+              <app-editar-clase
+                [escenario]="d"
+                [clase]="clase"
+                [opciones]="panel.opciones()"
+                [sinEditar]="sinEditar()"
+                [sinEliminar]="sinEliminar()"
+                [haciendo]="cambios.haciendo()"
+                [falla]="fallaEdicion()"
+                [aplicado]="aplicado()"
+                (cambiarSala)="cambiarSala($event)"
+                (cambiarTipo)="cambiarTipo($event)"
+                (alternarA3)="alternarA3()"
+                (invertir)="invertir()"
+                (eliminar)="eliminar()"
+                (reintentar)="panel.reintentar()"
+              />
+            }
           </app-detalle-clase>
         } @else if (panel.muestra() === 'salas') {
           <app-salas-bloque
@@ -466,6 +481,7 @@
             [todosLosPares]="panel.pares()"
             [diagnosticos]="panel.diagnosticos()"
             [candidatos]="panel.candidatos()"
+            [editable]="editable()"
             [sinAgregar]="sinAgregar()"
             [cambiado]="!!avisarCambio"
             [enHoja]="!vista.ancha()"

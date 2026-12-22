@@ -23,6 +23,8 @@ export interface Marcados {
 export class Fuera {
   readonly fuera = input.required<Diagnosticos['fuera']>();
   readonly asignaturas = input.required<Asignatura[]>();
+  /** Un lector ve la lista, sin marcar ni eliminar. */
+  readonly editable = input.required<boolean>();
   /** Sin predicción, o mientras se aplica algo o se piden los diagnósticos: no se envía. */
   readonly bloqueado = input(false);
 

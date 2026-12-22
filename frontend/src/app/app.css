@@ -52,6 +52,54 @@ nav a:focus-visible {
   outline-color: #9aedcf;
 }
 
+/* Donde el V4 pone el rol. */
+.cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.quien {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tipo {
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: #30605e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cuenta button {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+.cuenta button:hover {
+  background: #1c4d4d;
+}
+
+.cuenta button:focus-visible {
+  outline-color: #9aedcf;
+}
+
+.falla {
+  margin: 0;
+  padding: 8px 18px;
+  background: var(--rojo-f);
+  color: var(--rojo-t);
+}
+
 main {
   flex: 1;
 }
@@ -61,7 +109,18 @@ main {
     padding-inline: 12px;
   }
 
-  nav a {
+  nav a,
+  .cuenta button {
     padding-block: 10px;
+  }
+
+  .cuenta {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .quien {
+    flex: 1;
+    max-width: none;
   }
 }

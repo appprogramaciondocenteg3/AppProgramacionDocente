@@ -11,6 +11,11 @@ type Base = Pick<Escenario, 'escenarioId' | 'version'>;
 /** Una clase de la grilla: `columna`, desde 0. */
 type Clase = Pick<Entrada, 'paralelo' | 'bloque' | 'columna'>;
 
+/** La clave protegida que un administrador autoriza al mover. Quién y cuándo lo pone el servidor. */
+export interface Excepcion {
+  motivo: string;
+}
+
 /** Solo los tres campos: la API responde 422 a un campo de más (specs/escenario-edicion). */
 const deClase = ({ paralelo, bloque, columna }: Clase) => ({ paralelo, bloque, columna });
 
@@ -29,8 +34,17 @@ export class EdicionesService {
     { paralelo, bloque, columna }: Entrada,
     destino: number,
     salaDestino: number,
+    excepcion?: Excepcion,
   ): Observable<Respuesta<Escenario>> {
-    const cambio = { tipo: 'mover', paralelo, bloqueDesde: bloque, columna, destino, salaDestino };
+    const cambio = {
+      tipo: 'mover',
+      paralelo,
+      bloqueDesde: bloque,
+      columna,
+      destino,
+      salaDestino,
+      ...(excepcion && { excepcion: excepcion.motivo ? { motivo: excepcion.motivo } : {} }),
+    };
     return this.enviar(base, 'cambios', { cambio });
   }
 

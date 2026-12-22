@@ -30,6 +30,7 @@ import {
   semestresDisponibles,
 } from '../../utils/filtros';
 import { ESPERA_CHOQUES } from './horario-page';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 registerLocaleData(localeEsCl);
 
@@ -297,6 +298,7 @@ describe('La lista y el detalle', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),

@@ -15,6 +15,7 @@ import {
   SalaMismoBloque,
 } from '../../../escenario/interfaces/escenario';
 import { API_URL } from '../../../shared/api-url';
+import { conCuenta } from '../../../shared/pruebas/cuenta';
 
 const API = 'https://api.ejemplo.test/escenarios/abc123';
 const HTML = '<img src=x onerror="alert(1)">';
@@ -127,6 +128,7 @@ describe('Otras ediciones de una clase', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),

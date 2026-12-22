@@ -21,6 +21,8 @@ import {
   ErrorDeCampo,
   FormularioParametros,
 } from '../../components/formulario-parametros/formulario-parametros';
+import { SinEscenario } from '../../../shared/components/sin-escenario/sin-escenario';
+import { SesionService } from '../../../shared/services/sesion.service';
 import { MatrizDemanda } from '../../components/matriz-demanda/matriz-demanda';
 import { aEscritos, campoDelError } from '../../utils/parametros';
 
@@ -30,12 +32,14 @@ import { aEscritos, campoDelError } from '../../utils/parametros';
  */
 @Component({
   selector: 'app-prediccion',
-  imports: [FormularioParametros, MatrizDemanda, RouterLink],
+  imports: [FormularioParametros, MatrizDemanda, RouterLink, SinEscenario],
   templateUrl: './prediccion-page.html',
   styleUrl: './prediccion-page.css',
 })
 export class PrediccionPage {
   private readonly servicio = inject(EscenarioService);
+  /** Un lector solo mira (specs/interfaz-ingreso). */
+  protected readonly editable = inject(SesionService).puedeEditar;
 
   /** El id, desde la dirección (`withComponentInputBinding`). */
   readonly escenario = input<string>();
@@ -86,7 +90,7 @@ export class PrediccionPage {
   protected generar(): void {
     const datos = this.datos();
     const enviados = this.valores();
-    if (!datos || !enviados || this.generando()) return;
+    if (!this.editable() || !datos || !enviados || this.generando()) return;
     this.generando.set(true);
     this.fallaAlGenerar.set(null);
     this.recienGenerada.set(false);

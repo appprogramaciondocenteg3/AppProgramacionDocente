@@ -16,6 +16,8 @@ import {
 } from '../../../escenario/interfaces/escenario';
 import { routes } from '../../../app.routes';
 import { API_URL } from '../../../shared/api-url';
+import { conCuenta, sesionDe } from '../../../shared/pruebas/cuenta';
+import { SesionService } from '../../../shared/services/sesion.service';
 
 registerLocaleData(localeEsCl);
 
@@ -278,6 +280,7 @@ describe('La pantalla Diagnósticos', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        conCuenta('administrador'),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),
@@ -972,5 +975,16 @@ describe('La pantalla Diagnósticos', () => {
         '/prediccion?escenario=abc123',
       );
     });
+  });
+
+  it('un lector ve todo, sin botones que cambien el horario', async () => {
+    TestBed.inject(SesionService).actual.set(sesionDe('lector'));
+    await abrirCon();
+    expect(texto()).toContain('Fuera de la planilla');
+    expect(pagina.querySelector('app-fuera li')).not.toBeNull();
+    expect(pagina.querySelector('app-fuera input, app-fuera button')).toBeNull();
+    expect(pagina.querySelector('app-salas li')).not.toBeNull();
+    expect(pagina.querySelector('app-salas button')).toBeNull();
+    expect(pagina.querySelector('app-barra-edicion')).toBeNull();
   });
 });

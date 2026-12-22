@@ -65,7 +65,7 @@ export class PanelMover {
   protected readonly resumen = computed(() => {
     const libres = this.ordenados();
     const mejores = libres.filter(
-      (d) => !d.sinCupo && !d.avisos.length && (this.valor(d) ?? 0) < 0,
+      (d) => !d.sinCupo && !d.avisos.length && !d.excepcion && (this.valor(d) ?? 0) < 0,
     );
     return {
       total: libres.length,

@@ -1,8 +1,14 @@
 import { Routes } from '@angular/router';
+import { conSesion, paraEditar } from './shared/guards/sesion.guard';
 
-export const routes: Routes = [
+/**
+ * Todo lo de aquí pide sesión: una pantalla nueva se agrega aquí. Los guards corren también al revisar
+ * la misma dirección (`SesionService.revisar`): la cuenta pudo cambiar con la pantalla abierta.
+ */
+const pantallas: Routes = [
   {
     path: 'importar',
+    canActivate: [paraEditar],
     loadComponent: () =>
       import('./importar/pages/importar-page/importar-page').then((m) => m.ImportarPage),
     title: 'Importar planilla · Programación docente',
@@ -39,5 +45,17 @@ export const routes: Routes = [
     loadComponent: () => import('./inicio/pages/inicio-page/inicio-page').then((m) => m.InicioPage),
     title: 'Inicio · Programación docente',
   },
-  { path: '**', redirectTo: 'importar' },
+];
+
+export const routes: Routes = [
+  {
+    path: 'ingreso',
+    loadChildren: () => import('./ingreso/ingreso.routes').then((m) => m.rutasIngreso),
+  },
+  {
+    path: '',
+    canActivateChild: [conSesion],
+    children: pantallas.map((p) => ({ ...p, runGuardsAndResolvers: 'always' })),
+  },
+  { path: '**', redirectTo: 'inicio' },
 ];

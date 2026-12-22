@@ -3,6 +3,11 @@ datos-reales/
 *.real.csv
 *.real.xlsx
 
+# Bases de datos (BD_RUTA va fuera del repositorio; esto es por si acaso)
+*.db
+*-wal
+*-shm
+
 # Python
 __pycache__/
 *.pyc

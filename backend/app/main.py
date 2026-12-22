@@ -1,7 +1,10 @@
-"""Punto de entrada de la API: /salud, /importar (Sesión 13a) y /escenarios (Sesión 13b).
+"""Punto de entrada de la API: /salud, /importar (Sesión 13a), /escenarios (Sesión 13b), y /sesion y
+/cuentas (Sesión 13d).
 
 ``ESCENARIOS_DIR`` es la carpeta donde se guardan los escenarios, fuera del repositorio. Sin
 ella, /escenarios responde 503 y lo demás funciona. specs/escenario/SPEC.md, «Persistencia».
+``BD_RUTA`` es la carpeta de las bases, también fuera del repositorio: ahí están las cuentas. Sin ella,
+todo responde 503 salvo /salud, porque nada se usa sin entrar. specs/ingreso/SPEC.md.
 """
 
 import os
@@ -13,6 +16,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.cuentas.rutas import instalar_cuentas
+from app.cuentas.servicio import Cuentas
 from app.escenarios import Almacen, instalar
 from app.escenarios.modelo import utf8
 from app.validacion import mensaje_de_validacion
@@ -83,14 +88,15 @@ async def _pedido_mal_formado(_: Request, error: RequestValidationError) -> JSON
                                                   "mensaje": mensaje_de_validacion(errores)})
 
 
-def crear_app(carpeta_escenarios: str | Path | None = None) -> FastAPI:
-    """La aplicación, con los escenarios en ``carpeta_escenarios``. ``ValueError`` si la carpeta
-    está dentro del repositorio: los escenarios tienen datos reales."""
+def crear_app(carpeta_escenarios: str | Path | None = None, carpeta_bd: str | Path | None = None) -> FastAPI:
+    """La aplicación, con los escenarios en ``carpeta_escenarios`` y las cuentas en ``carpeta_bd``.
+    ``ValueError`` si una está dentro del repositorio: tienen datos reales."""
     nueva = FastAPI(title="Programación Docente PUCV")
     nueva.include_router(rutas)
     nueva.add_exception_handler(RequestValidationError, _pedido_mal_formado)  # type: ignore[arg-type]
     instalar(nueva, Almacen(carpeta_escenarios) if carpeta_escenarios else None, _importar)
+    instalar_cuentas(nueva, Cuentas(carpeta_bd) if carpeta_bd else None)
     return nueva
 
 
-app = crear_app(os.environ.get("ESCENARIOS_DIR"))
+app = crear_app(os.environ.get("ESCENARIOS_DIR"), os.environ.get("BD_RUTA"))
