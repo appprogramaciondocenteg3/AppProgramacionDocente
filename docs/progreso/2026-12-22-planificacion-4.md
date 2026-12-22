@@ -1,4 +1,4 @@
-# 2026-12-22 · Claude Code (planificación) · claude/brave-bell-nbla9d (después de fusionar la 16g)
+# 2026-12-22 · Felipe (planificación) · claude/brave-bell-nbla9d (después de fusionar la 16g)
 Solo documentos. No cambia código. No se tocó la ficha ni la fila de la 13d, que sigue en su rama (PR 94, en borrador).
 - Hecho:
   - «Qué sigue» e «Hitos»: exportar desde la pantalla queda cumplido (16g). Listas: la 16k, desde la rama de la 13d, y Respaldo.
