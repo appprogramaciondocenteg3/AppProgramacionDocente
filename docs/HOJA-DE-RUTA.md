@@ -85,7 +85,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### Carril Interfaz
 
-Al 2026-12-22 la única de interfaz lista es la 16g: la 13c2, la 16j y la 16n ya se hicieron. La 16k, la 16l, la 16m y la 16o esperan a la 13d y, dos de ellas, al carril Histórico.
+Al 2026-12-22 no queda ninguna de interfaz lista desde `main`: la 16g ya se hizo. La 16k parte de la rama de la 13d y se fusiona junto con ella (decisión del equipo). La 16o espera a las dos; la 16l y la 16m, además, al carril Histórico.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ Al 2026-12-22 la única de interfaz lista es la 16g: la 13c2, la 16j y la 16n ya
 | [16f](sesiones/16f.md) | Diagnósticos | Interfaz | 16c, 13b2, RC4, 16b3 | Hecha y revisada (2026-12-17) |
 | [16f2](sesiones/16f2.md) | Diagnósticos en la semana y en el detalle | Interfaz | 16f, 13e | Hecha y revisada (2026-12-18) |
 | [16f3](sesiones/16f3.md) | Editar desde Diagnósticos | Interfaz | 16f, 13c | Hecha y revisada (2026-12-18) |
-| [16g](sesiones/16g.md) | Exportar | Interfaz | 16d, 13c2 | Pendiente |
+| [16g](sesiones/16g.md) | Exportar | Interfaz | 16d, 13c2 | Hecha y revisada (2026-12-22) |
 | [16h](sesiones/16h.md) | Predicción y sus parámetros | Interfaz | 16b2, 13b, 14b | Hecha y revisada (2026-12-16) |
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, 13f, 16b3 | Hecha y revisada (2026-12-19) |
 | [16j](sesiones/16j.md) | Ajustes de pantalla con los pedidos cortos | Interfaz | 13h | Hecha y revisada (2026-12-21) |
@@ -123,8 +123,8 @@ Carril nuevo (2026-12-22): la base histórica, la consola de solo lectura y la I
 | [BD1](sesiones/BD1.md) | Base histórica: archivo, esquema y archivar un escenario | API | 13c2 | Pendiente |
 | [BD2](sesiones/BD2.md) | Alumnos por periodo | API | BD1, 13d | Pendiente |
 | [BD3](sesiones/BD3.md) | Consola SQL de solo lectura | API | BD1, 13d | Pendiente |
-| [BD4](sesiones/BD4.md) | Consultas guardadas, con dueño y compartir | API | BD3 | Espera decisión: V-15 (se guarda la persona o el rol) |
-| [BD5](sesiones/BD5.md) | IA: de la pregunta al script | API | BD3 | Pendiente (la llave real, después de lo que falta de V-25) |
+| [BD4](sesiones/BD4.md) | Consultas guardadas, con dueño y compartir | API | BD3 | Pendiente |
+| [BD5](sesiones/BD5.md) | IA: de la pregunta al script | API | BD3 | Pendiente |
 
 ### Carril Operación
 
@@ -138,21 +138,24 @@ Carril nuevo (2026-12-22): la base histórica, la consola de solo lectura y la I
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
 | [15](sesiones/15.md) | Evaluación de la FO | Paridad | — | Espera decisión: V-12 (pospuesta por el equipo el 2026-12-21; falta avisar a Ignacio) |
-| [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (falta el archivo) |
+| [Scraping](sesiones/scraping.md) | Horarios reales de profesores | — | — | Espera decisión: V-06 (pospuesta por el equipo el 2026-12-22; el archivo llegó) |
 
-**Hitos.** (1) *Ver la semana con datos importados*: **cumplido**. Funciona en local desde la 16b (2026-12-15) y está publicada en el servidor desde el 2026-12-17, con datos inventados; falta probar con la planilla real, que espera el ingreso (13d) y el respaldo de los escenarios (sesión Respaldo, desde el 2026-12-22). (2) *Mover una clase*: **cumplido el 2026-12-17** (13c y 16d): se mueve, se deshace y se regenera desde la pantalla. Desde la sesión Rendimiento (2026-12-21, A17) el motor mueve y verifica unas tres veces más rápido, con los mismos resultados: medido con 26 000 alumnos simulados, mover bajó de 7,8 a 2,3 s y verificar un destino, de 14,6 a 5,1 s; falta medirlo en el servidor. (3) El resto: exportar desde la pantalla (16g; la API ya exporta desde la 13c2, y no hay «Guardar», A18) y el ingreso (13d). (4) *Consultar el histórico* (nuevo, 2026-12-22): la IA de consultas que pidió Ignacio (V-25), sobre una base histórica que Ignacio aceptó y una consola de solo lectura (A19); empieza por la BD1 y no tiene nada hecho. Hecho el 2026-12-22: la pantalla de inicio y el buscador de clases para mover (16n). Hecho el 2026-12-21: la API exporta el horario y lo que cambió desde la importación (13c2); la API entrega los pedidos cortos de las pantallas (13h) y las pantallas los usan (16j: al agregar una clase se ve el profesor y dónde no puede, las horas por bloque se pueden quitar y «Ver a … en la semana» desde el detalle), y mover y verificar tardan menos (Rendimiento). Hecho el 2026-12-19: profesores en la pantalla (16i: marcar planta o agregados con el rayado donde no pueden, corregir el profesor de una actividad y la pantalla Profesores con la carga) y agregar una clase desde «Horas que faltan» (16e2). Hecho el 2026-12-18: se edita también desde Diagnósticos (16f3), las demás ediciones de una clase (16e), mover con las consultas nuevas (16d2), los diagnósticos en la semana y el modo Combinación (16f2), los escenarios nuevos cuentan las ventanas como las confirmó Ignacio (13g) y la API ya corrige profesores y entrega la carga (13f).
+**Hitos.** (1) *Ver la semana con datos importados*: **cumplido**. Funciona en local desde la 16b (2026-12-15) y está publicada en el servidor desde el 2026-12-17, con datos inventados; falta probar con la planilla real, que espera el ingreso (13d) y el respaldo de los escenarios (sesión Respaldo, desde el 2026-12-22). (2) *Mover una clase*: **cumplido el 2026-12-17** (13c y 16d): se mueve, se deshace y se regenera desde la pantalla. Desde la sesión Rendimiento (2026-12-21, A17) el motor mueve y verifica unas tres veces más rápido, con los mismos resultados: medido con 26 000 alumnos simulados, mover bajó de 7,8 a 2,3 s y verificar un destino, de 14,6 a 5,1 s; falta medirlo en el servidor. (3) *Exportar desde la pantalla*: **cumplido el 2026-12-22** (16g; no hay «Guardar», A18). Queda el ingreso (13d con la 16k, en curso). (4) *Consultar el histórico* (nuevo, 2026-12-22): la IA de consultas que pidió Ignacio (V-25), sobre una base histórica que Ignacio aceptó y una consola de solo lectura (A19); empieza por la BD1 y no tiene nada hecho. Hecho el 2026-12-22: la pantalla de inicio y el buscador de clases para mover (16n), y «Exportar» en la franja, con un Excel de las tablas marcadas o el CSV de una (16g). Hecho el 2026-12-21: la API exporta el horario y lo que cambió desde la importación (13c2); la API entrega los pedidos cortos de las pantallas (13h) y las pantallas los usan (16j: al agregar una clase se ve el profesor y dónde no puede, las horas por bloque se pueden quitar y «Ver a … en la semana» desde el detalle), y mover y verificar tardan menos (Rendimiento). Hecho el 2026-12-19: profesores en la pantalla (16i: marcar planta o agregados con el rayado donde no pueden, corregir el profesor de una actividad y la pantalla Profesores con la carga) y agregar una clase desde «Horas que faltan» (16e2). Hecho el 2026-12-18: se edita también desde Diagnósticos (16f3), las demás ediciones de una clase (16e), mover con las consultas nuevas (16d2), los diagnósticos en la semana y el modo Combinación (16f2), los escenarios nuevos cuentan las ventanas como las confirmó Ignacio (13g) y la API ya corrige profesores y entrega la carga (13f).
 
 ## Qué sigue
 
-(Lo mantiene la planificación. Al 2026-12-22, con las respuestas de Ignacio de ese día y la 16n.)
+(Lo mantiene la planificación. Al 2026-12-22, noche, después de fusionar la 16g.)
 
-- **Listas para empezar:** la **13d** (ingreso y cuentas), la **BD1** (base histórica), la **16g** (exportar desde la pantalla) y **Respaldo**. Son de carriles distintos. La 13d y la BD1 no van a la vez: las dos tocan `escenarios/rutas.py`, `app/main.py` y `deploy/`, y la primera crea la carpeta `BD_RUTA`.
-- **Orden sugerido:** primero la **13d**. Frena la carga de la planilla real, la consola (BD3), los alumnos (BD2) y cuatro pantallas. Respaldo puede ir en paralelo: sin él tampoco se cargan datos reales.
-- **Lo que respondió Ignacio el 2026-12-22** (relatado por un integrante del equipo): cuentas de administrador y de lector que crea un administrador, con correo y contraseña (A7); sí a la base de datos (A19, reemplaza a A2); Claude como proveedor de la IA, solo para administradores (V-25), y guardar el RUT para seguir al alumno (V-26).
-- **Antes de cargar un dato real:** la 13d y Respaldo hechas, y el servidor actualizado. Con el RUT en la base esto importa más que antes: hoy la app publicada no pide contraseña.
-- **Falta de Ignacio, sin detener a nadie todavía:** el tope de gasto y si la universidad permite enviar la estructura y las preguntas a Claude (V-25; hacen falta antes de poner la llave real), y qué columnas trae el archivo de alumnos (V-26). **Espera al equipo:** la BD4 (V-15). **Espera un archivo:** Scraping (V-06). **Pospuesta:** la 15 (V-12), salvo que Ignacio la pida; falta avisarle.
-- **Sin ficha, para decidir** (`docs/PREGUNTAS.md`): que la API guarde el «antes» de la verificación, con lo que verificar un destino bajaría de 5,1 a 2,5 s (SPEC rendimiento 1 y 2); la tabla del componente F (SPEC escenario-exportar 1, para Ignacio), y si agregar una clase bloquea donde el profesor ya hace clases (SPEC interfaz-ajustes 1).
-- **Lo más útil que puede hacer el equipo ahora:** decidir V-15; probar si el servidor tiene salida HTTPS hacia la API de Claude (Histórico 5); pedirle a Ignacio lo que falta de V-25 y V-26 y el archivo de V-06, y actualizar el servidor para medir ahí cuánto tardan mover y verificar.
-- **Ramas que sobran:** `codex/mejoras-usabilidad`, que ya entró con la 16n, y `claude/eloquent-hawking-k8ysx7`, una planificación del 2026-12-17 que ya no vale. Se pueden borrar.
+- **En curso:** la **13d** (ingreso y cuentas), hecha y revisada en su rama, con el PR 94 en borrador. No se toca su ficha hasta que se fusione.
+- **La 13d no se fusiona sola** (decisión del equipo, 2026-12-22): el ingreso es siempre obligatorio y la pantalla de ingreso es la 16k. **La 16k parte de la rama de la 13d y las dos se fusionan juntas.**
+- **Listas para empezar:** la **16k**, desde la rama de la 13d, y **Respaldo**, desde `main`. La **BD1** espera a que la 13d esté en `main`: tocan los mismos archivos y la 13d ya creó `BD_RUTA`.
+- **Orden sugerido para dos personas:** una toma la 16k (y el ajuste de V-15 en la 13d); la otra, Respaldo. Después, la BD1 con la 16o; la BD3 con la 16l; la BD5 con la 16m, y la BD2. La BD4, después de la BD3.
+- **Lo que respondió Ignacio el 2026-12-22, por escrito** (HANDOFF §13): las acciones se registran con la persona, visible solo para administradores (V-15); la IA usa `claude-haiku-5-5` con razonamiento medio, con permiso para enviar las preguntas y la estructura, y un tope de unos US$10 al mes que se pueda cambiar (V-25); el RUT es la primera columna de la hoja de alumnos y «los mejores» se mide con el Prom. Ponderado por carrera y año de ingreso (V-26); seis ejemplos de consulta, y el script de K1, que no hace falta usar (V-06).
+- **Para la 13d o su revisión:** `autorizadoPor` guarda hoy el rol. Con V-15 respondida guarda a la persona, y un lector no la ve, tampoco en lo exportado. Se le avisa a ese chat; su ficha no se edita desde aquí.
+- **La llave de la API** la tiene Ignacio. No se pone en ningún lado hasta que la BD5 diga en qué archivo del servidor va; nunca pasa por un chat ni por el repositorio.
+- **Antes de cargar un dato real:** la 13d con la 16k y Respaldo hechas, y el servidor actualizado (la 13d pide correr una vez `deploy/actualizar.sh --forzar` y crear la primera cuenta).
+- **Falta de Ignacio, sin detener a nadie:** cómo se sabe que un alumno egresó (Histórico 6) y V-27. **Falta del equipo:** los encabezados de la copia anonimizada de alumnos (Histórico 8, antes de la BD2), de dónde salen los inscritos reales por paralelo (Histórico 7), probar la salida HTTPS del servidor hacia la API de Claude (Histórico 5) y la decisión sobre compartir consultas que la BD4 necesita. **Pospuestas por el equipo:** la 15 (V-12; falta avisar a Ignacio) y Scraping (V-06).
+- **Sin ficha, para decidir** (`docs/PREGUNTAS.md`): que la API guarde el «antes» de la verificación, con lo que verificar un destino bajaría de 5,1 a 2,5 s (SPEC rendimiento 1 y 2; toca `backend/app/escenarios/`, así que iría después de la BD1); la vía rápida en `metricas/` y `resumen/` (SPEC rendimiento, idea 4); que exportar incluya las disponibilidades aceptadas (SPEC interfaz-exportar, pedidos a la API); la tabla del componente F (SPEC escenario-exportar 1, para Ignacio), y si agregar una clase bloquea donde el profesor ya hace clases (SPEC interfaz-ajustes 1).
+- **Ramas que sobran:** `claude/eloquent-hawking-k8ysx7` (una planificación del 2026-12-17 que ya no vale) y, ya fusionadas, `codex/mejoras-usabilidad`, `claude/peaceful-cori-36u4jq` y `claude/wizardly-cori-lwcdx3`. Se pueden borrar.
 
 Cómo cambió el plan hasta aquí: `docs/sesiones/HISTORIAL.md`.

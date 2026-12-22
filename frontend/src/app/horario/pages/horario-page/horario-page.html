@@ -62,18 +62,6 @@
           } @else {
             <span class="al-dia">✓ Fotografía al día</span>
           }
-          <button
-            type="button"
-            class="boton"
-            title="Ctrl + Z"
-            [attr.aria-disabled]="puedeDeshacer() ? null : true"
-            (click)="deshacer()"
-          >
-            {{ cambios.haciendo() === 'deshacer' ? 'Deshaciendo…' : 'Deshacer' }}
-            @if (cambios.porDeshacer(); as n) {
-              ({{ n }})
-            }
-          </button>
         } @else {
           <p>
             Para ver los alumnos con choque, las ventanas y el desbalance, genera la predicción de
@@ -117,6 +105,49 @@
         <a class="boton" routerLink="/prediccion" [queryParams]="{ escenario: d.escenarioId }">
           Parámetros de la predicción
         </a>
+        <!-- Al final de la franja, como en el V4. No hay «Guardar»: cada cambio ya quedó en el
+             servidor (ARQUITECTURA A18). -->
+        <div class="acciones">
+          <small class="ayuda">
+            @if (cambios.porDeshacer(); as n) {
+              {{ n }} {{ n === 1 ? 'cambio aplicado' : 'cambios aplicados' }}
+            } @else {
+              Sin cambios
+            }
+          </small>
+          @if (d.fotografia) {
+            <button
+              type="button"
+              class="boton"
+              title="Ctrl + Z"
+              [attr.aria-disabled]="puedeDeshacer() ? null : true"
+              (click)="deshacer()"
+            >
+              {{ cambios.haciendo() === 'deshacer' ? 'Deshaciendo…' : 'Deshacer' }}
+              @if (cambios.porDeshacer(); as n) {
+                ({{ n }})
+              }
+            </button>
+          }
+          <button
+            type="button"
+            class="boton principal"
+            [attr.aria-disabled]="puedeExportar() ? null : true"
+            (click)="puedeExportar() && exportando.set(true)"
+          >
+            Exportar
+          </button>
+        </div>
+        @if (exportando()) {
+          <app-exportar
+            [escenario]="d"
+            [filtros]="filtros()"
+            [combinacion]="paralelosCombinacion()"
+            (cerrar)="exportando.set(false)"
+            (cambio)="cambiado.set(true)"
+            (cargar)="cargarDeNuevo()"
+          />
+        }
       </section>
     }
   </div>

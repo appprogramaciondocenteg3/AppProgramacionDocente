@@ -1,0 +1,131 @@
+<dialog
+  #dialogo
+  tabindex="-1"
+  aria-labelledby="titulo-exportar"
+  (cancel)="$event.preventDefault(); salir()"
+  (keydown)="alTeclear($event)"
+>
+  <header>
+    <h2 id="titulo-exportar">Exportar el horario</h2>
+    <button type="button" class="boton" (click)="salir()">Cerrar</button>
+  </header>
+  <p class="ayuda">
+    Tus cambios ya están guardados. Aquí bajas archivos para llevarlos a la planilla o compartir el
+    horario: exportar no cambia nada ni borra los cambios aplicados.
+  </p>
+
+  <div role="status">
+    @if (otraVersion()) {
+      <p class="mal">
+        El horario cambió desde que lo abriste. Cárgalo de nuevo para exportar lo que se ve.
+      </p>
+    } @else if (fallaAlLeer(); as falla) {
+      <p class="mal">No se pudo ver qué se puede exportar. {{ falla.mensaje }}</p>
+    } @else if (datos(); as d) {
+      @let c = d.cambios;
+      <p>
+        @if (c.celdas || c.marcasA3 || c.excepciones) {
+          Desde la importación:
+          <b>{{ c.celdas }} {{ c.celdas === 1 ? 'celda cambiada' : 'celdas cambiadas' }}</b
+          >, {{ c.marcasA3 }} {{ c.marcasA3 === 1 ? 'marca A3' : 'marcas A3' }} y
+          {{ c.excepciones }} {{ c.excepciones === 1 ? 'excepción' : 'excepciones' }}.
+        } @else {
+          Ninguna celda cambió desde la importación.
+        }
+      </p>
+      @if (disponibilidades(); as n) {
+        <p class="falta">
+          @if (n === 1) {
+            Una disponibilidad aceptada no va en ningún archivo: anótala en la planilla a mano.
+          } @else {
+            {{ n }} disponibilidades aceptadas no van en ningún archivo: anótalas en la planilla a
+            mano.
+          }
+        </p>
+      }
+    } @else {
+      <p class="ayuda">Viendo qué se puede exportar…</p>
+    }
+  </div>
+  @if (otraVersion()) {
+    <button type="button" class="boton principal" (click)="cargarDeNuevo()">Cargar de nuevo</button>
+  } @else if (fallaAlLeer()) {
+    <button type="button" class="boton" (click)="reintentar()">Reintentar</button>
+  }
+
+  @if (datos()) {
+    <div class="cuerpo">
+      <ul>
+        @for (f of filas(); track f.tabla) {
+          <li>
+            <label [class.no]="f.motivo">
+              <input
+                type="checkbox"
+                [checked]="f.elegida"
+                [disabled]="!!f.motivo"
+                (change)="alternarTabla(f.tabla)"
+              />
+              <span>
+                <b>{{ f.hoja }}</b>
+                <small>
+                  {{ f.motivo || f.descripcion }}
+                  @if (f.alcance) {
+                    <span class="trae">Trae {{ f.alcance }}.</span>
+                  }
+                </small>
+              </span>
+            </label>
+            @if (!f.motivo) {
+              <button
+                type="button"
+                class="boton csv"
+                [attr.aria-label]="'CSV de ' + f.hoja"
+                [attr.aria-disabled]="bajando() ? true : null"
+                (click)="bajarCsv(f.tabla)"
+              >
+                {{ bajando() === f.tabla ? 'Bajando…' : 'CSV' }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+      <details>
+        <summary>Columnas de la tabla Horarios</summary>
+        <div class="campos">
+          @for (c of campos(); track c.clave) {
+            <label>
+              <input
+                #casilla
+                type="checkbox"
+                [checked]="c.marcado"
+                (change)="alternarCampo(c.clave, casilla.checked)"
+              />
+              {{ c.nombre }}
+            </label>
+          }
+        </div>
+      </details>
+    </div>
+    <footer>
+      <div role="status">
+        @if (bajando()) {
+          <p class="ayuda"><i class="giro"></i> Preparando el archivo…</p>
+        } @else if (fallaAlBajar(); as falla) {
+          <p class="mal">No se pudo exportar. {{ falla.mensaje }}</p>
+        } @else if (bajado()) {
+          <p class="bien">Se descargó {{ bajado() }}.</p>
+        } @else if (!elegidas().length) {
+          <p class="ayuda">Marca al menos una tabla.</p>
+        }
+      </div>
+      <button
+        type="button"
+        class="boton principal"
+        [attr.aria-disabled]="bajando() || !elegidas().length ? true : null"
+        (click)="bajarExcel()"
+      >
+        Descargar Excel ({{ elegidas().length }} {{ elegidas().length === 1 ? 'hoja' : 'hojas' }})
+      </button>
+    </footer>
+  }
+</dialog>

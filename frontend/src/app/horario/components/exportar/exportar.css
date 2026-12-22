@@ -1,0 +1,157 @@
+/* El diálogo flota: su etiqueta no ocupa un lugar en la franja, que se corría al abrirlo. */
+:host {
+  display: contents;
+}
+
+dialog {
+  width: min(620px, 94vw);
+  max-height: 92dvh;
+  padding: 22px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--tinta);
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog::backdrop {
+  background: rgb(14 48 57 / 45%);
+}
+
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+footer .boton {
+  flex: none;
+  margin-left: auto;
+}
+
+h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.falta {
+  font-size: 13px;
+  color: var(--ocre-t);
+}
+
+dialog > .boton {
+  align-self: flex-start;
+}
+
+.cuerpo {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 4px;
+  border-top: 1px solid var(--linea);
+}
+
+label {
+  display: flex;
+  gap: 8px;
+  cursor: pointer;
+}
+
+li label {
+  flex: 1;
+}
+
+label.no {
+  color: var(--suave);
+  cursor: default;
+}
+
+input {
+  flex: none;
+  margin: 3px 0 0;
+  accent-color: var(--verde);
+}
+
+small {
+  display: block;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.csv {
+  padding: 4px 10px;
+}
+
+.trae {
+  font-weight: 600;
+  color: var(--verde);
+}
+
+footer [role='status']:empty {
+  position: absolute; /* vacío no deja un hueco junto al botón */
+}
+
+details {
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+
+summary {
+  font-weight: 600;
+  color: var(--verde);
+  cursor: pointer;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px 12px;
+  padding: 8px 2px 0;
+}
+
+@media (max-width: 700px) {
+  dialog {
+    padding: 14px;
+  }
+
+  .csv,
+  footer .boton {
+    min-height: 44px;
+  }
+
+  footer {
+    flex-wrap: wrap;
+  }
+
+  footer .boton {
+    flex: 1;
+  }
+}

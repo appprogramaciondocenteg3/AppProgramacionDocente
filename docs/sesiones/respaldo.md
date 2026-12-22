@@ -2,7 +2,7 @@
 
 - **Tipo:** Operación. **Carril:** Operación. **Módulo:** `deploy/`.
 - **Depende de:** Despliegue, hecha.
-- **Lee antes:** `deploy/README.md` y `deploy/CLAUDE.md`; «Qué dejó» de Despliegue y, si ya está hecha, de la BD1; specs/despliegue, pregunta 3; specs/escenario, pregunta 7.
+- **Lee antes:** `deploy/README.md` y `deploy/CLAUDE.md`; «Qué dejó» de Despliegue y, si ya están en `main`, de la 13d («Para la Respaldo») y de la BD1; specs/despliegue, pregunta 3; specs/escenario, pregunta 7.
 
 ## Encargo
 
@@ -10,7 +10,7 @@
 
 **Qué hace.**
 
-- Un script en `deploy/` que respalda la carpeta de los escenarios. Si la BD1 ya está hecha, también las bases de `BD_RUTA` (`datos.db` y, cuando exista, `app.db`); si no, las agrega la BD1.
+- Un script en `deploy/` que respalda la carpeta de los escenarios y **toda base que haya en `BD_RUTA`**, sin nombrarlas una por una: `app.db` la crea la 13d y `datos.db`, la BD1, y cualquiera de las dos puede entrar antes o después que esta sesión. Si la carpeta o la variable todavía no existen, el script sigue con los escenarios.
 - Las bases se copian con `Connection.backup` o `VACUUM INTO`. **No** copiando el archivo: con WAL, la copia puede quedar a medias.
 - Decide, en el SPEC, dónde queda el respaldo, cada cuánto corre y cuántos se conservan. La máquina es compartida, sin `sudo` ni paquetes del sistema, y el `crontab` solo se toca con `deploy/instalar-cron.sh`.
 - Responde specs/escenario, pregunta 7: cuánto se conservan los archivos de escenario y quién los borra.
