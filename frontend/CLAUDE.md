@@ -1,11 +1,10 @@
 # frontend/
 
 - **Qué va en este archivo:** se carga entero en cada sesión que trabaja en esta carpeta. Agrega una línea solo si le sirve a cualquier sesión de aquí; lo que es de un componente, de un módulo o de una sola sesión va en su SPEC o en un comentario del código. La planificación lo recorta cuando pasa de unas 60 líneas.
-- Angular. Toda la lógica de cálculo vive en el backend: aquí solo se muestra, se filtra y se envían cambios.
+- Angular. Toda la lógica de cálculo vive en el backend: aquí solo se muestra, se filtra y se envían cambios. Probar también en ancho de celular.
 - La vista principal conserva la organización de la app actual: barra de cifras arriba, lista lateral (Asignaturas, Profesores, Salas), semana de 7 bloques × 5 días al centro y detalle a la derecha. Modos de la semana: HANDOFF §5.3.
 - Números con coma decimal, a través del formato que entrega el backend o de un pipe propio; nunca `toFixed` directo.
-- Seguridad: nada de `innerHTML` ni `bypassSecurityTrust*` con datos importados. Usa la interpolación de Angular.
-- Probar también en ancho de celular.
+- Seguridad: nada de `innerHTML` ni `bypassSecurityTrust*` con datos importados. Usa la interpolación de Angular. El CI (`.github/workflows/pruebas.yml`, trabajo `frontend`) corre las pruebas y la compilación, y falla si el código usa `innerHTML`, `outerHTML`, `insertAdjacentHTML` o `bypassSecurityTrust*`.
 
 ## Comandos (desde frontend/)
 Angular 22, con Node 22.22.3 o superior de la serie 22, 24.15 o superior de la serie 24, o 26.
@@ -58,4 +57,3 @@ El porqué, el árbol completo y cuándo volver a discutirla están en `docs/ARQ
 - `app-semana` muestra un día a la vez hasta 700 px, y los días quedan fijos arriba al bajar. `app-lista-avisos` (`shared/components/`) sirve para cualquier lista de avisos de la API. Días, bloques y nombres de bloque, actividad y sala: `shared/utils/bloques.ts`.
 - Angular quita los espacios entre elementos que van en líneas distintas: donde el espacio importa, usa `&ngsp;`.
 - Idioma `es-CL` en `app.config.ts`: `| number` ya escribe la coma decimal. Las pruebas que muestren números registran ese idioma (ver `importar-page.spec.ts`).
-- El CI (`.github/workflows/pruebas.yml`, trabajo `frontend`) corre las pruebas y la compilación, y falla si el código usa `innerHTML`, `outerHTML`, `insertAdjacentHTML` o `bypassSecurityTrust*`.

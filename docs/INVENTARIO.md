@@ -34,8 +34,8 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Portada (interfaz) | 61 |
 | Portada (motor o API) | 0 |
 | Pendiente (interfaz) | 56 |
-| Pendiente (motor o API) | 56 |
-| No migrar | 119 |
+| Pendiente (motor o API) | 53 |
+| No migrar | 122 |
 | Decisión pendiente | 0 |
 | Portar como pruebas | 4 |
 | Revisar (marcas en la hoja → capa visual) | 0 |
