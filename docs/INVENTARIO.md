@@ -432,18 +432,18 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `alternarAsignatura` | PF_App.html:654 | PF_App.html (cliente) | frontend/src/app/horario/components/lista-lateral/lista-lateral.* | §4.12, §6 | portada (UI) (Sesión 16c: lista-detalle.spec.ts) |
 | `codigoTabla` | PF_App.html:664 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) |
 | `carrerasTabla` | PF_App.html:668 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) |
-| `alternarCampoTabla` | PF_App.html:681 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `alternarCampoTabla` | PF_App.html:681 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | portada (UI) (Sesión 16g: columnas de la tabla Horarios, specs/interfaz-exportar) |
 | `paralelosDeProfesoresMarcados` | PF_App.html:683 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `audienciasTabla` | PF_App.html:690 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) |
 | `alternarFuenteTabla` | PF_App.html:703 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `tablaHorarios` | PF_App.html:708 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar, 8 selecciones) · Decisión 2026-12-10: V-16, se exporta lo útil (horarios seleccionados, resumen, ocupación de salas); no hace falta la forma completa de la planilla |
 | `gruposParaExportar` | PF_App.html:774 | PF_App.html (cliente) | backend/motor/exportar/tablas.py | §4.12, §6 | con paridad (Sesión 12: lo usan la tabla y la semana; pasa de interfaz al motor; en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar) |
-| `mostrarTablaProfesores` | PF_App.html:781 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `mostrarTablaAsignaturas` | PF_App.html:782 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `mostrarTabla` | PF_App.html:783 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
+| `mostrarTablaProfesores` | PF_App.html:781 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | portada (UI) (Sesión 16g: fusionada en el diálogo «Exportar») |
+| `mostrarTablaAsignaturas` | PF_App.html:782 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | portada (UI) (Sesión 16g: fusionada en el diálogo «Exportar») |
+| `mostrarTabla` | PF_App.html:783 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | portada (UI) (Sesión 16g: diálogo «Exportar», specs/interfaz-exportar; sin vista previa ni «Incluye») |
 | `htmlTabla` | PF_App.html:811 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `copiarTabla` | PF_App.html:820 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `tablaAPlanilla` | PF_App.html:830 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
+| `tablaAPlanilla` | PF_App.html:830 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | portada (UI) (Sesión 16g: ahora baja un archivo, specs/interfaz-exportar) |
 | `limpiarAsignaturas` | PF_App.html:842 | PF_App.html (cliente) | frontend/src/app/horario/components/lista-lateral/lista-lateral.* | §4.12, §6 | portada (UI) (Sesión 16c: lista-detalle.spec.ts) |
 | `combinacionesElegidas` | PF_App.html:845 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `verCombinacion` | PF_App.html:851 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
@@ -555,7 +555,7 @@ Sesión 14b (2026-12-14): 5 filas pasan a «con paridad»: `ejecutarPrediccion_`
 | `cambiarReubicar` | PF_App.html:2441 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
 | `celdasCambiadas` | PF_App.html:2444 | PF_App.html (cliente) | backend/motor/cambios/guardado.py | §4.12, §6 | con paridad (Sesión 12: en vivo con Node sobre grillas inventadas y el escenario B, specs/diagnosticos-exportar; arma el paquete de «Guardar», que la Sesión 13 lleva a la API) |
 | `guardarIgual` | PF_App.html:2456 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |
-| `guardar` | PF_App.html:2457 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
+| `guardar` | PF_App.html:2457 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | portada (UI) (Sesión 16g: la reemplaza «Exportar», ARQUITECTURA A18; no vacía los cambios) |
 | `guardarDeAUno` | PF_App.html:2505 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `actualizarResumenHorarios` | PF_App.html:2539 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI; reemplazar llamada al servidor por la API) |
 | `alertaDetalle` | PF_App.html:2551 | PF_App.html (cliente) | frontend/ (componente o servicio de interfaz) | §4.12, §6 | pendiente (UI) |

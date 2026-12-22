@@ -35,6 +35,7 @@ import {
   EstadoCombinacion,
 } from '../../components/barra-combinacion/barra-combinacion';
 import { DetalleClase } from '../../components/detalle-clase/detalle-clase';
+import { Exportar } from '../../components/exportar/exportar';
 import { EditarClase } from '../../components/editar-clase/editar-clase';
 import { ProfesorActividad } from '../../components/profesor-actividad/profesor-actividad';
 import {
@@ -67,6 +68,7 @@ import {
 import { Agregada, AgregarService } from '../../services/agregar.service';
 import { CambiosService } from '../../services/cambios.service';
 import { CapasService } from '../../services/capas.service';
+import { ExportarService } from '../../services/exportar.service';
 import { MoverService } from '../../services/mover.service';
 import { PanelService } from '../../services/panel.service';
 import { VistaService } from '../../services/vista.service';
@@ -97,6 +99,7 @@ const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualiz
     CifraPipe,
     DetalleClase,
     EditarClase,
+    Exportar,
     ProfesorActividad,
     ListaAvisos,
     ListaLateral,
@@ -111,6 +114,7 @@ const SIN_PREDICCION_AL_DIA = new Set(['sin_fotografia', 'fotografia_desactualiz
     AgregarService,
     CambiosService,
     CapasService,
+    ExportarService,
     MoverService,
     PanelService,
     VistaService,
@@ -710,6 +714,18 @@ export class HorarioPage {
       !this.generando(),
   );
 
+  /** El diálogo «Exportar» está abierto. */
+  protected readonly exportando = signal(false);
+  /** Exportar solo lee, pero espera a que el horario que se ve sea el guardado. */
+  protected readonly puedeExportar = computed(
+    () =>
+      !this.enModo() &&
+      !this.cambios.haciendo() &&
+      !this.cambios.conflicto() &&
+      !this.cambiado() &&
+      !this.generando(),
+  );
+
   protected regenerar(): void {
     if (this.generando() || this.cambios.haciendo()) return;
     this.mover.cerrar();
@@ -910,6 +926,7 @@ export class HorarioPage {
     this.elegida.set(null);
     this.panel.bloque.set(null);
     this.cambiado.set(false);
+    this.exportando.set(false);
     this.prediccionVencida.set(false);
     if (!id) return undefined;
     return this.servicio.leer(id).subscribe((r) => {

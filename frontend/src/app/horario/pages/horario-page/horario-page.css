@@ -76,7 +76,7 @@ p {
 }
 
 .cifras app-barra-cifras {
-  flex: 1 1 620px;
+  flex: 1 1 740px;
 }
 
 /* Sin predicción, la frase que la explica ocupa el lugar de las cifras. */
@@ -101,6 +101,15 @@ p {
   font-size: 12px;
   font-weight: 600;
   color: var(--bien-t);
+}
+
+/* Lo último de la franja: cuánto se cambió, Deshacer y Exportar, siempre juntos. */
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .hecho {
@@ -134,12 +143,6 @@ details > summary {
 
 details p {
   margin: 8px 0;
-}
-
-details ul {
-  margin: 0;
-  padding-left: 20px;
-  overflow-wrap: anywhere;
 }
 
 .importacion {
@@ -222,10 +225,6 @@ details ul {
 
 .centro app-semana {
   flex: 1;
-}
-
-.vista b {
-  font-weight: 700;
 }
 
 .estado-choques {

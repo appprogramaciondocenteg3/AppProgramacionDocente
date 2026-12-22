@@ -261,7 +261,8 @@
 
 @if (escenario().edicion.pendientes; as cambios) {
   @if (cambios.length) {
-    <h3>Cambios aplicados · {{ cambios.length }}</h3>
+    <!-- Sin número: el de la franja es `porDeshacer`, que puede no ser el largo de la lista. -->
+    <h3>Cambios aplicados</h3>
     <ol class="cambios">
       @for (c of cambios; track $index) {
         <li>{{ textoPendiente(c) }}</li>

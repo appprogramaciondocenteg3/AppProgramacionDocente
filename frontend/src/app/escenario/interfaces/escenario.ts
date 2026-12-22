@@ -153,7 +153,7 @@ export interface Edicion {
    * hizo, salvo en el cambio `profesores`, donde es lo que se escribe en la planilla y lo que se
    * hizo va en `descripcion`.
    */
-  pendientes: { texto: string; descripcion?: string }[];
+  pendientes: { texto: string; descripcion?: string; tipo?: string }[];
   /** Cuántas veces se puede deshacer. No es el largo de `pendientes`. */
   porDeshacer: number;
 }
@@ -828,4 +828,39 @@ export interface ConfiguracionGuardada {
   escenarioId: string;
   version: number;
   configuracion: Record<string, unknown>;
+}
+
+/** `GET …/exportar`: qué tablas hay y cuánto cambió desde la importación (specs/escenario-exportar). */
+export interface Exportables {
+  escenarioId: string;
+  version: number;
+  tablas: TablaExportable[];
+  cambios: { celdas: number; marcasA3: number; excepciones: number };
+}
+
+export interface TablaExportable {
+  tabla: string;
+  /** El nombre de su hoja en el XLSX. */
+  hoja: string;
+  disponible: boolean;
+  /** Por qué no se puede exportar ahora. */
+  motivo: string | null;
+}
+
+/** Lo marcado en la lista lateral, como lo pide `POST …/exportar`. */
+export interface SeleccionExportar {
+  asignaturas: string[];
+  profesores: string[];
+  /** Columnas desde 1, como `Sala.columna`, o la sala A3. */
+  salas: (number | 'A3')[];
+  /** Solo las columnas que se tocaron: el resto lo decide la API. */
+  campos: Record<string, boolean>;
+  combinacion?: string[];
+}
+
+export interface PedidoExportar {
+  tablas: string[];
+  formato: 'xlsx' | 'csv';
+  separador?: ',' | ';';
+  seleccion: SeleccionExportar;
 }
