@@ -6,6 +6,7 @@ Los permisos los comprueba ``guardia`` antes de llegar aquí.
 from __future__ import annotations
 
 import sqlite3
+from ipaddress import IPv6Address, ip_address
 from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, Path, Request
@@ -74,8 +75,16 @@ def _con_cookie(cuenta: Cuenta, token: str) -> JSONResponse:
 
 
 def _origen(pedido: Request) -> str:
-    """Todos llegan por el túnel, desde 127.0.0.1: la dirección de cada uno la pone Cloudflare."""
-    return (pedido.headers.get("cf-connecting-ip") or (pedido.client.host if pedido.client else ""))[:64]
+    """Todos llegan por el túnel, desde 127.0.0.1: la dirección de cada uno la pone Cloudflare. De una IPv6
+    cuenta solo su red /64: quien tiene una puede usar todas sus direcciones y pasaría el tope."""
+    texto = (pedido.headers.get("cf-connecting-ip") or (pedido.client.host if pedido.client else ""))[:64]
+    try:
+        ip = ip_address(texto)
+    except ValueError:
+        return texto
+    if ip.version == 4:
+        return str(ip)
+    return str(ip.ipv4_mapped or f"{IPv6Address(int(ip) >> 64 << 64)}/64")
 
 
 def instalar_cuentas(app: FastAPI, cuentas: Cuentas | None) -> None:

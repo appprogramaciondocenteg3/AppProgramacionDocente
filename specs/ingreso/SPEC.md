@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación (administrador) trabaja con datos reales en una dirección pública y decide quién más entra, con qué permiso, y cuándo levantar la clave protegida. Un lector consulta sin poder cambiar nada.
 - Estado: implementado; las reglas [PROP] esperan al equipo.
-- Fecha y resultado de la revisión: pendiente (otro chat).
+- Fecha y resultado de la revisión: 2026-12-22, revisión independiente en otro chat: no se pudo saltar el ingreso; tres correcciones (H1 a H3). Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 
@@ -95,7 +95,7 @@ Ninguna fila de `docs/INVENTARIO.md`: la app antigua no tiene ingreso.
 1. Contraseña: de 10 a 200 caracteres, sin exigir símbolos. Se guarda con `scrypt` (N = 2¹⁴, r = 8, p = 1), sal de 16 bytes, y el costo junto al hash para poder subirlo. Se normaliza a NFC: una «ñ» escrita en Mac y en Windows es la misma.
 2. Sesión: 12 horas desde que se entra, sin renovarse. Sobrevive a un reinicio del servidor. Cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
 3. Desactivar una cuenta o cambiarle la contraseña cierra todas sus sesiones. Quien cambia la suya sigue dentro, con una sesión nueva. Un cambio de tipo rige desde el pedido siguiente.
-4. Intentos: 5 fallidos por correo o 30 por dirección de origen en 15 minutos. Se cuentan antes de calcular el hash. Viven en memoria: reiniciar el servidor los borra. La dirección de origen es `CF-Connecting-IP`, que pone el túnel; no se guarda en disco. Consecuencia aceptada: quien conozca un correo puede dejarlo sin entrar mientras insista.
+4. Intentos: 5 fallidos por correo o 30 por dirección de origen en 15 minutos. Se cuentan antes de calcular el hash. Viven en memoria: reiniciar el servidor los borra. La dirección de origen es `CF-Connecting-IP`, que pone el túnel (de una IPv6 cuenta su red /64); no se guarda en disco. Consecuencia aceptada: quien conozca un correo puede dejarlo sin entrar mientras insista.
 5. No se puede desactivar ni pasar a lector al último administrador activo. Se comprueba en la misma transacción que el cambio.
 6. Una contraseña puesta por otra persona se cambia al entrar, y lo exige la API (Ingreso 1). La nueva no puede ser la misma.
 7. Una cuenta desactivada se puede reactivar con su contraseña anterior.
@@ -125,4 +125,29 @@ Con el sitio completo y carpetas temporales: crear la cuenta con el comando; ent
 - En Chromium, la cookie `Secure` se guarda y se manda en `http://localhost` y en `http://127.0.0.1`, y JavaScript no la ve.
 - Ninguna prueba de paridad ni archivo de `tools/paridad/esperados/` cambia; `backend/motor/` no se toca.
 - Sin comprobar: Safari, que podría rechazar una cookie `Secure` en `http://localhost` (solo afecta al desarrollo); el servidor real y su `CF-Connecting-IP`; la pantalla (16k).
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha el 2026-12-22 (abajo).
+
+## Revisión
+
+Hecha el 2026-12-22 en otro chat (`docs/progreso/2026-12-22-13d-revision.md`). Miró solo el cambio (291afa0) y el criterio de cierre de la ficha; la app antigua no tiene ingreso, así que no hay original que comparar. Se atacó el sitio completo (`app.sitio`, uvicorn y la interfaz compilada) por HTTP, con carpetas temporales y cuentas inventadas. **No se encontró cómo entrar sin sesión ni cómo cambiar algo como lector.**
+
+**Corregido**
+- **H1. La dirección de cada persona quedaba en disco.** uvicorn cree por defecto en `X-Forwarded-For` si el pedido llega de 127.0.0.1, como todos los del túnel, y la escribía en `app.log`: lo contrario de la propuesta 4. Se reprodujo con esa cabecera puesta a mano. `iniciar_app` usa ahora `--no-proxy-headers`. `CF-Connecting-IP` se lee igual.
+- **H2. El tope por origen se saltaba con IPv6.** Quien tiene una conexión IPv6 dispone de una red /64 entera: 40 intentos desde 40 direcciones de la misma red dieron 40 veces 401. Ahora la red /64 es un solo origen. El tope por correo no se saltaba. Prueba: `test_una_red_ipv6_es_un_solo_origen`, que falla sin el arreglo.
+- **H3. `deploy/cuenta-admin.sh <contraseña>` seguía como si nada.** El comando de Python rechaza argumentos, pero el script no se los pasaba: quien la escribiera ahí la dejaba en el historial sin aviso. Ahora se rechaza (salida 2).
+
+**Anotado, sin cambios**
+- **H4. Una contraseña nueva no levanta el bloqueo por intentos.** Si alguien falló 5 veces y un administrador le pone otra, sigue en 429 hasta 15 minutos. Lo mismo con `cuenta-admin.sh`; en el servidor se levanta reiniciando la app. Va con la pregunta 3.
+- **H5. La guardia solo mira HTTP.** Un WebSocket pasaría sin sesión. Hoy no hay ninguno; quien agregue uno tiene que ampliar `guardia.py`.
+- **H6. Memoria.** 60 ingresos a la vez llevaron el proceso de 266 a 571 MB (unos 16 MB por hash) y `/salud` siguió respondiendo en 0,14 s. Está acotado por los hilos del servidor.
+
+**Comprobado, sin cambios**
+- Rutas: cada ruta de `openapi.json` con 10 métodos y 16 escrituras (`//`, `/./`, `/../`, `%2F`, `%0A`, `%00`, `;`, mayúsculas, barra final…). Sin sesión solo responden las tres públicas. Como lector, 6426 pedidos: ningún éxito que no sea un `GET`, y el escenario quedó idéntico.
+- Intentos: 40 a la vez sobre un correo, con otra dirección en cada uno y variando mayúsculas y espacios: 5 llegan a comprobarse. La demora es la misma si el correo existe, no existe o está desactivado (47 ms).
+- Sesiones: desactivar o cambiar la contraseña cierra todas, reactivar no las revive, y un ingreso a la vez que la desactivación tampoco deja una abierta.
+- Último administrador: cuatro administradores quitándose el acceso a la vez, 6 veces: siempre quedó uno.
+- Excepción: 403 al lector; `autorizadoPor`, `fecha` u otro campo en el pedido, 422; solo en `mover`; el correo no queda en el escenario; un motivo que empieza con «=» sale como texto en el CSV y el XLSX. Que «ocupado» no se levanta se leyó en `validar_mover`; no se provocó por HTTP.
+- Registro: después de todo lo anterior, sin contraseñas, hashes, tokens ni correos, y sin errores 500. En `app.db` no están ni la contraseña ni el token.
+- `deploy/`: en una copia con `main` instalado, la actualización normal deja todo en 503 `sin_base`, `iniciar.sh` no lo arregla y `actualizar.sh --forzar` sí, como dice la guía. `bases/` queda en 700 y `app.db` en 600.
+- **Sin comprobar:** el servidor real, el túnel y sus cabeceras; Safari; la pantalla (16k).
+- **Verificado:** `pytest` completo, 2054 pasan y 1 se salta (antes, 2053); `python3 tools/revisar_documentos.py` sin nada por corregir.

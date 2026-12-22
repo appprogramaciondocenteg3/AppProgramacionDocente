@@ -221,6 +221,17 @@ def test_tope_por_origen(app) -> None:
     assert entrar(c, **{"cf-connecting-ip": "192.0.2.2"}).status_code == 200
 
 
+def test_una_red_ipv6_es_un_solo_origen(app) -> None:
+    """Quien tiene una IPv6 dispone de toda su red /64: rotar la dirección no puede saltarse el tope."""
+    ingresar(app)
+    c = nuevo(app)
+    for i in range(POR_ORIGEN):
+        error(entrar(c, f"n{i}@ejemplo.invalid", **{"cf-connecting-ip": f"2001:db8::{i:x}"}), 401, "credenciales_invalidas")
+    error(entrar(c, **{"cf-connecting-ip": "2001:db8::ffff:1"}), 429, "demasiados_intentos")
+    for otro in ("2001:db8:0:1::1", "::ffff:192.0.2.1", "192.0.2.2", "no-es-una-direccion"):
+        assert entrar(c, **{"cf-connecting-ip": otro}).status_code == 200, otro
+
+
 def test_pasado_el_tope_no_se_calcula_el_hash(app, monkeypatch) -> None:
     c = nuevo(app)
     for _ in range(POR_CORREO):

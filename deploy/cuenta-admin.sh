@@ -4,4 +4,4 @@
 source "$(dirname "$0")/comun.sh"
 [ -x "$VENV/bin/python" ] || { decir "ERROR: falta instalar el backend; corre deploy/iniciar.sh."; exit 1; }
 cd "$REPO_DIR/backend"
-BD_RUTA="$BD_RUTA" exec "$VENV/bin/python" -m app.cuentas
+BD_RUTA="$BD_RUTA" exec "$VENV/bin/python" -m app.cuentas "$@"  # los argumentos pasan para que los rechace

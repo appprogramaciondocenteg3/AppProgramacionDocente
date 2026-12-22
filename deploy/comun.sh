@@ -77,10 +77,11 @@ iniciar_app() {
     return 1
   fi
   [ -f "$INTERFAZ_DIR/index.html" ] || { decir "ERROR: falta la interfaz compilada; corre deploy/actualizar.sh --forzar."; return 1; }
+  # --no-proxy-headers: sin él, uvicorn cree en X-Forwarded-For y deja en app.log la dirección de cada persona.
   (
     cd "$REPO_DIR/backend"
     INTERFAZ_DIR="$INTERFAZ_DIR" ESCENARIOS_DIR="$ESCENARIOS_DIR" BD_RUTA="$BD_RUTA" \
-      nohup "$VENV/bin/python" -m uvicorn app.sitio:sitio --host 127.0.0.1 --port "$PUERTO" \
+      nohup "$VENV/bin/python" -m uvicorn app.sitio:sitio --host 127.0.0.1 --port "$PUERTO" --no-proxy-headers \
       >> "$LOG_APP" 2>&1 9>&- &  # 9>&-: sin heredar el candado de actualizar.sh
     echo $! > "$PID_APP"
   )
