@@ -80,6 +80,10 @@ Con la 16i hecha no quedaba ninguna sesión que no esperara una decisión. Dos s
 
 El equipo aprobó las tres propuestas de la planificación. **A17** (antes D2): la estimación no se duplica en TypeScript; la sesión Rendimiento deja de esperar y pasa a ser «Mover y verificar más rápido», en el motor. **A18** (antes MOCKUP 5): no hay «Guardar», se exporta; la 13c2 y la 16g dejan de esperar y pasan a llamarse «Exportar», con su encargo reescrito. **V-12:** el componente E (Sesión 15) se pospone; como Ignacio había dicho que E se migra (V-05, A6), queda como aviso para él en `docs/PREGUNTAS.md` y A6 no cambia mientras no lo acepte. Orden propuesto en el backend: 13c2, 13h, con Rendimiento en paralelo.
 
+## Qué cambió con la planificación del 2026-12-22
+
+Ignacio pidió una IA integrada que responda consultas en lenguaje natural generando un script, solo para él (HANDOFF V-25). Para que ese script corra sobre algo, el equipo propone una base histórica en SQLite y una consola de solo lectura (**A19**). Entra un carril nuevo, **Histórico**: **BD1** (la base y archivar un escenario), **BD2** (alumnos por periodo), **BD3** (la consola), **BD4** (consultas guardadas) y **BD5** (la IA). En Interfaz, la **16k** (ingreso, que la app entera necesita después de la 13d), la **16l** (pantalla Consultas) y la **16m** (la IA en esa pantalla). En Operación, **Respaldo**, que nadie tenía y frena la primera carga real. La única lista es Respaldo; la BD3 y la 16k esperan a la 13d, y la BD1, la BD2, la BD4 y la BD5 esperan una decisión (V-25, V-26, V-15, y V-25 con V-15). A2, «sin base de datos en v1», no se corrige hasta que Ignacio responda. V-15 crece: decide también el dueño de una consulta, el historial de MOCKUP 2 y el permiso de la IA.
+
 ## Estado del código al 2026-12-16
 
 Este párrafo encabezaba la hoja de ruta y cada sesión lo reescribía. Ya no se mantiene: las cifras de pruebas están en la entrada de progreso de cada sesión.
