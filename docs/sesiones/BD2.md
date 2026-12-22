@@ -6,7 +6,7 @@
 
 ## Encargo
 
-**Por qué existe.** La hoja ALUMNOS de la planilla con que se planifica un periodo dice lo que cada alumno cursa en el periodo anterior: es el insumo de la predicción, no su resultado [OBS, verificador del 2026-12-22]. Para comparar una predicción con lo que pasó hacen falta los alumnos del periodo siguiente. Esta sesión los guarda por periodo.
+**Por qué existe.** La hoja ALUMNOS de la planilla con que se planifica un periodo dice lo que cada alumno cursa en el periodo anterior: es el insumo de la predicción, no su resultado [OBS, verificador del 2026-12-22]. Para comparar una predicción con lo que pasó hacen falta los alumnos del periodo siguiente. Esta sesión los guarda por periodo. Trabaja solo con alumnos inventados: ningún archivo real se carga antes de V-25, la 13d y Respaldo (A15).
 
 **Qué hace.**
 
@@ -16,7 +16,7 @@
 - La asignatura que cursa un alumno se guarda con su orden: el motor no quita repetidos y un alumno puede traer dos paralelos de la misma asignatura. El paralelo se normaliza con el modo de la carga, porque tal como viene no calza con el del horario.
 - El número de fila del alumno no conserva el orden de la hoja, que trae el RUT: se baraja al guardar [PROP planificación].
 
-**Espera a Ignacio (V-26).** Sin su respuesta no se sabe (a) si hay un seudónimo estable para reconocer al mismo alumno entre periodos, lo que cambia «no pedir ni guardar RUT» (HANDOFF §0 y §8), ni (b) qué columnas trae el archivo de la universidad. Si no acepta el seudónimo, la columna no existe: dejarla vacía hace que las consultas devuelvan menos filas sin avisar.
+**Espera a Ignacio (V-26).** Sin su respuesta no se sabe (a) si hay un seudónimo estable para reconocer al mismo alumno entre periodos, lo que cambia «no pedir ni guardar RUT» (HANDOFF §0 y §8), ni (b) qué columnas trae el archivo de la universidad. Si no acepta el seudónimo, la columna no existe: dejarla vacía hace que las consultas devuelvan menos filas sin avisar. Si lo acepta, el SPEC dice dónde vive la clave (en el servidor, fuera del repositorio y de la base) y cómo se respalda: si se pierde, no se puede unir lo anterior con lo nuevo.
 
 **Lo que ya se sabe de las columnas de hoy** [OBS]: `opt_faltantes` es obligatoria; vacía cuenta como 0 sin aviso; con una fecha o un texto se salta al alumno. Que el sufijo `_n` sea un índice o la cantidad que falta sigue abierto (V-20): no lo resuelvas aquí. Una fecha en una columna nueva que la predicción no usa no tiene regla (V-27).
 
