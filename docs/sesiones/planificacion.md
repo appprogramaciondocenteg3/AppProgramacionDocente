@@ -2,7 +2,7 @@
 
 No es una sesión que se cierra: es el rol que mantiene el plan. Lo hace una persona a la vez, normalmente con Claude en un chat nuevo, que tampoco recuerda nada de los anteriores. Esta guía es lo que ese chat tiene que leer.
 
-Mensaje de inicio sugerido: «Planificación. Lee `docs/sesiones/planificacion.md` y pon el plan al día.»
+Mensaje de inicio sugerido: «Planificación. Lee `docs/sesiones/planificacion.md` y pon el plan al día. Soy `<nombre>`.»
 
 ## Cuándo se hace
 
@@ -38,7 +38,7 @@ Todo va en un PR corto que se fusiona el mismo día. **Un cambio de orden o de d
 
 ## Cómo se escribe el mensaje de inicio de una sesión
 
-- Corto: el id, la ficha y «Cómo se usa» de la hoja de ruta. El detalle vive en la ficha; si al mensaje le falta algo, se agrega a la ficha, no al mensaje.
+- Corto: el id, la ficha, «Cómo se usa» de la hoja de ruta y quién lo va a usar («Soy `<nombre>`»), para que el chat no tenga que preguntarlo. El detalle vive en la ficha; si al mensaje le falta algo, se agrega a la ficha, no al mensaje.
 - Antes de entregarlo, comprueba que la ficha esté al día con `main` y que sus dependencias estén hechas.
 - Sesiones de interfaz: nombra la pantalla del V4 que le toca y pide capturas a 1440×900, 1366×768 y 390 px.
 - La revisión es otro mensaje, para otro chat: «Revisión independiente de la Sesión `<id>`, rama `<rama del PR>`. Mira solo el cambio, el original y el criterio de cierre de su ficha. En tu entrada de progreso, quien la hizo soy yo, `<nombre>`. Al terminar, sube tu commit a esa rama: tienes mi permiso (`git push origin HEAD:<rama del PR>`, sin forzar).»
@@ -57,6 +57,6 @@ No se vuelven a preguntar; están en `CLAUDE.md` y en `docs/ARQUITECTURA.md`:
 
 ## Pendientes de la planificación (al 2026-12-16)
 
-- **Bitácoras personales.** El equipo hará más adelante una herramienta que junte las entradas de `docs/progreso/` de cada integrante. Para eso, la primera línea de cada entrada lleva el nombre siempre escrito igual.
+- **Bitácoras personales.** El equipo hará más adelante una herramienta que junte las entradas de `docs/progreso/` de cada integrante. Para eso, la primera línea de cada entrada lleva el nombre siempre escrito igual. Desde el 2026-12-23 Claude pregunta el nombre al empezar y lo pone también en cada commit, en una línea `Integrante: <nombre>` (`CLAUDE.md`, «Reglas»; los nombres, en `docs/progreso/README.md`). Hasta esa fecha muchas entradas dicen «Claude Code» y no se sabe de quién son.
 - **README.** Los enlaces «App publicada» y «Tablero» siguen sin completar: esperan la decisión D5 y saber si el equipo usa GitHub Projects.
 - **Tabla «Módulos del motor» de ARQUITECTURA.** Su título dice «propuesta inicial» y ya describe lo hecho; conviene revisarla entera cuando se cierre el carril Datos.

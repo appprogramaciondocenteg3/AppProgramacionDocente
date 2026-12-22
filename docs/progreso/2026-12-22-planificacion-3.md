@@ -1,4 +1,4 @@
-# 2026-12-22 · Claude Code (planificación) · claude/brave-bell-nbla9d (respuestas escritas de Ignacio: registro, IA, alumnos y script)
+# 2026-12-22 · Felipe (planificación) · claude/brave-bell-nbla9d (respuestas escritas de Ignacio: registro, IA, alumnos y script)
 Solo documentos. No cambia código. No se tocaron las fichas ni las filas de la 13d y la 16g, que están en curso.
 - Hecho:
   - **Respuestas de Ignacio, por escrito,** en HANDOFF §13: V-15 (se registra a la persona, visible solo para administradores), V-25 (`claude-haiku-5-5` con razonamiento medio, permiso dado, tope de unos US$10 al mes que se pueda cambiar, y seis ejemplos de consulta), V-26 (el RUT es la primera columna; «los mejores», por Prom. Ponderado dentro de cada carrera y año de ingreso) y V-06 (llegó el script de K1; no hace falta usarlo). ARQUITECTURA A7 y la regla 9 de «Base histórica (A19)».
