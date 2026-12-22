@@ -1,4 +1,4 @@
-# 2026-12-21 · Claude Code · claude/determined-newton-1skpoz (Sesión Rendimiento, mover y verificar más rápido)
+# 2026-12-21 · Sofía (asignada por reparto del equipo) · claude/determined-newton-1skpoz (Sesión Rendimiento, mover y verificar más rápido)
 Cambian `backend/motor/fotografia/` (dos módulos nuevos: `enteros.py` y `lectura.py`), `backend/motor/movimientos/`, `backend/motor/cambios/` y `backend/tests/`. No cambian `backend/app/`, `frontend/`, `legacy/` ni `tools/paridad/esperados/`. SPEC y script de medición en `specs/rendimiento/`.
 - Hecho: primero se midió (SPEC, «Medición antes de cambiar nada»): el 80-90 % se iba en la mejora local de cada alumno. Vía rápida para conteos `int` con la general de respaldo, memo por reparto, días recalculados solo donde cambian, histogramas sin reordenar de más; `mover_clase` sin los dos resúmenes completos; `verificar_destino(antes=…)` nuevo.
 - Verificado: misma máquina (contenedor Linux, Intel Xeon @ 2,30 GHz, 4 núcleos, Python 3.13.18, Node 22.23.5), 26 000 alumnos simulados inventados, el mejor de 3, modo antiguo (el corregido, igual):

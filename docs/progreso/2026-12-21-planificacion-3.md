@@ -1,4 +1,4 @@
-# 2026-12-21 · Claude Code (planificación) · claude/upbeat-bell-0u6y2z (después de la 13h, la 13c2, la 16j y Rendimiento)
+# 2026-12-21 · Sofía (planificación; asignada por reparto del equipo) · claude/upbeat-bell-0u6y2z (después de la 13h, la 13c2, la 16j y Rendimiento)
 Solo documentos. No cambia `frontend/src/`, `backend/` ni `legacy/`. No agrega sesiones ni funcionalidades.
 - Hecho:
   - **«Qué sigue», «Hitos» y el carril Interfaz** al día con las cuatro sesiones fusionadas el 2026-12-21 (PR 82 a 85). La única lista es la **16g**; su ficha y la de la 13d suman lo que les dejó la 13c2 (dependencias sin cambios).
