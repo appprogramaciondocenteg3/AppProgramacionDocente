@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Query, Request
 from pydantic import Field, StrictBool, StrictInt
 
-from app.cuentas.guardia import cuenta_de
+from app.cuentas.guardia import cuenta_de, ve_personas
 from app.cuentas.modelo import sin_permiso
 from app.escenarios import ediciones, servicio
 from app.escenarios.almacen import Almacen
@@ -133,20 +133,22 @@ def agregar_ediciones(rutas: APIRouter, carpeta: Callable[[], Almacen]) -> None:
             cuenta = cuenta_de(pedido)
             if cuenta is None or not cuenta.es_administrador:
                 raise sin_permiso()
-            # El rol y no el correo, mientras V-15 siga abierta: esto lo ve cualquiera que abra el escenario.
-            cambio["excepcion"] |= {"autorizadoPor": cuenta.rol, "fecha": servicio.ahora()}
-        return servicio.vista_escenario(ediciones.aplicar(carpeta(), id_escenario, p.version, cambio))
+            # La persona (V-15). Quien no es administrador recibe el rol: ``servicio.cambio_visible``.
+            cambio["excepcion"] |= {"autorizadoPor": cuenta.correo, "fecha": servicio.ahora()}
+        return servicio.vista_escenario(ediciones.aplicar(carpeta(), id_escenario, p.version, cambio),
+                                        ve_personas(pedido))
 
     @rutas.post("/{id_escenario}/deshacer")
-    def deshacer(id_escenario: str, p: PedidoVersion) -> dict[str, Any]:
+    def deshacer(id_escenario: str, p: PedidoVersion, pedido: Request) -> dict[str, Any]:
         """Deshace el último cambio o la última regeneración."""
-        return servicio.vista_escenario(ediciones.deshacer(carpeta(), id_escenario, p.version))
+        return servicio.vista_escenario(ediciones.deshacer(carpeta(), id_escenario, p.version), ve_personas(pedido))
 
     @rutas.post("/{id_escenario}/fotografia")
-    def regenerar(id_escenario: str, p: PedidoFotografia) -> dict[str, Any]:
+    def regenerar(id_escenario: str, p: PedidoFotografia, pedido: Request) -> dict[str, Any]:
         """Reparte de nuevo a todos los alumnos sobre el horario de ahora."""
         return servicio.vista_escenario(
-            ediciones.regenerar_fotografia(carpeta(), id_escenario, p.version, p.usarBusquedaLocal))
+            ediciones.regenerar_fotografia(carpeta(), id_escenario, p.version, p.usarBusquedaLocal),
+            ve_personas(pedido))
 
     @rutas.get("/{id_escenario}/ediciones")
     def opciones(id_escenario: str, paralelo: str, bloque: Annotated[Bloque, Query()],

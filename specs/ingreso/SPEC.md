@@ -5,7 +5,7 @@
 - Sesión: **13d · Ingreso, cuentas y roles** (`docs/sesiones/13d.md`). Tipo: API (`backend/app/`); el motor no se toca.
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: la coordinación (administrador) trabaja con datos reales en una dirección pública y decide quién más entra, con qué permiso, y cuándo levantar la clave protegida. Un lector consulta sin poder cambiar nada.
-- Estado: implementado; las reglas [PROP] esperan al equipo.
+- Estado: implementado; las reglas [PROP] esperan al equipo. Ajustado el 2026-12-22 a la respuesta de V-15 («Ajuste por V-15»).
 - Fecha y resultado de la revisión: 2026-12-22, revisión independiente en otro chat: no se pudo saltar el ingreso; tres correcciones (H1 a H3). Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
@@ -79,7 +79,7 @@ Con `{codigo, mensaje}`, como los demás.
 | 503 | `sin_base` | Falta `BD_RUTA` |
 
 ### La excepción (RC2)
-El cambio `mover` acepta `"excepcion": {"motivo": "Única sala libre"}`; `motivo` es opcional. `autorizadoPor` y `fecha` los pone el servidor: mandarlos es un 422. El Cambio guarda `autorizadoPor: "Administrador"`. Si el destino no tenía clave protegida, no se registra nada; «ocupado» no se levanta nunca.
+El cambio `mover` acepta `"excepcion": {"motivo": "Única sala libre"}`; `motivo` es opcional. `autorizadoPor` y `fecha` los pone el servidor: mandarlos es un 422. El Cambio guarda en `autorizadoPor` el **correo** de quien la confirmó. Un administrador lo ve en `edicion.pendientes` y en la tabla `excepciones` de exportar; un lector recibe ahí «Administrador». Si el destino no tenía clave protegida, no se registra nada; «ocupado» no se levanta nunca.
 
 ## Funciones antiguas que cubre
 Ninguna fila de `docs/INVENTARIO.md`: la app antigua no tiene ingreso.
@@ -89,7 +89,8 @@ Ninguna fila de `docs/INVENTARIO.md`: la app antigua no tiene ingreso.
 **Obligatorias**
 - [CONF Ignacio, A7] Dos tipos de cuenta y lo que puede cada uno.
 - [CONF, RC2] Solo un administrador levanta la clave protegida, y queda registrado.
-- [Ficha, V-15 abierta] `autorizadoPor` lleva el **rol**, no a la persona. Por eso puede verlo cualquiera con acceso al escenario y sale en lo exportado: no es un dato personal.
+- [CONF Ignacio 2026-12-22, por escrito; V-15, HANDOFF §13] Las acciones se registran con la **persona**, visible solo para administradores. `autorizadoPor` guarda su correo, y un lector no lo recibe en ninguna respuesta ni en lo exportado.
+- [PROP] Se guarda el correo y no el `id`: el archivo del escenario se entiende solo, y el correo de una cuenta no cambia ni se borra. El lector ve el rol en su lugar, no un campo vacío: así sabe que hubo una autorización.
 
 **Propuestas [PROP]**
 1. Contraseña: de 10 a 200 caracteres, sin exigir símbolos. Se guarda con `scrypt` (N = 2¹⁴, r = 8, p = 1), sal de 16 bytes, y el costo junto al hash para poder subirlo. Se normaliza a NFC: una «ñ» escrita en Mac y en Windows es la misma.
@@ -113,7 +114,8 @@ Ninguna fila de `docs/INVENTARIO.md`: la app antigua no tiene ingreso.
 - Dadas 5 contraseñas equivocadas, cuando se prueba la correcta, entonces 429; pasados 15 minutos, entra.
 - Dado un solo administrador activo, cuando se lo desactiva o se lo pasa a lector, entonces 409 y sigue igual. Dados dos que se desactivan a la vez, queda uno.
 - Dada una sesión abierta, cuando se desactiva la cuenta o se le cambia la contraseña, entonces el pedido siguiente da 401.
-- Dada CCC3003-01 y el destino Ju 7-8 (clave protegida), cuando un administrador mueve sin excepción, entonces 422 `clave_protegida`; con ella se mueve, queda `autorizadoPor: "Administrador"` y sale en la tabla `excepciones`.
+- Dada CCC3003-01 y el destino Ju 7-8 (clave protegida), cuando un administrador mueve sin excepción, entonces 422 `clave_protegida`; con ella se mueve, `autorizadoPor` guarda su correo y sale en la tabla `excepciones`.
+- Dado ese cambio, cuando un lector pide cualquier consulta del escenario o exporta (CSV o XLSX), entonces el correo no aparece y en su lugar dice «Administrador»; otro administrador sí lo ve.
 - Ni la contraseña ni su hash aparecen en ninguna respuesta ni en el registro.
 
 ## Verificación de punta a punta
@@ -126,6 +128,18 @@ Con el sitio completo y carpetas temporales: crear la cuenta con el comando; ent
 - Ninguna prueba de paridad ni archivo de `tools/paridad/esperados/` cambia; `backend/motor/` no se toca.
 - Sin comprobar: Safari, que podría rechazar una cookie `Secure` en `http://localhost` (solo afecta al desarrollo); el servidor real y su `CF-Connecting-IP`; la pantalla (16k).
 - Revisión independiente: hecha el 2026-12-22 (abajo).
+
+## Ajuste por V-15 (2026-12-22)
+
+Después de la revisión, en un commit aparte de la Sesión 16k. Ignacio respondió V-15: se registra a la persona, visible solo para administradores.
+
+- `rutas_ediciones.py` guarda `cuenta.correo`. `servicio.cambio_visible` lo reemplaza por el rol, y lo usan los dos lugares por donde sale: `vista_edicion` y `exportar.tabla_excepciones`. **Ocultan por defecto**: solo muestran a la persona si la ruta lo pide con `guardia.ve_personas(pedido)`. Una ruta nueva que se olvide de pedirlo la oculta.
+- El archivo del escenario, en el servidor, lleva el correo. El motor no cambia.
+- **Un archivo exportado por un administrador lleva el correo.** Si lo comparte, lo ve quien lo reciba.
+- El motivo es texto libre y lo ven todos: si el administrador escribe ahí un nombre, el lector lo lee.
+- Prueba: `test_solo_un_administrador_ve_quien_autorizo`, que recorre también cada `GET` del escenario (una ruta nueva entra sola).
+- Lo que dice «Revisión», abajo, sobre `autorizadoPor` es de antes de este ajuste.
+- Verificado: toda la suite del backend (2055 pasan, 1 se salta: la de la copia real)
 
 ## Revisión
 

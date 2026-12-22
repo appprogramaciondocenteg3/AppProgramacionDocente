@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 Tipo = Literal["administrador", "lector"]
-ROL = {"administrador": "Administrador", "lector": "Lector"}  # como se registra y se muestra
 
 
 class ErrorCuenta(Exception):
@@ -37,10 +36,6 @@ class Cuenta:
     @property
     def es_administrador(self) -> bool:
         return self.tipo == "administrador"
-
-    @property
-    def rol(self) -> str:
-        return ROL[self.tipo]
 
 
 def sin_permiso() -> ErrorCuenta:

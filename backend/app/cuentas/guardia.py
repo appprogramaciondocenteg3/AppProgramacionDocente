@@ -27,6 +27,12 @@ def cuenta_de(pedido: HTTPConnection) -> Cuenta | None:
     return pedido.scope.get(_CLAVE)
 
 
+def ve_personas(pedido: HTTPConnection) -> bool:
+    """Solo un administrador ve quién hizo cada cosa (V-15): el lector recibe el rol."""
+    cuenta = cuenta_de(pedido)
+    return cuenta is not None and cuenta.es_administrador
+
+
 def responder(error: ErrorCuenta) -> JSONResponse:
     return JSONResponse(status_code=error.estado, content=error.cuerpo, headers=error.cabeceras)
 

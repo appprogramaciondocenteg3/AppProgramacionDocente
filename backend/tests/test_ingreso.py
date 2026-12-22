@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import re
+import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 
 from apoyo_escenario import CLAVE, carpeta_bd, cliente, crear_b, ingresar, predecir
 from app.cuentas import contrasenas
@@ -313,6 +316,9 @@ def test_nada_secreto_sale_ni_queda_en_el_registro(app, tmp_path, caplog) -> Non
 # --- La excepción de la clave protegida ---
 
 MOVER = {"tipo": "mover", "paralelo": "CCC3003-01", "bloqueDesde": 1, "destino": 24, "salaDestino": 14}
+# Con esto responden 200 las consultas que piden parámetros; las demás los ignoran.
+CONSULTA = {"paralelo": "AAA1001-01", "bloque": 0, "columna": 3, "asignaturas": ["AAA1001", "BBB2002"], "asignatura": "AAA1001",
+            "a": "AAA1001-01", "b": "BBB2002-01"}
 
 
 def test_un_administrador_autoriza_la_excepcion(tmp_path) -> None:
@@ -331,11 +337,62 @@ def test_un_administrador_autoriza_la_excepcion(tmp_path) -> None:
     (cambio,) = _guardado(tmp_path, url)["edicion"]["pendientes"]
     x = cambio["excepcion"]
     assert (x["regla"], x["bloque"], x["autorizadoPor"], x["motivo"]) == \
-        ("clave_protegida", 24, "Administrador", "Única sala libre")
-    assert x["fecha"] and ADMIN not in str(cambio)
+        ("clave_protegida", 24, ADMIN, "Única sala libre")
+    assert x["fecha"] and r.json()["edicion"]["pendientes"] == [cambio]
     assert c.get(f"{url}/exportar").json()["cambios"]["excepciones"] == 1
     assert c.post(f"{url}/deshacer", json={"version": 3}).status_code == 200
     assert _guardado(tmp_path, url)["edicion"]["pendientes"] == []
+
+
+def _tabla_excepciones(c, url, formato):
+    r = c.post(f"{url}/exportar", json={"tablas": ["excepciones"], "formato": formato})
+    assert r.status_code == 200, r.text
+    if formato == "csv":
+        return r.content.decode("utf-8-sig")
+    libro = load_workbook(io.BytesIO(r.content))
+    return "\n".join(str(v) for hoja in libro for fila in hoja.iter_rows(values_only=True) for v in fila)
+
+
+def test_solo_un_administrador_ve_quien_autorizo(tmp_path) -> None:
+    """V-15 (Ignacio, 2026-12-22): se registra a la persona y el lector no la ve, tampoco en lo exportado."""
+    ana = cliente(tmp_path)
+    url = crear_b(ana)
+    predecir(ana, url, 1)
+    r = ana.post(f"{url}/cambios", json={"version": 2, "cambio": {**MOVER, "excepcion": {"motivo": "Única"}}})
+    assert r.status_code == 200, r.text
+    otro = ingresar(ana.app, "administrador", "otra@ejemplo.invalid")
+    lector = ingresar(ana.app, "lector")
+
+    def autorizo(c):
+        return c.get(url).json()["edicion"]["pendientes"][0]["excepcion"]["autorizadoPor"]
+
+    assert autorizo(ana) == autorizo(otro) == ADMIN and autorizo(lector) == "Administrador"
+    # Las demás respuestas con los cambios aplicados también la traen: un administrador la ve siempre igual.
+    for metodo, ruta, cuerpo in (("PATCH", "configuracion", {"version": 3, "usarBusquedaLocal": False}),
+                                 ("POST", "fotografia", {"version": 4}), ("POST", "deshacer", {"version": 5}),
+                                 ("POST", "prediccion", {"version": 6})):
+        r = otro.request(metodo, f"{url}/{ruta}", json=cuerpo)
+        assert r.status_code == 200 and ADMIN in r.text, r.text
+    for formato in ("csv", "xlsx"):
+        assert ADMIN in _tabla_excepciones(otro, url, formato)
+        visto = _tabla_excepciones(lector, url, formato)
+        assert ADMIN not in visto and "Administrador" in visto and "Única" in visto
+    todas_las_tablas = [t["tabla"] for t in lector.get(f"{url}/exportar").json()["tablas"] if t["disponible"]]
+    r = lector.post(f"{url}/exportar", json={"tablas": todas_las_tablas})
+    assert r.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        assert not any(ADMIN.encode() in z.read(n) for n in z.namelist())
+    # Ninguna consulta del lector la trae: una ruta nueva entra sola en este recorrido.
+    lecturas = [r for m, r in todas(ana.app) if m == "GET" and r.startswith("/escenarios/1")]
+    assert len(lecturas) > 10
+    for ruta in lecturas:
+        r = lector.get(ruta.replace("/escenarios/1", url), params=CONSULTA)
+        assert r.status_code == 200 or ruta.endswith("/malla"), (ruta, r.text)  # B no tiene choques de malla
+        assert ADMIN not in r.text, ruta
+    for ruta, cuerpo in (("choques", {}), ("analisis", {"paralelo": "CCC3003-01"})):
+        r = lector.post(f"{url}/{ruta}", json=cuerpo)
+        assert r.status_code == 200 and ADMIN not in r.text, r.text
+    assert ADMIN in str(_guardado(tmp_path, url)["edicion"]["pendientes"])
 
 
 def test_una_excepcion_que_no_hace_falta_no_se_registra(tmp_path) -> None:

@@ -10,10 +10,11 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, model_validator
 
+from app.cuentas.guardia import ve_personas
 from app.escenarios import archivos, exportar
 from app.escenarios.modelo import Escenario
 from app.escenarios.rutas_consultas import Sala
@@ -75,11 +76,11 @@ def agregar_exportar(rutas: APIRouter, obtener: Callable[[str], Escenario]) -> N
                 "cambios": exportar.conteos(e)}
 
     @rutas.post("/{id_escenario}/exportar")
-    def exportar_archivo(id_escenario: str, p: PedidoExportar) -> Response:
+    def exportar_archivo(id_escenario: str, p: PedidoExportar, pedido: Request) -> Response:
         """El archivo con las tablas pedidas: XLSX con una hoja por tabla, o CSV de una tabla."""
         e = obtener(id_escenario)
         seleccion = None if p.seleccion is None else p.seleccion.model_dump()
-        tablas = exportar.tablas(e, p.tablas, seleccion)
+        tablas = exportar.tablas(e, p.tablas, seleccion, ve_personas(pedido))
         if p.formato == "csv":
             contenido = archivos.csv_de(tablas[0], p.separador)
         else:

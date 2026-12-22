@@ -11,6 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
+from app.cuentas.guardia import ve_personas
 from app.escenarios import profesores, servicio
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario
@@ -74,16 +75,16 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
         return await run_in_threadpool(lambda: servicio.vista_escenario(servicio.crear(destino, resultado)))
 
     @rutas.get("/{id_escenario}")
-    def leer(id_escenario: str) -> dict[str, Any]:
-        return servicio.vista_escenario(carpeta().obtener(id_escenario))
+    def leer(id_escenario: str, pedido: Request) -> dict[str, Any]:
+        return servicio.vista_escenario(carpeta().obtener(id_escenario), ve_personas(pedido))
 
     @rutas.patch("/{id_escenario}/configuracion")
-    def configurar(id_escenario: str, cambio: CambioConfiguracion) -> dict[str, Any]:
+    def configurar(id_escenario: str, cambio: CambioConfiguracion, http: Request) -> dict[str, Any]:
         """Guarda la configuración y, si hay predicción, regenera la fotografía."""
         e = servicio.configurar(carpeta(), id_escenario, cambio.version, cambio.usarBusquedaLocal,
                                 cambio.horasPorBloque, bool(cambio.quitarHorasPorBloque))
         return {**base(e), "configuracion": e.configuracion, "fotografia": servicio.vista_fotografia(e),
-                "edicion": servicio.vista_edicion(e)}
+                "edicion": servicio.vista_edicion(e, ve_personas(http))}
 
     @rutas.get("/{id_escenario}/prediccion")
     def leer_prediccion(id_escenario: str) -> dict[str, Any]:
@@ -92,14 +93,14 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
                 "parametrosPorDefecto": servicio.parametros_por_defecto()}
 
     @rutas.post("/{id_escenario}/prediccion")
-    def predecir(id_escenario: str, pedido: PedidoPrediccion) -> dict[str, Any]:
+    def predecir(id_escenario: str, pedido: PedidoPrediccion, http: Request) -> dict[str, Any]:
         """Genera la predicción y la fotografía. Sin ``parametros`` usa los guardados."""
         e = servicio.predecir(carpeta(), id_escenario, pedido.version, pedido.parametros)
         # ``parametrosPorDefecto``, como en el GET: la pantalla Predicción lee las dos respuestas igual.
         return {**base(e), "parametros": servicio.parametros_de(e), "prediccion": servicio.vista_prediccion(e),
                 "parametrosPorDefecto": servicio.parametros_por_defecto(),
                 "fotografia": servicio.vista_fotografia(e), "avisos": servicio.avisos(e),
-                "edicion": servicio.vista_edicion(e)}
+                "edicion": servicio.vista_edicion(e, ve_personas(http))}
 
     @rutas.get("/{id_escenario}/fotografia")
     def leer_fotografia(id_escenario: str) -> dict[str, Any]:

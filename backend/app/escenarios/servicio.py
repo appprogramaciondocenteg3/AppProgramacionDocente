@@ -35,6 +35,7 @@ from motor.vigencia import hash_filas, huella_config_foto, huella_paralelos
 # final, que no vale en la API porque regenera la fotografía sola.
 _INICIO_TEXTO = "Predicción lista en 0 s"
 _RECORDATORIO = "Recuerda regenerar la Fotografía"
+_ROL_QUE_AUTORIZA = "Administrador"  # lo que ve de ``autorizadoPor`` quien no es administrador (V-15)
 # Lo que la API entrega del catálogo (el resto es de uso interno del motor).
 _CATALOGO = ("asignaturas", "paralelos", "bloquesPorParalelo", "cursoParalelos", "entradas", "excluidas", "invalidas")
 _DE_LA_FOTO = ("bloquesFoto", "busquedaLocal", "origen", "generada")  # la fotografía, sin sus alumnos
@@ -289,13 +290,24 @@ def vista_prediccion(escenario: Escenario) -> dict[str, Any] | None:
     return {**{k: p[k] for k in _PREDICCION}, "alumnosSimulados": len(p["asignaciones"])}
 
 
-def vista_edicion(escenario: Escenario) -> dict[str, Any]:
-    """Los Cambios aplicados, en orden, y cuántas veces se puede deshacer."""
+def cambio_visible(cambio: dict[str, Any], con_personas: bool) -> dict[str, Any]:
+    """El Cambio como lo ve quien lo pide: sin ``con_personas``, su excepción dice el rol de quien la
+    autorizó (siempre un administrador) y no quién fue (V-15, 2026-12-22)."""
+    x = cambio.get("excepcion")
+    if con_personas or not isinstance(x, Mapping):
+        return cambio
+    return {**cambio, "excepcion": {**x, "autorizadoPor": _ROL_QUE_AUTORIZA}}
+
+
+def vista_edicion(escenario: Escenario, con_personas: bool = False) -> dict[str, Any]:
+    """Los Cambios aplicados, en orden, y cuántas veces se puede deshacer. Quién autorizó una excepción
+    solo va con ``con_personas``: por defecto se oculta."""
     edicion = escenario.edicion or {"pendientes": [], "pila": []}
-    return {"pendientes": edicion["pendientes"], "porDeshacer": len(edicion["pila"])}
+    return {"pendientes": [cambio_visible(c, con_personas) for c in edicion["pendientes"]],
+            "porDeshacer": len(edicion["pila"])}
 
 
-def vista_escenario(escenario: Escenario) -> dict[str, Any]:
+def vista_escenario(escenario: Escenario, con_personas: bool = False) -> dict[str, Any]:
     catalogo, campos = escenario.catalogo, campos_interfaz(escenario)
     return {
         "escenarioId": escenario.id, "version": escenario.version, "creado": escenario.creado,
@@ -305,5 +317,5 @@ def vista_escenario(escenario: Escenario) -> dict[str, Any]:
         **{k: campos[k] for k in ("salas", "asignaturas", "profesores", "bloquesProtegidos")},
         "profesoresSinSigla": campos["profesoresSinSigla"],  # Sesión 13h
         "avisos": avisos(escenario), "fotografia": vista_fotografia(escenario),
-        "edicion": vista_edicion(escenario),
+        "edicion": vista_edicion(escenario, con_personas),
     }
