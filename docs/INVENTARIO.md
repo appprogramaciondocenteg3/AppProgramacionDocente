@@ -31,9 +31,9 @@ una propuesta inicial que el equipo debe revisar. Nada aquí está confirmado po
 | Con paridad | 212 |
 | Probada (interfaz) | 13 |
 | Probada, sin paridad en vivo (API) | 16 |
-| Portada (interfaz) | 61 |
+| Portada (interfaz) | 67 |
 | Portada (motor o API) | 0 |
-| Pendiente (interfaz) | 56 |
+| Pendiente (interfaz) | 50 |
 | Pendiente (motor o API) | 53 |
 | No migrar | 122 |
 | Decisión pendiente | 0 |
