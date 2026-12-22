@@ -10,7 +10,7 @@
 
 Una segunda ruta, con el mismo permiso, entrega **el esquema**: vistas, columnas, qué es cada una y la unidad de cada cifra. La usan la 16l y la BD5. La consola niega `PRAGMA` y SQLite no guarda la unidad de una columna, así que sale de una descripción escrita junto al esquema de la BD1, sin valores de ejemplo.
 
-**Quién entra.** Solo quien tenga el rol que defina la 13d. Sin sesión iniciada, 401; con sesión y sin el rol, 403. Hasta la 13d no hay con qué comprobarlo: por eso depende de ella.
+**Quién entra.** Solo administradores (A7). Sin sesión iniciada, 401; con una cuenta de lector, 403. El resultado puede traer el RUT de los alumnos (V-26): las filas no se escriben en ningún registro. Hasta la 13d no hay con qué comprobarlo: por eso depende de ella.
 
 **Reglas ya comprobadas** (experimentos del 2026-12-21 y del 2026-12-22, Python 3.13):
 

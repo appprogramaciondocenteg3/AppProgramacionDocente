@@ -84,6 +84,10 @@ El equipo aprobó las tres propuestas de la planificación. **A17** (antes D2): 
 
 Ignacio pidió una IA integrada que responda consultas en lenguaje natural generando un script, solo para él (HANDOFF V-25). Para que ese script corra sobre algo, el equipo propone una base histórica en SQLite y una consola de solo lectura (**A19**). Entra un carril nuevo, **Histórico**: **BD1** (la base y archivar un escenario), **BD2** (alumnos por periodo), **BD3** (la consola), **BD4** (consultas guardadas) y **BD5** (la IA). En Interfaz, la **16k** (ingreso, que la app entera necesita después de la 13d), la **16l** (pantalla Consultas) y la **16m** (la IA en esa pantalla). En Operación, **Respaldo**, que nadie tenía y frena la primera carga real. La única lista es Respaldo; la BD3 y la 16k esperan a la 13d, y la BD1, la BD2, la BD4 y la BD5 esperan una decisión (V-25, V-26, V-15, y V-25 con V-15). A2, «sin base de datos en v1», no se corrige hasta que Ignacio responda. V-15 crece: decide también el dueño de una consulta, el historial de MOCKUP 2 y el permiso de la IA.
 
+## Qué cambió con las respuestas de Ignacio del 2026-12-22
+
+Ignacio aceptó la base de datos (A19 reemplaza a A2), pidió cuentas de administrador y de lector que crea un administrador (A7), eligió Claude para la IA, solo para administradores (V-25), y pidió guardar el RUT para seguir al alumno (V-26). La **13d** deja de esperar al inicio de sesión institucional y la **BD1**, a V-25: las dos quedan listas. La **BD2** ya no espera a V-26, pero ahora depende también de la 13d, porque guarda RUT. La **BD5** ya no espera a V-15. Entra la **16o** (pestaña Cuentas). El mismo día entró la **16n**, el inicio y el buscador de Samuel, antes de la 16g.
+
 ## Estado del código al 2026-12-16
 
 Este párrafo encabezaba la hoja de ruta y cada sesión lo reescribía. Ya no se mantiene: las cifras de pruebas están en la entrada de progreso de cada sesión.

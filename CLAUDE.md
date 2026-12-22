@@ -1,7 +1,7 @@
 # Programación Docente PUCV — app de horarios
 
 Migración de la app de horarios de Google Sheets/Apps Script a una app web.
-Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (frontend/), FastAPI + Python (backend/), sin base de datos en v1, datos importados desde CSV o XLSX.
+Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (frontend/), FastAPI + Python (backend/), datos importados desde CSV o XLSX.
 
 ## Comandos
 - Pruebas del motor: `cd backend && pytest` (la primera vez: `pip install -e ".[dev]"`; detalle en `backend/CLAUDE.md`)
@@ -13,7 +13,8 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 
 ## Reglas
 - Responde en español.
-- Solo datos inventados (en fixtures/). Nunca datos reales de alumnos, profesores ni de la planilla en el repositorio ni en GitHub Pages.
+- La base histórica en SQLite la aceptó Ignacio el 2026-12-22 (ARQUITECTURA A19); todavía no está hecha.
+- Solo datos inventados (en fixtures/). Nunca datos reales de alumnos, profesores ni de la planilla en el repositorio ni en GitHub Pages. El RUT se guardará solo en la base del servidor (HANDOFF V-26): nunca en el repositorio, en un aviso ni en un pedido a la IA.
 - **El repositorio es público** desde el 2026-12-17: lo autorizó Ignacio, porque el CI se quedó sin minutos en privado (ARQUITECTURA A16). Está decidido: no lo vuelvas a preguntar ni propongas volverlo privado. Todo lo que se sube lo ve cualquiera, también el historial, los mensajes de commit, los PR y sus comentarios: ahí no van datos reales, contraseñas, llaves, la dirección del servidor ni la URL de la app.
 - `legacy/` es de solo lectura (un hook lo impide): es la referencia del comportamiento actual.
 - Las reglas de negocio están en `docs/HANDOFF.md`. Léelo por secciones, no entero. Si una regla no está clara o choca con el código antiguo, no la inventes: anótala como pregunta para Ignacio en el SPEC.
