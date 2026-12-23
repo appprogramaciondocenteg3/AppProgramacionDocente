@@ -12,4 +12,5 @@ elif vivo "$PID_TUNEL" "localhost:$PUERTO"; then echo "Túnel:        en pie";
 else echo "Túnel:        CAÍDO (mira $LOG_TUNEL)"; fi
 echo "URL pública:  $(cat "$ARCHIVO_URL" 2>/dev/null || echo '(sin túnel)')"
 echo "Próxima act.: cada 12 h (crontab -l para ver la hora); ahora: deploy/actualizar.sh"
+echo "Respaldo:     $(respaldo_py estado)"
 echo "Registro:     tail -n 30 $LOG_ACTUALIZAR"

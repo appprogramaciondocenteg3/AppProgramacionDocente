@@ -9,6 +9,8 @@ PUERTO=8080
 RAMA=main
 ESCENARIOS_DIR="$HOME/programacion-docente-datos/escenarios"
 BD_RUTA="$HOME/programacion-docente-datos/bases"
+RESPALDOS_DIR="$HOME/programacion-docente-datos/respaldos"
+RESPALDOS_DIAS=30
 ESTADO_DIR="$HOME/programacion-docente-datos/estado"
 TUNEL=1
 NODE_VERSION=22
@@ -40,7 +42,10 @@ PID_APP="$ESTADO_DIR/app.pid"
 PID_TUNEL="$ESTADO_DIR/tunel.pid"
 ARCHIVO_URL="$ESTADO_DIR/url.txt"
 CANDADO="$ESTADO_DIR/actualizar.lock"
+LOG_RESPALDO="$ESTADO_DIR/respaldo.log"
+CANDADO_RESPALDO="$ESTADO_DIR/respaldo.lock"
 
+# RESPALDOS_DIR la crea respaldo.py: aquí, si no se puede crear, tampoco arrancaría la app.
 mkdir -p "$ESTADO_DIR" "$ESCENARIOS_DIR" "$BD_RUTA"
 chmod 700 "$ESCENARIOS_DIR" "$BD_RUTA"
 
@@ -64,6 +69,12 @@ detener_pid() {
     kill -9 "$pid" 2>/dev/null || true
   fi
   rm -f "$archivo"
+}
+
+# Con el Python del sistema y no el del backend: respalda aunque la instalación esté rota.
+respaldo_py() {
+  ESCENARIOS_DIR="$ESCENARIOS_DIR" BD_RUTA="$BD_RUTA" RESPALDOS_DIR="$RESPALDOS_DIR" RESPALDOS_DIAS="$RESPALDOS_DIAS" \
+    python3 "$DEPLOY_DIR/respaldo.py" "$@"
 }
 
 app_responde() { curl -fsS --max-time 5 "http://127.0.0.1:$PUERTO/api/salud" >/dev/null 2>&1; }

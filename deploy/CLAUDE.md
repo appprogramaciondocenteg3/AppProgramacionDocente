@@ -9,6 +9,9 @@ cambiar código. Guía completa: `deploy/README.md`.
   nuevo). Después, `deploy/estado.sh` y di la versión y la URL.
 - «¿Por qué falló?» → `tail -n 60 ~/programacion-docente-datos/estado/actualizar.log` y, si la app no
   arranca, `app.log` de la misma carpeta. Explica la causa; el arreglo va por GitHub.
+- «¿Hay respaldo?» → la línea «Respaldo» de `deploy/estado.sh`. «Respalda ahora» → `deploy/respaldar.sh`.
+  «¿Sirve el último?» → `deploy/respaldar.sh --comprobar`. Si falló, `tail -n 30
+  ~/programacion-docente-datos/estado/respaldo.log`. **Restaurar lo hace una persona**, con la guía: no lo hagas tú.
 - «Apágala» → `deploy/detener.sh`; si debe quedar apagada, además `deploy/instalar-cron.sh --quitar`
   (y avisa que para volver hay que correr `deploy/iniciar.sh` y `deploy/instalar-cron.sh`).
 
@@ -19,9 +22,10 @@ cambiar código. Guía completa: `deploy/README.md`.
 - **No edites código ni hagas commits en el servidor**: la llave del servidor solo lee GitHub, y
   `actualizar.sh` se niega a avanzar si hay cambios locales. Si hace falta un arreglo, descríbelo
   para que el equipo lo haga en una sesión normal.
-- **Nunca** copies, muestres enteros ni subas archivos de `~/programacion-docente-datos/escenarios` ni de
-  `~/programacion-docente-datos/bases`: pueden tener datos reales de alumnos y profesores, y `app.db`
-  tiene las cuentas. No abras `app.db` con `sqlite3`. Para diagnosticar, mira solo nombres, tamaños y
+- **Nunca** copies, muestres enteros, extraigas ni subas archivos de `escenarios`, `bases` ni `respaldos` de
+  `~/programacion-docente-datos`: pueden tener datos reales de alumnos y profesores, `datos.db` tendrá RUT y
+  `app.db` tiene las cuentas; un respaldo lo tiene todo. La única copia permitida es la de
+  `deploy/respaldar.sh`. No abras las bases con `sqlite3`. No borres respaldos: el script borra los vencidos. Para diagnosticar, mira solo nombres, tamaños y
   fechas.
 - Te hablan por Remote Control, que corre en `screen` (`claude-pd`, abierto desde `deploy/`). No
   cierres esa sesión de screen ni el proceso `claude remote-control`: cortarías la conexión. Si
