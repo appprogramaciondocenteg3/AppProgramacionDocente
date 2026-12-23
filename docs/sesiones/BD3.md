@@ -22,3 +22,30 @@ Una segunda ruta, con el mismo permiso, entrega **el esquema**: vistas, columnas
 **Fuera de alcance.** Guardar consultas (BD4), la IA (BD5) y la pantalla (16l).
 
 **Cierre.** Pruebas con datos inventados, una por cada intento: un CTE con el nombre de una vista, `count(*)`, `sqlite_master`, `pragma_table_info()`, `ATTACH`, una tabla temporal, un `PRAGMA` que apague el modo de lectura, un CTE recursivo sin fin, el tope de filas, el de tamaño (`zeroblob`), 401, 403, y que la consola no vea `app.db`. Además, que el esquema describa todas las columnas que existen en la base.
+
+## Qué dejó
+
+- SPEC en `specs/historico-consola/`: rutas, errores, topes y límites. Los topes son [PROP]. No toca el motor, `deploy/`, los permisos ni el esquema de la base.
+- **`POST /historico/consola`**, con `{"sql": "…"}`, responde `{"columnas": […], "filas": [[…]], "hayMas": false}`. **`GET /historico/esquema`** entrega las vistas, sus columnas, qué es cada una y su unidad; no abre la base. Las dos, solo para administradores.
+- **`backend/app/historico/consola.py`:** la lista blanca, los topes y los valores que JSON no lleva. `Base.consultar()` abre `datos.db` con `mode=ro`.
+- **Topes:** 10 s, 5000 filas, 100 KB por celda, 100 columnas, unos 5 MB en total y 3 consultas a la vez. Al pasar el de filas o el del total no hay error: vienen las primeras, con `hayMas` en `true`.
+- **Un hallazgo sobre el autorizador:** `count(*)` de un CTE llega con el nombre del CTE y la columna vacía. Se permite, porque no lee ningún valor.
+- Verificado: `pytest` completo, 2214 pasan y 1 se salta; a mano con el servidor. Sin comprobar: el servidor publicado y una planilla real.
+
+## Para las siguientes
+
+- **Para la 16l:**
+  - Los errores traen `codigo` y `mensaje`, listo para mostrar: `sql_vacio`, `sql_demasiado_largo`, `sql_no_permitido`, `sql_invalido` (termina con el texto de SQLite, en inglés), `tiempo_agotado` y `resultado_demasiado_grande`, con 422, y `consola_ocupada`, con 409.
+  - **Pasar el tope de filas no es un error:** es `hayMas`. La pantalla tiene que decir que faltan filas, o alguien sacará una cuenta sobre 5000.
+  - Dos columnas pueden llamarse igual: usa la posición, no el nombre. `null` es un dato que falta, no un 0.
+  - Una consulta puede tardar 10 segundos o algo más, y cerrar la página no la detiene: no dejes mandar otra mientras corre.
+  - Los ejemplos están en specs/historico-base, sección 2.
+- **Para la BD5:** `consola.esquema()` es lo que se envía a la IA; no trae datos. Dile también qué funciones hay (`consola.FUNCIONES`), que es SQLite, que va una sola consulta, sin parámetros, y que use las vistas y no las `t_`.
+- **Para la BD4:** guarda el SQL tal como se escribió y córrelo con `Consola.correr`, que revisa todo de nuevo. El SQL puede traer un RUT escrito por la persona: no lo pongas en un registro.
+- **Para la BD2:** tus vistas se pueden consultar y salen en el esquema con solo agregarlas a `descripcion.py › VISTAS`. Nada que un administrador no pueda ver entero va en `datos.db`, tampoco en una tabla sin vista.
+- **Para la planificación:** la ficha pide que el autorizador decida «por tabla y columna»: decide por tabla, y solo mira la columna cuando viene vacía.
+
+## Preguntas que deja
+
+- SPEC historico-consola 1 (equipo): ¿bastan 10 segundos y 5000 filas? No frena ninguna.
+- SPEC historico-consola 2 (equipo): ¿cuánto disco libre tiene el servidor? Una consulta que ordena un cruce enorme llegó a escribir 9 GB temporales. No frena ninguna; conviene saberlo antes de publicar la 16l.
