@@ -4,6 +4,8 @@ Cómo fue cambiando el plan y qué sesiones se hicieron antes de que cada una tu
 
 ## Cambios del plan
 
+**Qué cambió el 2026-12-23, con dos sesiones nuevas.** El equipo pidió la **BD6** (la API lista y borra escenarios, y quita una carga archivada) y la **16p** (pantalla Escenarios: abrir, borrar y archivar), que depende de la BD6 y de la 16l. Cierran el hueco que dejaron Respaldo, la 16k, la BD1 y la 16l: la base histórica solo se podía llenar con un pedido a la API, y nadie podía ver ni borrar escenarios (Histórico 9). La BD6 va en el carril Histórico porque toca `backend/app/historico/`, así que no va a la vez que la BD2, la BD4 ni la BD5. La **16m** suma un arreglo en Cuentas que encontró la revisión de la 16l. No cambia el orden de las demás.
+
 **Qué cambió el 2026-12-22 (noche), con las respuestas escritas de Ignacio.** La **BD4** deja de esperar una decisión: Ignacio respondió V-15 (se registra a la persona, visible solo para administradores) y solo depende de la BD3. **Scraping** queda pospuesta por el equipo: el script de K1 llegó e Ignacio dijo que no hace falta usarlo (V-06). El equipo decidió, en la sesión 13d, que **la 13d y la 16k se fusionan juntas** y que la 16k parte de la rama de la 13d: el ingreso es siempre obligatorio y sin la pantalla de ingreso la app publicada no se podría usar. La BD2 suma el promedio ponderado y el año de ingreso (V-26). No cambia el orden de las demás.
 
 **Qué cambió el 2026-12-17 (13f).** La 13f depende también de la 13c en el tablero y en su ficha: corregir el profesor va por la ruta de cambios de la 13c, y la ficha ya lo decía en su encargo. No cambia el orden de ninguna otra sesión.
