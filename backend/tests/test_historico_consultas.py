@@ -6,6 +6,7 @@ import pytest
 
 from apoyo_escenario import cliente, predecir
 from apoyo_historico import archivado, consulta, crear, sql
+from apoyo_importacion import ALUMNOS_MINIMA, MALLAS_MINIMA, planilla_minima
 
 
 @pytest.fixture
@@ -37,6 +38,21 @@ def test_3b_prediccion_por_paralelo(historico) -> None:
     predichos = {f[1]: f[3] for f in sql(carpeta, consulta("3a"))}
     assert len(filas) == len({f[2] for f in filas}) and por_asignatura["BBB2002"] == predichos["BBB2002"] == 1.75
     assert por_asignatura["CCC3003"] == 3
+    # FIN100-14, IER010 y MAT1002 están en el horario, pero no se predicen: sin fila, no un 0 inventado.
+    assert set(por_asignatura) == set(predichos) and por_asignatura["DDD4004"] == 0
+
+
+def test_3a_suma_a_quienes_la_toman_como_reemplazo(tmp_path) -> None:
+    """MAT1002 no se dicta y se homologa con AAA1001: tres alumnos piden AAA1001 y dos, MAT1002."""
+    mallas = [*MALLAS_MINIMA, ["MAT1002", 4, "", 1, "", "HOM", "AAA1001", "ICI", 1]]
+    alumno = ALUMNOS_MINIMA[1]
+    alumnos = [ALUMNOS_MINIMA[0], *([[*alumno[:3], "AAA1001", 0]] * 3), *([[*alumno[:3], "MAT1002", 0]] * 2)]
+    c = cliente(tmp_path)
+    url = crear(c, planilla_minima(MALLAS=mallas, ALUMNOS=alumnos))
+    assert predecir(c, url, 1, N_SIMULACIONES=4).status_code == 200
+    archivado(c, url, 2)
+    assert sql(tmp_path, "SELECT sin_homologar, homologando FROM prediccion_asignaturas") == [(3, 2)]
+    assert [f[3] for f in sql(tmp_path, consulta("3a"))] == [f[3] for f in sql(tmp_path, consulta("3b"))] == [5]
 
 
 def test_4_asignaturas_y_horas_de_cada_profesor(historico) -> None:

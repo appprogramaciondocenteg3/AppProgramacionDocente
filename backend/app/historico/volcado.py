@@ -183,8 +183,10 @@ def _prediccion(e: Escenario) -> dict[str, list[Fila]]:
             asignaturas[x["clave"]] = {"asignatura": x["clave"], "sin_homologar": sin_hom, "homologando": hom,
                                        "reprueban": reprueban, "maximo_real": max_real}
             mallas.append({"asignatura": x["clave"], "malla": x["carrera"], "semestre_malla": x["sem"], "alumnos": de_malla})
-        r = e.prediccion["replicas"]
+        r, norm = e.prediccion["replicas"], normalizacion_de(e.catalogo)
+        # Si la asignatura no se predijo no hay cifra: un 0 se leería como «no se esperaba a nadie».
         paralelos = [{"paralelo": p, "alumnos": n / r}
-                     for p, n in ocupacion_completa(e.catalogo, e.fotografia["alumnos"]).items()]
+                     for p, n in ocupacion_completa(e.catalogo, e.fotografia["alumnos"]).items()
+                     if n or norm.curso(p) in asignaturas]
     return {"t_prediccion_asignaturas": list(asignaturas.values()), "t_prediccion_mallas": mallas,
             "t_prediccion_paralelos": paralelos}

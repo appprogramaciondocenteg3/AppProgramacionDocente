@@ -80,6 +80,45 @@ def test_un_fallo_a_mitad_no_deja_nada(tmp_path, monkeypatch) -> None:
     assert archivado(c, url)["reemplaza"] == 1
 
 
+@pytest.mark.parametrize("error", [sqlite3.OperationalError, MemoryError])
+def test_un_corte_en_cualquier_orden_no_deja_nada(tmp_path, monkeypatch, error) -> None:
+    """Falla cada orden SQL de un archivado, una por vez: de la primera al COMMIT."""
+    c = cliente(tmp_path)
+    url = crear(c)
+    archivado(c, url)
+    hechas, corte = 0, 0
+
+    class Cortada(sqlite3.Connection):
+        def execute(self, *args):
+            nonlocal hechas
+            hechas += 1
+            if hechas == corte:
+                raise error("puesto por la prueba")
+            return super().execute(*args)
+
+    conectar = sqlite3.connect
+
+    def solo_datos(ruta, *args, **opciones):
+        cortar = {"factory": Cortada} if "datos.db?mode=rw" in str(ruta) else {}
+        return conectar(ruta, *args, **opciones, **cortar)
+
+    monkeypatch.setattr(sqlite3, "connect", solo_datos)
+    archivado(c, url)
+    total, hechas = hechas, 0
+    assert total > 100
+
+    def todo():
+        return {t: sql(tmp_path, f"SELECT * FROM {t}") for t in objetos(tmp_path, "table")}
+
+    antes = todo()
+    for corte in range(1, total + 1):
+        hechas = 0
+        assert archivar(c, url).status_code == 500, corte
+        assert todo() == antes, corte
+    corte = 0
+    assert archivado(c, url)["reemplaza"] == 2
+
+
 @pytest.mark.parametrize("periodo", ["2027", "2027-3", "2027-0", "27-1", "2027-1 ", "2027-1\n", "٢٠٢٧-1", ""])
 def test_periodo_invalido(tmp_path, periodo) -> None:
     c = cliente(tmp_path)

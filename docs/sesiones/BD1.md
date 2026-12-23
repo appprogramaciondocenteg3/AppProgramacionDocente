@@ -46,7 +46,8 @@
 - **Se aparta del encargo en tres cosas:** sin `BD_RUTA`, el 503 es el `sin_base` de la 13d; el `GET` es un agregado; y `datos.db` se abre al primer uso, para que un problema del histórico no bote la app.
 - **La huella** (sha256 del XLSX) queda en `importacion["huella"]`. Los escenarios anteriores no la tienen y se archivan con `NULL`.
 - **Con la fotografía desactualizada no se archiva** (409): hay que regenerarla. Sin predicción se archiva sin cifras.
-- Verificado: `pytest` completo, 2106 pasan y 1 se salta (antes, 2057); a mano con el servidor. Archivar una planilla inventada de 60 salas y 1400 clases toma unos 0,2 s y suma unos 250 KB por carga. Sin comprobar: una planilla real y el servidor publicado.
+- **Revisada el 2026-12-23** (SPEC, «Revisión»): un paralelo cuya asignatura no se predijo ya no tiene fila en `prediccion_paralelos`; antes decía 0.
+- Verificado al cerrar: `pytest` completo, 2106 pasan y 1 se salta (antes, 2057); a mano con el servidor. Archivar una planilla inventada de 60 salas y 1400 clases toma unos 0,2 s y suma unos 250 KB por carga. Sin comprobar: una planilla real y el servidor publicado.
 
 ## Para las siguientes
 
@@ -75,6 +76,7 @@
 Las cifras de alumnos ya están divididas por R, con decimales; `maximo_real` son alumnos reales y nunca se dividió. La `columna` de una sala cuenta desde 1 (D = 4).
 
 - **Para la BD2:**
+  - Al comparar los alumnos reales con la predicción, un paralelo sin fila en `prediccion_paralelos` no tiene predicción: no lo cuentes como 0 (`LEFT JOIN`).
   - Tus tablas van en **otro elemento de `VERSIONES`**; no cambies el primero. Sin «;» dentro de una orden. Cada tabla con su vista y su entrada en `descripcion.py › VISTAS`: una prueba lo exige.
   - Únete por (`carga`, `asignatura`) y (`carga`, `paralelo`), con el id completo del paralelo (`AAA1001-01`). La carrera de un alumno sale de `mallas`: `ICI_` es de `ICI`.
   - **Archivar otra vez un periodo crea una carga nueva.** Si los alumnos cuelgan de `carga`, hay que volver a cargarlos o copiarlos; decídelo en tu SPEC.

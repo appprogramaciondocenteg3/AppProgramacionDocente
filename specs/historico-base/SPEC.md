@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: un administrador cierra la programación de un periodo y la archiva. Después compara periodos: quién dictó qué, qué salas se usan y qué se predijo.
 - Estado: **implementado.** Sofía aprobó el plan el 2026-12-23.
-- Fecha y resultado de la revisión: pendiente; va en otro chat.
+- Revisada el 2026-12-23: ver «Revisión», al final.
 
 Marcas: **[CONF]** lo confirmó Ignacio; **[OBS]** se ve en el código; **[PROP]** es propuesta de esta sesión, no decisión de Ignacio.
 
@@ -114,7 +114,7 @@ Sin predicción, estas tres tablas no tienen filas para esa carga.
 
 **`t_prediccion_mallas`** — clave: (`carga`, `asignatura`, `malla`). `semestre_malla` es el número de semestre; `alumnos`, los de esa malla que la toman, en **alumnos por réplica**.
 
-**`t_prediccion_paralelos`** — clave: (`carga`, `paralelo`). `alumnos`: ocupación de la fotografía dividida por R, sin redondear, en **alumnos por réplica**. Un paralelo del horario al que no llega nadie tiene 0, como en la app; también si su asignatura no se predice (no tiene fila en `t_prediccion_asignaturas`).
+**`t_prediccion_paralelos`** — clave: (`carga`, `paralelo`). `alumnos`: ocupación de la fotografía dividida por R, sin redondear, en **alumnos por réplica**. Un paralelo del horario al que no llega nadie tiene 0. Si su asignatura no se predijo (no tiene fila en `t_prediccion_asignaturas`), el paralelo tampoco tiene fila: no hay cifra con qué comparar. En eso difiere de la app, que ahí muestra 0.
 
 ## 2. Los seis ejemplos de consulta de Ignacio (V-25, punto 10)
 
@@ -145,7 +145,7 @@ FROM prediccion_paralelos p JOIN paralelos q USING (periodo, paralelo)
 ORDER BY q.periodo, q.paralelo;
 ```
 
-**4. Asignaturas y horas de cada profesor.** Un laboratorio en dos salas del mismo bloque cuenta una vez (B-07). Son horas **semanales** (pregunta 1).
+**4. Asignaturas y horas de cada profesor.** Un laboratorio en dos salas del mismo bloque cuenta una vez (B-07). Son horas **semanales** (pregunta 1). No cuenta las clases fuera de las listas del semestre, igual que la carga de la app.
 
 ```sql
 SELECT r.periodo, r.nombre AS profesor, a.asignatura, a.nombre AS asignatura_nombre,
@@ -321,9 +321,26 @@ Además:
 Con el servidor levantado y datos inventados: importar `fixtures/importacion-a/planilla.xlsx`, generar la predicción, archivar en `2027-1`, mover una clase, archivar de nuevo y correr las consultas de la sección 2 sobre `datos.db`.
 
 ## Entrega
-- Pruebas: `tests/test_historico_base.py`, `test_historico_volcado.py` (T1 a T17, una prueba cada una) y `test_historico_consultas.py`. Son 49. `pytest` completo: 2106 pasan y 1 se salta (la copia real); antes, 2057.
+- Pruebas: `tests/test_historico_base.py`, `test_historico_volcado.py` (T1 a T17, una prueba cada una) y `test_historico_consultas.py`. Eran 49 al cerrar la sesión; la revisión agregó 3. `pytest` completo: 2106 pasan y 1 se salta (la copia real); antes, 2057.
 - A mano (2026-12-23), con el servidor levantado, carpetas temporales y datos inventados: el recorrido de «Verificación de punta a punta». Tras mover una clase y archivar de nuevo, `t_clases` tiene la posición de antes en la carga 1 y la nueva en la 2; las seis consultas responden y `integrity_check` y `foreign_key_check` salen limpios.
 - `backend/motor/`, `deploy/` y `.gitignore` no cambian. Ninguna prueba de paridad ni esperado cambia.
 - Archivar una planilla inventada de 60 salas y 1400 clases toma unos 0,2 s y suma unos 250 KB por carga.
 - Sin comprobar: el servidor publicado y una planilla real.
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha el 2026-12-23.
+
+## Revisión
+
+Hecha el 2026-12-23 en otro chat (`docs/progreso/2026-12-23-BD1-revision.md`), con datos inventados. **Un fallo a mitad de archivar no dejó nada escrito en ningún caso, y las consultas 3a, 4, 5a, 5b y 5c dan lo correcto.** La 3b tenía un error, ya corregido.
+
+**Corregido**
+- **H1 (media). La 3b decía «0 alumnos predichos» donde no hubo predicción.** Con `importacion-a` pasaba en FIN100-14, IER010 y MAT1002: están en el horario, pero no se predicen. Al compararlos con los alumnos reales (BD2), todo el curso habría parecido un error de la predicción. Además chocaba con la regla de la sección 1: una cifra que no existe nunca es 0. Ahora esos paralelos no tienen fila.
+- **H2 (baja, de las pruebas). `homologando` solo se probaba en 0:** si se guardaba mal, ninguna prueba fallaba. Tiene su prueba, con la 3a y la 3b.
+- **H3 (baja, de las pruebas). El fallo a mitad se probaba en un solo punto.** Ahora se corta cada orden SQL del archivado, de la primera al `COMMIT`.
+
+**Comprobado, sin cambios**
+- **Consultas:** la 3a, 4, 5a, 5b y 5c, contra un cálculo aparte hecho desde los datos de entrada y no desde el motor, en 120 horarios al azar repartidos en tres periodos que se archivan de nuevo. Con reservas, A3, laboratorios, ayudantías, nombres con y sin tilde, dos mallas y homologaciones: sin diferencias. En la 3b, la suma de los paralelos calza con la 3a. Las réplicas se miraron solo en `importacion-a`.
+- **Fallo a mitad:** un error en cada una de las 190 órdenes SQL del pedido, de SQLite y de memoria; el primer archivado, con la base sin crear (67 cortes); el proceso muerto con `SIGKILL` en 8 puntos, también justo antes del `COMMIT`, y la base sin espacio. La base queda igual, el escenario no cambia y se puede archivar de nuevo.
+- Ocho pedidos a la vez: uno archiva, siete reciben 409 y queda una sola vigente.
+- El esquema de la ficha es el real, columna por columna. Los demás puntos del cierre tienen su prueba.
+
+**Límite que conviene saber.** Quien solo dicta clases fuera de las listas no sale en la consulta 4. En `importacion-a`, a BRUNO DIAZ no se le cuenta AAA1001-03. La app hace lo mismo.

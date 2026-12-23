@@ -151,9 +151,9 @@ VISTAS: dict[str, Vista] = {
         "semestre_malla": Columna("Semestre de la asignatura en esa malla.", "número de semestre: no se suma"),
         "alumnos": Columna("Alumnos de esa malla que la toman.", POR_REPLICA),
     }),
-    "prediccion_paralelos": Vista("La predicción de cada paralelo del horario.", {
+    "prediccion_paralelos": Vista("La predicción de cada paralelo del horario. Sin fila si su asignatura no se predijo.", {
         "periodo": _PERIODO,
         "paralelo": _PARALELO,
-        "alumnos": Columna("Alumnos del paralelo. 0 también si su asignatura no se predice.", POR_REPLICA),
+        "alumnos": Columna("Alumnos del paralelo. 0 si la predicción no le asignó a nadie.", POR_REPLICA),
     }),
 }
