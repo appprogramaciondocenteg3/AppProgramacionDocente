@@ -7,6 +7,7 @@ datos-reales/
 *.db
 *-wal
 *-shm
+respaldo-*.tar.gz
 
 # Python
 __pycache__/

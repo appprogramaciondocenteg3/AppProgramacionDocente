@@ -13,6 +13,8 @@ lo tiene el equipo) y `specs/despliegue/SPEC.md`.
 | Reinstalar y reiniciar aunque no haya nada nuevo | `deploy/actualizar.sh --forzar` |
 | Apagar la app y el túnel | `deploy/detener.sh` (cron los levanta en 10 min; para que no, `deploy/instalar-cron.sh --quitar`) |
 | Crear la primera cuenta de administrador, o recuperar el acceso | `deploy/cuenta-admin.sh` (en una terminal del servidor) |
+| Respaldar **ahora** los escenarios y las bases | `deploy/respaldar.sh` |
+| Comprobar que el último respaldo se puede restaurar | `deploy/respaldar.sh --comprobar` |
 | Ver qué pasó en las actualizaciones | `tail -n 40 ~/programacion-docente-datos/estado/actualizar.log` |
 | Ver errores de la app | `tail -n 40 ~/programacion-docente-datos/estado/app.log` |
 
@@ -25,6 +27,8 @@ Todos los comandos se corren desde la carpeta del repositorio en el servidor (`~
 - **A las 04:17 y a las 16:17** (`actualizar.sh`): si hay commits nuevos en `main`, los trae,
   instala el backend, compila la interfaz y reinicia **solo la app**. El túnel no se toca, así que
   **la URL no cambia** con las actualizaciones.
+- **A las 03:47** (`respaldar.sh`): respalda los escenarios y las bases, sin detener la app, y comprueba el
+  respaldo. Ver «Respaldos».
 - **Si algo sale mal, sigue la versión anterior:** si la compilación falla, la app no se reinicia; si
   la app nueva no arranca, vuelve sola al commit anterior. Queda anotado en `actualizar.log`.
 - **La URL cambia** solo si se reinicia la máquina o se cae el túnel. La URL vigente siempre está en
@@ -149,17 +153,74 @@ deploy/actualizar.sh --forzar
 
 ## Qué queda permanente
 
-Con el paso 4 queda permanente: se levanta sola si se cae o si se reinicia la máquina, y se actualiza cada
-12 horas.
+Con el paso 4 queda permanente: se levanta sola si se cae o si se reinicia la máquina, se actualiza cada
+12 horas y se respalda cada día.
+
+## Respaldos
+
+**Una sola vez, en el servidor que ya estaba instalado antes de los respaldos:** la tarea diaria se agrega
+corriendo de nuevo este script, después de actualizar. No toca las demás tareas:
+
+```bash
+deploy/instalar-cron.sh && deploy/respaldar.sh
+```
+
+- Quedan en `~/programacion-docente-datos/respaldos`, uno por día, y se borran a los **30 días** (salvo el
+  último completo). Se cambia en `deploy/config.env` (`RESPALDOS_DIAS`).
+- Cada uno trae todos los escenarios y todas las bases que haya en `BD_RUTA`.
+- `deploy/estado.sh` muestra el último y avisa si está atrasado o incompleto. **Nadie recibe un aviso si
+  falla:** hay que mirarlo ahí. El registro es `~/programacion-docente-datos/estado/respaldo.log`.
+- Tienen datos personales, igual que las bases: no los copies, muestres ni subas. Lo que se borra de la app
+  sigue en los respaldos hasta que cumplen su plazo.
+- **Están en el mismo disco:** sirven si se borra o se daña un archivo, no si se pierde la máquina.
+
+### Restaurar un respaldo
+
+Lo hace una persona, en una terminal del servidor. Se pierde lo que se hizo después del respaldo, y **vuelven
+las cuentas y las contraseñas de ese día**: una cuenta desactivada después queda otra vez activa.
+
+1. Elige el respaldo y déjalo en una carpeta nueva. Esto no toca los datos en uso. Si termina con `ERROR`, lee
+   qué falta antes de seguir: un respaldo `-incompleto` puede no traer una base.
+
+   ```bash
+   ls -lh ~/programacion-docente-datos/respaldos
+   ```
+
+   ```bash
+   deploy/respaldar.sh --restaurar ~/programacion-docente-datos/respaldos/<archivo> ~/programacion-docente-datos/restaurado
+   ```
+
+2. Quita las tareas de cron, para que no levanten la app a mitad de camino, y detenla:
+
+   ```bash
+   deploy/instalar-cron.sh --quitar && deploy/detener.sh
+   ```
+
+3. Cambia las **carpetas enteras**, nunca un archivo suelto: una base restaurada al lado de los `-wal` y
+   `-shm` de la anterior se daña. Lo que había queda en `antes-de-restaurar`:
+
+   ```bash
+   cd ~/programacion-docente-datos && mkdir -m 700 antes-de-restaurar && mv escenarios bases antes-de-restaurar/ && mv restaurado/escenarios restaurado/bases . && cd -
+   ```
+
+   Si solo hace falta una de las dos, mueve solo esa.
+
+4. Levanta todo y revisa que los datos estén. La URL cambia, porque `detener.sh` también cierra el túnel:
+
+   ```bash
+   deploy/iniciar.sh; deploy/instalar-cron.sh; deploy/estado.sh
+   ```
+
+5. Cuando esté comprobado, borra `antes-de-restaurar` y `restaurado`: tienen datos reales y nada los borra solo.
 
 ## Cuidados
 
 - **Se entra con correo y contraseña** (Sesión 13d, `specs/ingreso/SPEC.md`). Aun así, **no subas la
-  planilla real** hasta que exista el respaldo (Sesión Respaldo): usa solo datos inventados (`fixtures/`).
+  planilla real** hasta que `deploy/estado.sh` muestre un respaldo al día: usa solo datos inventados (`fixtures/`).
 - **Las cuentas** quedan en `~/programacion-docente-datos/bases/app.db`, con el hash de cada contraseña. No
   copies, muestres ni subas ese archivo.
 - **Los escenarios guardados** quedan en `~/programacion-docente-datos/escenarios`, fuera del
-  repositorio. Cuando haya datos reales, respalda esa carpeta.
+  repositorio. Se conservan hasta que un administrador los borre; esa función todavía no existe en la app.
 - **Comparte la máquina con otros:** apaga solo lo tuyo (`deploy/detener.sh`). Nunca `pkill
   cloudflared` a secas: cerraría el túnel de evaluAI.
 - **No edites código en el servidor:** los cambios van por GitHub. Si el servidor tiene cambios
@@ -209,7 +270,7 @@ sesión aparece en la app de Claude (o en claude.ai/code) y la manejan desde ah�
    (crontab -l; echo "@reboot sleep 60 && screen -dmS claude-pd bash -lc 'cd ~/AppProgramacionDocente/deploy && claude remote-control' # claude-remote") | crontab -
    ```
 
-   `crontab -l` debe mostrar cuatro líneas: las tres de `# programacion-docente` y esta, que termina
+   `crontab -l` debe mostrar cinco líneas: las cuatro de `# programacion-docente` y esta, que termina
    en `# claude-remote`. `instalar-cron.sh` no la toca.
 
 5. En la app de Claude (pestaña **Code**) o en claude.ai/code, al crear una sesión elige el entorno
