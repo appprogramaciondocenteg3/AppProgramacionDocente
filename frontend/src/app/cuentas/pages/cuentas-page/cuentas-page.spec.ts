@@ -167,6 +167,17 @@ describe('Cuentas', () => {
   });
 
   describe('crear', () => {
+    it('si la lista no se pudo leer, crear una cuenta no inventa una lista', async () => {
+      await ir('/cuentas', sesionDe('administrador'));
+      await fallar(pide('GET'), 500, 'cuentas_ilegibles', 'No se pudo leer.');
+      await llenar();
+      await responder(pide('POST'), cuenta(4, 'nueva@ejemplo.invalid'));
+      expect(limpio(formulario())).toContain('Cuenta creada: nueva@ejemplo.invalid.');
+      expect(correos()).toEqual([]);
+      expect(pagina.querySelector('.cifras')).toBeNull();
+      expect(limpio(pagina.querySelector('main'))).toContain('No se pudieron leer las cuentas.');
+    });
+
     it('crea un lector, lo pone en su lugar y no deja la contraseña en ninguna parte', async () => {
       await abrir();
       await pulsar(formulario(), 'Mostrar');
@@ -263,6 +274,9 @@ describe('Cuentas', () => {
       await pulsar(fila(2), 'Sí, desactivar');
       const p = pide('PATCH', `${CUENTAS}/2`);
       expect(p.request.body).toEqual({ activa: false });
+      // Ya se mandó: «Cancelar» no puede aparentar que lo detuvo.
+      await pulsar(fila(2), 'Cancelar');
+      expect(limpio(fila(2))).toContain('Desactivando…');
       await responder(p, { ...LECTORA, activa: false });
       expect(limpio(fila(2))).toContain('Cuenta desactivada: se cerraron sus sesiones.');
       expect(fila(2).querySelector('.panel')).toBeNull();
@@ -279,6 +293,18 @@ describe('Cuentas', () => {
       expect(boton(fila(3), 'Desactivar')).toBeDefined();
     });
 
+    it('reactivar con una contraseña a medio escribir no dice que la guarda', async () => {
+      await abrir();
+      await pulsar(fila(3), 'Contraseña nueva');
+      escribir('contrasena-nueva', SECRETA);
+      await pulsar(fila(3), 'Reactivar');
+      expect(boton(fila(3), 'Reactivando…')).toBeDefined();
+      expect(limpio(fila(3))).not.toContain('Guardando…');
+      expect(campo('contrasena-nueva')).toBeNull();
+      await responder(pide('PATCH', `${CUENTAS}/3`), { ...INACTIVA, activa: true });
+      expect(limpio(fila(3))).toContain('Cuenta reactivada');
+    });
+
     it('cambiar el tipo', async () => {
       await abrir();
       await pulsar(fila(2), 'Pasar a administrador');
@@ -287,6 +313,7 @@ describe('Cuentas', () => {
       expect(p.request.body).toEqual({ tipo: 'administrador' });
       await responder(p, { ...LECTORA, tipo: 'administrador' });
       expect(limpio(fila(2))).toContain('Ahora es administrador.');
+      expect(limpio(fila(3))).not.toContain('Ahora es administrador.');
       expect(limpio(pagina.querySelector('.cifras'))).toContain('2 administradores');
     });
 
@@ -297,6 +324,7 @@ describe('Cuentas', () => {
       expect(campo('contrasena-nueva').type).toBe('password');
       expect(document.activeElement).toBe(campo('contrasena-nueva'));
       escribir('contrasena-nueva', 'corta');
+      boton(fila(2), 'Poner la contraseña').focus();
       await pulsar(fila(2), 'Poner la contraseña');
       await fallar(
         pide('PUT', `${CUENTAS}/2/contrasena`),
@@ -347,6 +375,37 @@ describe('Cuentas', () => {
       expect(limpio(fila(2).querySelector('[role=alert]'))).toBe('');
     });
 
+    it('sin respuesta, avisa que el cambio pudo hacerse, y nada cambia en la lista', async () => {
+      await abrir();
+      await pulsar(fila(2), 'Desactivar');
+      await pulsar(fila(2), 'Sí, desactivar');
+      pide('PATCH', `${CUENTAS}/2`).error(new ProgressEvent('error'));
+      await vueltas();
+      expect(limpio(fila(2).querySelector('[role=alert]'))).toContain(
+        'Puede que el cambio se haya hecho: pulsa «Actualizar» antes de repetirlo.',
+      );
+      expect(limpio(fila(2))).not.toContain('Desactivada');
+    });
+
+    it('una respuesta que no es una cuenta es una falla, no una fila vacía', async () => {
+      await abrir();
+      await pulsar(fila(3), 'Reactivar');
+      await responder(pide('PATCH', `${CUENTAS}/3`), { listo: true });
+      expect(limpio(fila(3).querySelector('[role=alert]'))).toContain('no reconoce');
+      expect(correos()).toHaveLength(3);
+    });
+
+    it('«Actualizar» cierra el panel y olvida la contraseña escrita', async () => {
+      await abrir();
+      await pulsar(fila(2), 'Contraseña nueva');
+      escribir('contrasena-nueva', SECRETA);
+      await pulsar(pagina, 'Actualizar');
+      expect(pagina.querySelector('.panel')).toBeNull();
+      await responder(pide('GET'), { cuentas: [PROPIA, INACTIVA, LECTORA] });
+      await pulsar(fila(2), 'Contraseña nueva');
+      expect(campo('contrasena-nueva').value).toBe('');
+    });
+
     it('el último administrador ve el mensaje de la API y nada cambia', async () => {
       await abrir();
       await pulsar(fila(1), 'Desactivar');
@@ -362,6 +421,43 @@ describe('Cuentas', () => {
       );
       expect(limpio(fila(1))).not.toContain('Desactivada');
       expect(url()).toBe('/cuentas');
+    });
+  });
+
+  describe('otra persona entra en otra pestaña', () => {
+    const OTRA = 'otra@ejemplo.invalid';
+    const entra = async () => {
+      TestBed.inject(SesionService).revisar();
+      await responder(pide('GET', `${API}/sesion`), sesionDe('administrador', { correo: OTRA }));
+    };
+
+    it('no recibe lo que la primera estaba escribiendo, y la lista se lee de nuevo', async () => {
+      await abrir();
+      escribir('correo-nuevo', 'nueva@ejemplo.invalid');
+      escribir('contrasena-inicial', SECRETA);
+      await pulsar(fila(2), 'Contraseña nueva');
+      escribir('contrasena-nueva', SECRETA);
+      await entra();
+      expect(url()).toBe('/cuentas');
+      expect(pagina.querySelector('.panel')).toBeNull();
+      expect(campo('correo-nuevo').value).toBe('');
+      expect(campo('contrasena-inicial').value).toBe('');
+      await responder(pide('GET'), {
+        cuentas: [PROPIA, cuenta(5, OTRA, { tipo: 'administrador' })],
+      });
+      expect(limpio(fila(5))).toContain('Tu cuenta');
+      expect(limpio(fila(1))).not.toContain('Tu cuenta');
+    });
+
+    it('un pedido en curso de la primera no deja la pantalla ocupada', async () => {
+      await abrir();
+      await llenar();
+      const p = pide('POST');
+      await entra();
+      expect(p.cancelled).toBe(true);
+      await responder(pide('GET'), { cuentas: [PROPIA] });
+      await llenar();
+      await responder(pide('POST'), cuenta(4, 'nueva@ejemplo.invalid'));
     });
   });
 
@@ -386,6 +482,7 @@ describe('Cuentas', () => {
     it('al desactivarse llega al ingreso', async () => {
       await abrir();
       await pulsar(fila(1), 'Desactivar');
+      expect(limpio(fila(1))).toContain('Tu sesión se cerrará y no podrás volver a entrar');
       await pulsar(fila(1), 'Sí, desactivar');
       await responder(pide('PATCH', `${CUENTAS}/1`), { ...PROPIA, activa: false });
       await fallar(pide('GET', `${API}/sesion`), 401, 'sin_sesion', 'Sin sesión.');

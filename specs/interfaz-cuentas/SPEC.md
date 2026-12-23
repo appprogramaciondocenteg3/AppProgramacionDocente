@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: un administrador decide quién entra a la app, si solo mira o también edita, y a quién se le quita el acceso.
 - Estado: acordado lo de A7 y V-15; lo marcado [PROP] lo revisa el equipo.
-- Fecha y resultado de la revisión: pendiente (en otro chat).
+- Fecha y resultado de la revisión: 2026-12-23, tres defectos corregidos («Revisión», al final).
 
 ## Comportamiento actual y cambio solicitado
 
@@ -88,4 +88,34 @@ Hecha el 2026-12-23.
 - A 390 px el formulario queda bajo la lista: con muchas cuentas hay que bajar.
 - Dos administradores a la vez: la lista no se entera sola de lo que hace el otro; para eso está «Actualizar».
 - Sin comprobar: Safari y Firefox, un lector de pantalla real y el servidor publicado.
-- Revisión independiente: pendiente, en otro chat.
+- Revisión independiente: hecha, abajo.
+
+## Revisión
+
+Hecha el 2026-12-23 en otro chat (`docs/progreso/2026-12-23-16o-revision.md`). Se atacó el sitio completo (`app.sitio`) en Chromium, con carpetas temporales y cuentas inventadas. **No se encontró cómo ver o cambiar las cuentas siendo lector, ni una contraseña fuera de su campo.**
+
+**Corregido, cada uno con su prueba**
+- **H1 (media). Dos pestañas, dos personas.** Si otra persona administradora entraba en otra pestaña, `/cuentas` seguía abierta y le dejaba la contraseña que la primera estaba escribiendo, visible si había pulsado «Mostrar». Es el caso de la 16k (H1) en esta pantalla: la página no se vuelve a crear. Ahora, si cambia la persona, se borra lo escrito, se cierra el panel, se deja de esperar el pedido en curso y se lee la lista de nuevo.
+- **H2 (media). Crear una cuenta sin haber podido leer la lista inventaba una lista.** Se veía solo la cuenta nueva, con «0 administradores · 1 lector», junto a «No se pudieron leer las cuentas». Ahora la lista sigue sin leerse hasta «Actualizar».
+- **H3 (baja). «Reactivar» con el panel «Contraseña nueva» abierto** decía «Guardando…» en el botón de la contraseña, que no se guardaba. Ahora cierra el panel y el botón dice «Reactivando…».
+
+**Para el equipo [PROP], sin cambiar**
+- Si crear falla, o se pulsa «Actualizar» o se abre un panel de la lista, la contraseña del formulario «Crear una cuenta» sigue en su campo, para no escribirla otra vez. Se borra al crear la cuenta y al salir de la pantalla.
+- Quien se desactiva a sí mismo llega al ingreso con «Tu sesión terminó. Ingresa de nuevo y volverás…», y ya no puede entrar. El aviso anterior a confirmar sí lo dice. El texto es de la 16k.
+- Con más de 1000 caracteres, la API responde «Pedido mal formado: contrasena admite como máximo 1000 elementos.», y no «entre 10 y 200 caracteres». El texto es del servidor.
+- Quien pasa a lector con la pantalla abierta la sigue viendo hasta su siguiente pedido; ahí la API lo niega y sale a Inicio. Lo mismo su otra pestaña cuando se cambia a sí mismo.
+- Esc no cierra el panel; se cierra con «Cancelar» o con el mismo botón.
+- A 390 px con 63 cuentas, varias con correos de más de 200 caracteres, el formulario queda a unos 13 000 px de bajada.
+
+**Comprobado, sin cambios**
+- Permisos: un lector no ve la pestaña, `/cuentas` lo lleva a Inicio y las cuatro rutas le dan 403; sin sesión, ingreso y 401. Pasar a lector o desactivar a alguien con la pantalla abierta lo saca en su siguiente pedido.
+- Contraseña, buscada en el HTML, los campos, el almacenamiento, las cookies, el historial, las direcciones, la consola y el registro del servidor en nivel `debug`: al crear, cancelar, cambiar de panel, actualizar, salir, volver atrás, recargar con «Mostrar» puesto y salir con un pedido en curso. Solo aparece en su campo, en el caso de arriba.
+- Errores: correo repetido e inválido, contraseña corta, último administrador, sin red, servidor apagado, respuesta lenta y doble clic (un solo pedido). Dos administradores a la vez: contraseña a una cuenta recién desactivada, los dos reactivando la misma, y cada uno quitándole el acceso al otro: queda uno.
+- La propia cuenta: con otro administrador, sale a Inicio o al ingreso; sin otro, se ve el mensaje de la API y nada cambia.
+- Ingreso y cambio de contraseña: doce capturas a los tres anchos, idénticas píxel a píxel a las de `main`, y el recorrido completo.
+- Teclado: todo se alcanza, el foco se ve y no se pierde. Nada se desborda a 1440, 1366, 1010, 701, 390 y 320 px, con 63 cuentas y correos de más de 200 caracteres.
+- Las pruebas detectan el error: se rompió el código de 26 formas, en copias. Cinco no las notaba ninguna prueba: el aviso «Puede que el cambio se haya hecho», el foco en la contraseña que no sirvió, «Cancelar» con el pedido en curso, el resultado repetido en todas las filas y el aviso al desactivarse. Se agregaron, y ahora fallan. Una sexta, quitar el freno al doble envío en el formulario, no cambia nada: la página tiene el suyo, y sin los dos sí falla.
+
+**Sin comprobar:** Safari y Firefox; un lector de pantalla real; el gestor de contraseñas del navegador; el servidor publicado.
+
+**Verificado:** `npm test`, 598 pasan (antes, 591); `npm run build` sin avisos; `npx prettier --check src`; `python3 tools/revisar_documentos.py`. `backend/` no cambia.

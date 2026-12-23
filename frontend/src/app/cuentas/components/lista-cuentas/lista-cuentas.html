@@ -72,7 +72,7 @@
               class="boton chico"
               [attr.aria-label]="'Reactivar: ' + c.correo"
               [attr.aria-disabled]="ocupado() || null"
-              (click)="pedir(c, { activa: true })"
+              (click)="reactivar(c)"
             >
               {{ enCurso && !panel() ? 'Reactivando…' : 'Reactivar' }}
             </button>

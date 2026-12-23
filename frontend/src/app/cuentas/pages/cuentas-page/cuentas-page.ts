@@ -1,6 +1,15 @@
-import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { Falla, Respuesta } from '../../../escenario/interfaces/escenario';
 import { SesionService } from '../../../shared/services/sesion.service';
 import { CuentaNuevaFormulario } from '../../components/cuenta-nueva/cuenta-nueva';
@@ -59,7 +68,27 @@ export class CuentasPage {
   private readonly lista = viewChild(ListaCuentas);
   private readonly formulario = viewChild(CuentaNuevaFormulario);
 
+  private pedido?: Subscription;
+
   constructor() {
+    this.cargar();
+    // Otra persona entró en otra pestaña: la página es la misma, pero lo escrito aquí no es suyo.
+    let quien = this.propia();
+    effect(() => {
+      const ahora = this.propia();
+      if (!ahora || ahora === quien) return;
+      quien = ahora;
+      // Un lector sale de aquí por los guards.
+      if (this.sesion.puedeAdministrarCuentas()) untracked(() => this.empezarDeNuevo());
+    });
+  }
+
+  private empezarDeNuevo(): void {
+    this.pedido?.unsubscribe();
+    this.cargando.set(false);
+    this.creando.set(false);
+    this.haciendo.set(null);
+    this.formulario()?.limpiar();
     this.cargar();
   }
 
@@ -68,7 +97,7 @@ export class CuentasPage {
     this.cargando.set(true);
     this.olvidar();
     this.panel.set(null);
-    this.servicio
+    this.pedido = this.servicio
       .listar()
       .pipe(takeUntilDestroyed(this.alDestruir))
       .subscribe((r) => {
@@ -88,7 +117,7 @@ export class CuentasPage {
     if (this.ocupado()) return;
     this.creando.set(true);
     this.olvidar();
-    this.servicio
+    this.pedido = this.servicio
       .crear(nueva)
       .pipe(takeUntilDestroyed(this.alDestruir))
       .subscribe((r) => {
@@ -96,9 +125,9 @@ export class CuentasPage {
         if (!r.ok) return this.fallaNueva.set(r.falla);
         this.creada.set(r.valor.correo);
         this.formulario()?.limpiar();
-        // En el orden de la API, por correo.
-        this.cuentas.update((lista) =>
-          [...(lista ?? []), r.valor].sort((a, b) => (a.correo < b.correo ? -1 : 1)),
+        // En el orden de la API, por correo. Si la lista no se pudo leer, sigue sin leerse.
+        this.cuentas.update(
+          (lista) => lista && [...lista, r.valor].sort((a, b) => (a.correo < b.correo ? -1 : 1)),
         );
       });
   }
@@ -129,7 +158,7 @@ export class CuentasPage {
     if (this.ocupado()) return;
     this.haciendo.set(id);
     this.olvidar();
-    pedido.pipe(takeUntilDestroyed(this.alDestruir)).subscribe((r) => {
+    this.pedido = pedido.pipe(takeUntilDestroyed(this.alDestruir)).subscribe((r) => {
       this.haciendo.set(null);
       if (!r.ok) {
         this.resultado.set({ id, falla: r.falla });

@@ -93,6 +93,13 @@ export class ListaCuentas {
     if (!this.ocupado()) this.cambiar.emit({ cuenta, cambio });
   }
 
+  /** No pide confirmación. Cierra el panel abierto: lo escrito ahí no se guarda. */
+  protected reactivar(cuenta: Cuenta): void {
+    if (this.ocupado()) return;
+    this.panel.set(null);
+    this.pedir(cuenta, { activa: true });
+  }
+
   protected pedirContrasena(cuenta: Cuenta, evento: Event): void {
     evento.preventDefault();
     if (!this.ocupado()) this.ponerContrasena.emit({ cuenta, contrasena: this.contrasena() });
