@@ -1,0 +1,39 @@
+<details [open]="abierto">
+  <summary class="titulo"><h2>Tablas y columnas</h2></summary>
+  <div role="status">
+    @if (falla(); as f) {
+      <p class="mal">
+        No se pudieron leer. {{ f.mensaje }}
+        <button type="button" class="boton" (click)="leer.emit()">Leer de nuevo</button>
+      </p>
+    } @else if (!vistas()) {
+      <p class="ayuda">Leyendo las tablas…</p>
+    }
+  </div>
+  @if (vistas(); as lista) {
+    <p class="ayuda">Todas tienen la columna <code>periodo</code>. Abre una para ver las demás.</p>
+    <div class="lista" tabindex="0" role="region" aria-label="Tablas, se desliza">
+      @for (v of lista; track v.nombre) {
+        <details class="vista">
+          <summary>
+            <code>{{ v.nombre }}</code>
+          </summary>
+          <p>{{ v.queEs }}</p>
+          <dl>
+            @for (c of v.columnas; track c.nombre) {
+              <dt>
+                <code>{{ c.nombre }}</code>
+              </dt>
+              <dd>
+                {{ c.queEs }}
+                @if (c.unidad) {
+                  <small>Unidad: {{ c.unidad }}</small>
+                }
+              </dd>
+            }
+          </dl>
+        </details>
+      }
+    </div>
+  }
+</details>

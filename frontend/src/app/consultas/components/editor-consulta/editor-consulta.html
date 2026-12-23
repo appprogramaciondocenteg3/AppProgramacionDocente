@@ -1,0 +1,87 @@
+@if (elegibles().length) {
+  <div class="ejemplos" role="group" aria-label="Ejemplos">
+    <label for="periodo-ejemplo">Ejemplos con el periodo</label>
+    <select #lista id="periodo-ejemplo" (change)="cambiarPeriodo(lista.value)">
+      @for (p of elegibles(); track p.periodo) {
+        <option [value]="p.periodo" [selected]="p.periodo === periodo()">{{ p.periodo }}</option>
+      }
+    </select>
+    <div class="opciones">
+      @for (e of ejemplos; track e.id) {
+        <button
+          type="button"
+          class="boton"
+          [attr.aria-pressed]="intacto() === e"
+          (click)="elegir(e)"
+        >
+          {{ e.nombre }}
+        </button>
+      }
+    </div>
+  </div>
+}
+<div role="status">
+  @if (porReemplazar(); as e) {
+    <p class="pregunta">
+      <span>¿Reemplazar lo que escribiste por «{{ e.nombre }}»?</span>
+      <button type="button" class="boton principal" (click)="reemplazar(e)">Reemplazar</button>
+      <button type="button" class="boton" (click)="conservar()">Conservar lo mío</button>
+    </p>
+  } @else if (intacto(); as e) {
+    <p class="ayuda">
+      Pulsa «Correr» para ver el resultado. {{ e.nota }}
+      @if (sinPrediccion()) {
+        <b class="ocre">El periodo {{ periodo() }} se archivó sin predicción: saldrá sin filas.</b>
+      }
+      Para comparar, agrega otro periodo:
+      <code>IN ('{{ periodo() }}', '…')</code>.
+    </p>
+  }
+</div>
+
+<form (submit)="enviar($event)">
+  <label for="sql">Tu consulta, en SQL</label>
+  <!-- Puede llevar un RUT: que el navegador no lo recuerde ni lo mande a un corrector. -->
+  <textarea
+    #campo
+    id="sql"
+    rows="11"
+    autocomplete="off"
+    autocapitalize="none"
+    autocorrect="off"
+    spellcheck="false"
+    wrap="off"
+    aria-describedby="ayuda-sql"
+    [value]="sql()"
+    (input)="escribir(campo.value)"
+    (keydown.control.enter)="enviar($event)"
+    (keydown.meta.enter)="enviar($event)"
+  ></textarea>
+  <p id="ayuda-sql" class="ayuda">
+    Solo se puede leer, con <code>SELECT</code>. También se corre con Ctrl + Enter.
+  </p>
+  <div class="fila">
+    <button type="submit" class="boton principal" [attr.aria-disabled]="ocupado() || null">
+      {{ corriendo() ? 'Corriendo…' : ocupado() ? 'Esperando la consulta anterior…' : 'Correr' }}
+    </button>
+    <div role="status">
+      @if (ocupado()) {
+        <p class="ayuda">
+          <span class="giro" aria-hidden="true"></span>&ngsp;Puede tardar unos 10 segundos. No se
+          puede detener, ni correr otra mientras tanto.
+        </p>
+      }
+    </div>
+  </div>
+  <div role="alert">
+    @if (falla(); as f) {
+      <p class="error">
+        {{ f.mensaje }}
+        @if (!f.codigo) {
+          La consulta puede seguir corriendo unos segundos en el servidor: espera antes de
+          repetirla.
+        }
+      </p>
+    }
+  </div>
+</form>

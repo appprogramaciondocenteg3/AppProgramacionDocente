@@ -109,7 +109,7 @@ Al 2026-12-23 quedan dos: la 16l, lista desde que se hizo la BD3, y la 16m, que 
 | [16i](sesiones/16i.md) | Profesores: actividad y carga | Interfaz | 16c, 13f, 16b3 | Hecha y revisada (2026-12-19) |
 | [16j](sesiones/16j.md) | Ajustes de pantalla con los pedidos cortos | Interfaz | 13h | Hecha y revisada (2026-12-21) |
 | [16k](sesiones/16k.md) | Ingreso en la pantalla: sesión, guard y rol | Interfaz | 13d | Hecha y revisada (2026-12-22) |
-| [16l](sesiones/16l.md) | Pantalla Consultas | Interfaz | BD3, 16k | Pendiente |
+| [16l](sesiones/16l.md) | Pantalla Consultas | Interfaz | BD3, 16k | Hecha (2026-12-23) |
 | [16m](sesiones/16m.md) | La IA en la pantalla Consultas | Interfaz | BD5, 16l | Pendiente |
 | [16n](sesiones/16n.md) | Inicio y buscador de clases para mover | Interfaz | 16d2, 16j | Hecha y revisada (2026-12-22) |
 | [16o](sesiones/16o.md) | Pestaña Cuentas | Interfaz | 13d, 16k | Hecha y revisada (2026-12-23) |
