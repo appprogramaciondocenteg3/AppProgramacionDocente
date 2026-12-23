@@ -13,7 +13,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { SesionService } from '../../../shared/services/sesion.service';
 import { rutaInterna } from '../../../shared/utils/volver';
-import { CampoContrasena } from '../../components/campo-contrasena/campo-contrasena';
+import { CampoContrasena } from '../../../shared/components/campo-contrasena/campo-contrasena';
 
 /**
  * Pantalla `/ingreso/contrasena?volver=<ruta>`: cambiar la propia contraseña. Es obligatoria la

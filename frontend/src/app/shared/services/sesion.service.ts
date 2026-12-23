@@ -32,6 +32,11 @@ export class SesionService {
   /** La consola y la IA de consultas (16l y 16m). */
   readonly puedeUsarConsultas = computed(() => this.actual()?.permisos.usarConsultas === true);
 
+  /** La pestaña Cuentas (16o). */
+  readonly puedeAdministrarCuentas = computed(
+    () => this.actual()?.permisos.administrarCuentas === true,
+  );
+
   /** La sesión de ahora. Solo pregunta si no se sabe. */
   conocer(): Observable<Sesion | null> {
     const actual = this.actual();

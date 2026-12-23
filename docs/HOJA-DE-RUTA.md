@@ -112,7 +112,7 @@ Al 2026-12-22 no queda ninguna de interfaz lista desde `main`: la 16g ya se hizo
 | [16l](sesiones/16l.md) | Pantalla Consultas | Interfaz | BD3, 16k | Pendiente |
 | [16m](sesiones/16m.md) | La IA en la pantalla Consultas | Interfaz | BD5, 16l | Pendiente |
 | [16n](sesiones/16n.md) | Inicio y buscador de clases para mover | Interfaz | 16d2, 16j | Hecha y revisada (2026-12-22) |
-| [16o](sesiones/16o.md) | Pestaña Cuentas | Interfaz | 13d, 16k | Pendiente |
+| [16o](sesiones/16o.md) | Pestaña Cuentas | Interfaz | 13d, 16k | Hecha y revisada (2026-12-23) |
 
 ### Carril Histórico
 

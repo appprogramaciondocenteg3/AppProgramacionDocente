@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { conSesion, paraEditar } from './shared/guards/sesion.guard';
+import { conSesion, paraCuentas, paraEditar } from './shared/guards/sesion.guard';
 
 /**
  * Todo lo de aquí pide sesión: una pantalla nueva se agrega aquí. Los guards corren también al revisar
@@ -38,6 +38,13 @@ const pantallas: Routes = [
     loadComponent: () =>
       import('./profesores/pages/profesores-page/profesores-page').then((m) => m.ProfesoresPage),
     title: 'Profesores · Programación docente',
+  },
+  {
+    path: 'cuentas',
+    canActivate: [paraCuentas],
+    loadComponent: () =>
+      import('./cuentas/pages/cuentas-page/cuentas-page').then((m) => m.CuentasPage),
+    title: 'Cuentas · Programación docente',
   },
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {

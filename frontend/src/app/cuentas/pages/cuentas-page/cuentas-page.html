@@ -1,0 +1,74 @@
+<section class="tarjeta cabecera" aria-labelledby="titulo-pagina">
+  <div class="fila">
+    <h1 id="titulo-pagina">Cuentas</h1>
+    <span class="etiqueta">Solo administradores</span>
+  </div>
+  <p class="ayuda">
+    Quién puede entrar a la app. Un lector solo mira; un administrador importa, edita y administra
+    las cuentas.
+  </p>
+  @if (cifras(); as c) {
+    <p class="cifras">
+      <span
+        ><b>{{ c.administradores }}</b>
+        {{ c.administradores === 1 ? 'administrador' : 'administradores' }}</span
+      >&ngsp;
+      <span
+        ><b>{{ c.lectores }}</b> {{ c.lectores === 1 ? 'lector' : 'lectores' }}</span
+      >&ngsp;
+      @if (c.desactivadas) {
+        <span class="ayuda"
+          ><b>{{ c.desactivadas }}</b>
+          {{ c.desactivadas === 1 ? 'desactivada' : 'desactivadas' }}</span
+        >
+      }
+    </p>
+  }
+</section>
+
+<div class="cuerpo">
+  <section class="tarjeta" aria-labelledby="titulo-lista">
+    <div class="fila encabezado">
+      <h2 id="titulo-lista">Quién tiene cuenta</h2>
+      <button
+        type="button"
+        class="boton"
+        [attr.aria-disabled]="ocupado() || null"
+        (click)="cargar()"
+      >
+        {{ cargando() ? 'Actualizando…' : 'Actualizar' }}
+      </button>
+    </div>
+    <div role="status">
+      @if (falla(); as f) {
+        <p class="mal">No se pudieron leer las cuentas. {{ f.mensaje }}</p>
+      } @else if (!cuentas()) {
+        <p class="ayuda">Leyendo las cuentas…</p>
+      }
+    </div>
+    @if (cuentas(); as lista) {
+      <app-lista-cuentas
+        [cuentas]="lista"
+        [propia]="propia()"
+        [ocupado]="ocupado()"
+        [haciendo]="haciendo()"
+        [resultado]="resultado()"
+        [panel]="panel()"
+        (panelChange)="alCambiarPanel($event)"
+        (cambiar)="cambiar($event)"
+        (ponerContrasena)="ponerContrasena($event)"
+      />
+    }
+  </section>
+
+  <section class="tarjeta" aria-labelledby="titulo-nueva">
+    <h2 id="titulo-nueva">Crear una cuenta</h2>
+    <app-cuenta-nueva
+      [ocupado]="ocupado()"
+      [creando]="creando()"
+      [falla]="fallaNueva()"
+      [creada]="creada()"
+      (crear)="crear($event)"
+    />
+  </section>
+</div>

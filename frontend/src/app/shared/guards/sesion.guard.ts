@@ -24,6 +24,10 @@ export const conSesion: CanActivateFn = (_, estado) => {
 export const paraEditar: CanActivateFn = () =>
   inject(SesionService).puedeEditar() || inject(Router).createUrlTree(['/inicio']);
 
+/** La pestaña Cuentas. Va después de `conSesion`. */
+export const paraCuentas: CanActivateFn = () =>
+  inject(SesionService).puedeAdministrarCuentas() || inject(Router).createUrlTree(['/inicio']);
+
 /** El ingreso: quien ya entró sigue a donde iba. */
 export const sinSesion: CanActivateFn = (ruta) => {
   const router = inject(Router);
