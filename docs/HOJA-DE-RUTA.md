@@ -85,7 +85,7 @@ El orden es una propuesta [PROP] que sigue las dependencias. Se ajusta al escrib
 
 ### Carril Interfaz
 
-Al 2026-12-23 queda una: la 16m, que espera a la BD5. La 16l ya se hizo.
+Al 2026-12-23 quedan dos: la 16m, que espera a la BD5, y la 16p, que espera a la BD6. No van a la vez.
 
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
@@ -113,6 +113,7 @@ Al 2026-12-23 queda una: la 16m, que espera a la BD5. La 16l ya se hizo.
 | [16m](sesiones/16m.md) | La IA en la pantalla Consultas | Interfaz | BD5, 16l | Pendiente |
 | [16n](sesiones/16n.md) | Inicio y buscador de clases para mover | Interfaz | 16d2, 16j | Hecha y revisada (2026-12-22) |
 | [16o](sesiones/16o.md) | Pestaña Cuentas | Interfaz | 13d, 16k | Hecha y revisada (2026-12-23) |
+| [16p](sesiones/16p.md) | Pantalla Escenarios: abrir, borrar y archivar | Interfaz | BD6, 16l | Pendiente |
 
 ### Carril Histórico
 
@@ -125,6 +126,7 @@ Carril nuevo (2026-12-22): la base histórica, la consola de solo lectura y la I
 | [BD3](sesiones/BD3.md) | Consola SQL de solo lectura | API | BD1, 13d | Hecha y revisada (2026-12-23) |
 | [BD4](sesiones/BD4.md) | Consultas guardadas, con dueño y compartir | API | BD3 | Pendiente |
 | [BD5](sesiones/BD5.md) | IA: de la pregunta al script | API | BD3 | Pendiente |
+| [BD6](sesiones/BD6.md) | Escenarios y cargas: listar, borrar y quitar | API | BD1, 13d | Pendiente |
 
 ### Carril Operación
 
@@ -147,15 +149,14 @@ Carril nuevo (2026-12-22): la base histórica, la consola de solo lectura y la I
 (Lo mantiene la planificación. Al 2026-12-23, tarde, después de la 16l.)
 
 - **Nada en curso:** sin ramas de sesión ni PR abiertos.
-- **Listas para empezar:** la **BD5** (IA: de la pregunta al script) y la **BD2** (alumnos por periodo). **No van a la vez**: son del mismo carril y trabajan en `backend/app/historico/`. La **BD4** también depende solo de la BD3, pero antes necesita la decisión del equipo sobre compartir consultas.
-- **Orden sugerido:** primero la **BD5**: es lo que pidió Ignacio y lo único que destraba la **16m**, la última de interfaz. Después la **BD2** a la vez que la 16m, y la **BD4** al final.
+- **Listas para empezar:** la **BD5** (IA: de la pregunta al script), la **BD2** (alumnos por periodo) y la **BD6** (listar y borrar escenarios, quitar una carga; nueva, 2026-12-23). **No van a la vez**: son del mismo carril y trabajan en `backend/app/historico/`. La **BD4** también depende solo de la BD3, pero antes necesita la decisión del equipo sobre compartir consultas.
+- **Orden sugerido:** primero la **BD5**: es lo que pidió Ignacio y lo único que destraba la **16m**, la última de interfaz. Después la **BD6** a la vez que la 16m, y la **16p** cuando las dos estén hechas: con ella un administrador llena el histórico desde la app. La **BD2** y la **BD4**, al final.
 - **Antes de la BD2:** los encabezados de la copia anonimizada (Histórico 8), y conviene que Ignacio responda si `INF_` es la misma carrera que `INF` (SPEC historico-base 4).
-- **Dos cosas sin sesión, que el equipo tiene que pedir:** la pantalla para archivar un escenario en el histórico (Histórico 9: el equipo decidió que va en una sesión propia, que falta crear), y la contraseña que «Rehacer» devuelve en Cuentas al cambiar de cuenta (revisión de la 16l).
+- **Sesiones nuevas, pedidas por el equipo el 2026-12-23:** la **BD6** y la **16p** (pantalla Escenarios: abrir, borrar y archivar), por Histórico 9. La **16m** suma a su encargo el arreglo de la contraseña que «Rehacer» devuelve en Cuentas (revisión de la 16l).
 - **En el servidor, una vez, antes de cualquier dato real** (lo hace el equipo, no una sesión): `deploy/actualizar.sh --forzar`, crear la primera cuenta con `deploy/cuenta-admin.sh`, y `deploy/instalar-cron.sh && deploy/respaldar.sh`; después, ver el respaldo en `deploy/estado.sh`. La actualización automática no hace ninguno de estos pasos. Los respaldos quedan en el mismo disco (SPEC respaldo 1).
 - **La llave de la API** la tiene Ignacio. No se pone en ningún lado hasta que la BD5 diga en qué archivo del servidor va; nunca pasa por un chat ni por el repositorio.
 - **Falta de Ignacio, sin detener a nadie:** cómo se sabe que un alumno egresó (Histórico 6), si las horas por profesor son semanales o del semestre y si `INF_` es `INF` (SPEC historico-base 1 y 4), y V-27. **Falta del equipo:** los encabezados de la copia anonimizada de alumnos (Histórico 8, antes de la BD2), de dónde salen los inscritos reales por paralelo (Histórico 7), probar la salida HTTPS del servidor hacia la API de Claude (Histórico 5), cuánto disco libre tiene el servidor (SPEC historico-consola 2, antes de publicar la 16l) y la decisión sobre compartir consultas que la BD4 necesita. **Pospuestas por el equipo:** la 15 (V-12; falta avisar a Ignacio) y Scraping (V-06).
 - **Sin ficha, para decidir** (`docs/PREGUNTAS.md`):
-  - Que un administrador vea y borre escenarios, y que un lector encuentre el horario sin que le manden el enlace: la API no lista los escenarios (SPEC respaldo 2 e interfaz-ingreso 1).
   - Que la API guarde el «antes» de la verificación, con lo que verificar un destino bajaría de 5,1 a 2,5 s (SPEC rendimiento 1 y 2), y la vía rápida en `metricas/` y `resumen/` (idea 4).
   - Que exportar incluya las disponibilidades aceptadas (SPEC interfaz-exportar, pedidos a la API); la tabla del componente F (SPEC escenario-exportar 1, para Ignacio), y si agregar una clase bloquea donde el profesor ya hace clases (SPEC interfaz-ajustes 1).
 - **Rama que sobra:** `claude/eloquent-hawking-k8ysx7`, una planificación del 2026-12-17 que ya no vale. Se puede borrar.
