@@ -33,6 +33,7 @@ Hecha (2026-12-23, Sofía; SPEC en `specs/respaldo/`). No toca el motor, `backen
 - `deploy/estado.sh` muestra el último y avisa si está atrasado o incompleto. Nadie recibe un aviso si falla.
 - La guía (`deploy/README.md`, «Respaldos») dice cómo restaurar. `deploy/CLAUDE.md` extiende a los respaldos la regla de no copiar, mostrar ni subir.
 - **Al publicar hay que correr una vez `deploy/instalar-cron.sh && deploy/respaldar.sh` en el servidor:** la actualización automática no agrega la tarea de cron.
+- **Corregido en la revisión (2026-12-23):** `RESPALDOS_DIR` la crea `respaldo.py` y no `comun.sh`, para que una carpeta imposible no deje la app caída. Un archivo raro ya no frena el respaldo; una base con claves sin destino se copia igual, con falla; una base sin tablas o un enlace roto cuentan como falla. La guía de restaurar cambió en los pasos 1 a 4 y dice cómo volver atrás. Dejó las preguntas 3 y 4 del SPEC, que decide el equipo.
 - Verificado con datos inventados mientras la app escribía (SPEC, «Entrega»). Sin comprobar en el servidor real.
 
 ## Para las siguientes

@@ -45,8 +45,9 @@ CANDADO="$ESTADO_DIR/actualizar.lock"
 LOG_RESPALDO="$ESTADO_DIR/respaldo.log"
 CANDADO_RESPALDO="$ESTADO_DIR/respaldo.lock"
 
-mkdir -p "$ESTADO_DIR" "$ESCENARIOS_DIR" "$BD_RUTA" "$RESPALDOS_DIR"
-chmod 700 "$ESCENARIOS_DIR" "$BD_RUTA" "$RESPALDOS_DIR"
+# RESPALDOS_DIR la crea respaldo.py: aquí, si no se puede crear, tampoco arrancaría la app.
+mkdir -p "$ESTADO_DIR" "$ESCENARIOS_DIR" "$BD_RUTA"
+chmod 700 "$ESCENARIOS_DIR" "$BD_RUTA"
 
 decir() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 

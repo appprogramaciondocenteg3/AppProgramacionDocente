@@ -177,10 +177,11 @@ deploy/instalar-cron.sh && deploy/respaldar.sh
 ### Restaurar un respaldo
 
 Lo hace una persona, en una terminal del servidor. Se pierde lo que se hizo después del respaldo, y **vuelven
-las cuentas y las contraseñas de ese día**: una cuenta desactivada después queda otra vez activa.
+las cuentas, las contraseñas y las sesiones abiertas de ese día**: una cuenta desactivada después queda otra vez activa.
 
 1. Elige el respaldo y déjalo en una carpeta nueva. Esto no toca los datos en uso. Si termina con `ERROR`, lee
-   qué falta antes de seguir: un respaldo `-incompleto` puede no traer una base.
+   qué falta antes de seguir: un respaldo `-incompleto` puede no traer una base. **Si dice `0 base(s)` o falta
+   `app.db`, no uses su carpeta `bases`:** la app quedaría sin cuentas. Busca un respaldo anterior que la traiga.
 
    ```bash
    ls -lh ~/programacion-docente-datos/respaldos
@@ -190,25 +191,37 @@ las cuentas y las contraseñas de ese día**: una cuenta desactivada después qu
    deploy/respaldar.sh --restaurar ~/programacion-docente-datos/respaldos/<archivo> ~/programacion-docente-datos/restaurado
    ```
 
-2. Quita las tareas de cron, para que no levanten la app a mitad de camino, y detenla:
+2. Quita las tareas de cron, para que no levanten la app a mitad de camino, y detenla (si hay una actualización
+   corriendo, `flock` espera a que termine: si no, volvería a levantarla):
 
    ```bash
-   deploy/instalar-cron.sh --quitar && deploy/detener.sh
+   deploy/instalar-cron.sh --quitar && flock ~/programacion-docente-datos/estado/actualizar.lock deploy/detener.sh && deploy/estado.sh
    ```
+
+   Sigue solo si dice `App: CAÍDA`; si no, repite.
 
 3. Cambia las **carpetas enteras**, nunca un archivo suelto: una base restaurada al lado de los `-wal` y
    `-shm` de la anterior se daña. Lo que había queda en `antes-de-restaurar`:
 
    ```bash
-   cd ~/programacion-docente-datos && mkdir -m 700 antes-de-restaurar && mv escenarios bases antes-de-restaurar/ && mv restaurado/escenarios restaurado/bases . && cd -
+   ( cd ~/programacion-docente-datos && mkdir -m 700 antes-de-restaurar && mv escenarios bases antes-de-restaurar/ && mv restaurado/escenarios restaurado/bases . )
    ```
 
-   Si solo hace falta una de las dos, mueve solo esa.
+   Si solo hace falta una de las dos, mueve solo esa. Si dice que `antes-de-restaurar` ya existe, no movió nada:
+   es de una restauración anterior; cámbiale el nombre y repite. Si en `deploy/config.env` cambiaste
+   `ESCENARIOS_DIR` o `BD_RUTA`, usa esas carpetas.
 
 4. Levanta todo y revisa que los datos estén. La URL cambia, porque `detener.sh` también cierra el túnel:
 
    ```bash
    deploy/iniciar.sh; deploy/instalar-cron.sh; deploy/estado.sh
+   ```
+
+   **Para volver a lo que había**, repite el paso 2, corre esto y después el paso 4 (si moviste solo una
+   carpeta, nombra solo esa):
+
+   ```bash
+   ( cd ~/programacion-docente-datos && mv escenarios bases restaurado/ && mv antes-de-restaurar/escenarios antes-de-restaurar/bases . )
    ```
 
 5. Cuando esté comprobado, borra `antes-de-restaurar` y `restaurado`: tienen datos reales y nada los borra solo.

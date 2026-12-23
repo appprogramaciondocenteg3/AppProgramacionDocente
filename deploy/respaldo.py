@@ -19,8 +19,9 @@ import sqlite3
 import sys
 import tarfile
 import tempfile
-from collections.abc import Iterator
-from contextlib import closing, contextmanager
+import zlib
+from collections.abc import Iterable, Iterator
+from contextlib import closing, contextmanager, suppress
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,9 @@ _NOMBRE = re.compile(r"respaldo-(\d{4}-\d\d-\d\d-\d{6})(-incompleto)?\.tar\.gz")
 _FECHA = "%Y-%m-%d-%H%M%S"
 _TEMPORAL = ".en-curso-"
 Resultado = tuple[int, int, list[str]]  # cuántos escenarios, cuántas bases y los problemas
-_ILEGIBLE = (OSError, EOFError, ValueError, KeyError, TypeError, AttributeError, tarfile.TarError, sqlite3.Error)
+_ILEGIBLE = (OSError, EOFError, ValueError, KeyError, TypeError, AttributeError, RecursionError, zlib.error,
+             tarfile.TarError, sqlite3.Error)
+_HUERFANAS = "tiene claves foráneas sin destino (se copió igual)"
 
 
 class ErrorRespaldo(Exception):
@@ -46,9 +49,7 @@ def crear(escenarios: Path, bases: Path | None, respaldos: Path, dias: int,
           ahora: datetime) -> tuple[Path, Resultado]:
     """El respaldo nuevo, ya comprobado. Se comprueba antes de darle su nombre y de borrar los que cumplieron su
     plazo: uno que no se puede leer no reemplaza a ninguno."""
-    respaldos = fuera_del_repositorio(respaldos)
-    respaldos.mkdir(parents=True, exist_ok=True, mode=0o700)
-    respaldos.chmod(0o700)
+    respaldos = _preparar(respaldos)
     for resto in respaldos.glob(f"{_TEMPORAL}*"):  # de un proceso que murió: tiene datos reales
         shutil.rmtree(resto, ignore_errors=True)
     fallas: list[str] = []
@@ -64,7 +65,7 @@ def crear(escenarios: Path, bases: Path | None, respaldos: Path, dias: int,
                     _agregar_base(tar, origen, temporal, archivos, fallas)
                 _agregar(tar, MANIFIESTO, json.dumps(
                     {"formato": FORMATO, "creado": ahora.isoformat(timespec="seconds"), "archivos": archivos,
-                     "fallas": fallas}, ensure_ascii=False, indent=1).encode())
+                     "fallas": fallas}, indent=1).encode())  # en ASCII: un nombre que no es UTF-8 también cabe
             f.flush()
             os.fsync(f.fileno())
         prueba = temporal / "prueba"
@@ -83,10 +84,21 @@ def crear(escenarios: Path, bases: Path | None, respaldos: Path, dias: int,
 
 def _escenarios(carpeta: Path, fallas: list[str]) -> list[Path]:
     try:
-        return sorted(p for p in carpeta.iterdir() if p.suffix == ".json" and p.is_file())
+        return _archivos((p for p in carpeta.iterdir() if p.suffix == ".json"), "escenarios", fallas)
     except OSError as e:
         fallas.append(f"escenarios: no se puede leer la carpeta ({e.strerror})")
         return []
+
+
+def _archivos(rutas: Iterable[Path], grupo: str, fallas: list[str]) -> list[Path]:
+    """Los que son archivos. Uno que debería serlo y no lo es (un enlace roto, una carpeta) es una falla."""
+    archivos = []
+    for p in sorted(rutas):
+        if p.is_file():
+            archivos.append(p)
+        elif p.is_symlink() or p.exists():  # si no, se borró después de listarlo
+            fallas.append(f"{grupo}/{p.name}: no es un archivo")
+    return archivos
 
 
 def _bases(carpeta: Path | None, fallas: list[str]) -> list[Path]:
@@ -94,8 +106,8 @@ def _bases(carpeta: Path | None, fallas: list[str]) -> list[Path]:
     if carpeta is None or not carpeta.exists():
         return []
     try:
-        candidatos = sorted(p for p in carpeta.iterdir()
-                            if p.is_file() and not p.name.endswith(("-wal", "-shm", "-journal")))
+        candidatos = _archivos((p for p in carpeta.iterdir() if p.suffix == ".db" or (
+            p.is_file() and not p.name.endswith(("-wal", "-shm", "-journal")))), "bases", fallas)
     except OSError as e:
         fallas.append(f"bases: no se puede leer la carpeta ({e.strerror})")
         return []
@@ -141,7 +153,7 @@ def _agregar_base(tar: tarfile.TarFile, origen: Path, temporal: Path, archivos: 
         problema = f"no se pudo copiar ({type(e).__name__})"
     if problema:
         fallas.append(f"{nombre}: {problema}")
-    else:
+    if problema in (None, _HUERFANAS):  # con huérfanas se lee entera: mejor tenerla que no
         contenido = copia.read_bytes()
         _agregar(tar, nombre, contenido)
         archivos[nombre] = _ficha(contenido)
@@ -162,7 +174,9 @@ def revisar_base(ruta: Path) -> str | None:
         if con.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             return "está dañada (integrity_check)"
         if con.execute("PRAGMA foreign_key_check").fetchone() is not None:
-            return "tiene claves foráneas sin destino"
+            return _HUERFANAS
+        if con.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone() is None:
+            return "está vacía, sin ninguna tabla"  # un archivo de 0 bytes es una base válida para SQLite
     return None
 
 
@@ -179,7 +193,7 @@ def _ficha(contenido: bytes) -> dict[str, Any]:
 def _es_json(contenido: bytes) -> bool:
     try:
         json.loads(contenido)
-    except ValueError:
+    except (ValueError, RecursionError):
         return False
     return True
 
@@ -191,15 +205,17 @@ def listar(respaldos: Path) -> list[tuple[datetime, bool, Path]]:
     lista = []
     for p in respaldos.iterdir() if respaldos.is_dir() else ():
         m = _NOMBRE.fullmatch(p.name)
-        if m:
-            lista.append((datetime.strptime(m[1], _FECHA), m[2] is None, p))
+        with suppress(ValueError):  # una fecha que no existe: no lo hizo este script
+            if m and p.is_file():
+                lista.append((datetime.strptime(m[1], _FECHA), m[2] is None, p))
     return sorted(lista)
 
 
 def borrar_vencidos(respaldos: Path, dias: int, ahora: datetime) -> None:
     """Los que cumplieron ``dias``, salvo el último completo: sin él podría no quedar ninguno."""
     lista = listar(respaldos)
-    ultimo_completo = next((p for _, completo, p in reversed(lista) if completo), None)
+    # Uno con fecha futura (el reloj estuvo mal) no cuenta: dejaría sin protección al último de verdad.
+    ultimo_completo = next((p for fecha, completo, p in reversed(lista) if completo and fecha <= ahora), None)
     for fecha, _, p in lista:
         if (ahora.date() - fecha.date()).days >= dias and p != ultimo_completo:
             p.unlink()
@@ -207,9 +223,12 @@ def borrar_vencidos(respaldos: Path, dias: int, ahora: datetime) -> None:
 
 # ---- Comprobar y restaurar ----
 
-def comprobar(archivo: Path) -> Resultado:
-    """Lo restaura en una carpeta temporal y lo lee."""
-    with _temporal(archivo.parent) as temporal:
+def comprobar(archivo: Path, respaldos: Path) -> Resultado:
+    """Lo restaura en una carpeta temporal y lo lee. La temporal va en ``respaldos`` y no junto al archivo:
+    ahí es 700, está fuera del repositorio y la corrida siguiente borra lo que deje un proceso que muera."""
+    if not archivo.is_file():
+        raise ErrorRespaldo(f"no existe {archivo}")
+    with _temporal(_preparar(respaldos)) as temporal:
         return _extraer(archivo, temporal)
 
 
@@ -243,7 +262,7 @@ def _extraer(archivo: Path, destino: Path) -> Resultado:
         problemas += [f"{n}: no está en el manifiesto" for n in sorted(hay - archivos.keys())]
         for nombre, ficha in archivos.items():
             problema = _revisar(destino / nombre, ficha) if nombre in hay else "falta"
-            if problema:
+            if problema and f"{nombre}: {problema}" not in problemas:  # las huérfanas ya están en las fallas
                 problemas.append(f"{nombre}: {problema}")
     except _ILEGIBLE as e:
         raise ErrorRespaldo(f"{archivo.name} no se puede leer ({type(e).__name__})") from e
@@ -269,6 +288,13 @@ def fuera_del_repositorio(carpeta: Path) -> Path:
     if ruta.is_relative_to(REPOSITORIO):
         raise ErrorRespaldo(f"{ruta} está dentro del repositorio: los respaldos tienen datos reales y nunca se suben")
     return ruta
+
+
+def _preparar(respaldos: Path) -> Path:
+    respaldos = fuera_del_repositorio(respaldos)
+    respaldos.mkdir(parents=True, exist_ok=True, mode=0o700)
+    respaldos.chmod(0o700)
+    return respaldos
 
 
 @contextmanager
@@ -304,17 +330,22 @@ def _estado(respaldos: Path, ahora: datetime) -> str:
     fecha, completo, p = lista[-1]
     texto = f"{fecha:%Y-%m-%d %H:%M}, {_tamano(p)}; hay {len(lista)}"
     if not completo:
-        texto += " · INCOMPLETO (mira respaldo.log)"
+        ultimo = next((f"es del {f:%Y-%m-%d}" for f, c, _ in reversed(lista) if c), "NO HAY")
+        texto += f" · INCOMPLETO (mira respaldo.log); el último completo: {ultimo}"
     if (ahora - fecha).days >= 2:
         texto += " · ATRASADO: debería haber uno por día"
+    if fecha > ahora:
+        texto += " · FECHA FUTURA: revisa el reloj del servidor; no se sabe si hay uno de hoy"
     return texto
 
 
 def main(argumentos: list[str]) -> int:
     orden, resto = (argumentos[0], argumentos[1:]) if argumentos else ("", [])
-    respaldos = Path(os.environ["RESPALDOS_DIR"])
     ahora = datetime.now()
     try:
+        if not os.environ.get("RESPALDOS_DIR"):  # Path("") sería la carpeta desde donde se corre
+            raise ErrorRespaldo("falta RESPALDOS_DIR (deploy/config.env)")
+        respaldos = Path(os.environ["RESPALDOS_DIR"])
         if orden == "crear" and not resto:
             dias = int(os.environ.get("RESPALDOS_DIAS", "30"))
             if dias < 1:
@@ -324,12 +355,15 @@ def main(argumentos: list[str]) -> int:
                 Path(os.environ["ESCENARIOS_DIR"]), Path(bd) if bd else None, respaldos, dias, ahora))
         if orden == "comprobar" and len(resto) <= 1:
             archivo = Path(resto[0]) if resto else _ultimo(respaldos)
-            return _informar("Comprobado", archivo, comprobar(archivo))
+            return _informar("Comprobado", archivo, comprobar(archivo, respaldos))
         if orden == "restaurar" and len(resto) == 2:
             archivo, destino = Path(resto[0]), Path(resto[1])
             resultado = restaurar(archivo, destino)
             print(f"Restaurado en {destino.expanduser().resolve()}. La app sigue con sus datos de siempre: "
                   "para usar estos, sigue deploy/README.md, «Restaurar un respaldo».")
+            if not resultado[1]:
+                print("OJO: este respaldo no trae ninguna base. No pongas en uso la carpeta bases: "
+                      "la app quedaría sin cuentas.")
             return _informar("Venía de", archivo, resultado)
         if orden == "estado" and not resto:
             print(_estado(respaldos, ahora))
@@ -342,4 +376,6 @@ def main(argumentos: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="backslashreplace")  # un nombre de archivo que no es UTF-8
     sys.exit(main(sys.argv[1:]))

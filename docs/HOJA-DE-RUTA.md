@@ -131,7 +131,7 @@ Carril nuevo (2026-12-22): la base histórica, la consola de solo lectura y la I
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
 | [Despliegue](sesiones/despliegue.md) | FastAPI en el servidor | Operación | 13b | Hecha (2026-12-17) |
-| [Respaldo](sesiones/respaldo.md) | Respaldo de los escenarios y de las bases | Operación | Despliegue | Hecha (2026-12-23) |
+| [Respaldo](sesiones/respaldo.md) | Respaldo de los escenarios y de las bases | Operación | Despliegue | Hecha y revisada (2026-12-23) |
 
 ### Sin carril
 
