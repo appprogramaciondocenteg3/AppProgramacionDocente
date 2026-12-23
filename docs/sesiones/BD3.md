@@ -28,9 +28,13 @@ Una segunda ruta, con el mismo permiso, entrega **el esquema**: vistas, columnas
 - SPEC en `specs/historico-consola/`: rutas, errores, topes y límites. Los topes son [PROP]. No toca el motor, `deploy/`, los permisos ni el esquema de la base.
 - **`POST /historico/consola`**, con `{"sql": "…"}`, responde `{"columnas": […], "filas": [[…]], "hayMas": false}`. **`GET /historico/esquema`** entrega las vistas, sus columnas, qué es cada una y su unidad; no abre la base. Las dos, solo para administradores.
 - **`backend/app/historico/consola.py`:** la lista blanca, los topes y los valores que JSON no lleva. `Base.consultar()` abre `datos.db` con `mode=ro`.
-- **Topes:** 10 s, 5000 filas, 100 KB por celda, 100 columnas, unos 5 MB en total y 3 consultas a la vez. Al pasar el de filas o el del total no hay error: vienen las primeras, con `hayMas` en `true`.
+- **Topes:** 10 s, 5000 filas, 100 KB por celda, 100 columnas, 5 MB en total y 3 consultas a la vez. Al pasar el de filas o el del total no hay error: vienen las primeras, con `hayMas` en `true`.
 - **Un hallazgo sobre el autorizador:** `count(*)` de un CTE llega con el nombre del CTE y la columna vacía. Se permite, porque no lee ningún valor.
-- Verificado: `pytest` completo, 2214 pasan y 1 se salta; a mano con el servidor. Sin comprobar: el servidor publicado y una planilla real.
+- **La revisión (2026-12-23) agregó** un tope de memoria y un error, `consulta_demasiado_compleja` (422). El tope, 256 MB, es de SQLite en **todo el servidor**: SQLite no lo tiene por conexión. `instr`, `printf` y `format` son propias de la consola (`consola.py › _asegurar`), con los mismos resultados que las de SQLite.
+- **Para la 16l:** `consulta_demasiado_compleja` se muestra igual que los demás errores.
+- **Para la BD4 y la BD5:** `Consola.correr` puede dar también ese error.
+- **Pregunta nueva** (SPEC historico-consola 3, equipo): ¿conviene correr cada consulta en un proceso aparte? No frena ninguna.
+- Verificado al cerrar la sesión: `pytest` completo, 2214 pasan y 1 se salta; a mano con el servidor. Sin comprobar: el servidor publicado y una planilla real.
 
 ## Para las siguientes
 

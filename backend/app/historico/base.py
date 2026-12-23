@@ -31,7 +31,8 @@ class Base:
 
     def _conectar(self, modo: str = "rw") -> sqlite3.Connection:
         """``mode=rw``: si el archivo desaparece es un error, no una base nueva y vacía."""
-        con = sqlite3.connect(f"{self.archivo.as_uri()}?mode={modo}", uri=True, timeout=5, isolation_level=None)
+        con = sqlite3.connect(f"{self.archivo.as_uri()}?mode={modo}", uri=True, timeout=5, isolation_level=None,
+                              check_same_thread=modo == "rw")  # a la consola la corta un reloj, desde otro hilo
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA foreign_keys=ON")
         return con

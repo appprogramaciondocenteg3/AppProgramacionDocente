@@ -6,6 +6,7 @@ import logging
 import sqlite3
 import threading
 import time
+from contextlib import closing
 
 import pytest
 from fastapi.testclient import TestClient
@@ -80,8 +81,10 @@ def test_un_cte_con_el_nombre_de_una_vista(historico) -> None:
 
 def test_count(historico) -> None:
     _, c = historico
+    assert filas(c, 'WITH "a""b" AS (SELECT 1 UNION SELECT 2) SELECT count(*) FROM "a""b"') == [[2]]
     assert filas(c, "SELECT COUNT(*) FROM clases") == [[16]]
     assert filas(c, "SELECT count(*) FROM t_clases") == [[32]]  # las dos cargas
+    assert rechazo(c, "SELECT count(*) FROM sqlite_sequence") == NO_PERMITIDO  # no existe en una base vacía
     # De un CTE: llega al autorizador con el nombre del CTE y sin columna.
     assert filas(c, "WITH z AS (SELECT * FROM clases) SELECT count(*), (SELECT 'x' FROM z LIMIT 1) FROM z") == [[16, "x"]]
 
@@ -108,7 +111,8 @@ def test_todas_las_funciones_de_la_lista_existen_o_son_de_otra_version() -> None
 @pytest.mark.parametrize("orden", [
     "SELECT * FROM sqlite_master", "SELECT count(*) FROM sqlite_schema", "SELECT * FROM sqlite_temp_schema",
     "SELECT * FROM sqlite_sequence", "SELECT * FROM pragma_table_info('t_clases')", "SELECT * FROM pragma_database_list",
-    "SELECT * FROM json_each('[1]')", "SELECT zeroblob(500000000)", "SELECT randomblob(9)", "SELECT load_extension('x')",
+    "SELECT * FROM json_each('[1]')", "SELECT count(*) FROM json_each('[1]')", "SELECT 1 FROM JSON_TREE('[1]')",
+    "SELECT count(*) FROM pragma_table_info('t_clases')", "SELECT 1 FROM dbstat", "SELECT zeroblob(500000000)", "SELECT randomblob(9)", "SELECT load_extension('x')",
     "SELECT sqlite_version()", "PRAGMA query_only = 0", "PRAGMA table_info(t_clases)", "PRAGMA journal_mode = DELETE",
     "CREATE TEMP TABLE x (y)", "CREATE TEMP VIEW x AS SELECT 1", "CREATE TABLE x (y)",
     "CREATE VIRTUAL TABLE temp.x USING fts5(y)", "INSERT INTO t_mallas VALUES (1, 'X', 'X')",
@@ -154,6 +158,7 @@ def test_el_archivo_se_abre_en_solo_lectura(historico, monkeypatch) -> None:
     ("SELECT abs(-9223372036854775807 - 1)", "sql_invalido", "overflow"),
     ("SELECT " + "1," * 100 + "1", "sql_invalido", "too many columns"),
     ("SELECT 1 --" + "x" * consola.LARGO_SQL, "sql_demasiado_largo", "20000"),
+    ("SELECT 'a' LIKE '" + "%" * 1001 + "'", "sql_invalido", "too complex"),
     ("DROP TABLE t_clases", "sql_no_permitido", "SELECT"), ("SELECT hex(zeroblob(1))", "sql_no_permitido", "«zeroblob»"),
     ("SELECT * FROM sqlite_master", "sql_no_permitido", "«sqlite_master»"),
 ])
@@ -212,16 +217,109 @@ def test_tope_del_total(historico, monkeypatch) -> None:
     r = pedir(c, hasta(5000).replace("SELECT n FROM", "SELECT printf('%.*c', 99000, 'a') FROM"))
     assert r.json()["hayMas"] and len(r.json()["filas"]) == consola.TOTAL // 99000
     assert len(r.content) < consola.TOTAL * 1.1
+    # Se cuenta lo que se envía: un carácter de control ocupa 6 bytes en JSON, y un número largo, más de 8.
+    for celda in ("replace(printf('%.*c', 990, 'a'), 'a', char(1))", ",".join(["1.0 / (n + 2)"] * 100)):
+        r = pedir(c, hasta(5000).replace("SELECT n FROM", f"SELECT {celda} FROM"))
+        assert r.json()["hayMas"] and len(r.content) < consola.TOTAL * 1.1
     monkeypatch.setattr(consola, "TOTAL", 10)
     assert rechazo(c, "SELECT 'mas de diez letras'") == (422, "resultado_demasiado_grande")
 
 
 def test_tope_de_cada_celda(historico, monkeypatch) -> None:
     _, c = historico
-    assert rechazo(c, "SELECT printf('%.*c', 500000000, 'a')") == (422, "resultado_demasiado_grande")
+    # SQLite 3.45 entregaba estos como NULL, y con el nombre de la sala perdido, sin decir nada.
+    for orden in ("printf('%.*c', 500000000, 'a')", "format('%.*c', 100001, 'a')", "nombre || printf('%.*c', 100001, 'a')",
+                  "printf('%s%s', printf('%.*c', 60000, 'a'), printf('%.*c', 60000, 'a'))"):
+        assert rechazo(c, f"SELECT {orden} FROM salas") == (422, "resultado_demasiado_grande"), orden
+    assert filas(c, "SELECT length(printf('%.*c', 99000, 'a')), printf(NULL), printf('%.1f', 2.25)") == [[99000, None, "2.3"]]
     monkeypatch.setattr(consola, "FUNCIONES", consola.FUNCIONES | {"zeroblob"})
     assert rechazo(c, "SELECT zeroblob(500000000)") == (422, "resultado_demasiado_grande")
     assert filas(c, "SELECT length(zeroblob(1000))") == [[1000]]
+
+
+@pytest.mark.parametrize("fila", [
+    "+".join(["(a GLOB p)"] * 80) + " FROM (SELECT x.a, y.p FROM x, y LIMIT 1)",
+    ", ".join(["length(replace(a, b, ''))"] * 90) + " FROM (SELECT x.a, y.b FROM x, y LIMIT 1)",
+])
+def test_una_fila_no_pasa_del_tiempo(historico, monkeypatch, fila) -> None:
+    """SQLite solo mira el reloj en los saltos del programa, y en una fila no hay: así pasaba de 100 segundos."""
+    _, c = historico
+    monkeypatch.setattr(consola, "SEGUNDOS", 0.3)
+    textos = ("WITH x AS MATERIALIZED (SELECT printf('%.*c', 99000, 'a') a), y AS MATERIALIZED (SELECT "
+              "printf('%.*c', 49000, 'a') || 'b' b, '*' || replace(printf('%.*c', 330, 'x'), 'x', '[a]') || 'b' p) ")
+    inicio = time.monotonic()
+    assert rechazo(c, f"{textos} SELECT {fila}") == (422, "tiempo_agotado")
+    assert time.monotonic() - inicio < 3
+
+
+def test_cada_barrera_del_tiempo_por_separado() -> None:
+    """Se tapan entre ellas: quitar una no se nota desde la ruta."""
+    vigilante = consola._Vigilante()
+    leer = sqlite3.SQLITE_READ, "clases", "bloque", "main", None
+    assert vigilante.autorizar(*leer) == sqlite3.SQLITE_OK
+    vigilante.vencio = True
+    assert vigilante.autorizar(*leer) == sqlite3.SQLITE_DENY
+    with pytest.raises(sqlite3.OperationalError):
+        consola._leer(iter([(1,)]), vigilante)
+
+
+def test_instr_no_se_demora_y_mira_el_reloj(historico) -> None:
+    """La de SQLite tarda unos 60 ms en cada una de estas: 200 en una fila eran 12 segundos."""
+    _, c = historico
+    textos = ("WITH x AS MATERIALIZED (SELECT printf('%.*c', 99000, 'a') a), "
+              "y AS MATERIALIZED (SELECT printf('%.*c', 49000, 'a') || 'b' b) ")
+    inicio = time.monotonic()
+    assert filas(c, textos + "SELECT " + "+".join(["instr(a, b)"] * 200) + " FROM x, y") == [[0]]
+    assert time.monotonic() - inicio < 3
+    vigilante = consola._Vigilante()
+    with closing(sqlite3.connect(":memory:")) as con, closing(sqlite3.connect(":memory:")) as aparte:
+        consola._asegurar(con, vigilante, aparte)
+        con.set_authorizer(None)
+        con.set_progress_handler(None, 0)
+        assert con.execute("SELECT instr('ab', 'b')").fetchone() == (2,)
+        vigilante.vencio = True
+        with pytest.raises(sqlite3.OperationalError):
+            con.execute("SELECT instr('ab', 'b')").fetchone()
+
+
+def test_las_funciones_propias_dan_lo_mismo_que_las_de_sqlite() -> None:
+    valores = [None, 0, -1, 2**60, 1.0, -0.0, 1.5, 1 / 3, 1e-5, 0.0001, 1e15, 2.5e20, float("inf"), float("-inf"), "", "a",
+               "ñ", "ñandú", ".", "0", "e", "+", "Inf", "A\0b", "\0", "😀a", b"", b"a", b"\xc3\xb1", b"0"]
+    formatos = ["%s", "%d", "%.2f", "%,d", "%q", "%%", "%5.1f|%s"]
+    casos = [("instr", x, y) for x in valores for y in valores]
+    casos += [(f, x, y) for f in ("printf", "format") for x in formatos + valores for y in valores]
+    with (closing(sqlite3.connect(":memory:")) as suya, closing(sqlite3.connect(":memory:")) as propia,
+          closing(sqlite3.connect(":memory:")) as aparte):
+        consola._asegurar(propia, consola._Vigilante(), aparte)
+        for f, x, y in casos:
+            orden = f"SELECT {f}(?, ?)", (x, y)
+            assert propia.execute(*orden).fetchone() == suya.execute(*orden).fetchone(), (f, x, y)
+
+
+def se_duplica(veces: int, primero: str, paso: str) -> str:
+    """CTE que nombran dos veces al anterior: el programa crece al doble en cada paso."""
+    ctes = [f"a0 AS ({primero})", *(f"a{i} AS ({paso.format(f'a{i - 1}')})" for i in range(1, veces + 1))]
+    return f"WITH {', '.join(ctes)} SELECT * FROM a{veces}"
+
+
+@pytest.mark.parametrize("orden", [
+    se_duplica(39, "SELECT 1 x", "SELECT * FROM {0} UNION ALL SELECT * FROM {0}"),
+    se_duplica(60, "SELECT bloque h FROM t_bloques", "SELECT h + h h FROM {0}"),
+])
+def test_tope_de_memoria(historico, orden) -> None:
+    """Llegaban a varios gigas en segundos, y sin memoria la respuesta era un 500."""
+    _, c = historico
+    inicio = time.monotonic()
+    assert rechazo(c, orden) == (422, "consulta_demasiado_compleja")
+    assert time.monotonic() - inicio < consola.SEGUNDOS / 2
+    assert filas(c, "SELECT count(*) FROM clases") == [[16]]
+
+
+def test_tope_del_programa(historico) -> None:
+    _, c = historico
+    paso = "SELECT h + h h FROM {0}"  # con 16 pasos son 65 536 sumas, unos pocos MB
+    assert rechazo(c, se_duplica(16, "SELECT bloque h FROM t_bloques", paso)) == (422, "consulta_demasiado_compleja")
+    assert pedir(c, se_duplica(10, "SELECT bloque h FROM t_bloques", paso)).status_code == 200
 
 
 def test_un_disco_lleno_no_es_una_base_danada() -> None:

@@ -7,10 +7,14 @@ traer un RUT (V-26). specs/historico-consola/SPEC.md.
 
 from __future__ import annotations
 
+import json
 import math
 import sqlite3
 import threading
 import time
+from collections.abc import Callable, Iterator
+from contextlib import closing, contextmanager
+from functools import cache
 from typing import Any
 
 from app.escenarios.modelo import ErrorEscenario
@@ -21,13 +25,15 @@ from app.historico.servicio import legible
 # Topes [PROP]: specs/historico-consola/SPEC.md, sección 2.
 SEGUNDOS = 10.0
 FILAS = 5000
-TOTAL = 5_000_000  # caracteres de la respuesta, aproximados
+TOTAL = 5_000_000  # bytes de la respuesta, ya en JSON
 CELDA = 100_000  # bytes
 COLUMNAS = 100
 LARGO_SQL = 20_000
 A_LA_VEZ = 3
+MEMORIA = 256 * 1024 * 1024  # bytes de SQLite, entre todas las conexiones del servidor
 
 _PATRON_LIKE = 1000  # un patrón largo con muchos «%» sobre un texto largo no lo corta el tope de tiempo
+_INSTRUCCIONES = 25_000  # las del programa que arma SQLite: entre un salto y otro no mira el reloj
 _ENTERO_EXACTO = 2**53 - 1  # el mayor que un navegador lee sin redondear
 
 ACCIONES = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE}
@@ -63,6 +69,7 @@ class _Vigilante:
         self._fin = time.monotonic() + SEGUNDOS
         self.vencio = False
         self.negado: str | None = None
+        self.de_sqlite: Callable[[str], bool] = lambda _nombre: False
 
     def tarde(self) -> bool:
         self.vencio = self.vencio or time.monotonic() > self._fin
@@ -74,7 +81,7 @@ class _Vigilante:
             return sqlite3.SQLITE_DENY
         if accion == sqlite3.SQLITE_READ:
             # Sin columna, ``uno`` puede ser un CTE: ``count(*)`` no lee ningún valor y llega con su nombre.
-            contar = not dos and not (uno or "").lower().startswith("sqlite_")
+            contar = not dos and not (uno or "").lower().startswith("sqlite_") and not self.de_sqlite(uno or "")
             permitido, que = uno in TABLAS or contar, f"no se puede leer «{uno}»"
         elif accion == sqlite3.SQLITE_FUNCTION:
             permitido, que = (dos or "").lower() in FUNCIONES, f"la función «{dos}» no está permitida"
@@ -88,13 +95,14 @@ class _Vigilante:
     def error(self, e: sqlite3.Error) -> ErrorEscenario:
         """Qué decirle a la persona. ``e`` solo pasa al registro si es una falla de la base."""
         codigo = getattr(e, "sqlite_errorcode", None)
-        if self.vencio:
+        if self.tarde():
             return _rechazo("tiempo_agotado", f"La consulta tardó más de {SEGUNDOS:g} segundos y se detuvo. Agrega un "
                                               "filtro, como el periodo, o revisa cómo se unen las tablas.")
         if self.negado is not None:
             return _rechazo("sql_no_permitido", f"La consola solo lee el histórico: {self.negado}.")
         if codigo == sqlite3.SQLITE_TOOBIG:
-            return _rechazo("resultado_demasiado_grande", f"Un valor del resultado pasa de {CELDA // 1000} KB.")
+            return _rechazo("resultado_demasiado_grande", f"Un valor, o una fila que hay que ordenar o guardar "
+                                                         f"por el camino, pasa de {CELDA // 1000} KB.")
         if codigo == sqlite3.SQLITE_FULL:  # la conexión no escribe: solo puede ser el disco temporal de un orden
             return _rechazo("resultado_demasiado_grande", "La consulta necesita más espacio del que hay en el servidor.")
         if codigo is not None and codigo & 0xFF in _DE_LA_BASE:
@@ -104,15 +112,83 @@ class _Vigilante:
         return _rechazo("sql_invalido", propio or f"SQLite no pudo correr la consulta: {texto}.")
 
 
-def _asegurar(con: sqlite3.Connection, vigilante: _Vigilante) -> None:
+def _decodificar(contenido: bytes) -> str:
+    return contenido.decode("utf-8", "replace")
+
+
+def _asegurar(con: sqlite3.Connection, vigilante: _Vigilante, aparte: sqlite3.Connection) -> None:
+    """``aparte`` es una conexión vacía, en memoria: ahí corre el ``printf`` de SQLite."""
+    aparte.text_factory = _decodificar
+    aparte.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, CELDA)
+
+    @cache
+    def de_sqlite(nombre: str) -> bool:
+        """Si es una tabla que SQLite inventa, como json_each: existe también en la base vacía."""
+        try:
+            aparte.execute('EXPLAIN SELECT 1 FROM "' + nombre.replace('"', '""') + '"').close()
+        except sqlite3.Error as e:
+            return not str(e).startswith("no such table")
+        return True
+
+    def como_texto(valor: Any) -> str:
+        """Lo convierte SQLite: cómo se escribe un decimal cambia con su versión."""
+        return valor if isinstance(valor, str) else aparte.execute("SELECT CAST(? AS TEXT)", (valor,)).fetchone()[0]
+
+    def printf(*valores: Any) -> str | None:
+        """En SQLite 3.45 un texto que pasa del tope sale NULL y sin aviso: un dato que falta."""
+        marcas = ", ".join("?" * len(valores))
+        try:
+            texto = aparte.execute(f"SELECT printf({marcas})", valores).fetchone()[0]
+            if texto is not None or not valores or valores[0] is None:
+                return texto
+            # También es NULL si el texto queda vacío: con una letra delante, solo lo es si pasa del tope.
+            pasa = aparte.execute(f"SELECT printf('x' || {marcas})", valores).fetchone()[0] is None
+        except sqlite3.DataError:  # las versiones que sí avisan
+            pasa = True
+        if pasa:
+            raise OverflowError  # Python lo pasa a SQLITE_TOOBIG
+        return None
+
+    def instr(donde: Any, que: Any) -> int | None:
+        """La de SQLite compara letra por letra (60 ms con textos largos) y no mira el reloj."""
+        if vigilante.tarde():
+            raise TimeoutError
+        if donde is None or que is None:
+            return None
+        if isinstance(donde, bytes) and isinstance(que, bytes):
+            return donde.find(que) + 1
+        return como_texto(donde).find(como_texto(que)) + 1
+
     con.row_factory = None
-    con.text_factory = lambda contenido: contenido.decode("utf-8", "replace")
+    con.text_factory = _decodificar
+    # Al preparar, un CTE que se duplica pide gigas en segundos. Es de todo el proceso: SQLite no lo tiene por conexión.
+    con.execute(f"PRAGMA hard_heap_limit = {MEMORIA}")
+    vigilante.de_sqlite = de_sqlite
+    con.create_function("instr", 2, instr, deterministic=True)
+    for nombre in ("printf", "format"):
+        con.create_function(nombre, -1, printf, deterministic=True)
     con.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 0)  # ni ``mode=ro`` ni ``query_only`` impiden ATTACH
     con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, CELDA)
     con.setlimit(sqlite3.SQLITE_LIMIT_COLUMN, COLUMNAS)
+    con.setlimit(sqlite3.SQLITE_LIMIT_VDBE_OP, _INSTRUCCIONES)
     con.setlimit(sqlite3.SQLITE_LIMIT_LIKE_PATTERN_LENGTH, _PATRON_LIKE)
     con.set_progress_handler(vigilante.tarde, 1000)
     con.set_authorizer(vigilante.autorizar)
+
+
+@contextmanager
+def _con_plazo(con: sqlite3.Connection) -> Iterator[None]:
+    """Al vencer el plazo, deja el largo en el mínimo: la función de texto que siga da error.
+
+    SQLite solo llama al vigilante en los saltos del programa: mil ``GLOB`` pesados en una misma fila corrían
+    más de 100 segundos sin que nadie los detuviera."""
+    reloj = threading.Timer(SEGUNDOS, con.setlimit, (sqlite3.SQLITE_LIMIT_LENGTH, 1))
+    reloj.start()
+    try:
+        yield
+    finally:
+        reloj.cancel()
+        reloj.join()  # que no toque la conexión después de cerrada
 
 
 def _visible(valor: Any) -> Any:
@@ -136,7 +212,7 @@ def _leer(cursor: sqlite3.Cursor, vigilante: _Vigilante) -> tuple[list[list[Any]
         if len(filas) == FILAS:
             return filas, True
         fila = [_visible(v) for v in cruda]
-        total += sum(len(v) if isinstance(v, str) else 8 for v in fila)
+        total += len(json.dumps(fila, ensure_ascii=False, separators=(",", ":")).encode()) + 1
         if total > TOTAL:
             if not filas:
                 raise _rechazo("resultado_demasiado_grande", "La primera fila del resultado ya es demasiado grande.")
@@ -169,12 +245,17 @@ class Consola:
     @staticmethod
     def _correr(con: sqlite3.Connection, sql: str) -> dict[str, Any]:
         vigilante = _Vigilante()
-        _asegurar(con, vigilante)
         try:
-            cursor = con.execute(sql)
-            if cursor.description is None:
-                raise _rechazo("sql_vacio", "Escribe una consulta.")
-            filas, hay_mas = _leer(cursor, vigilante)
+            with closing(sqlite3.connect(":memory:", isolation_level=None)) as aparte:
+                _asegurar(con, vigilante, aparte)
+                with _con_plazo(con):
+                    cursor = con.execute(sql)
+                    if cursor.description is None:
+                        raise _rechazo("sql_vacio", "Escribe una consulta.")
+                    filas, hay_mas = _leer(cursor, vigilante)
+        except MemoryError:  # el tope de memoria o el de instrucciones: SQLite no los distingue
+            raise _rechazo("consulta_demasiado_compleja", "La consulta es demasiado grande para el servidor. Divídela en partes "
+                                                          "más simples o usa menos tablas a la vez.") from None
         except sqlite3.Error as e:
             raise vigilante.error(e) from None
         return {"columnas": [c[0] for c in cursor.description], "filas": filas, "hayMas": hay_mas}
