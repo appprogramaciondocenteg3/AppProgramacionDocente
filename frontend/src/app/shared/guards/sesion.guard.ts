@@ -28,6 +28,10 @@ export const paraEditar: CanActivateFn = () =>
 export const paraCuentas: CanActivateFn = () =>
   inject(SesionService).puedeAdministrarCuentas() || inject(Router).createUrlTree(['/inicio']);
 
+/** La pantalla Consultas. Va después de `conSesion`. */
+export const paraConsultas: CanActivateFn = () =>
+  inject(SesionService).puedeUsarConsultas() || inject(Router).createUrlTree(['/inicio']);
+
 /** El ingreso: quien ya entró sigue a donde iba. */
 export const sinSesion: CanActivateFn = (ruta) => {
   const router = inject(Router);

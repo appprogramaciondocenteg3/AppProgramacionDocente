@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+summary {
+  cursor: pointer;
+}
+
+h2 {
+  display: inline;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+p {
+  margin: 8px 0;
+}
+
+.lista {
+  max-height: 470px;
+  overflow: auto;
+}
+
+.vista {
+  border-top: 1px solid var(--linea);
+}
+
+.vista > summary {
+  padding: 7px 4px;
+}
+
+.vista > summary:hover {
+  background: var(--verde-f);
+}
+
+.vista > :not(summary) {
+  margin: 4px 4px 10px 18px;
+  font-size: 13px;
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+dt {
+  margin-top: 8px;
+}
+
+dd {
+  margin: 0;
+}
+
+small {
+  display: block;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+@media (max-width: 700px) {
+  summary {
+    padding-block: 10px;
+  }
+}

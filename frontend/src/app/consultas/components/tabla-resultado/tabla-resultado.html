@@ -1,0 +1,58 @@
+<div #marco class="marco" tabindex="0" role="region" aria-label="Filas de la consulta, se desliza">
+  <table>
+    <caption class="solo-lector">
+      Resultado de la consulta{{
+        resultado().hayMas ? ': faltan filas' : ''
+      }}
+    </caption>
+    <thead>
+      <tr>
+        @for (c of resultado().columnas; track $index) {
+          <th scope="col">
+            <div>{{ c }}</div>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of visibles(); track $index) {
+        <tr>
+          @for (c of fila; track $index) {
+            <td [class]="c.tipo">
+              <div>{{ c.texto }}</div>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (total() > hasta() || desde() > 0) {
+  <div class="paginas" role="group" aria-label="Páginas de la tabla">
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="desde() === 0 || null"
+      (click)="mover(-1)"
+    >
+      Anterior
+    </button>
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="hasta() >= total() || null"
+      (click)="mover(1)"
+    >
+      Siguiente
+    </button>
+    <!-- En una pantalla baja, desde aquí casi no se ve el aviso de arriba. -->
+    <span role="status"
+      >Viendo de la {{ desde() + 1 }} a la {{ hasta() }}, de las {{ total() }} que llegaron{{
+        resultado().hayMas ? ' · faltan más' : ''
+      }}</span
+    >
+  </div>
+}
+@if (resultado().hayMas && hasta() >= total()) {
+  <p class="corte">Aquí se cortó el resultado: faltan filas.</p>
+}
