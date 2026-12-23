@@ -37,3 +37,61 @@
 **Fuera de alcance.** Los alumnos (BD2), la consola (BD3), `app.db` (BD4), la hoja AprobacionAnterior (la importación la aplica sobre MALLAS y la hoja de asignaturas y no conserva la hoja; el resumen de esos cambios queda en `datos["aprobacion"]` y tampoco se vuelca), la hoja `ProgramacionEnNavegador`, que la importación no lee (V-18; Histórico 7), el informe de avisos (copia el texto de las celdas: specs/escenario, pregunta 8), el correo del DIRECTORIO (Histórico 3), las asignaciones por alumno simulado, y borrar escenarios (lo decide Respaldo). El motor no se toca: no puede hacer E/S. **Tampoco tienen tabla** [PROP planificación; los ejemplos de V-25 no los piden]: los cambios aplicados y sus excepciones (`edicion.pendientes`), la pila de deshacer, la disponibilidad de los profesores y la matriz de co-ocurrencia de la predicción. De las listas del semestre se guarda lo que describe a la asignatura (nombre, semestre, carreras y tipo). El SPEC lleva la lista completa de lo que queda fuera.
 
 **Cierre.** Pruebas de la API con los fixtures inventados: se archiva un escenario, las claves foráneas calzan, archivar dos veces deja una sola carga vigente, un fallo a mitad no deja nada escrito, 503 sin `BD_RUTA` y el servidor no arranca con la carpeta dentro del repositorio. En «Para las siguientes», el esquema que deben leer BD2, BD3 y Respaldo.
+
+## Qué dejó
+
+- SPEC en `specs/historico-base/`: el esquema con unidades, las consultas de V-25, las decisiones (todas [PROP], ninguna de Ignacio) y lo que queda fuera. No toca el motor, `deploy/` ni `app.db`.
+- **`backend/app/historico/`:** `datos.db` en `BD_RUTA`. `esquema.py` (17 tablas y sus vistas), `descripcion.py` (qué es cada columna y su unidad), `base.py` (conexión y versiones), `volcado.py` (del escenario a las filas; ahí, y solo ahí, se divide por R), `servicio.py` y `rutas.py`.
+- **`POST /historico/cargas`** archiva un escenario para un periodo y **`GET /historico/cargas`** lista lo archivado. Solo para administradores.
+- **Se aparta del encargo en tres cosas:** sin `BD_RUTA`, el 503 es el `sin_base` de la 13d; el `GET` es un agregado; y `datos.db` se abre al primer uso, para que un problema del histórico no bote la app.
+- **La huella** (sha256 del XLSX) queda en `importacion["huella"]`. Los escenarios anteriores no la tienen y se archivan con `NULL`.
+- **Con la fotografía desactualizada no se archiva** (409): hay que regenerarla. Sin predicción se archiva sin cifras.
+- **Revisada el 2026-12-23** (SPEC, «Revisión»): un paralelo cuya asignatura no se predijo ya no tiene fila en `prediccion_paralelos`; antes decía 0.
+- Verificado al cerrar: `pytest` completo, 2106 pasan y 1 se salta (antes, 2057); a mano con el servidor. Archivar una planilla inventada de 60 salas y 1400 clases toma unos 0,2 s y suma unos 250 KB por carga. Sin comprobar: una planilla real y el servidor publicado.
+
+## Para las siguientes
+
+**El esquema** (completo en el SPEC, sección 1). Cada tabla `t_x` tiene todas las cargas y su clave empieza por `carga`; la vista `x` muestra solo la vigente de cada periodo, con `periodo` en lugar de `carga`.
+
+| Vista | Clave, además de `periodo` | Otras columnas |
+|---|---|---|
+| `cargas` | (una por periodo) | `id`, `archivada`, `escenario`, `version_escenario`, `importado`, `huella_archivo`, `hoja_asignaturas`, `replicas`, `horas_por_bloque` |
+| `parametros` | `grupo`, `clave` | `valor` |
+| `bloques` | `bloque` | `etiqueta`, `dia`, `protegido` |
+| `salas` | `columna` | `nombre`, `nombre_visible`, `nombre_busqueda`, `capacidad`, `genesis`, `tipo_de_sala`, `replica_de` |
+| `mallas` | `malla` | `carrera` |
+| `asignaturas` | `asignatura` | `nombre`, `semestre_malla`, `tipo`, `en_lista` |
+| `asignatura_mallas` | `asignatura`, `malla` | |
+| `paralelos` | `paralelo` | `asignatura`, `numero`, `de_servicio`, `en_horario` |
+| `profesores` | `profesor` | `nombre`, `tipo` |
+| `profesor_siglas` | `sigla` | `profesor` |
+| `celdas` | `bloque`, `columna` | `tipo` |
+| `clases` | `bloque`, `columna` | `paralelo`, `actividad`, `replica`, `pide_a3` |
+| `clase_profesores` | `bloque`, `columna`, `profesor` | |
+| `actividad_profesores` | `paralelo`, `actividad`, `profesor` | `origen` |
+| `prediccion_asignaturas` | `asignatura` | `sin_homologar`, `homologando`, `reprueban`, `maximo_real` |
+| `prediccion_mallas` | `asignatura`, `malla` | `semestre_malla`, `alumnos` |
+| `prediccion_paralelos` | `paralelo` | `alumnos` |
+
+Las cifras de alumnos ya están divididas por R, con decimales; `maximo_real` son alumnos reales y nunca se dividió. La `columna` de una sala cuenta desde 1 (D = 4).
+
+- **Para la BD2:**
+  - Al comparar los alumnos reales con la predicción, un paralelo sin fila en `prediccion_paralelos` no tiene predicción: no lo cuentes como 0 (`LEFT JOIN`).
+  - Tus tablas van en **otro elemento de `VERSIONES`**; no cambies el primero. Sin «;» dentro de una orden. Cada tabla con su vista y su entrada en `descripcion.py › VISTAS`: una prueba lo exige.
+  - Únete por (`carga`, `asignatura`) y (`carga`, `paralelo`), con el id completo del paralelo (`AAA1001-01`). La carrera de un alumno sale de `mallas`: `ICI_` es de `ICI`.
+  - **Archivar otra vez un periodo crea una carga nueva.** Si los alumnos cuelgan de `carga`, hay que volver a cargarlos o copiarlos; decídelo en tu SPEC.
+  - `asignaturas` solo tiene las que nombra la carga: una que un alumno cursó y no está ahí no pasa la clave foránea.
+  - El RUT, solo en su tabla (V-26). `test_no_entran_correos_ni_rut_ni_avisos` recorre todas las celdas: tendrás que exceptuar esa tabla.
+- **Para la BD3:**
+  - Ofrece las **vistas**, no las `t_`: quien consulte `t_x` sin filtrar cuenta cada periodo varias veces. `app/historico/descripcion.py › VISTAS` trae, sin datos, qué es cada columna y su unidad, para el panel y para la IA.
+  - `Base.leer()` abre con `mode=rw` para preparar el archivo: tu conexión tiene que ser aparte, de solo lectura. La base no existe hasta el primer uso de `/historico`.
+  - Las consultas de la sección 2 del SPEC sirven de ejemplos. Los bloques de un profesor se cuentan con `clase_profesores`, nunca con `actividad_profesores`.
+- **Para la Respaldo:** copia también `datos.db`, de `BD_RUTA`, con `Connection.backup` (usa WAL). **Puede no existir** si nadie ha abierto el histórico: no es un error. No se puede rehacer desde los escenarios si estos se borran o cambian. Si se restaura una copia de una versión más nueva de la app, `/historico` da 500 y lo demás funciona.
+- **Para la planificación:** ARQUITECTURA «Base histórica (A19)» dice que nada está hecho; `datos.db` ya está. Ninguna ficha tiene la pantalla para archivar: hoy solo se puede por la API. Histórico 1, 2 y 3 quedaron resueltas como propuesta en el SPEC.
+
+## Preguntas que deja
+
+- SPEC historico-base 1 (Ignacio): «cuántas horas dictó por semestre», ¿son las horas semanales o el total del semestre? Hoy, semanales. No frena ninguna.
+- SPEC historico-base 2 (equipo): ¿cómo se quita una carga archivada por error? Hoy solo se reemplaza. ¿Y un periodo de verano, cómo se escribe? No frena ninguna.
+- SPEC historico-base 3 (equipo): ¿hay que registrar quién archivó? Iría en `app.db`. No frena ninguna.
+- SPEC historico-base 4 (Ignacio): ¿`INF_` es la misma carrera que `INF`, con un plan anterior? Hoy se toma así. Conviene saberlo antes de la BD2.

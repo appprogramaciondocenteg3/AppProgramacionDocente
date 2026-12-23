@@ -80,7 +80,8 @@ def crear(almacen: Almacen, resultado: ResultadoImportacion) -> Escenario:
                        "reservasComoBloqueo": True,  # V-21: una reserva no es una clase (equipo, 2026-12-17)
                        # V-23: dos clases en el mismo bloque son un choque, no 7 ventanas (Sesión 13g)
                        "modoVentanas": VENTANAS_V23},
-        importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos})
+        importacion={"informe": resultado.informe.a_dict(), "resumen": resultado.resumen, "datos": datos,
+                     **({"huella": resultado.huella} if resultado.huella else {})})
     try:
         informe = nuevo.importacion["informe"]
         nuevo = replace(nuevo, importacion={**nuevo.importacion, "informe": {

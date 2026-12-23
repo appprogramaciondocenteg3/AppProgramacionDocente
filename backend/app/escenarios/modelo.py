@@ -48,7 +48,8 @@ class Escenario:
 
     - ``configuracion``: ``modoNormalizacion``, ``siglasConGuion``, ``usarBusquedaLocal``,
       ``reservasComoBloqueo`` y, desde la Sesión 13g, ``modoVentanas`` (ausente = antiguo).
-    - ``importacion``: ``informe``, ``resumen`` y ``datos`` (``DatosImportados`` como dict).
+    - ``importacion``: ``informe``, ``resumen`` y ``datos`` (``DatosImportados`` como dict); desde la
+      Sesión BD1, ``huella`` (sha256 del archivo), que falta en los anteriores.
     - ``prediccion``: ``parametros`` y lo que devuelve ``generar_prediccion``; ``None`` si no hay.
     - ``fotografia``: ``alumnos`` (los paralelos de cada alumno simulado), ``bloquesFoto``,
       ``busquedaLocal``, ``origen`` y ``generada`` (su fecha); ``None`` si no hay predicción.

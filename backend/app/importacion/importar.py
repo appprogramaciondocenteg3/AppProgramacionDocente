@@ -53,6 +53,7 @@ class ResultadoImportacion:
     informe: Informe
     datos: DatosImportados | None = None
     resumen: dict[str, int] = field(default_factory=dict)
+    huella: str | None = None  # sha256 del archivo; la pone la API, que tiene los bytes (Sesión BD1)
 
 
 def _clave_hoja(nombre: str) -> str:

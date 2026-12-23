@@ -1,12 +1,13 @@
-"""Punto de entrada de la API: /salud, /importar (Sesión 13a), /escenarios (Sesión 13b), y /sesion y
-/cuentas (Sesión 13d).
+"""Punto de entrada de la API: /salud, /importar (Sesión 13a), /escenarios (Sesión 13b), /sesion y
+/cuentas (Sesión 13d), y /historico (Sesión BD1).
 
 ``ESCENARIOS_DIR`` es la carpeta donde se guardan los escenarios, fuera del repositorio. Sin
 ella, /escenarios responde 503 y lo demás funciona. specs/escenario/SPEC.md, «Persistencia».
-``BD_RUTA`` es la carpeta de las bases, también fuera del repositorio: ahí están las cuentas. Sin ella,
+``BD_RUTA`` es la carpeta de las bases, también fuera del repositorio: las cuentas y el histórico. Sin ella,
 todo responde 503 salvo /salud, porque nada se usa sin entrar. specs/ingreso/SPEC.md.
 """
 
+import hashlib
 import os
 from pathlib import Path
 from typing import Annotated, Any
@@ -20,6 +21,8 @@ from app.cuentas.rutas import instalar_cuentas
 from app.cuentas.servicio import Cuentas
 from app.escenarios import Almacen, instalar
 from app.escenarios.modelo import utf8
+from app.historico.rutas import instalar_historico
+from app.historico.servicio import Historico
 from app.validacion import mensaje_de_validacion
 from app.importacion import ResultadoImportacion, importar_xlsx
 from motor.catalogo import SIGLAS_CON_GUION
@@ -58,6 +61,7 @@ async def _importar(archivo: UploadFile, siglas_con_guion: str | None) -> Result
         informe = resultado.informe.a_dict()
         estado = 413 if any(e["codigo"] == "archivo_demasiado_grande" for e in informe["errores"]) else 422
         return JSONResponse(status_code=estado, content={"cargada": False, "informe": informe})
+    resultado.huella = hashlib.sha256(contenido).hexdigest()  # solo aquí están los bytes (Sesión BD1)
     return resultado
 
 
@@ -89,12 +93,15 @@ async def _pedido_mal_formado(_: Request, error: RequestValidationError) -> JSON
 
 
 def crear_app(carpeta_escenarios: str | Path | None = None, carpeta_bd: str | Path | None = None) -> FastAPI:
-    """La aplicación, con los escenarios en ``carpeta_escenarios`` y las cuentas en ``carpeta_bd``.
+    """La aplicación, con los escenarios en ``carpeta_escenarios`` y las bases en ``carpeta_bd``.
     ``ValueError`` si una está dentro del repositorio: tienen datos reales."""
     nueva = FastAPI(title="Programación Docente PUCV")
     nueva.include_router(rutas)
     nueva.add_exception_handler(RequestValidationError, _pedido_mal_formado)  # type: ignore[arg-type]
-    instalar(nueva, Almacen(carpeta_escenarios) if carpeta_escenarios else None, _importar)
+    almacen = Almacen(carpeta_escenarios) if carpeta_escenarios else None
+    instalar(nueva, almacen, _importar)
+    if carpeta_bd:
+        instalar_historico(nueva, Historico(carpeta_bd), almacen)
     instalar_cuentas(nueva, Cuentas(carpeta_bd) if carpeta_bd else None)
     return nueva
 
