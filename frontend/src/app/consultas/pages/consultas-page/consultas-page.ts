@@ -56,7 +56,13 @@ export class ConsultasPage {
   protected readonly ocupado = this.servicio.corriendo;
   protected readonly cambio = computed(() => this.sql() !== this.corrida());
 
-  private readonly editor = viewChild.required(EditorConsulta);
+  /**
+   * Cambia con la cuenta, y con ella el editor entero es otro. Vaciar el campo no basta: «Rehacer», del
+   * navegador, devolvía lo que había escrito la persona anterior.
+   */
+  protected readonly persona = signal(0);
+
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly seccion = viewChild.required<ElementRef<HTMLElement>>('seccion');
   private pedidoPeriodos?: Subscription;
   /** Una respuesta de un turno anterior es de otra persona. */
@@ -80,7 +86,8 @@ export class ConsultasPage {
     this.turno++;
     this.esperando.set(false);
     this.borrarResultado();
-    this.editor().limpiar();
+    this.sql.set('');
+    this.persona.update((n) => n + 1);
     this.pedidoPeriodos?.unsubscribe();
     this.periodos.set(null);
     // Un lector sale de aquí por los guards.
@@ -93,7 +100,12 @@ export class ConsultasPage {
     this.falla.set(null);
   }
 
-  protected leerPeriodos(): void {
+  protected leerPeriodosDeNuevo(): void {
+    this.titulo().nativeElement.focus(); // el botón desaparece: que no se pierda el foco del teclado
+    this.leerPeriodos();
+  }
+
+  private leerPeriodos(): void {
     this.fallaPeriodos.set(null);
     this.pedidoPeriodos = this.servicio
       .periodos()

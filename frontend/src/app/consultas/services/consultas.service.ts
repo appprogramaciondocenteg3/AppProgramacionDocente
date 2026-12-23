@@ -1,10 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { AsyncSubject, Observable, finalize, map } from 'rxjs';
+import { AsyncSubject, Observable, finalize, map, throwError, timeout } from 'rxjs';
 import { Respuesta } from '../../escenario/interfaces/escenario';
 import { responder } from '../../escenario/utils/responder';
 import { API_URL } from '../../shared/api-url';
 import { Carga, Resultado, Vista } from '../interfaces/consulta';
+
+/**
+ * Más que lo que espera la dirección pública (100 s) y mucho más que el tope de la API (10 s). Si para
+ * entonces no hay respuesta, no va a llegar: sin esto, «Correr» quedaba bloqueado hasta recargar.
+ */
+export const ESPERA_MAXIMA = 120_000;
 
 /** Las rutas `/historico` de la API, solo para administradores. Nunca lanzan. */
 @Injectable({ providedIn: 'root' })
@@ -23,7 +29,11 @@ export class ConsultasService {
   correr(sql: string): Observable<Respuesta<Resultado>> {
     const respuesta = new AsyncSubject<Respuesta<Resultado>>();
     this.enCurso.set(true);
-    responder(this.http.post<unknown>(`${this.url}/consola`, { sql }), esResultado)
+    const pedido = this.http.post<unknown>(`${this.url}/consola`, { sql }).pipe(
+      // Para la persona es lo mismo que quedarse sin conexión.
+      timeout({ first: ESPERA_MAXIMA, with: () => throwError(() => new HttpErrorResponse({})) }),
+    );
+    responder(pedido, esResultado)
       .pipe(finalize(() => this.enCurso.set(false)))
       .subscribe(respuesta);
     return respuesta;

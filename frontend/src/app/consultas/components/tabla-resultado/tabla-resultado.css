@@ -34,11 +34,12 @@ thead th {
   color: var(--verde);
 }
 
-/* Una celda puede traer 100 KB. */
+/* Una celda puede traer 100 KB. El alto son siete líneas y media (de 1.4em): con líneas justas, donde
+   la barra de desplazamiento no se ve, el texto cortado parece completo. */
 th div,
 td div {
   max-width: 44ch;
-  max-height: 9.8em;
+  max-height: 10.5em;
   overflow: auto;
   overflow-wrap: break-word;
   white-space: pre-wrap;

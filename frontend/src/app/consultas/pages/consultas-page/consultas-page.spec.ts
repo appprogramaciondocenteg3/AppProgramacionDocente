@@ -16,6 +16,7 @@ import { sesionInterceptor } from '../../../shared/interceptors/sesion.intercept
 import { Sesion } from '../../../shared/interfaces/sesion';
 import { sesionDe } from '../../../shared/pruebas/cuenta';
 import { SesionService } from '../../../shared/services/sesion.service';
+import { ESPERA_MAXIMA } from '../../services/consultas.service';
 import { Carga, Resultado, Valor } from '../../interfaces/consulta';
 
 registerLocaleData(localeEsCl);
@@ -225,6 +226,13 @@ describe('Consultas', () => {
       expect(pagina.querySelector('img')).toBeNull();
     });
 
+    it('una celda larga se corta a media línea, para que no parezca completa', async () => {
+      await abrir();
+      await correr(resultado([['larga']]));
+      const alto = parseFloat(getComputedStyle(pagina.querySelector('td div')!).maxHeight);
+      expect((alto / 1.4) % 1).toBeCloseTo(0.5); // 1.4 es la altura de línea de `body`
+    });
+
     it('sin filas lo dice, con los nombres de las columnas', async () => {
       await abrir();
       await correr(resultado([], ['sala']));
@@ -242,6 +250,14 @@ describe('Consultas', () => {
     });
   });
 
+  it('si se edita mientras corre, el resultado dice que es de la anterior', async () => {
+    await abrir();
+    const p = await mandar('SELECT 1');
+    escribir('SELECT 2');
+    await responder(p, resultado([[1]]));
+    expect(limpio(seccion())).toContain('esta tabla es de la anterior');
+  });
+
   describe('faltan filas', () => {
     it('avisa antes de la tabla, y ninguna cuenta parece el total', async () => {
       await abrir();
@@ -255,6 +271,15 @@ describe('Consultas', () => {
       ).toBeTruthy();
       expect(limpio(pagina.querySelector('.cuantas'))).toBe('Primeras 5000 filas · faltan más');
       expect(limpio(pagina.querySelector('caption'))).toContain('faltan filas');
+    });
+
+    it('al llegar, lleva a la vista el resultado con la tabla ya dibujada', async () => {
+      await abrir();
+      const p = await mandar();
+      let conTabla = false;
+      seccion().scrollIntoView = () => (conTabla = !!pagina.querySelector('table'));
+      await responder(p, resultado(muchas(5000), ['n'], true));
+      expect(conTabla).toBe(true);
     });
 
     it('si la API cortó por tamaño, dice cuántas llegaron y no 5000', async () => {
@@ -276,11 +301,16 @@ describe('Consultas', () => {
       await abrir();
       await correr(resultado(muchas(401), ['n'], true));
       expect(celdas()).toHaveLength(200);
-      expect(limpio(seccion())).toContain('Viendo de la 1 a la 200, de las 401 que llegaron');
+      expect(limpio(pagina.querySelector('.paginas span'))).toBe(
+        'Viendo de la 1 a la 200, de las 401 que llegaron · faltan más',
+      );
       await pulsar('Anterior');
       expect(celdas()[0]).toEqual(['1']);
+      const marco = pagina.querySelector('.marco')!;
+      marco.scrollTop = 500;
       await pulsar('Siguiente');
       expect(celdas()[0]).toEqual(['201']);
+      expect(marco.scrollTop).toBe(0); // si no, se saltaría las primeras sin verlas
       expect(pagina.querySelector('.corte')).toBeNull();
       await pulsar('Siguiente');
       expect(celdas()).toEqual([['401']]);
@@ -289,6 +319,9 @@ describe('Consultas', () => {
       expect(celdas()).toEqual([['401']]);
       await correr(resultado(muchas(300), ['n']), 'SELECT 2');
       expect(celdas()[0]).toEqual(['1']); // un resultado nuevo empieza por el principio
+      expect(limpio(pagina.querySelector('.paginas span'))).toBe(
+        'Viendo de la 1 a la 200, de las 300 que llegaron',
+      );
     });
   });
 
@@ -313,6 +346,9 @@ describe('Consultas', () => {
       await abrir();
       escribir('SELECT 1');
       campo().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+      const envio = new Event('submit', { cancelable: true });
+      campo().form!.dispatchEvent(envio);
+      expect(envio.defaultPrevented).toBe(true); // el envío del navegador recargaría la página
       await vueltas();
       await responder(pide('POST', CONSOLA), resultado([[1]]));
       expect(celdas()).toEqual([['1']]);
@@ -366,6 +402,28 @@ describe('Consultas', () => {
       expect(limpio(enviar())).toBe('Correr');
     });
 
+    it('si el servidor nunca responde, se libera sola', async () => {
+      await abrir();
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+      try {
+        escribir('SELECT 1');
+        enviar().click();
+        const p = pide('POST', CONSOLA);
+        vi.advanceTimersByTime(ESPERA_MAXIMA - 1);
+        fixture.detectChanges();
+        expect(limpio(enviar())).toBe('Corriendo…');
+        vi.advanceTimersByTime(1);
+        expect(p.cancelled).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+      await vueltas();
+      expect(limpio(enviar())).toBe('Correr');
+      expect(limpio(pagina.querySelector('.error'))).toMatch(
+        /No hay conexión.*puede seguir corriendo/,
+      );
+    });
+
     it('una respuesta sin `hayMas` no se toma por completa', async () => {
       await abrir();
       await responder(await mandar(), { columnas: ['a'], filas: [[1]] });
@@ -397,6 +455,16 @@ describe('Consultas', () => {
       expect(campo().value).toContain("IN ('2027-1')");
     });
 
+    it('el campo de la otra persona es nuevo: «Rehacer» no devuelve lo que escribió la primera', async () => {
+      await abrir();
+      escribir(`SELECT '${RUT}'`);
+      const antes = campo();
+      await entra();
+      await responder(pide('GET', CARGAS), { cargas: [] });
+      expect(antes.isConnected).toBe(false);
+      expect(campo().value).toBe('');
+    });
+
     it('la respuesta que esperaba la primera no le aparece a la segunda, y mientras no va otra', async () => {
       await abrir();
       const p = await mandar(`SELECT '${RUT}'`);
@@ -407,6 +475,19 @@ describe('Consultas', () => {
       await responder(p, resultado([[RUT]]));
       expect(limpio(pagina)).not.toContain(RUT);
       expect(limpio(enviar())).toBe('Correr');
+    });
+
+    it('los periodos se leen de nuevo, y la lectura de la primera se corta', async () => {
+      await ir('/consultas', sesionDe('administrador'));
+      const primera = pide('GET', CARGAS);
+      await responder(pide('GET', ESQUEMA), { vistas: VISTAS });
+      await entra();
+      expect(primera.cancelled).toBe(true);
+      await responder(pide('GET', CARGAS), { cargas: [carga('2027-1')] });
+      expect(pagina.querySelectorAll('.periodos li')).toHaveLength(1);
+      TestBed.inject(SesionService).actual.set(null);
+      await vueltas();
+      expect(pagina.querySelector('.periodos')).toBeNull();
     });
 
     it('un error de la primera tampoco', async () => {
@@ -428,11 +509,16 @@ describe('Consultas', () => {
       expect(campo().value).toBe('');
     });
 
-    it('nada queda en el navegador ni en la dirección', async () => {
+    it('nada queda en el navegador, ni en la dirección ni en la consola', async () => {
+      const consola = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
+        vi.spyOn(console, m),
+      );
       await abrir();
       await correr(resultado([[RUT]]), `SELECT '${RUT}'`);
       await ir('/inicio');
       expect(JSON.stringify({ ...localStorage, ...sessionStorage })).toBe('{}');
+      expect(JSON.stringify(consola.map((c) => c.mock.calls))).not.toContain(RUT);
+      consola.forEach((c) => c.mockRestore());
       expect(url()).toBe('/inicio');
       await ir('/consultas');
       pide('GET', CARGAS).flush({ cargas: [] });
@@ -481,6 +567,20 @@ describe('Consultas', () => {
       expect(document.activeElement).toBe(campo());
     });
 
+    it('si se sigue escribiendo, la pregunta se cierra', async () => {
+      await abrir();
+      escribir('SELECT mío');
+      await pulsar('Salas más usadas');
+      escribir('SELECT mío, y más');
+      expect(pagina.querySelector('.pregunta')).toBeNull();
+    });
+
+    it('un periodo con otra forma no se ofrece: no llega al SQL', async () => {
+      await abrir([carga("2027-1') --"), carga('2026-2')]);
+      const opciones = [...pagina.querySelectorAll('#periodo-ejemplo option')].map(limpio);
+      expect(opciones).toEqual(['2026-2']);
+    });
+
     it('uno editado ya es texto propio', async () => {
       await abrir();
       await pulsar('Salas más usadas');
@@ -507,15 +607,28 @@ describe('Consultas', () => {
     });
   });
 
+  it('una respuesta con otra forma es una falla, no una pantalla rota', async () => {
+    await ir('/consultas', sesionDe('administrador'));
+    await responder(pide('GET', CARGAS), { cargas: [{ periodo: 2027 }] });
+    await responder(pide('GET', ESQUEMA), { vistas: [{ nombre: 'salas' }] });
+    expect(limpio(pagina).match(/no reconoce/g)).toHaveLength(2);
+    await responder(await mandar(), { columnas: ['a'], filas: [1], hayMas: false });
+    expect(limpio(pagina.querySelector('.error'))).toContain('no reconoce');
+  });
+
   it('si no se pueden leer los periodos ni las tablas, lo dice y se puede repetir', async () => {
     await ir('/consultas', sesionDe('administrador'));
     await fallar(pide('GET', CARGAS), 500, 'historico_ilegible', 'No se pudo leer el histórico.');
     await fallar(pide('GET', ESQUEMA), 500, 'x', 'Falla del esquema.');
     expect(limpio(pagina)).toContain('archivados. No se pudo leer el histórico.');
     expect(limpio(pagina)).not.toContain('Todavía no hay periodos');
+    boton('Leer de nuevo').focus();
     await pulsar('Leer de nuevo');
+    expect(document.activeElement).toBe(pagina.querySelector('h1')); // el botón desaparece
     await responder(pide('GET', CARGAS), { cargas: [carga('2027-1')] });
+    boton('Leer de nuevo').focus();
     await pulsar('Leer de nuevo');
+    expect(document.activeElement).toBe(pagina.querySelector('app-panel-esquema summary'));
     await responder(pide('GET', ESQUEMA), { vistas: VISTAS });
     expect(boton('Leer de nuevo')).toBeUndefined();
     expect(pagina.querySelectorAll('.vista')).toHaveLength(1);

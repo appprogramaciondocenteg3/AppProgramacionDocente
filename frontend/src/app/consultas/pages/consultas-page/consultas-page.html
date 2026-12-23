@@ -1,6 +1,6 @@
 <section class="tarjeta" aria-labelledby="titulo-pagina">
   <div class="fila">
-    <h1 id="titulo-pagina">Consultas</h1>
+    <h1 #titulo id="titulo-pagina" tabindex="-1">Consultas</h1>
     <span class="etiqueta">Solo administradores</span>
   </div>
   <p class="ayuda">
@@ -11,7 +11,7 @@
     @if (fallaPeriodos(); as f) {
       <p class="mal">
         No se pudieron leer los periodos archivados. {{ f.mensaje }}
-        <button type="button" class="boton" (click)="leerPeriodos()">Leer de nuevo</button>
+        <button type="button" class="boton" (click)="leerPeriodosDeNuevo()">Leer de nuevo</button>
       </p>
     } @else if (periodos(); as lista) {
       @if (!lista.length) {
@@ -42,14 +42,16 @@
 
 <div class="cuerpo">
   <section class="tarjeta" aria-label="Escribir la consulta">
-    <app-editor-consulta
-      [(sql)]="sql"
-      [periodos]="periodos()"
-      [ocupado]="ocupado()"
-      [corriendo]="esperando()"
-      [falla]="falla()"
-      (correr)="correr()"
-    />
+    @for (n of [persona()]; track n) {
+      <app-editor-consulta
+        [(sql)]="sql"
+        [periodos]="periodos()"
+        [ocupado]="ocupado()"
+        [corriendo]="esperando()"
+        [falla]="falla()"
+        (correr)="correr()"
+      />
+    }
   </section>
   <section class="tarjeta" aria-label="Qué se puede consultar">
     <app-panel-esquema [vistas]="vistas()" [falla]="fallaVistas()" (leer)="leerVistas()" />

@@ -1,10 +1,10 @@
 <details [open]="abierto">
-  <summary class="titulo"><h2>Tablas y columnas</h2></summary>
+  <summary #titulo class="titulo"><h2>Tablas y columnas</h2></summary>
   <div role="status">
     @if (falla(); as f) {
       <p class="mal">
         No se pudieron leer. {{ f.mensaje }}
-        <button type="button" class="boton" (click)="leer.emit()">Leer de nuevo</button>
+        <button type="button" class="boton" (click)="leerDeNuevo()">Leer de nuevo</button>
       </p>
     } @else if (!vistas()) {
       <p class="ayuda">Leyendo las tablas…</p>

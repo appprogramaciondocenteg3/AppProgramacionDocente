@@ -45,8 +45,11 @@
     >
       Siguiente
     </button>
+    <!-- En una pantalla baja, desde aquí casi no se ve el aviso de arriba. -->
     <span role="status"
-      >Viendo de la {{ desde() + 1 }} a la {{ hasta() }}, de las {{ total() }} que llegaron</span
+      >Viendo de la {{ desde() + 1 }} a la {{ hasta() }}, de las {{ total() }} que llegaron{{
+        resultado().hayMas ? ' · faltan más' : ''
+      }}</span
     >
   </div>
 }

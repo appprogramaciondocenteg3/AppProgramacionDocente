@@ -91,11 +91,4 @@ export class EditorConsulta {
     evento.preventDefault();
     if (!this.ocupado()) this.correr.emit();
   }
-
-  /** Otra persona: nada de lo que había escrito o elegido la anterior. */
-  limpiar(): void {
-    this.elegido.set(null);
-    this.periodo.set(this.elegibles()[0]?.periodo ?? '');
-    this.escribir('');
-  }
 }
