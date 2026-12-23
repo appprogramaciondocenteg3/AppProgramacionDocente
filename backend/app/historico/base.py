@@ -1,4 +1,4 @@
-"""``datos.db``: el histórico por periodo, y lo único que abrirá la consola de consultas (A19).
+"""``datos.db``: el histórico por periodo, y lo único que abre la consola (A19).
 
 Sigue a ``app/cuentas/base.py``, con dos diferencias: se prepara al primer uso y no al arrancar, para que
 un ``datos.db`` dañado o de una versión más nueva no bote toda la aplicación, y revisa las claves foráneas
@@ -29,9 +29,10 @@ class Base:
         self._candado = threading.Lock()  # un solo escritor
         self._lista = False
 
-    def _conectar(self) -> sqlite3.Connection:
+    def _conectar(self, modo: str = "rw") -> sqlite3.Connection:
         """``mode=rw``: si el archivo desaparece es un error, no una base nueva y vacía."""
-        con = sqlite3.connect(f"{self.archivo.as_uri()}?mode=rw", uri=True, timeout=5, isolation_level=None)
+        con = sqlite3.connect(f"{self.archivo.as_uri()}?mode={modo}", uri=True, timeout=5, isolation_level=None,
+                              check_same_thread=modo == "rw")  # a la consola la corta un reloj, desde otro hilo
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA foreign_keys=ON")
         return con
@@ -62,6 +63,14 @@ class Base:
         with self._candado:
             self._preparar()
         with closing(self._conectar()) as con:
+            yield con
+
+    @contextmanager
+    def consultar(self) -> Iterator[sqlite3.Connection]:
+        """Como ``leer``, con el archivo abierto en solo lectura: para la consola (Sesión BD3)."""
+        with self._candado:
+            self._preparar()
+        with closing(self._conectar("ro")) as con:
             yield con
 
     @contextmanager

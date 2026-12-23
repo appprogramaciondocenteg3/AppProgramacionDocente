@@ -19,7 +19,7 @@ _PERIODO = re.compile(r"[0-9]{4}-[12]")
 
 
 @contextmanager
-def _legible() -> Iterator[None]:
+def legible() -> Iterator[None]:
     """Un error de SQLite como el 500 de la API; la causa queda en el registro, sin valores."""
     try:
         yield
@@ -51,7 +51,7 @@ class Historico:
         with almacen.cambio(id_escenario, version) as e:
             _validar_periodo(periodo, e)
             tablas = filas_de(e)
-            with _legible(), self.base.escribir() as con:
+            with legible(), self.base.escribir() as con:
                 anterior = con.execute("SELECT id FROM t_cargas WHERE periodo = ? AND vigente = 1", (periodo,)).fetchone()
                 con.execute("UPDATE t_cargas SET vigente = 0 WHERE periodo = ?", (periodo,))
                 carga = _insertar(con, "t_cargas", {"periodo": periodo, "vigente": 1, "archivada": ahora(), **carga_de(e)})
@@ -64,7 +64,7 @@ class Historico:
 
     def cargas(self) -> list[dict[str, Any]]:
         """Todas, también las reemplazadas: por periodo, la más nueva primero."""
-        with _legible(), self.base.leer() as con:
+        with legible(), self.base.leer() as con:
             filas = con.execute("SELECT * FROM t_cargas ORDER BY periodo DESC, id DESC").fetchall()
         return [{"carga": f["id"], "periodo": f["periodo"], "vigente": bool(f["vigente"]), "archivada": f["archivada"],
                  "escenarioId": f["escenario"], "version": f["version_escenario"],
