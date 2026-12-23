@@ -5,7 +5,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 
 ## Comandos
 - Pruebas del motor: `cd backend && pytest` (la primera vez: `pip install -e ".[dev]"`; detalle en `backend/CLAUDE.md`)
-- Servidor: `cd backend && uvicorn app.main:app --reload`
+- Servidor: `cd backend && uvicorn app.main:app --reload` (pide `ESCENARIOS_DIR` y `BD_RUTA`, carpetas fuera del repositorio, y una cuenta: `python -m app.cuentas`; detalle en `backend/CLAUDE.md`)
 - Frontend: `cd frontend && npm start` (con el servidor levantado) · pruebas: `npm test -- --watch=false` (la primera vez: `npm ci`; detalle en `frontend/CLAUDE.md`)
 - Resultados esperados del código antiguo: ver `tools/paridad/README.md`
 - Comprobar que el tablero, las fichas y las preguntas calzan: `python3 tools/revisar_documentos.py` (también lo corre el CI)
@@ -13,7 +13,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 
 ## Reglas
 - Responde en español.
-- La base histórica en SQLite la aceptó Ignacio el 2026-12-22 (ARQUITECTURA A19); todavía no está hecha.
+- La base histórica en SQLite la aceptó Ignacio el 2026-12-22 (ARQUITECTURA A19). Están hechas las cuentas (`app.db`, 13d) y el archivado de un escenario (`datos.db`, BD1); faltan los alumnos, la consola y la IA (BD2 a BD5).
 - Solo datos inventados (en fixtures/). Nunca datos reales de alumnos, profesores ni de la planilla en el repositorio ni en GitHub Pages. El RUT se guardará solo en la base del servidor (HANDOFF V-26): nunca en el repositorio, en un aviso ni en un pedido a la IA.
 - **El repositorio es público** desde el 2026-12-17: lo autorizó Ignacio, porque el CI se quedó sin minutos en privado (ARQUITECTURA A16). Está decidido: no lo vuelvas a preguntar ni propongas volverlo privado. Todo lo que se sube lo ve cualquiera, también el historial, los mensajes de commit, los PR y sus comentarios: ahí no van datos reales, contraseñas, llaves, la dirección del servidor ni la URL de la app.
 - `legacy/` es de solo lectura (un hook lo impide): es la referencia del comportamiento actual.
