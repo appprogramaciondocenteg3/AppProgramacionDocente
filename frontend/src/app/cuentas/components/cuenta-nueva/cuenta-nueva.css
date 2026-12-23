@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+}
+
+form > div:empty {
+  display: none;
+}
+
+p {
+  margin: 0;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.opcion {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--borde);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.opcion:first-of-type {
+  border-radius: 8px 8px 0 0;
+}
+
+.opcion:last-of-type {
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.opcion:has(:checked) {
+  background: var(--verde-f);
+}
+
+.opcion input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 2px 0 0;
+  accent-color: var(--verde);
+}
+
+.opcion small {
+  display: block;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.boton {
+  padding-block: 10px;
+}
+
+.hecho {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bien-f);
+  color: var(--bien-t);
+  overflow-wrap: anywhere;
+}

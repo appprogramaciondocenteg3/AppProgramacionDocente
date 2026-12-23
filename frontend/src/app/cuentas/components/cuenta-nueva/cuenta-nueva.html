@@ -1,0 +1,75 @@
+<form (submit)="enviar($event)">
+  <div>
+    <label for="correo-nuevo">Correo</label>
+    <input
+      #campoCorreo
+      id="correo-nuevo"
+      name="correo-nuevo"
+      type="email"
+      required
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      [value]="correo()"
+      (input)="correo.set(campoCorreo.value)"
+    />
+  </div>
+
+  <fieldset>
+    <legend>Tipo de cuenta</legend>
+    <label class="opcion">
+      <input
+        type="radio"
+        name="tipo-nuevo"
+        value="lector"
+        [checked]="tipo() === 'lector'"
+        (change)="tipo.set('lector')"
+      />
+      <span><b>Lector</b>&ngsp;<small>Solo mira: no puede cambiar nada.</small></span>
+    </label>
+    <label class="opcion">
+      <input
+        type="radio"
+        name="tipo-nuevo"
+        value="administrador"
+        [checked]="tipo() === 'administrador'"
+        (change)="tipo.set('administrador')"
+      />
+      <span
+        ><b>Administrador</b>&ngsp;<small
+          >Acceso completo: importa, edita y administra las cuentas.</small
+        ></span
+      >
+    </label>
+  </fieldset>
+
+  <app-campo-contrasena
+    nombre="contrasena-inicial"
+    etiqueta="Contraseña inicial"
+    autocompletar="new-password"
+    ayuda="Entre 10 y 200 caracteres. Revísala con «Mostrar»: después de crear la cuenta no se vuelve a ver."
+    [(valor)]="contrasena"
+  />
+
+  <div role="alert">
+    @if (falla(); as f) {
+      <p class="mal">
+        {{ f.mensaje }}
+        @if (!f.codigo) {
+          Puede que la cuenta se haya creado: pulsa «Actualizar» en la lista antes de repetirlo.
+        }
+      </p>
+    }
+  </div>
+  <button type="submit" class="boton principal" [attr.aria-disabled]="ocupado() || null">
+    {{ creando() ? 'Creando…' : 'Crear la cuenta' }}
+  </button>
+  <div role="status">
+    @if (creada(); as c) {
+      <p class="hecho">
+        <b>Cuenta creada:</b> {{ c }}. Entrégale tú la contraseña, porque la app no manda correos.
+        Tendrá que cambiarla al entrar.
+      </p>
+    }
+  </div>
+</form>

@@ -1,0 +1,94 @@
+/* El patrón de la pantalla Profesores (16i): cabecera y secciones en tarjetas. */
+:host {
+  display: block;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.tarjeta {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.cabecera {
+  margin-bottom: 16px;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.encabezado {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--verde);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+.encabezado h2 {
+  margin: 0;
+}
+
+p {
+  max-width: 90ch;
+  margin: 6px 0;
+}
+
+.etiqueta {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--gris-f);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--suave);
+}
+
+.cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  :host {
+    padding: 10px;
+  }
+
+  .tarjeta {
+    padding: 12px;
+  }
+}

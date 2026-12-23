@@ -57,6 +57,9 @@
         ariaCurrentWhenActive="page"
         >Profesores</a
       >
+      @if (sesion.puedeAdministrarCuentas()) {
+        <a routerLink="/cuentas" routerLinkActive ariaCurrentWhenActive="page">Cuentas</a>
+      }
     </nav>
   }
   @if (sesion.actual(); as s) {

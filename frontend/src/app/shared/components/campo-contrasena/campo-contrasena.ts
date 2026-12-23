@@ -4,7 +4,7 @@ import { Component, ElementRef, input, model, signal, viewChild } from '@angular
 @Component({
   selector: 'app-campo-contrasena',
   templateUrl: './campo-contrasena.html',
-  styleUrls: ['../../campo.css', './campo-contrasena.css'],
+  styleUrls: ['./campo.css', './campo-contrasena.css'],
 })
 export class CampoContrasena {
   /** El `id` del campo. No se llama `id`: quedaría también en `<app-campo-contrasena>`. */
@@ -17,6 +17,12 @@ export class CampoContrasena {
 
   protected readonly visible = signal(false);
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
+
+  /** Después de guardarla: que no quede en la página, ni el campo a la vista para la siguiente. */
+  limpiar(): void {
+    this.valor.set('');
+    this.visible.set(false);
+  }
 
   enfocar(): void {
     this.campo().nativeElement.focus();

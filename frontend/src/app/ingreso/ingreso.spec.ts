@@ -134,6 +134,7 @@ describe('El ingreso', () => {
     '/prediccion',
     '/diagnosticos',
     '/profesores',
+    '/cuentas',
     '/ingreso/contrasena',
   ])('sin sesión, %s lleva al ingreso', async (direccion) => {
     await abrir(direccion);

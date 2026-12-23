@@ -1,0 +1,175 @@
+<ul>
+  @for (c of cuentas(); track c.id) {
+    @let esPropia = c.correo === propia();
+    @let otroTipo = c.tipo === 'lector' ? 'administrador' : 'lector';
+    @let enCurso = haciendo() === c.id;
+    <li [class.inactiva]="!c.activa">
+      <div class="fila">
+        <div class="quien">
+          <h3 [id]="'cuenta-' + c.id" tabindex="-1">{{ c.correo }}</h3>
+          <p class="datos">
+            <span class="etiqueta" [class.admin]="c.tipo === 'administrador'">{{
+              c.tipo === 'administrador' ? 'Administrador' : 'Lector'
+            }}</span>&ngsp;
+            @if (esPropia) {
+              <span class="etiqueta">Tu cuenta</span>&ngsp;
+            }
+            @if (!c.activa) {
+              <span class="etiqueta roja">Desactivada</span>&ngsp;
+            } @else if (c.debeCambiarContrasena) {
+              <span class="etiqueta ocre">Debe cambiar su contraseña</span>&ngsp;
+            }
+            <small>Creada el {{ c.creada | date: "d 'de' MMMM 'de' y" }}</small>
+          </p>
+        </div>
+        <div class="acciones">
+          @if (c.activa) {
+            <button
+              type="button"
+              class="boton chico"
+              [attr.aria-label]="'Pasar a ' + otroTipo + ': ' + c.correo"
+              [attr.aria-expanded]="abierto(c, 'tipo')"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="alternar(c, 'tipo', $event)"
+            >
+              Pasar a {{ otroTipo }}
+            </button>
+            @if (!esPropia) {
+              <button
+                type="button"
+                class="boton chico"
+                [attr.aria-label]="'Contraseña nueva: ' + c.correo"
+                [attr.aria-expanded]="abierto(c, 'contrasena')"
+                [attr.aria-disabled]="ocupado() || null"
+                (click)="alternar(c, 'contrasena', $event)"
+              >
+                Contraseña nueva
+              </button>
+            }
+            <button
+              type="button"
+              class="boton chico peligro"
+              [attr.aria-label]="'Desactivar: ' + c.correo"
+              [attr.aria-expanded]="abierto(c, 'desactivar')"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="alternar(c, 'desactivar', $event)"
+            >
+              Desactivar
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="boton chico"
+              [attr.aria-label]="'Contraseña nueva: ' + c.correo"
+              [attr.aria-expanded]="abierto(c, 'contrasena')"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="alternar(c, 'contrasena', $event)"
+            >
+              Contraseña nueva
+            </button>
+            <button
+              type="button"
+              class="boton chico"
+              [attr.aria-label]="'Reactivar: ' + c.correo"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="pedir(c, { activa: true })"
+            >
+              {{ enCurso && !panel() ? 'Reactivando…' : 'Reactivar' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (abierto(c, 'tipo')) {
+        <div class="panel" role="group" tabindex="-1" [attr.aria-labelledby]="'pregunta-' + c.id">
+          <p [id]="'pregunta-' + c.id">
+            <b>¿Pasar {{ esPropia ? 'tu cuenta' : c.correo }} a {{ otroTipo }}?</b>&ngsp;
+            @if (otroTipo === 'administrador') {
+              Podrá importar, editar el horario y administrar las cuentas, también la tuya.
+            } @else if (esPropia) {
+              Solo podrás mirar y saldrás de esta pantalla. Para volver a ser administrador, otro
+              tendrá que cambiarte el tipo.
+            } @else {
+              Solo podrá mirar: ya no podrá cambiar nada.
+            }
+          </p>
+          <div class="acciones">
+            <button
+              type="button"
+              class="boton chico principal"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="pedir(c, { tipo: otroTipo })"
+            >
+              {{ enCurso ? 'Guardando…' : 'Sí, pasar a ' + otroTipo }}
+            </button>
+            <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+          </div>
+        </div>
+      } @else if (abierto(c, 'desactivar')) {
+        <div class="panel" role="group" tabindex="-1" [attr.aria-labelledby]="'pregunta-' + c.id">
+          <p [id]="'pregunta-' + c.id">
+            <b>¿Desactivar {{ esPropia ? 'tu cuenta' : c.correo }}?</b>&ngsp;
+            @if (esPropia) {
+              Tu sesión se cerrará y no podrás volver a entrar hasta que otro administrador la
+              reactive.
+            } @else {
+              Se cerrarán sus sesiones y no podrá entrar. La cuenta no se borra: se puede reactivar.
+            }
+          </p>
+          <div class="acciones">
+            <button
+              type="button"
+              class="boton chico peligro lleno"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="pedir(c, { activa: false })"
+            >
+              {{ enCurso ? 'Desactivando…' : 'Sí, desactivar' }}
+            </button>
+            <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+          </div>
+        </div>
+      } @else if (abierto(c, 'contrasena')) {
+        <form class="panel" (submit)="pedirContrasena(c, $event)">
+          <app-campo-contrasena
+            nombre="contrasena-nueva"
+            [etiqueta]="'Contraseña nueva para ' + c.correo"
+            autocompletar="new-password"
+            ayuda="Entre 10 y 200 caracteres. Revísala con «Mostrar»: después no se vuelve a ver."
+            [(valor)]="contrasena"
+          />
+          <p class="ayuda">
+            Se cerrarán sus sesiones y tendrá que elegir otra al entrar. Si la cuenta está en espera
+            por intentos fallidos, una contraseña nueva no quita esa espera, de hasta 15 minutos.
+          </p>
+          <div class="acciones">
+            <button
+              type="submit"
+              class="boton chico principal"
+              [attr.aria-disabled]="ocupado() || null"
+            >
+              {{ enCurso ? 'Guardando…' : 'Poner la contraseña' }}
+            </button>
+            <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+          </div>
+        </form>
+      }
+
+      @let r = resultado()?.id === c.id ? resultado() : null;
+      <div role="alert">
+        @if (r?.falla; as f) {
+          <p class="mal">
+            {{ f.mensaje }}
+            @if (!f.codigo) {
+              Puede que el cambio se haya hecho: pulsa «Actualizar» antes de repetirlo.
+            }
+          </p>
+        }
+      </div>
+      <div role="status">
+        @if (r?.hecho; as texto) {
+          <p class="bien">{{ texto }}</p>
+        }
+      </div>
+    </li>
+  }
+</ul>

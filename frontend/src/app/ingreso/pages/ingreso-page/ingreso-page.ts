@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 import { Falla } from '../../../escenario/interfaces/escenario';
 import { SesionService } from '../../../shared/services/sesion.service';
 import { rutaInterna } from '../../../shared/utils/volver';
-import { CampoContrasena } from '../../components/campo-contrasena/campo-contrasena';
+import { CampoContrasena } from '../../../shared/components/campo-contrasena/campo-contrasena';
 
 /**
  * Pantalla `/ingreso?volver=<ruta>`: el correo y la contraseña (specs/interfaz-ingreso). Si la cuenta
@@ -22,7 +22,7 @@ import { CampoContrasena } from '../../components/campo-contrasena/campo-contras
   selector: 'app-ingreso',
   imports: [CampoContrasena],
   templateUrl: './ingreso-page.html',
-  styleUrls: ['../../formulario.css', '../../campo.css'],
+  styleUrls: ['../../formulario.css', '../../../shared/components/campo-contrasena/campo.css'],
 })
 export class IngresoPage {
   protected readonly sesion = inject(SesionService);
