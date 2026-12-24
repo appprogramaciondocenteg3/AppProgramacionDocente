@@ -376,6 +376,69 @@ describe('El ingreso', () => {
       expect(url()).toBe('/ingreso/contrasena?volver=%2Fprofesores');
     });
 
+    describe('al cambiar la contraseña', () => {
+      const ids = ['actual', 'nueva', 'repetida'];
+      const campo = (id: string) => pagina.querySelector<HTMLInputElement>(`#${id}`)!;
+      const entraOtra = async () => {
+        await avisan();
+        await responder(preguntan(), sesionDe('lector'));
+      };
+
+      it('los campos son nuevos: «Rehacer» no devuelve lo que escribió la primera', async () => {
+        await abrir('/ingreso/contrasena', sesionDe('administrador'));
+        ids.forEach((id) => escribir(id, `secreta ${id}`));
+        await pulsar(boton('Mostrar'));
+        await pulsar(boton('Guardar la contraseña'));
+        expect(texto('form [role=alert]')).toContain('no son iguales');
+        const antes = ids.map(campo);
+        await entraOtra();
+        expect(url()).toBe('/ingreso/contrasena');
+        expect(antes.map((c) => c.isConnected)).toEqual([false, false, false]);
+        expect(ids.map((id) => campo(id).value)).toEqual(['', '', '']);
+        expect(ids.map((id) => campo(id).type)).toEqual(['password', 'password', 'password']);
+        expect(texto('form [role=alert]')).toBe('');
+        expect(document.activeElement).toBe(campo('actual'));
+        // Tampoco se manda lo de la primera.
+        pagina.querySelector('form')!.dispatchEvent(new Event('submit'));
+        expect(http.expectOne({ method: 'PUT' }).request.body).toEqual({
+          contrasenaActual: '',
+          contrasenaNueva: '',
+        });
+      });
+
+      it('un pedido en curso de la primera no cambia lo que ve la segunda', async () => {
+        await abrir('/ingreso/contrasena', sesionDe('administrador'));
+        ids.forEach((id) => escribir(id, 'una frase larga'));
+        await pulsar(boton('Guardar la contraseña'));
+        const pedido = http.expectOne({ method: 'PUT' });
+        await entraOtra();
+        expect(pedido.cancelled).toBe(true);
+        expect(boton('Guardar la contraseña')).toBeDefined();
+        expect(texto('.cuenta')).toContain('lector@ejemplo.invalid');
+      });
+
+      it('la segunda no lee que su contraseña ya se cambió', async () => {
+        await abrir('/ingreso/contrasena', sesionDe('administrador'));
+        ids.forEach((id) => escribir(id, 'una frase larga'));
+        await pulsar(boton('Guardar la contraseña'));
+        await responder(http.expectOne({ method: 'PUT' }), sesionDe('administrador'));
+        expect(texto('h1')).toBe('Contraseña cambiada');
+        await entraOtra();
+        expect(texto('h1')).toBe('Cambiar la contraseña');
+      });
+
+      it('si sigue la misma cuenta, no se pierde lo escrito', async () => {
+        await abrir('/ingreso/contrasena', sesionDe('administrador'));
+        escribir('actual', 'a medio escribir');
+        await avisan();
+        await responder(
+          preguntan(),
+          sesionDe('lector', { correo: 'administrador@ejemplo.invalid' }),
+        );
+        expect(campo('actual').value).toBe('a medio escribir');
+      });
+    });
+
     it('si allá se entró, el ingreso de aquí sigue a donde iba', async () => {
       await abrir('/profesores');
       await avisan();

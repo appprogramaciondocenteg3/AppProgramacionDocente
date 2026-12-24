@@ -133,3 +133,14 @@ Hecha el 2026-12-22 en otro chat (`docs/progreso/2026-12-22-16k-revision.md`). S
 **Sin comprobar:** Safari y Firefox; un lector de pantalla real (se revisaron nombres, foco y regiones `alert`); el servidor publicado. Pasar a lector en medio de «Asignar» se revisó en el código, que es el mismo de «Mover», y no en Chromium.
 
 **Verificado:** `npm test`, 570 pasan (antes, 551); `npm run build` sin avisos; `npx prettier --check src`; `pytest` completo, 2057 pasan y 1 se salta (antes, 2055); `python3 tools/revisar_documentos.py`.
+
+### Arreglo posterior (2026-12-24)
+
+Lo encontró la revisión de la 16m, y lo hizo Samuel Astudillo (specs/interfaz-consultas-ia, «Revisión»). **«Cambiar la contraseña» conservaba lo escrito si cambiaba la cuenta.** Si la sesión terminaba en el servidor y otra persona entraba en otra pestaña, los tres campos seguían con las contraseñas de la anterior, y «Mostrar» las dejaba leer. Ahora el formulario entero se crea de nuevo (`ContrasenaPage.persona`), como en Cuentas, y el foco va al primer campo. También se deja de esperar un cambio en curso, y la segunda persona ya no lee «Contraseña cambiada» de la primera. Si sigue la misma cuenta, no se pierde lo escrito.
+
+- **Recorrido en Chrome,** con dos cuentas inventadas en dos pestañas y Ctrl+Z, Ctrl+Y y Ctrl+Mayús+Z en cada campo. Sin el arreglo, las tres contraseñas siguen ahí. Solo vaciando los campos, vuelven las tres. Con el arreglo, no vuelve ninguna, con «Mostrar» pulsado o sin pulsar.
+- **Para repetirlo:** pulsar «Mostrar» borra el historial de edición del campo en Chrome. Hay que probar también sin pulsarlo; si no, vaciar parece bastar.
+- **Pruebas:** `ingreso.spec.ts`, «con otra pestaña › al cambiar la contraseña». De las cuatro, tres fallan sin el arreglo; la otra cuida que no se borre de más.
+- **La pantalla de ingreso, revisada y sin cambiar.** Si otra persona entra en otra pestaña, el ingreso se cierra, y al volver está vacío: «Rehacer» no devuelve nada. Queda un caso: si la otra persona entra y sale antes de que esta pestaña lo sepa (respuesta lenta o sin conexión), lo que alguien dejó escrito sin enviar sigue en los campos. Se deja así (Samuel Astudillo, 2026-12-24): en ese momento no hay nadie dentro.
+- **Sin comprobar:** Safari, Firefox y el servidor publicado.
+- **Verificado:** `npm test`, 705 pasan (antes, 701); `npm run build` sin avisos; `npx prettier --check src`; `python3 tools/revisar_documentos.py`. `backend/` no cambia.
