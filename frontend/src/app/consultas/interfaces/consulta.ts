@@ -1,3 +1,5 @@
+import { Falla } from '../../escenario/interfaces/escenario';
+
 /** Un valor de una celda. `null` es un dato que falta, no un 0. */
 export type Valor = string | number | null;
 
@@ -8,6 +10,13 @@ export interface Resultado {
   filas: Valor[][];
   /** La API cortó por un tope: faltan filas. */
   hayMas: boolean;
+}
+
+/** Lo que responde `POST /historico/ia` (specs/historico-ia). */
+export interface ScriptIa {
+  sql: string;
+  /** `null`: el script corre. No dice que responda bien la pregunta. */
+  aviso: Falla | null;
 }
 
 /** Una carga archivada, como la entrega `GET /historico/cargas` (specs/historico-base). */

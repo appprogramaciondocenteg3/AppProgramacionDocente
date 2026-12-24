@@ -1,14 +1,15 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { AsyncSubject, Observable, finalize, map, throwError, timeout } from 'rxjs';
 import { Respuesta } from '../../escenario/interfaces/escenario';
 import { responder } from '../../escenario/utils/responder';
 import { API_URL } from '../../shared/api-url';
-import { Carga, Resultado, Vista } from '../interfaces/consulta';
+import { Carga, Resultado, ScriptIa, Vista } from '../interfaces/consulta';
 
 /**
- * Más que lo que espera la dirección pública (100 s) y mucho más que el tope de la API (10 s). Si para
- * entonces no hay respuesta, no va a llegar: sin esto, «Correr» quedaba bloqueado hasta recargar.
+ * Más que lo que espera la dirección pública (100 s) y más que lo que tarda la API: 10 s una
+ * consulta y unos 75 la IA. Si para entonces no hay respuesta, no va a llegar: sin esto, el botón
+ * quedaba bloqueado hasta recargar.
  */
 export const ESPERA_MAXIMA = 120_000;
 
@@ -22,19 +23,37 @@ export class ConsultasService {
   /** Hay una consulta corriendo en el servidor, aunque la página que la mandó ya no esté. */
   readonly corriendo = this.enCurso.asReadonly();
 
-  /**
-   * Corre una consulta. Dejar de escucharla no corta el pedido: en el servidor seguiría corriendo, y
-   * `corriendo` tiene que decirlo hasta que llegue la respuesta. Aquí no quedan ni el SQL ni las filas.
-   */
+  private readonly preguntaEnCurso = signal(false);
+  /** La IA está respondiendo una pregunta, aunque la página que la mandó ya no esté. */
+  readonly preguntando = this.preguntaEnCurso.asReadonly();
+
   correr(sql: string): Observable<Respuesta<Resultado>> {
-    const respuesta = new AsyncSubject<Respuesta<Resultado>>();
-    this.enCurso.set(true);
-    const pedido = this.http.post<unknown>(`${this.url}/consola`, { sql }).pipe(
+    return this.pedir('consola', { sql }, esResultado, this.enCurso);
+  }
+
+  /** Pide un script a la IA. Cuesta plata, llegue o no la respuesta: no se repite solo. */
+  preguntar(pregunta: string): Observable<Respuesta<ScriptIa>> {
+    return this.pedir('ia', { pregunta }, esScript, this.preguntaEnCurso);
+  }
+
+  /**
+   * Dejar de escuchar no corta el pedido: en el servidor seguiría corriendo, y `enCurso` tiene que
+   * decirlo hasta que llegue la respuesta. Aquí no queda nada de lo que se manda ni de lo que llega.
+   */
+  private pedir<T>(
+    ruta: string,
+    cuerpo: object,
+    esValido: (cuerpo: unknown) => cuerpo is T,
+    enCurso: WritableSignal<boolean>,
+  ): Observable<Respuesta<T>> {
+    const respuesta = new AsyncSubject<Respuesta<T>>();
+    enCurso.set(true);
+    const pedido = this.http.post<unknown>(`${this.url}/${ruta}`, cuerpo).pipe(
       // Para la persona es lo mismo que quedarse sin conexión.
       timeout({ first: ESPERA_MAXIMA, with: () => throwError(() => new HttpErrorResponse({})) }),
     );
-    responder(pedido, esResultado)
-      .pipe(finalize(() => this.enCurso.set(false)))
+    responder(pedido, esValido)
+      .pipe(finalize(() => enCurso.set(false)))
       .subscribe(respuesta);
     return respuesta;
   }
@@ -60,6 +79,15 @@ function esResultado(cuerpo: unknown): cuerpo is Resultado {
     Array.isArray(r.filas) &&
     r.filas.every(Array.isArray) &&
     typeof r.hayMas === 'boolean'
+  );
+}
+
+function esScript(cuerpo: unknown): cuerpo is ScriptIa {
+  const s = cuerpo as Partial<ScriptIa> | null;
+  return (
+    typeof s?.sql === 'string' &&
+    (s.aviso === null ||
+      (typeof s.aviso?.codigo === 'string' && typeof s.aviso.mensaje === 'string'))
   );
 }
 

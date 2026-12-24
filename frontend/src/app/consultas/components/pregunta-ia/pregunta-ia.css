@@ -1,0 +1,128 @@
+/* El mismo lenguaje que `editor-consulta`, que va debajo en la misma tarjeta. */
+:host {
+  display: block;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--linea);
+}
+
+form {
+  display: grid;
+  gap: 6px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.que-sale {
+  display: grid;
+  gap: 3px;
+  max-width: 120ch;
+  font-size: 13px;
+}
+
+label {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+textarea {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.5;
+  color: inherit;
+  resize: vertical;
+}
+
+textarea:read-only {
+  background: var(--gris-f);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.fila .ayuda {
+  margin: 0;
+}
+
+.fila [role='status'] {
+  flex: 1 1 260px;
+}
+
+.fila .boton {
+  padding-block: 10px;
+}
+
+.error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--rojo-f);
+  color: var(--rojo-t);
+}
+
+.lista {
+  margin-top: 12px;
+}
+
+.pendiente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+summary {
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aviso {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ocre);
+  border-radius: 8px;
+  background: var(--ocre-f);
+  font-size: 13px;
+  color: var(--ocre-t);
+}
+
+pre {
+  max-height: 220px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--gris-f);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Con menos de 16 px, el celular acerca la página al escribir. */
+@media (max-width: 700px) {
+  textarea {
+    font-size: 16px;
+  }
+}

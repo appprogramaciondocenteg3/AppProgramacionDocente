@@ -18,18 +18,20 @@ import { Falla } from '../../../escenario/interfaces/escenario';
 import { SesionService } from '../../../shared/services/sesion.service';
 import { EditorConsulta } from '../../components/editor-consulta/editor-consulta';
 import { PanelEsquema } from '../../components/panel-esquema/panel-esquema';
+import { PreguntaIa } from '../../components/pregunta-ia/pregunta-ia';
 import { TablaResultado } from '../../components/tabla-resultado/tabla-resultado';
-import { Carga, Resultado, Vista } from '../../interfaces/consulta';
+import { Carga, Resultado, ScriptIa, Vista } from '../../interfaces/consulta';
 import { ConsultasService } from '../../services/consultas.service';
 
 /**
  * Pantalla `/consultas`, solo para administradores: una consulta SQL sobre el histórico y sus filas
- * (V-25, specs/interfaz-consultas). El SQL y las filas pueden traer un RUT (V-26): viven solo aquí, y
- * se borran si cambia la cuenta.
+ * (V-25, specs/interfaz-consultas), con un script que puede escribir la IA y que solo corre la persona
+ * (specs/interfaz-consultas-ia). La pregunta, el SQL y las filas pueden nombrar a alguien (V-26): viven
+ * solo aquí, y se borran si cambia la cuenta.
  */
 @Component({
   selector: 'app-consultas',
-  imports: [DatePipe, EditorConsulta, PanelEsquema, TablaResultado],
+  imports: [DatePipe, EditorConsulta, PanelEsquema, PreguntaIa, TablaResultado],
   templateUrl: './consultas-page.html',
   styleUrl: './consultas-page.css',
 })
@@ -54,6 +56,18 @@ export class ConsultasPage {
   protected readonly esperando = signal(false);
   /** Hay una consulta en el servidor, de aquí o de antes: no se manda otra. */
   protected readonly ocupado = this.servicio.corriendo;
+
+  protected readonly pregunta = signal('');
+  /** Espera un script que se va a mostrar aquí. */
+  protected readonly esperandoIa = signal(false);
+  protected readonly fallaIa = signal<Falla | null>(null);
+  /** El último script de la IA que se puso en el editor. */
+  protected readonly script = signal<ScriptIa | null>(null);
+  /** Uno que no se puso, porque reemplazaría algo que escribió la persona. */
+  protected readonly pendiente = signal<ScriptIa | null>(null);
+  /** Hay una pregunta en el servidor, de aquí o de antes: no se manda otra. */
+  protected readonly preguntando = this.servicio.preguntando;
+
   protected readonly cambio = computed(() => this.sql() !== this.corrida());
 
   /**
@@ -64,9 +78,11 @@ export class ConsultasPage {
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly seccion = viewChild.required<ElementRef<HTMLElement>>('seccion');
+  protected readonly editor = viewChild(EditorConsulta);
   private pedidoPeriodos?: Subscription;
   /** Una respuesta de un turno anterior es de otra persona. */
   private turno = 0;
+  private turnoIa = 0;
 
   constructor() {
     this.leerPeriodos();
@@ -82,8 +98,14 @@ export class ConsultasPage {
   }
 
   private empezarDeNuevo(): void {
-    // La consulta en curso no se corta: sigue en el servidor, y hasta que termine no va otra.
+    // Lo que está en curso no se corta: sigue en el servidor, y hasta que termine no va otra.
     this.turno++;
+    this.turnoIa++;
+    this.esperandoIa.set(false);
+    this.pregunta.set('');
+    this.fallaIa.set(null);
+    this.script.set(null);
+    this.pendiente.set(null);
     this.esperando.set(false);
     this.borrarResultado();
     this.sql.set('');
@@ -148,5 +170,44 @@ export class ConsultasPage {
           injector: this.inyector,
         });
       });
+  }
+
+  /** La persona escribió en el editor, o eligió un ejemplo. */
+  protected escribir(sql: string): void {
+    this.sql.set(sql);
+    if (!sql.trim() || this.editor()?.intacto()) this.script.set(null); // ya no es el de la IA
+  }
+
+  protected pedirScript(): void {
+    if (this.preguntando()) return;
+    this.fallaIa.set(null);
+    const turno = ++this.turnoIa;
+    this.esperandoIa.set(true);
+    this.servicio
+      .preguntar(this.pregunta())
+      .pipe(takeUntilDestroyed(this.alDestruir))
+      .subscribe((r) => {
+        if (turno !== this.turnoIa) return;
+        this.esperandoIa.set(false);
+        if (!r.ok) return this.fallaIa.set(r.falla);
+        // Se mira ahora y no al pedirlo: mientras tanto se pudo escribir algo.
+        if (this.escritoPorLaPersona()) this.pendiente.set(r.valor);
+        else this.ponerScript(r.valor);
+      });
+  }
+
+  private escritoPorLaPersona(): boolean {
+    const sql = this.sql();
+    return !!sql.trim() && sql !== this.script()?.sql && !this.editor()?.intacto();
+  }
+
+  /** En el editor, y nada más: lo corre la persona, después de leerlo (V-25). */
+  protected ponerScript(script: ScriptIa): void {
+    this.pendiente.set(null);
+    this.script.set(script);
+    this.sql.set(script.sql);
+    this.falla.set(null); // era de la consulta anterior
+    // Con el texto ya puesto en el campo.
+    afterNextRender(() => this.editor()?.enfocarAlInicio(), { injector: this.inyector });
   }
 }

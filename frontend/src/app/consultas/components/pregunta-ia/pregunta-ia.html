@@ -1,0 +1,93 @@
+<form (submit)="enviar($event)">
+  <h2>Pídele el script a la IA</h2>
+  <div id="ayuda-ia" class="que-sale">
+    <p>
+      Escribe qué quieres saber. La IA (Claude, de Anthropic) te entrega un script SQL; no lo corre.
+    </p>
+    <p>
+      <b>Qué sale del servidor hacia Anthropic:</b> tu pregunta y la estructura de la base (las
+      tablas, sus columnas y qué es cada una). Nunca las filas.
+    </p>
+    <p>
+      <b>No escribas un RUT.</b> Un nombre que escribas en la pregunta <b>sí sale</b> del servidor.
+    </p>
+    <p>Cada pregunta va sola: la IA no recuerda la anterior.</p>
+  </div>
+  <label for="pregunta-ia">Tu pregunta</label>
+  <!-- Puede nombrar a alguien: que el navegador no lo recuerde ni lo mande a un corrector. -->
+  <textarea
+    #campo
+    id="pregunta-ia"
+    rows="2"
+    autocomplete="off"
+    autocorrect="off"
+    spellcheck="false"
+    aria-describedby="ayuda-ia"
+    [readOnly]="esperando()"
+    [value]="pregunta()"
+    (input)="pregunta.set(campo.value)"
+  ></textarea>
+  <div class="fila">
+    <button type="submit" class="boton" [attr.aria-disabled]="ocupado() || null">
+      {{
+        esperando()
+          ? 'Esperando a la IA…'
+          : ocupado()
+            ? 'Esperando la pregunta anterior…'
+            : 'Pedir el script'
+      }}
+    </button>
+    <div role="status">
+      @if (ocupado()) {
+        <p class="ayuda">
+          <span class="giro" aria-hidden="true"></span>&ngsp;Puede tardar hasta unos 75 segundos. No
+          se puede detener ni mandar otra pregunta mientras tanto.
+          @if (esperando()) {
+            Si sales de esta pantalla o cierras la página, el pedido sigue, se cobra igual y el
+            script se pierde.
+          }
+        </p>
+      }
+    </div>
+  </div>
+  <div role="alert">
+    @if (falla(); as f) {
+      <p class="error">
+        {{ f.mensaje }}
+        @if (!f.codigo) {
+          Puede que la pregunta se haya cobrado igual: espera un momento antes de repetirla.
+        }
+      </p>
+    }
+  </div>
+</form>
+
+<div role="status">
+  @if (pendiente() && !conservado()) {
+    <p class="lista">
+      <b>El script está listo. ¿Reemplazar lo que escribiste en el editor?</b>
+    </p>
+  }
+</div>
+@if (pendiente(); as s) {
+  <div class="pendiente">
+    <details [open]="!conservado()">
+      <summary>
+        {{ conservado() ? 'El script de la IA que no pusiste en el editor' : 'Script de la IA' }}
+      </summary>
+      @if (s.aviso; as a) {
+        <p class="aviso"><b>Aviso sobre el script que entregó la IA:</b> {{ a.mensaje }}</p>
+      }
+      <pre tabindex="0" role="region" aria-label="Script de la IA, se desliza">{{ s.sql }}</pre>
+    </details>
+    <div class="fila">
+      @if (conservado()) {
+        <button type="button" class="boton" (click)="poner.emit(s)">Ponerlo en el editor</button>
+        <span class="ayuda">Reemplaza lo que hay en él.</span>
+      } @else {
+        <button type="button" class="boton principal" (click)="poner.emit(s)">Reemplazar</button>
+        <button type="button" class="boton" (click)="conservarLoMio()">Conservar lo mío</button>
+      }
+    </div>
+  </div>
+}

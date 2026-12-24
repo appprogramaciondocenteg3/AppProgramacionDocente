@@ -84,6 +84,21 @@ textarea {
   resize: vertical;
 }
 
+.nota {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.nota .aviso {
+  padding: 8px 12px;
+  border-left: 3px solid var(--ocre);
+  border-radius: 8px;
+  background: var(--ocre-f);
+  color: var(--ocre-t);
+}
+
 .fila {
   display: flex;
   flex-wrap: wrap;
