@@ -18,6 +18,7 @@ import { Carga } from '../../../escenario/interfaces/carga';
 import { Falla, Respuesta } from '../../../escenario/interfaces/escenario';
 import { CargasService } from '../../../escenario/services/cargas.service';
 import { EscenarioService } from '../../../escenario/services/escenario.service';
+import { sinConfirmacion } from '../../../escenario/utils/falla';
 import { SesionService } from '../../../shared/services/sesion.service';
 import { AccionesHechas } from '../../components/acciones-hechas/acciones-hechas';
 import { CargasArchivadas } from '../../components/cargas-archivadas/cargas-archivadas';
@@ -226,7 +227,7 @@ export class EscenariosPage {
       if (!motivo)
         return this.terminar(
           false,
-          `${mensaje} Puede que se haya hecho: revisa la lista antes de repetirlo.`,
+          `${sinConfirmacion(r.falla)} Puede que se haya hecho: revisa la lista antes de repetirlo.`,
         );
       if (TERMINADA.has(motivo)) return this.terminar(false, mensaje);
       this.fallaAccion.set(r.falla);

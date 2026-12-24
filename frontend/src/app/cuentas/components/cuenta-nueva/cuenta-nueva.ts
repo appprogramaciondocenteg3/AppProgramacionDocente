@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Falla } from '../../../escenario/interfaces/escenario';
+import { sinConfirmacion } from '../../../escenario/utils/falla';
 import { CampoContrasena } from '../../../shared/components/campo-contrasena/campo-contrasena';
 import { CuentaNueva, TipoCuenta } from '../../interfaces/cuenta';
 
@@ -23,6 +24,7 @@ import { CuentaNueva, TipoCuenta } from '../../interfaces/cuenta';
   styleUrls: ['../../../shared/components/campo-contrasena/campo.css', './cuenta-nueva.css'],
 })
 export class CuentaNuevaFormulario {
+  protected readonly sinConfirmacion = sinConfirmacion;
   /** Hay otro pedido en curso: no se puede crear todavía. */
   readonly ocupado = input.required<boolean>();
   readonly creando = input.required<boolean>();

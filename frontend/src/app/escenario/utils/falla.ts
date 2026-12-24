@@ -4,6 +4,16 @@ import { Falla } from '../interfaces/escenario';
 export const RESPUESTA_INESPERADA =
   'El servidor respondió algo que esta pantalla no reconoce. Avisa al equipo de la app.';
 
+/**
+ * El comienzo del aviso cuando falla sin código un pedido que cambia algo: pudo hacerse igual, así que
+ * no dice «inténtalo de nuevo», como `leerFalla`. Le sigue qué revisar antes de repetirlo.
+ */
+export function sinConfirmacion({ mensaje }: Falla): string {
+  return mensaje === RESPUESTA_INESPERADA
+    ? mensaje
+    : 'Se cortó la conexión o el servidor no respondió bien.';
+}
+
 /** El error `{codigo, mensaje}` de la API, si la respuesta lo trae. Un proxy responde otra cosa. */
 export function errorDeLaApi(e: HttpErrorResponse): Falla | null {
   const cuerpo = e.error as Partial<Falla> | null;

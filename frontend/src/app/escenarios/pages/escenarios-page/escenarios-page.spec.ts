@@ -304,7 +304,9 @@ describe('Escenarios', () => {
       pide('DELETE', `${ESCENARIOS}/${A}`).error(new ProgressEvent('error'));
       await vueltas();
       await leer([escenario(A)]);
-      expect(texto('.nota')).toContain('Puede que se haya hecho: revisa la lista');
+      expect(texto('.nota')).toBe(
+        'Se cortó la conexión o el servidor no respondió bien. Puede que se haya hecho: revisa la lista antes de repetirlo.',
+      );
       expect(pagina.querySelector('.panel')).toBeNull();
     });
 

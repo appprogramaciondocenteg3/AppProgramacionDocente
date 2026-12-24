@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: un lector que entra por primera vez busca el horario sin que le manden el enlace. Un administrador elige qué archivar para un periodo, borra una importación de prueba o quita una carga archivada por error.
 - Estado: hecha el 2026-12-24. Samuel Astudillo aprobó este SPEC antes de escribir el código.
-- Fecha y resultado de la revisión: hecha el 2026-12-24. Tres defectos corregidos y una pregunta (abajo, «Revisión»).
+- Fecha y resultado de la revisión: hecha el 2026-12-24. Tres defectos corregidos y un aviso cambiado (abajo, «Revisión»).
 
 ## Comportamiento actual y cambio solicitado
 **App antigua** [OBS]: hay una sola planilla, sin escenarios ni histórico.
@@ -119,7 +119,7 @@ Se muestra siempre el `mensaje` de la API. **Nada se reintenta solo.**
 | `escenario_no_encontrado` (404) | Archivar, borrar | El mensaje, olvida `docencia.ultimo` si era ese y recarga |
 | `carga_no_encontrada` (404) | Quitar | El mensaje y recarga |
 | **`accion_sin_registro` (500)** | Los tres | **La acción sí se hizo.** El mensaje va arriba, el panel se cierra y se recarga. No se ofrece repetir |
-| Sin código (se cortó la conexión) | Los tres | «Puede que se haya hecho: revisa la lista antes de repetirlo.» El panel se cierra y se recarga |
+| Sin código (se cortó la conexión) | Los tres | «Se cortó la conexión o el servidor no respondió bien. Puede que se haya hecho: revisa la lista antes de repetirlo.» El panel se cierra y se recarga |
 | 401, 403 | Todos | Los lee `sesionInterceptor`, como en toda la app |
 
 - Va una acción a la vez. Mientras corre o se recarga, los botones están bloqueados: un doble clic no confirma la segunda pregunta.
@@ -252,8 +252,8 @@ Hecha el 2026-12-24 en otro chat (`docs/progreso/2026-12-24-16p-revision.md`). S
 
 **Pruebas que faltaban:** el doble clic en «Sí, quitar la carga», y que «Atrás» no vuelva al escenario borrado. El código estaba bien.
 
-**Para el equipo [PROP], sin cambiar**
-- Si se corta la conexión, el aviso dice «…inténtalo de nuevo. Puede que se haya hecho: revisa la lista antes de repetirlo.» La primera parte es el texto común de `leerFalla`, y contradice a la segunda. Cuentas también une esos dos textos.
+**Cambiado después, con el visto bueno de Samuel Astudillo (2026-12-24)**
+- Si no llega la confirmación, el aviso decía «…inténtalo de nuevo. Puede que se haya hecho: revisa la lista antes de repetirlo», y se contradecía. Ahora, en Escenarios y en Cuentas: «Se cortó la conexión o el servidor no respondió bien. Puede que…» (`sinConfirmacion`, en `escenario/utils/falla.ts`). No cambia al leer, donde sí se puede reintentar, ni si la respuesta no se reconoce: ahí sigue «Avisa al equipo de la app».
 
 **Comprobado, sin cambios**
 - **Confirmar:** doble clic real en «Borrar…», «Continuar» y «Sí, archivar», y Enter mantenido en «Borrar…» y en el periodo: nada sale sin confirmar, y al confirmar sale un solo pedido.

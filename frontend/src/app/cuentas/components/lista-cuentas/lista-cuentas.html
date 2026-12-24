@@ -158,9 +158,11 @@
       <div role="alert">
         @if (r?.falla; as f) {
           <p class="mal">
-            {{ f.mensaje }}
-            @if (!f.codigo) {
-              Puede que el cambio se haya hecho: pulsa «Actualizar» antes de repetirlo.
+            @if (f.codigo) {
+              {{ f.mensaje }}
+            } @else {
+              {{ sinConfirmacion(f) }} Puede que el cambio se haya hecho: pulsa «Actualizar» antes
+              de repetirlo.
             }
           </p>
         }

@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Falla } from '../../../escenario/interfaces/escenario';
+import { sinConfirmacion } from '../../../escenario/utils/falla';
 import { CampoContrasena } from '../../../shared/components/campo-contrasena/campo-contrasena';
 import { CambioCuenta, Cuenta } from '../../interfaces/cuenta';
 
@@ -39,6 +40,7 @@ export interface ResultadoCuenta {
   styleUrl: './lista-cuentas.css',
 })
 export class ListaCuentas {
+  protected readonly sinConfirmacion = sinConfirmacion;
   readonly cuentas = input.required<Cuenta[]>();
   /** El correo de quien está mirando: en su propia cuenta cambian las acciones y los avisos. */
   readonly propia = input.required<string>();
