@@ -67,7 +67,9 @@ def _sin_rut(texto: str) -> None:
 
 def _nombre_valido(nombre: str) -> str:
     nombre = nombre.strip()
-    if not 0 < len(nombre) <= LARGO_NOMBRE or any(unicodedata.category(c) in ("Cc", "Cs", "Zl", "Zp") for c in nombre):
+    tipos = [unicodedata.category(c) for c in nombre]
+    # Al menos una letra, cifra o signo: uno hecho solo de espacios de ancho cero se vería vacío.
+    if len(nombre) > LARGO_NOMBRE or not any(t[0] in "LNPS" for t in tipos) or {"Cc", "Cs", "Zl", "Zp"} & set(tipos):
         raise _rechazo("nombre_invalido", f"Escribe un nombre de una línea, de hasta {LARGO_NOMBRE} caracteres.")
     _sin_rut(nombre)
     return nombre
@@ -196,13 +198,13 @@ class Guardadas:
             otra = con.execute("SELECT * FROM cuentas WHERE id = ?", (para,)).fetchone()
             if otra is None:
                 raise ErrorEscenario(404, "cuenta_no_encontrada", "No existe esa cuenta.")
-            if para in (fila["dueno"], cuenta.id):  # quien comparte es siempre el principal
-                raise _rechazo("acceso_innecesario", "Esa cuenta ya puede ver y cambiar esta consulta.")
             if not otra["activa"]:
                 raise _rechazo("cuenta_inactiva", "Esa cuenta está desactivada: no puede entrar.")
             if otra["tipo"] != "administrador":
                 raise _rechazo("cuenta_de_lector", "Esa cuenta es de lector. Una consulta muestra el histórico, que tiene "
                                                    "el RUT de los alumnos: solo se comparte con un administrador.")
+            if para in (fila["dueno"], cuenta.id):  # el dueño o el principal; va al final porque uno que ya no administra no la ve
+                raise _rechazo("acceso_innecesario", "Esa cuenta ya puede ver y cambiar esta consulta.")
             antes = con.execute("SELECT permiso FROM guardadas_accesos WHERE guardada = ? AND cuenta = ?",
                                 (id_guardada, para)).fetchone()
             if antes is None or antes["permiso"] != permiso:

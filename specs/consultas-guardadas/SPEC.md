@@ -4,8 +4,8 @@
 - Funcionalidad y responsable: guardar una consulta de la consola con un nombre, volver a correrla y dar acceso a otra cuenta. Sofía.
 - Sesión y tipo: [BD4](../../docs/sesiones/BD4.md), API.
 - Usuario, situación concreta y decisión que necesita tomar: un administrador escribió la consulta que dice quién está por egresar y quiere correrla cada semestre sin reescribirla. Ignacio quiere que otra persona de la coordinación también la corra, sin que la cambie.
-- Estado: hecha el 2026-12-24. Sofía aprobó el plan antes de escribir el código. Falta la revisión independiente.
-- Fecha y resultado de la revisión: pendiente.
+- Estado: hecha el 2026-12-24. Sofía aprobó el plan antes de escribir el código.
+- Fecha y resultado de la revisión: 2026-12-24, dos defectos menores corregidos. Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 La app de Sheets no tiene nada parecido. La consola (BD3) corre una consulta y la olvida; la pantalla (16l) borra lo escrito al salir, porque puede traer un RUT.
@@ -82,12 +82,12 @@ Todos traen `codigo` y `mensaje`, listo para mostrar.
 | 404 | `cuenta_no_encontrada` | Dar acceso | No existe esa cuenta |
 | 404 | `acceso_no_encontrado` | Quitar acceso | Esa cuenta no tenía acceso |
 | 409 | `version_desactualizada` | Cambiar, borrar | Alguien la cambió después de abrirla |
-| 422 | `nombre_invalido` | Guardar, cambiar | Vacío, de más de 100 caracteres o con saltos de línea u otro carácter de control. Los espacios de los extremos se quitan |
+| 422 | `nombre_invalido` | Guardar, cambiar | Vacío o sin ningún carácter que se vea, de más de 100 caracteres o con saltos de línea u otro carácter de control. Los espacios de los extremos se quitan |
 | 422 | `sql_vacio`, `sql_demasiado_largo`, `sql_invalido` | Guardar, cambiar | Vacío; más de 20 000 caracteres (el tope de la consola); medio carácter de UTF-16 |
 | 422 | `guardada_con_rut` | Guardar, cambiar | El nombre o el SQL traen algo con forma de RUT (sección 5) |
 | 422 | `falta_confirmar` | Borrar | Sin `confirmar=true` |
 | 422 | `cuenta_de_lector`, `cuenta_inactiva` | Dar acceso | Esa cuenta no puede usar la consola, o no puede entrar |
-| 422 | `acceso_innecesario` | Dar acceso | Es el dueño o el principal: ya la puede ver y editar |
+| 422 | `acceso_innecesario` | Dar acceso | Es el dueño o el principal: ya la puede ver y editar. Si el dueño está desactivado o es de lector, sale uno de los dos de arriba |
 | 422 | `pedido_mal_formado` | Todas | El de siempre |
 | 409, 422, 500 | los de specs/historico-consola | Correr | Los mismos, sin cambiar |
 | 500 | `cuentas_ilegibles` | Todas | `app.db` no se puede leer o guardar |
@@ -230,3 +230,34 @@ Hecha el 2026-12-24.
 - **Sin comprobar:** el servidor publicado, Windows y `deploy/cuenta-admin.sh principal` (se probó el comando de Python que llama).
 
 **Al publicar:** el código anterior no arranca sobre `app.db` en la versión 4, así que volver atrás exige restaurar el respaldo. Después hay que correr una vez `deploy/cuenta-admin.sh principal`.
+
+
+## Revisión
+
+Hecha el 2026-12-24 en otro chat (`docs/progreso/2026-12-24-BD4-revision.md`), con `uvicorn`, una base nueva y seis cuentas inventadas. La tabla de la sección 2 se cumple en todas sus celdas, en las ocho rutas.
+
+**Corregido, con una prueba que falla sin el arreglo:**
+
+1. **Un nombre hecho solo de caracteres que no se ven** (espacio de ancho cero) se guardaba, y en la lista se vería vacío. Ahora da 422 `nombre_invalido`. Un emoji compuesto sigue pasando.
+2. **Dar acceso a un dueño desactivado o que pasó a lector** respondía «Esa cuenta ya puede ver y cambiar esta consulta», y no es cierto. Ahora da `cuenta_inactiva` o `cuenta_de_lector`. No se daba ningún acceso: el error era el mensaje.
+
+**Faltaban pruebas de algo que ya funcionaba; se agregaron:** la respuesta a una consulta ajena es igual, byte a byte, a la de una que no existe, en cada ruta con `{id}`; seis cambios a la vez; designar a una cuenta desactivada (al quitar esa validación, ninguna prueba lo notaba); perder y recuperar el acceso con la cuenta; dejar de ser principal; `foreign_key_check` al subir de versión y al borrar.
+
+**Comprobado y sin cambios:**
+
+- **`deploy/cuenta-admin.sh principal`** funciona tal cual, en una terminal y sin tocar `deploy/`. Otro argumento, o uno de más, sale con 2.
+- **El principal:** designarlo dos veces, o seis veces a la vez desde procesos distintos, deja uno solo.
+- **La base:** de la versión 3 a la 4, cuentas, acciones y gasto quedan iguales. SQLite se niega a borrar una cuenta con consultas, con accesos, anotada o principal.
+- **Sin poder anotar** (otro proceso con `app.db` tomada): 500 a los 5 segundos, y no se borra ni se anota.
+- **El registro del servidor,** en el nivel más detallado, no trae el nombre, el SQL ni correos.
+- **`test_escenarios_lista.py`:** el cambio es solo por el número de versión. Sigue comprobando que se conservan el gasto y la cuenta, y el 4 exacto lo fija la prueba nueva.
+
+**La regla del RUT es más ancha de lo que decía la sección 5.** Reconoció las 17 formas de RUT probadas. Pasan los periodos, los años, `LIMIT 5000`, las siglas y los paralelos. Además de lo ya dicho, rechaza:
+
+- `columna IN (4,12,100,101)`, sin espacios; con ellos pasa.
+- `0.3333333`, `1000.500`, `2026/100` y `'20261224'`. Se pueden escribir de otra forma.
+- **Los identificadores de la propia app:** cerca del 37 % de los `escenario` y del 60 % de las `huella_archivo` de la vista `cargas`, porque suelen traer 7 cifras seguidas. No tienen otra forma de escribirse enteros; se puede filtrar por `periodo`.
+
+No se cambió: es decisión del equipo, y equivocarse para el otro lado guarda un RUT. Si molesta, basta con dejar pasar los textos entre comillas de exactamente 32 o 64 cifras hexadecimales que tengan alguna letra.
+
+**Queda así, para que el equipo lo sepa:** el 404 no revela nada, pero `GET /acciones` le dice a todo administrador que la consulta número 7 existe, y a quién se le dio acceso. No dice su nombre, su texto ni su dueño. Es lo que eligió la sección 6.

@@ -120,6 +120,7 @@ def test_app_db_pasa_de_la_version_3_a_la_4(tmp_path, monkeypatch) -> None:
          "carga": None, "periodo": "2027-1", "guardadaId": None, "paraPersona": None}]
     with closing(sqlite3.connect(bd / "app.db")) as con:
         assert con.execute("PRAGMA user_version").fetchone() == (4,)
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
     with monkeypatch.context() as mp, pytest.raises(ValueError, match="más nueva"):  # el código anterior no arranca
         mp.setattr(base_cuentas, "_VERSIONES", base_cuentas._VERSIONES[:3])
         Cuentas(bd)

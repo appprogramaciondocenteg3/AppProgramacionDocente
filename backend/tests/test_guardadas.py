@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 
 import pytest
 
 from apoyo_escenario import CLAVE, carpeta_bd, ingresar
 from apoyo_guardadas import BASE, IGNACIO, SQL, acciones, borrar, cambiar, correr, dar, en_app_db, error, guardar, m, nombres  # noqa: F401 — ``m`` es la fixture
 from app.cuentas import __main__ as comando
+from app.cuentas.modelo import ErrorCuenta
 from app.cuentas.servicio import Cuentas
 from app.main import crear_app
 from test_escenarios_lista import cortar_app
@@ -251,3 +253,96 @@ def test_el_comando_designa_al_principal(monkeypatch, tmp_path, capsys) -> None:
     with cuentas.base.leer() as con:
         assert [tuple(f) for f in con.execute("SELECT * FROM cuenta_principal")] == [(1, ide)]
     assert cuentas.ingresar(IGNACIO, CLAVE, "prueba")  # la contraseña es la misma
+
+
+# --- Revisión independiente (2026-12-24) ---
+
+
+@pytest.mark.parametrize("nombre", ["\u200b", " \u2060\u200d ", "\ufeff"])
+def test_un_nombre_que_no_se_ve_es_vacio(m, nombre) -> None:
+    error(m.ana.post(BASE, json={"nombre": nombre, "sql": SQL}), 422, "nombre_invalido")
+    error(cambiar(m.ana, guardar(m.ana, "Por egresar 👩\u200d🎓"), nombre=nombre), 422, "nombre_invalido")
+
+
+@pytest.mark.parametrize(("cambio", "codigo"), [({"activa": False}, "cuenta_inactiva"), ({"tipo": "lector"}, "cuenta_de_lector")])
+def test_al_dueno_que_ya_no_administra_no_se_le_dice_que_puede_verla(m, cambio, codigo) -> None:
+    g = guardar(m.ana)
+    m.cuentas.cambiar(m.id["ana"], **cambio)
+    error(dar(m, g, "ana"), 422, codigo)
+
+
+def test_una_ajena_responde_igual_que_una_que_no_existe(m) -> None:
+    g, no_existe = guardar(m.ana), {"id": 99}
+    dar(m, g, "eva")
+    pedidos = (
+        lambda g: m.otro.get(f"{BASE}/{g['id']}"), lambda g: correr(m.otro, g), lambda g: cambiar(m.otro, g, nombre="n"),
+        lambda g: cambiar(m.otro, g, 7, nombre="n"), lambda g: borrar(m.otro, g), lambda g: borrar(m.otro, g, 7),
+        lambda g: borrar(m.otro, g, confirmar="false"), lambda g: dar(m, g, "eva", quien=m.otro),
+        lambda g: dar(m, g, "otro", quien=m.otro), lambda g: dar(m, g, "lector", quien=m.otro),
+        lambda g: m.otro.put(f"{BASE}/{g['id']}/accesos/99", json={"permiso": "editar"}),
+        lambda g: m.otro.delete(f"{BASE}/{g['id']}/accesos/{m.id['eva']}"),
+        lambda g: m.otro.delete(f"{BASE}/{g['id']}/accesos/99"))
+    for n, pedir in enumerate(pedidos):
+        ajena, ninguna = pedir(g), pedir(no_existe)
+        assert (ajena.status_code, ajena.content) == (ninguna.status_code, ninguna.content), n
+        assert ajena.status_code in (404, 422), n
+
+
+def test_cambios_a_la_vez(m) -> None:
+    g = guardar(m.ana)
+    juntos, estados = threading.Barrier(6), []
+
+    def uno(c, n: int) -> None:
+        juntos.wait()
+        estados.append(cambiar(c, g, nombre=f"Cambio {n}").status_code)
+
+    hilos = [threading.Thread(target=uno, args=(c, n)) for n, c in enumerate((m.ana, m.ignacio) * 3)]
+    for h in hilos:
+        h.start()
+    for h in hilos:
+        h.join()
+    assert sorted(estados) == [200] + [409] * 5 and m.ana.get(f"{BASE}/1").json()["version"] == 2
+
+
+def test_el_acceso_vuelve_con_la_cuenta(m) -> None:
+    """Desactivada no entra; al volver, lo recupera (SPEC, sección 4). Y se puede quitar mientras no está."""
+    g, otra = guardar(m.ana), guardar(m.ana, "Otra")
+    dar(m, g, "eva")
+    dar(m, otra, "eva")
+    m.cuentas.cambiar(m.id["eva"], activa=False)
+    assert correr(m.eva, g).status_code == 401
+    assert [a["vigente"] for a in m.ana.get(f"{BASE}/1").json()["accesos"]] == [False]
+    assert m.ignacio.delete(f"{BASE}/{otra['id']}/accesos/{m.id['eva']}").status_code == 200
+    m.cuentas.cambiar(m.id["eva"], activa=True)
+    assert nombres(ingresar(m.app, "administrador", "eva@ejemplo.invalid")) == ["Por periodo"]
+
+
+def test_dejar_de_ser_principal_devuelve_al_acceso_que_tenia(m) -> None:
+    g = guardar(m.ana)
+    dar(m, g, "otro")
+    m.cuentas.designar_principal("otro@ejemplo.invalid")
+    assert m.otro.get(f"{BASE}/1").json()["puede"] == {"editar": True, "borrar": True, "compartir": True}
+    m.cuentas.designar_principal(IGNACIO)
+    assert m.otro.get(f"{BASE}/1").json()["puede"] == {"editar": False, "borrar": False, "compartir": False}
+    error(cambiar(m.otro, g, nombre="n"), 403, "guardada_sin_permiso")
+    assert len(en_app_db(m, "SELECT * FROM cuenta_principal")) == 1
+
+
+@pytest.mark.parametrize("cambio", [{"activa": False}, {"tipo": "lector"}])
+def test_no_se_designa_a_quien_no_administra(m, cambio) -> None:
+    m.cuentas.cambiar(m.id["otro"], **cambio)
+    with pytest.raises(ErrorCuenta) as e:
+        m.cuentas.designar_principal("otro@ejemplo.invalid")
+    assert e.value.cuerpo["codigo"] == "principal_no_valido"
+    assert en_app_db(m, "SELECT cuenta FROM cuenta_principal") == [(m.id["ignacio"],)]
+
+
+def test_borrar_no_deja_filas_sueltas(m) -> None:
+    for g in (guardar(m.ana), guardar(m.ana, "Otra")):
+        dar(m, g, "eva")
+    assert borrar(m.ignacio, {"id": 1}).status_code == 204
+    assert en_app_db(m, "SELECT guardada FROM guardadas_accesos") == [(2,)]
+    assert en_app_db(m, "PRAGMA foreign_key_check") == []
+    for persona in ("ana", "eva", "ignacio"):  # dueña, con acceso y principal
+        with m.cuentas.base.leer() as con, pytest.raises(sqlite3.IntegrityError):
+            con.execute("DELETE FROM cuentas WHERE id = ?", (m.id[persona],))

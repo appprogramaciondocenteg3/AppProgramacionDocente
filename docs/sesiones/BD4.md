@@ -29,6 +29,10 @@ Hecha (2026-12-24, Sofía; SPEC en `specs/consultas-guardadas/`, con la decisió
 - **Se anotan** dar y quitar acceso y borrar, con el número de la consulta y no su nombre. `GET /acciones` trae dos claves más: `guardadaId` y `paraPersona`.
 - **Al publicar:** `app.db` pasa a la **versión 4**, y el código anterior no arranca sobre ella. Después hay que designar al principal; mientras tanto, cada uno usa lo suyo y nadie comparte.
 - Verificado: `pytest` completo en Linux, 2521 pasan y 1 se salta (45 nuevas), y el recorrido del SPEC con el servidor. **Sin comprobar:** el servidor publicado y Windows.
+- **Revisada el 2026-12-24** (SPEC, «Revisión»). `deploy/cuenta-admin.sh principal` funciona tal cual. Para la pantalla:
+  - Un nombre sin ningún carácter visible da `nombre_invalido`.
+  - Dar acceso a un dueño desactivado o de lector da `cuenta_inactiva` o `cuenta_de_lector`, no `acceso_innecesario`.
+  - La regla del RUT también rechaza muchos ids de escenario y huellas de archivo (vista `cargas`): el mensaje del 422 no da salida para esos, salvo correrla sin guardarla.
 
 ## Para las siguientes
 
