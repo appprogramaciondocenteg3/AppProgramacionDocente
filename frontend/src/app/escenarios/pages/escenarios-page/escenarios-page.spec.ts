@@ -1,4 +1,4 @@
-import { registerLocaleData } from '@angular/common';
+import { Location, registerLocaleData } from '@angular/common';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -413,6 +413,28 @@ describe('Escenarios', () => {
       expect(document.activeElement).toBe(campo());
     });
 
+    it('la pregunta para otro periodo no trae el error del anterior', async () => {
+      await abrir([escenario(A)]);
+      await preguntarArchivar('2026-2');
+      await pulsar('Sí, archivar');
+      await fallar(pide('POST', CARGAS), 422, 'periodo_no_calza', 'La planilla es de 2027-1.');
+      await escribir('2027-1');
+      await pulsar('Continuar');
+      expect(texto('.panel')).toContain('¿Archivar el escenario aaaaaa para 2027-1?');
+      expect(texto('.panel')).not.toContain('No se archivó');
+      // Si vuelve a fallar, se ve de nuevo.
+      await pulsar('Sí, archivar');
+      await fallar(pide('POST', CARGAS), 409, 'escenario_ocupado', 'En curso.');
+      expect(texto('.panel')).toContain('No se archivó. En curso.');
+    });
+
+    it('si el escenario de la carga que se reemplaza cambió, avisa que no quedará igual', async () => {
+      await abrir([escenario(A, { version: 5 })], [carga(1)]);
+      await preguntarArchivar();
+      expect(texto('.panel')).toContain('al archivarlo de nuevo no quedará igual');
+      expect(texto('.panel')).not.toContain('la carga nueva será igual');
+    });
+
     it('con otra versión vuelve a preguntar; sin las cargas no deja confirmar', async () => {
       await abrir([escenario(A)]);
       await preguntarArchivar();
@@ -424,6 +446,34 @@ describe('Escenarios', () => {
       expect(texto('.panel')).toContain('no se sabe si 2027-1 ya tiene una');
       await pulsar('Sí, archivar');
       http.expectNone(CARGAS);
+    });
+  });
+
+  describe('si al recargar la lista falla, lo que se ve es de antes', () => {
+    /** Se archivó desde otra parte: las cargas se leen, y la lista no. */
+    const abrirDesactualizada = async () => {
+      await abrir([escenario(A)]);
+      await pulsar('Actualizar');
+      pide('GET', ESCENARIOS).flush(
+        { codigo: 'sin_carpeta', mensaje: 'Falta la carpeta.' },
+        { status: 503, statusText: 'x' },
+      );
+      await responder(pide('GET', CARGAS), { cargas: [carga(1, { escenarioId: B })] });
+      expect(texto()).toContain('Lo que se ve es de antes');
+    };
+
+    it('borrar no afirma que el escenario no se ha archivado', async () => {
+      await abrirDesactualizada();
+      await pulsar('Borrar: escenario aaaaaa');
+      expect(texto('.panel')).toContain('no se sabe si este escenario está en el histórico');
+      expect(texto('.panel')).not.toContain('no se ha archivado');
+    });
+
+    it('archivar no afirma que el escenario de la otra carga falta', async () => {
+      await abrirDesactualizada();
+      await preguntarArchivar();
+      expect(texto('.panel')).toContain('No se pudo comprobar si su escenario sigue guardado');
+      expect(texto('.panel')).not.toContain('ya no está en la lista');
     });
   });
 
@@ -472,6 +522,16 @@ describe('Escenarios', () => {
       expect(texto('.panel')).toContain('si la quitas, no podrás archivarla de nuevo');
       await preguntar(1);
       expect(texto('.panel')).toContain('No es la vigente: la de 2027-1 no cambia');
+    });
+
+    it('el segundo clic de un doble clic no confirma', async () => {
+      await abrir([escenario(A)], [carga(1)]);
+      await preguntar();
+      boton('Sí, quitar la carga').dispatchEvent(
+        new MouseEvent('click', { bubbles: true, detail: 2 }),
+      );
+      await vueltas();
+      http.expectNone(`${CARGAS}/1`);
     });
 
     it('sin la lista, no afirma que el escenario falta', async () => {
@@ -579,7 +639,9 @@ describe('Escenarios', () => {
   describe('un escenario que ya no existe', () => {
     it('desde otra pantalla: lo olvida y llega a la lista con el aviso', async () => {
       await entrar('lector');
+      await ir('/inicio');
       recordar(A);
+      http.match((p) => p.url.startsWith(`${ESCENARIOS}/${A}`));
       await ir(`/profesores?escenario=${A}`);
       expect(guardado()).toBe(A);
       http
@@ -596,6 +658,10 @@ describe('Escenarios', () => {
       expect(guardado()).toBeNull();
       await responder(pide('GET', ESCENARIOS), { escenarios: [], ilegibles: 0 });
       expect(texto()).toContain('Ese escenario ya no existe.');
+      TestBed.inject(Location).back();
+      await vueltas();
+      // «Atrás» no devuelve al borrado. Se mira la dirección: aquí el router no escucha al navegador.
+      expect(TestBed.inject(Location).path()).toBe('/inicio');
     });
 
     it('desde Inicio, con el último en lugar de la dirección', async () => {

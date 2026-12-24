@@ -5,8 +5,8 @@
 - Sesión: **16p · Pantalla Escenarios** (`docs/sesiones/16p.md`). Tipo: interfaz. Solo cambia `frontend/`.
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: un lector que entra por primera vez busca el horario sin que le manden el enlace. Un administrador elige qué archivar para un periodo, borra una importación de prueba o quita una carga archivada por error.
-- Estado: hecha el 2026-12-24. Samuel Astudillo aprobó este SPEC antes de escribir el código. Falta la revisión independiente.
-- Fecha y resultado de la revisión: pendiente.
+- Estado: hecha el 2026-12-24. Samuel Astudillo aprobó este SPEC antes de escribir el código.
+- Fecha y resultado de la revisión: hecha el 2026-12-24. Tres defectos corregidos y una pregunta (abajo, «Revisión»).
 
 ## Comportamiento actual y cambio solicitado
 **App antigua** [OBS]: hay una sola planilla, sin escenarios ni histórico.
@@ -63,6 +63,7 @@ Ningún pedido sale antes del botón «Sí, …». `confirmar=true` va solo en e
 > - [solo cargas reemplazadas] Lo que se archivó: sus cargas reemplazadas siguen en el histórico.
 > - [sin archivar] En el histórico, nada: este escenario no se ha archivado.
 > - [`archivado: null`] Lo que se haya archivado. Ahora no se pudo leer el histórico, así que no se sabe si este escenario está ahí.
+> - [la lista no se pudo volver a leer] Lo que se haya archivado. La lista es de antes, así que no se sabe si este escenario está en el histórico.
 > - Los respaldos diarios del servidor pueden tener una copia, hasta 30 días. Recuperarla lo hace el equipo, no la app.
 >
 > «Sí, borrar el escenario» · «Cancelar»
@@ -94,6 +95,7 @@ Si la lista de escenarios no se pudo leer, o tiene ilegibles, no se afirma que u
 > - [sin carga vigente] 2027-1 no tiene carga vigente: esta lo será.
 > - [**con carga vigente**] **2027-1 ya tiene una carga**, archivada el 20 de diciembre de 2026 a las 9:30 desde el escenario 81b2e0. **Consultas usará la nueva.** La de ahora queda guardada como reemplazada y no se puede volver a poner como vigente: habría que archivar de nuevo su escenario.
 > - [y ese escenario no está en la lista] **Su escenario ya no está en la lista:** después no podrás volver a esa carga desde la app.
+> - [ese escenario cambió] Su escenario cambió después: al archivarlo de nuevo no quedará igual.
 > - [mismo escenario y misma versión] Es este mismo escenario, sin cambios desde entonces: la carga nueva será igual.
 > - [sin predicción] **No tiene predicción:** se archiva el horario, sin cifras de alumnos. Si las quieres, genera antes la predicción (enlace).
 >
@@ -238,3 +240,32 @@ Hecha el 2026-12-24.
 - La lista no se entera sola de lo que hace otra persona: para eso está «Actualizar». Si alguien archiva el mismo periodo entre la lectura y la confirmación, la API no lo frena; el resultado sí dice que se reemplazó una carga.
 - Dos importaciones del mismo minuto se distinguen solo por el código.
 - Sin comprobar: Safari, Firefox, un lector de pantalla real, muchos escenarios y el servidor publicado.
+
+## Revisión
+
+Hecha el 2026-12-24 en otro chat (`docs/progreso/2026-12-24-16p-revision.md`). Se probó el sitio completo (`app.sitio`) en Chromium, con carpetas temporales, `fixtures/importacion-a` y cuentas inventadas. **No se encontró cómo cambiar algo sin confirmar, ni cómo un lector vea acciones, cargas o personas.**
+
+**Corregido, cada uno con una prueba que falla sin el arreglo.** Los tres se vieron en el navegador.
+- **H1 (media). La pregunta para otro periodo traía el error del anterior.** Tras `periodo_no_calza`, corregir el periodo y «Continuar» mostraba «No se archivó. La planilla de este escenario es del periodo…» junto a «Sí, archivar», sin que se hubiera pedido nada. Ahora «Continuar» quita el error anterior.
+- **H2 (media). Al reemplazar una carga cuyo escenario cambió después,** la pregunta decía que para volver a ella «habría que archivar de nuevo su escenario», y así no se recupera. Es el caso más común: archivar otra vez el mismo escenario. Se agregó la frase que ya usaba «Quitar» (sección 4).
+- **H3 (baja). Con la lista sin poder releerse,** se afirmaba con datos de antes: «este escenario no se ha archivado» justo después de archivarlo, o «su escenario ya no está en la lista» de uno recién importado. «Cargas archivadas» ya lo evitaba. Ahora dice que no se sabe (secciones 3 y 4).
+
+**Pruebas que faltaban:** el doble clic en «Sí, quitar la carga», y que «Atrás» no vuelva al escenario borrado. El código estaba bien.
+
+**Para el equipo [PROP], sin cambiar**
+- Si se corta la conexión, el aviso dice «…inténtalo de nuevo. Puede que se haya hecho: revisa la lista antes de repetirlo.» La primera parte es el texto común de `leerFalla`, y contradice a la segunda. Cuentas también une esos dos textos.
+
+**Comprobado, sin cambios**
+- **Confirmar:** doble clic real en «Borrar…», «Continuar» y «Sí, archivar», y Enter mantenido en «Borrar…» y en el periodo: nada sale sin confirmar, y al confirmar sale un solo pedido.
+- **Lo que la sesión dejó sin comprobar:** deshacer y rehacer después de archivar con éxito no devuelven el periodo, tampoco al abrir otro panel. `accion_sin_registro` con el servidor real (un disparador en la `app.db` temporal) en las tres acciones: se hizo, un solo pedido. Conexión cortada con la acción hecha en el servidor, y servidor apagado: un solo pedido.
+- **`version_desactualizada`** al borrar: recarga, vuelve a preguntar y borra solo con la segunda confirmación. **`archivado: null`** con `datos.db` dañada.
+- **Cuentas:** otra persona administradora; el mismo correo de administrador a lector con un borrado en curso; un lector que confirma sin haberse enterado (403); salir y entrar en otra pestaña. No quedan paneles, personas ni cargas, la respuesta atrasada no se muestra y lo escrito no vuelve. Un lector solo pide la lista y la sesión.
+- **`escenarioInterceptor`:** las cinco pantallas, exportar con el diálogo abierto (también como `Blob`), dos pestañas con escenarios distintos (cada una conserva u olvida el suyo) y «Atrás». Quien ya se fue a otra pantalla no vuelve a la lista.
+- **Lo que se movió:** correr una consulta, exportar un Excel, Inicio y Profesores.
+- **Teclado y anchos:** borrar solo con teclado, con el foco en el panel, el botón o el aviso según corresponda. Nada se desborda a 1440, 1366 y 390 px, con cada panel abierto.
+- **Seguridad:** ningún `innerHTML` ni `bypassSecurityTrust*`; en el navegador, solo `docencia.ultimo`; las capturas no traen datos reales, direcciones ni metadatos.
+- **Las pruebas detectan el error** en siete de ocho cambios al código, con las que se agregaron. El octavo, quitar el freno de la página a dos acciones a la vez, no se nota porque los botones tienen el suyo.
+
+**Sin comprobar:** Safari, Firefox, un lector de pantalla real, un teléfono real, muchos escenarios y el servidor publicado.
+
+**Verificado:** `npm test`, 752 pasan (antes, 747); `npm run build` sin avisos; `npx prettier --check src`; `python3 tools/revisar_documentos.py`. `backend/` no cambia.

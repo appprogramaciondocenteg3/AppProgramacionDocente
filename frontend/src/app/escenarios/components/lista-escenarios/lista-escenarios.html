@@ -113,6 +113,8 @@
                   <b>Su escenario ya no está en la lista:</b> después no podrás volver a esa carga
                   desde la app.
                 </li>
+              } @else if (r.estado === 'cambio') {
+                <li>Su escenario cambió después: al archivarlo de nuevo no quedará igual.</li>
               } @else if (r.estado === 'no-se-sabe') {
                 <li>No se pudo comprobar si su escenario sigue guardado.</li>
               } @else if (r.escenarioId === e.escenarioId && r.estado === 'igual') {
@@ -139,7 +141,7 @@
             }
           </ul>
           <div role="alert">
-            @if (falla(); as f) {
+            @if (fallaVista(); as f) {
               @if (f.codigo === 'version_desactualizada') {
                 <p class="mal">
                   El escenario cambió mientras decidías. Revisa y confirma otra vez.
@@ -188,7 +190,7 @@
           </p>
           <p><b>Qué se conserva:</b></p>
           <ul>
-            @if (conservado(e); as c) {
+            @if (conserva(e); as c) {
               @if (c.vigentes.length) {
                 <li>
                   Lo que se archivó: {{ c.vigentes.join(', ') }}
@@ -203,6 +205,11 @@
               @if (!c.vigentes.length && !c.reemplazadas.length) {
                 <li>En el histórico, nada: este escenario no se ha archivado.</li>
               }
+            } @else if (!alDia()) {
+              <li>
+                Lo que se haya archivado. La lista es de antes, así que no se sabe si este escenario
+                está en el histórico.
+              </li>
             } @else {
               <li>
                 Lo que se haya archivado. Ahora no se pudo leer el histórico, así que no se sabe si
@@ -215,7 +222,7 @@
             </li>
           </ul>
           <div role="alert">
-            @if (falla(); as f) {
+            @if (fallaVista(); as f) {
               <p class="mal">
                 @if (f.codigo === 'version_desactualizada') {
                   El escenario cambió mientras decidías. Revisa y confirma otra vez.

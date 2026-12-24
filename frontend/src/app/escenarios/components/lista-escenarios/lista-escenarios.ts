@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -18,7 +19,14 @@ import { RouterLink } from '@angular/router';
 import { Carga } from '../../../escenario/interfaces/carga';
 import { Falla } from '../../../escenario/interfaces/escenario';
 import { EscenarioResumen, ListaDeEscenarios, Panel } from '../../interfaces/escenarios';
-import { FECHA, codigo, conservado, esPeriodo, estadoEscenario } from '../../utils/casos';
+import {
+  Conservado,
+  FECHA,
+  codigo,
+  conservado,
+  esPeriodo,
+  estadoEscenario,
+} from '../../utils/casos';
 
 /** Los escenarios guardados y, para quien puede editar, archivar y borrar cada uno. */
 @Component({
@@ -29,6 +37,8 @@ import { FECHA, codigo, conservado, esPeriodo, estadoEscenario } from '../../uti
 })
 export class ListaEscenarios {
   readonly lista = input.required<ListaDeEscenarios>();
+  /** Si la última lectura falló, la lista es de antes: no se afirma qué falta ni qué está archivado. */
+  readonly alDia = input.required<boolean>();
   /** `null`: no se han leído, así que no se sabe si un periodo ya tiene carga. */
   readonly cargas = input.required<Carga[] | null>();
   readonly editable = input.required<boolean>();
@@ -46,17 +56,20 @@ export class ListaEscenarios {
 
   protected readonly fecha = FECHA;
   protected readonly codigo = codigo;
-  protected readonly conservado = conservado;
 
   protected readonly periodo = signal('');
   /** El periodo ya se escribió: falta confirmar. */
   protected readonly confirmando = signal(false);
   protected readonly errorPeriodo = signal('');
+  /** La falla que se muestra: la de un periodo no sigue bajo la pregunta de otro. */
+  protected readonly fallaVista = linkedSignal(() => this.falla());
 
   /** La carga que se reemplazaría, y qué pasó con su escenario. */
   protected readonly reemplaza = computed(() => {
     const carga = this.cargas()?.find((c) => c.vigente && c.periodo === this.periodo());
-    return carga && { ...carga, estado: estadoEscenario(carga, this.lista()) };
+    return (
+      carga && { ...carga, estado: estadoEscenario(carga, this.alDia() ? this.lista() : null) }
+    );
   });
 
   private readonly inyector = inject(Injector);
@@ -82,6 +95,10 @@ export class ListaEscenarios {
         else if (f.codigo === 'version_desactualizada') this.enfocarPanel();
       });
     });
+  }
+
+  protected conserva(e: EscenarioResumen): Conservado | null {
+    return this.alDia() ? conservado(e) : null;
   }
 
   protected vigentes(e: EscenarioResumen) {
@@ -125,6 +142,7 @@ export class ListaEscenarios {
     }
     this.periodo.set(periodo);
     this.errorPeriodo.set('');
+    this.fallaVista.set(null);
     this.confirmando.set(true);
     this.enfocarPanel();
   }

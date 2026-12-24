@@ -72,6 +72,7 @@
     @for (n of [persona()]; track n) {
       <app-lista-escenarios
         [lista]="l"
+        [alDia]="!fallaLista()"
         [cargas]="cargas()"
         [editable]="editable()"
         [ocupado]="ocupado()"
