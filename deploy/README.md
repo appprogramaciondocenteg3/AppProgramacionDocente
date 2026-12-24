@@ -13,6 +13,7 @@ lo tiene el equipo) y `specs/despliegue/SPEC.md`.
 | Reinstalar y reiniciar aunque no haya nada nuevo | `deploy/actualizar.sh --forzar` |
 | Apagar la app y el túnel | `deploy/detener.sh` (cron los levanta en 10 min; para que no, `deploy/instalar-cron.sh --quitar`) |
 | Crear la primera cuenta de administrador, o recuperar el acceso | `deploy/cuenta-admin.sh` (en una terminal del servidor) |
+| Designar al administrador principal, que ve todas las consultas guardadas y da acceso a ellas | `deploy/cuenta-admin.sh principal` (en una terminal del servidor) |
 | Respaldar **ahora** los escenarios y las bases | `deploy/respaldar.sh` |
 | Comprobar que el último respaldo se puede restaurar | `deploy/respaldar.sh --comprobar` |
 | Poner o cambiar la llave de la IA, o su tope de gasto | Ver «La llave de la IA» |
@@ -143,6 +144,14 @@ deploy/cuenta-admin.sh
 
 Pide el correo y la contraseña (10 caracteres o más; no se ve al escribirla). Las demás cuentas las crea un
 administrador desde la app. El mismo comando sirve si el único administrador olvidó su contraseña.
+
+Con las consultas guardadas (Sesión BD4) hay además un **administrador principal**: ve todas y es el único que
+da acceso a otra cuenta. Se designa aquí, una vez; pide solo el correo de una cuenta que ya existe, y si había
+otro, lo reemplaza. Mientras no haya ninguno, cada administrador usa sus consultas y nadie comparte.
+
+```bash
+deploy/cuenta-admin.sh principal
+```
 
 **Una sola vez, en el servidor que ya estaba instalado antes del ingreso:** la actualización que trae el
 ingreso levanta la app sin `BD_RUTA`, porque corre con la versión anterior de estos scripts, y todo responde
