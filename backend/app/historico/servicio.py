@@ -1,7 +1,9 @@
-"""Archivar un escenario para un periodo y listar lo archivado. specs/historico-base/SPEC.md."""
+"""Archivar un escenario para un periodo, listar lo archivado y quitar una carga. specs/historico-base/SPEC.md
+y, para quitar, specs/escenarios-lista/SPEC.md."""
 
 from __future__ import annotations
 
+import logging
 import re
 import sqlite3
 from collections.abc import Iterator
@@ -15,6 +17,7 @@ from app.escenarios.servicio import ahora
 from app.historico.base import Base
 from app.historico.volcado import Fila, carga_de, filas_de
 
+_registro = logging.getLogger(__name__)
 _PERIODO = re.compile(r"[0-9]{4}-[12]")
 
 
@@ -69,3 +72,36 @@ class Historico:
         return [{"carga": f["id"], "periodo": f["periodo"], "vigente": bool(f["vigente"]), "archivada": f["archivada"],
                  "escenarioId": f["escenario"], "version": f["version_escenario"],
                  "conPrediccion": f["replicas"] is not None} for f in filas]
+
+    def archivados(self) -> dict[str, list[dict[str, Any]]] | None:
+        """Las cargas de cada escenario, para la lista de escenarios (Sesión BD6). ``None`` si no se pueden
+        leer: un problema del histórico no deja a nadie sin la lista. No crea ``datos.db``."""
+        if not self.base.archivo.exists():
+            return {}
+        try:
+            cargas = self.cargas()
+        except ErrorEscenario as e:
+            _registro.error("historico_ilegible en la lista de escenarios: %s: %s", type(e.__cause__).__name__, e.__cause__)
+            return None
+        salida: dict[str, list[dict[str, Any]]] = {}
+        for c in cargas:
+            salida.setdefault(c["escenarioId"], []).append({k: c[k] for k in ("carga", "periodo", "vigente", "version")})
+        return salida
+
+    def quitar(self, carga: int) -> dict[str, Any]:
+        """Borra una carga con todas sus filas. Si era la vigente, el periodo queda sin ninguna: la anterior
+        no vuelve sola, porque pudo reemplazarse por estar mal."""
+        with legible(), self.base.escribir() as con:
+            fila = con.execute("SELECT * FROM t_cargas WHERE id = ?", (carga,)).fetchone()
+            if fila is None:
+                raise ErrorEscenario(404, "carga_no_encontrada", "No existe esa carga. Puede que alguien ya la haya quitado.")
+            # Del esquema, para que una tabla nueva entre sola; la última creada primero, por las claves foráneas.
+            tablas = con.execute("SELECT m.name FROM sqlite_schema m JOIN pragma_table_info(m.name) c ON c.name = 'carga' "
+                                 "WHERE m.type = 'table' ORDER BY m.rowid DESC").fetchall()
+            for (tabla,) in tablas:
+                con.execute(f"DELETE FROM {tabla} WHERE carga = ?", (carga,))
+            con.execute("DELETE FROM t_cargas WHERE id = ?", (carga,))
+            queda = con.execute("SELECT MAX(id) FROM t_cargas WHERE periodo = ?", (fila["periodo"],)).fetchone()[0]
+        vigente = bool(fila["vigente"])
+        return {"carga": carga, "periodo": fila["periodo"], "eraVigente": vigente, "anterior": queda if vigente else None,
+                "escenarioId": fila["escenario"], "version": fila["version_escenario"]}

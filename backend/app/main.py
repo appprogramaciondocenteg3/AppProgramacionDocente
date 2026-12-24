@@ -1,5 +1,5 @@
 """Punto de entrada de la API: /salud, /importar (Sesión 13a), /escenarios (Sesión 13b), /sesion y
-/cuentas (Sesión 13d), y /historico (Sesión BD1).
+/cuentas (Sesión 13d), /historico (Sesión BD1) y /acciones (Sesión BD6).
 
 ``ESCENARIOS_DIR`` es la carpeta donde se guardan los escenarios, fuera del repositorio. Sin
 ella, /escenarios responde 503 y lo demás funciona. specs/escenario/SPEC.md, «Persistencia».
@@ -18,6 +18,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.cuentas.acciones import Acciones
 from app.cuentas.rutas import instalar_cuentas
 from app.cuentas.servicio import Cuentas
 from app.escenarios import Almacen, instalar
@@ -104,10 +105,13 @@ def crear_app(carpeta_escenarios: str | Path | None = None, carpeta_bd: str | Pa
     nueva.include_router(rutas)
     nueva.add_exception_handler(RequestValidationError, _pedido_mal_formado)  # type: ignore[arg-type]
     almacen = Almacen(carpeta_escenarios) if carpeta_escenarios else None
-    instalar(nueva, almacen, _importar)
     cuentas = Cuentas(carpeta_bd) if carpeta_bd else None
     if carpeta_bd and cuentas:
-        instalar_historico(nueva, Historico(carpeta_bd), almacen, cuentas.base, entorno_ia or {}, pedir_ia)
+        historico = Historico(carpeta_bd)
+        instalar(nueva, almacen, _importar, Acciones(cuentas.base), historico.archivados)
+        instalar_historico(nueva, historico, almacen, cuentas.base, entorno_ia or {}, pedir_ia)
+    else:
+        instalar(nueva, almacen, _importar)
     instalar_cuentas(nueva, cuentas)
     return nueva
 

@@ -37,6 +37,9 @@ class ErrorEscenario(Exception):
         self.cuerpo: dict[str, Any] = {"codigo": codigo, "mensaje": mensaje, **extra}
 
 
+# Lo que la lista de escenarios lee del comienzo del archivo (Sesión BD6, ``lista.py``): no cambies este orden.
+_AL_COMIENZO = ("id", "version", "creado", "actualizado", "prediccion")
+
 # Listas del semestre (importación) → clave de la configuración del motor.
 _LISTAS = {"nombres": "nombresAsignaturas", "semestres": "semestresAsignaturas", "carreras": "carrerasAsignaturas",
            "horas": "horasMallas", "tipos": "tiposAsignaturas", "audiencias": "audienciasAsignaturas"}
@@ -158,12 +161,17 @@ class Escenario:
 
     def a_json(self) -> str:
         """Texto del archivo. Un número no finito lanza ``ValueError``: no es JSON."""
-        return json.dumps({"formato": FORMATO, **asdict(self)}, allow_nan=False, separators=(",", ":"))
+        d = asdict(self)
+        return json.dumps({"formato": FORMATO, **{k: d.pop(k) for k in _AL_COMIENZO}, **d},
+                          allow_nan=False, separators=(",", ":"))
 
     @classmethod
     def de_json(cls, contenido: str) -> Escenario:
         """El inverso de ``a_json``. ``ValueError`` si no es un escenario de este formato."""
-        d = json.loads(contenido)
+        try:
+            d = json.loads(contenido)
+        except RecursionError as e:  # demasiado anidado: json no lo da como ValueError
+            raise ValueError("no es un escenario de este formato") from e
         if not isinstance(d, Mapping) or d.get("formato") not in LEGIBLES:
             raise ValueError("no es un escenario de este formato")
         try:

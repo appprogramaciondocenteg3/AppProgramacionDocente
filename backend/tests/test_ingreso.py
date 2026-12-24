@@ -82,7 +82,7 @@ def test_el_lector_solo_consulta(app) -> None:
             negadas.add((metodo, ruta))
     permitidas = {x for x in todas(app) if x[0] == "GET" and x[1].startswith("/escenarios/")}
     permitidas |= {("POST", f"/escenarios/1/{x}") for x in CONSULTAS}
-    permitidas |= {("GET", "/salud"), ("PUT", "/sesion/contrasena")}
+    permitidas |= {("GET", "/escenarios"), ("GET", "/salud"), ("PUT", "/sesion/contrasena")}
     assert {x for x in todas(app) if x[1] != "/sesion"} - negadas == permitidas
 
 

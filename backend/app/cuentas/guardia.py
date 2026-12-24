@@ -27,6 +27,14 @@ def cuenta_de(pedido: HTTPConnection) -> Cuenta | None:
     return pedido.scope.get(_CLAVE)
 
 
+def cuenta_actual(pedido: HTTPConnection) -> Cuenta:
+    """Como ``cuenta_de``, para una ruta que necesita saber quién es."""
+    cuenta = cuenta_de(pedido)
+    if cuenta is None:  # la guardia ya lo negó; por si alguien monta las rutas sin ella
+        raise ErrorCuenta(401, "sin_sesion", "Tu sesión no está iniciada o ya venció: vuelve a entrar.")
+    return cuenta
+
+
 def ve_personas(pedido: HTTPConnection) -> bool:
     """Solo un administrador ve quién hizo cada cosa (V-15): el lector recibe el rol."""
     cuenta = cuenta_de(pedido)
