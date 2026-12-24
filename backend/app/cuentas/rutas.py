@@ -13,7 +13,8 @@ from fastapi import APIRouter, FastAPI, Path, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import Field, StrictBool, model_validator
 
-from app.cuentas.guardia import COOKIE, Guardia, base_ilegible, cuenta_de, responder
+from app.cuentas.acciones import Acciones
+from app.cuentas.guardia import COOKIE, Guardia, base_ilegible, cuenta_actual, responder
 from app.cuentas.modelo import Cuenta, ErrorCuenta, Tipo
 from app.cuentas.servicio import DURACION, Cuentas
 from app.escenarios.rutas_consultas import Pedido, Texto
@@ -114,7 +115,7 @@ def instalar_cuentas(app: FastAPI, cuentas: Cuentas | None) -> None:
 
     @rutas.get("/sesion")
     def quien(pedido: Request) -> Response:
-        return _json(vista_sesion(_actual(pedido)))
+        return _json(vista_sesion(cuenta_actual(pedido)))
 
     @rutas.delete("/sesion", status_code=204)
     def salir(pedido: Request) -> Response:
@@ -126,7 +127,7 @@ def instalar_cuentas(app: FastAPI, cuentas: Cuentas | None) -> None:
 
     @rutas.put("/sesion/contrasena")
     def cambiar_la_mia(p: CambioPropio, pedido: Request) -> Response:
-        return _con_cookie(*cuentas.cambiar_propia(_actual(pedido), p.contrasenaActual, p.contrasenaNueva,
+        return _con_cookie(*cuentas.cambiar_propia(cuenta_actual(pedido), p.contrasenaActual, p.contrasenaNueva,
                                                    _origen(pedido)))
 
     @rutas.get("/cuentas")
@@ -145,11 +146,11 @@ def instalar_cuentas(app: FastAPI, cuentas: Cuentas | None) -> None:
     def poner_contrasena(id_cuenta: _Id, p: ContrasenaNueva) -> Response:
         return _json(vista_cuenta(cuentas.poner_contrasena(id_cuenta, p.contrasena)))
 
+    acciones = Acciones(cuentas.base)
+
+    @rutas.get("/acciones")
+    def ver_acciones() -> Response:
+        """Quién archivó, borró o quitó algo (V-15, Sesión BD6)."""
+        return _json({"acciones": acciones.listar()})
+
     app.include_router(rutas)
-
-
-def _actual(pedido: Request) -> Cuenta:
-    cuenta = cuenta_de(pedido)
-    if cuenta is None:  # la guardia ya lo negó; por si alguien monta las rutas sin ella
-        raise ErrorCuenta(401, "sin_sesion", "Tu sesión no está iniciada o ya venció: vuelve a entrar.")
-    return cuenta

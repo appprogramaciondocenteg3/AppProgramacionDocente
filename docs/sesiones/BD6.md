@@ -27,12 +27,34 @@
 
 ## Qué dejó
 
-(Al cerrar.)
+Hecha (2026-12-24, Samuel Astudillo; SPEC en `specs/escenarios-lista/`). No toca el motor, `frontend/`, `deploy/` ni el esquema de `datos.db`.
+
+- **`GET /escenarios`**, también para el lector: id, versión, fechas, si tiene predicción y sus cargas archivadas. Lee solo el comienzo de cada archivo: `Escenario.a_json` escribe ahí `prediccion`. El formato sigue en 2. Uno guardado antes se lee entero una vez.
+- **`DELETE /escenarios/{id}?version=…&confirmar=true`**, solo administradores: 204. No toca `datos.db`.
+- **`DELETE /historico/cargas/{carga}?confirmar=true`**, solo administradores. Si era la vigente, el periodo queda sin carga.
+- **Quién lo hizo:** archivar, borrar y quitar se anotan en `app.db`, tabla `acciones` (versión 3), y se leen con **`GET /acciones`**, solo administradores. Esa ruta no estaba en la ficha. Si no se puede anotar, no se hace.
+- **Al publicar:** el código anterior no arranca sobre `app.db` en la versión 3.
+- El 404 de un escenario dice ahora «Puede que alguien lo haya borrado.»
+- Verificado: las pruebas nuevas y el recorrido con el servidor. `pytest` completo en Windows: 2377 pasan y fallan 9, las mismas que fallan ahí sin este cambio. **Sin comprobar:** `pytest` en Linux (el CI) y el servidor publicado.
 
 ## Para las siguientes
 
-(Al cerrar.)
+- **Para la 16p:**
+  - **La lista:** `{"escenarios": [{"escenarioId", "version", "creado", "actualizado", "conPrediccion", "archivado"}], "ilegibles"}`, del más nuevo al más antiguo. `creado` es cuándo se importó. `archivado` es una lista de `{carga, periodo, vigente, version}`, también con las reemplazadas; **`null` es «no se pudo leer el histórico»**, no «sin archivar». Si `ilegibles` no es 0, dilo.
+  - Una `version` archivada menor que la del escenario dice que cambió después de archivarse.
+  - **Borrar** pide la `version` de la lista. `version_desactualizada` (409): recarga la lista y vuelve a preguntar, no reintentes solo. `escenario_ocupado` (409): alguien lo está cambiando.
+  - **Quitar** responde `eraVigente` y `anterior`. Antes de confirmar, di que el periodo queda sin carga y que la anterior no vuelve sola: para recuperarla hay que archivar de nuevo su escenario. **Avisa si ese escenario ya no está en la lista.**
+  - Los dos van por parámetros de la dirección, sin cuerpo. `confirmar=true` se manda solo después de que la persona confirme; sin él, 422 `falta_confirmar`.
+  - **`accion_sin_registro` (500): la acción sí se hizo.** Muestra su `mensaje`, recarga y no la repitas.
+  - `GET /historico/cargas` sigue nombrando escenarios borrados: no ofrezcas abrir uno que no está en la lista.
+  - Con 404 `escenario_no_encontrado`, olvida `docencia.ultimo` y lleva a la lista. Puede pasar en cualquier pantalla, si otro lo borró.
+  - `GET /acciones` da las últimas 200, con `persona`. Mostrarlas es decisión de tu SPEC; el lector recibe 403.
+- **Para la BD2:** quitar una carga borra las filas de **toda tabla con la columna `carga`**, de la última creada a la primera. Si los alumnos cuelgan de ella, se van con ella: decídelo en tu SPEC. Una tabla que apunte a `t_cargas` con otro nombre de columna haría fallar el quitar.
+- **Para la BD4:** `app.db` va en la versión 3; tu tabla es otro elemento de `cuentas/base.py › _VERSIONES`. Una ruta que necesita saber quién la pide usa `guardia.cuenta_actual`.
+- **Para la planificación:** quedan respondidas SPEC respaldo 2 y, en lo de quitar y registrar, SPEC historico-base 2 y 3. ARQUITECTURA «Base histórica (A19)» todavía dice que falta listar y borrar escenarios.
 
 ## Preguntas que deja
 
-(Al cerrar.)
+- SPEC escenarios-lista 1 (Ignacio): ¿está bien que un lector vea todos los escenarios, también los borradores? Hoy sí. No frena ninguna.
+- SPEC escenarios-lista 2 (equipo): ¿hace falta poder dejar vigente una carga anterior, para cuando se archiva mal encima de una buena? No frena ninguna.
+- SPEC escenarios-lista 3 (equipo): la lista distingue los escenarios por fecha y periodo archivado. ¿Basta, o se agrega el semestre de la planilla (P-16b3-1)? Conviene saberlo antes de la 16p.

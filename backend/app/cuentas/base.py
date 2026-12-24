@@ -44,6 +44,19 @@ _VERSIONES = (
         pedidos INTEGER NOT NULL
     ) STRICT, WITHOUT ROWID;
     """,
+    # Quién archivó, borró o quitó algo (Sesión BD6): la cuenta y no el correo; las cuentas no se borran.
+    """
+    CREATE TABLE acciones (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        fecha TEXT NOT NULL,
+        cuenta INTEGER NOT NULL REFERENCES cuentas (id),
+        accion TEXT NOT NULL,
+        escenario TEXT,
+        version INTEGER,
+        carga INTEGER,
+        periodo TEXT
+    ) STRICT;
+    """,
 )
 
 

@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Path, Request
 from pydantic import BaseModel, ConfigDict, StrictInt
 
+from app.cuentas.acciones import Acciones
 from app.cuentas.base import Base as BaseCuentas
+from app.cuentas.guardia import cuenta_actual
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario
 from app.historico.consola import Consola, esquema
@@ -36,20 +38,35 @@ class PedidoIa(BaseModel):
 
 def instalar_historico(app: FastAPI, historico: Historico, almacen: Almacen | None, base_cuentas: BaseCuentas,
                        entorno_ia: Mapping[str, str], pedir_ia: Pedir) -> None:
-    """Agrega las rutas. ``base_cuentas`` es ``app.db``, donde se anota el gasto de la IA. Sin ``BD_RUTA`` no se instalan: la guardia ya responde 503 a todo."""
+    """Agrega las rutas. ``base_cuentas`` es ``app.db``, donde se anotan el gasto de la IA y quién archivó o quitó. Sin ``BD_RUTA`` no se instalan: la guardia ya responde 503 a todo."""
     rutas = APIRouter(prefix="/historico")
+    acciones = Acciones(base_cuentas)
 
     @rutas.post("/cargas", status_code=201)
-    def archivar(pedido: PedidoArchivar) -> dict[str, Any]:
+    def archivar(pedido: PedidoArchivar, http: Request) -> dict[str, Any]:
         """Archiva el escenario para un periodo; la carga anterior de ese periodo deja de ser la vigente."""
         if almacen is None:
             raise ErrorEscenario(503, "sin_carpeta",
                                  "El servidor no tiene dónde guardar escenarios: falta configurar ESCENARIOS_DIR.")
-        return historico.archivar(almacen, pedido.escenarioId, pedido.version, pedido.periodo)
+        with acciones.anotar(cuenta_actual(http), "archivar") as detalle:
+            r = historico.archivar(almacen, pedido.escenarioId, pedido.version, pedido.periodo)
+            detalle.update(escenario=pedido.escenarioId, version=pedido.version, carga=r["carga"], periodo=r["periodo"])
+        return r
 
     @rutas.get("/cargas")
     def listar() -> dict[str, Any]:
         return {"cargas": historico.cargas()}
+
+    @rutas.delete("/cargas/{carga}")
+    def quitar(carga: Annotated[int, Path(ge=1, le=2**53)], http: Request, confirmar: bool = False) -> dict[str, Any]:
+        """Quita una carga archivada por error. Si era la vigente, el periodo queda sin carga (Sesión BD6)."""
+        if not confirmar:
+            raise ErrorEscenario(422, "falta_confirmar", "Quitar una carga del histórico no se puede deshacer desde la app. "
+                                 "Si es la vigente, su periodo queda sin carga. Para quitarla, confirma.")
+        with acciones.anotar(cuenta_actual(http), "quitar_carga") as detalle:
+            r = historico.quitar(carga)
+            detalle.update(escenario=r["escenarioId"], version=r["version"], carga=carga, periodo=r["periodo"])
+        return r
 
     consola = Consola(historico.base)
 

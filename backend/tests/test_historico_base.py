@@ -48,15 +48,24 @@ def test_cada_periodo_tiene_su_vigente(tmp_path) -> None:
     assert sql(tmp_path, "SELECT periodo, id FROM cargas ORDER BY id") == [("2027-1", 2), ("2026-2", 3)]
 
 
-def test_archivar_no_cambia_el_escenario_ni_app_db(tmp_path) -> None:
+def test_archivar_no_cambia_el_escenario_y_en_app_db_solo_anota_quien(tmp_path) -> None:
+    """Hasta la Sesión BD6 no tocaba ``app.db``; ahora agrega una fila en ``acciones``, y nada más."""
     c = cliente(tmp_path)
     url = crear(c)
     c.get(url)
-    archivos = [*tmp_path.glob("*.json"), *carpeta_bd(tmp_path).glob("app.db*")]
-    antes = {a: a.read_bytes() for a in archivos}
-    assert len(antes) >= 2
+    archivo = tmp_path / f"{url.rsplit('/', 1)[1]}.json"
+
+    def app_db() -> dict[str, list]:
+        with closing(sqlite3.connect(carpeta_bd(tmp_path) / "app.db")) as con:
+            tablas = [t for (t,) in con.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")]
+            return {t: con.execute(f"SELECT * FROM {t}").fetchall() for t in tablas if t != "sqlite_sequence"}
+
+    escenario, antes = archivo.read_bytes(), app_db()
     archivado(c, url)
-    assert {a: a.read_bytes() for a in archivos} == antes
+    despues = app_db()
+    assert archivo.read_bytes() == escenario
+    assert antes.pop("acciones") == [] and len(despues.pop("acciones")) == 1
+    assert despues == antes and "cuentas" in antes
 
 
 def test_un_fallo_a_mitad_no_deja_nada(tmp_path, monkeypatch) -> None:

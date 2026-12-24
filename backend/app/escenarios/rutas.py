@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
@@ -11,7 +11,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
-from app.cuentas.guardia import ve_personas
+from app.cuentas.acciones import Acciones
+from app.cuentas.guardia import cuenta_actual, ve_personas
 from app.escenarios import profesores, servicio
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario, Escenario
@@ -50,9 +51,12 @@ class PedidoPrediccion(BaseModel):
     parametros: dict[str, Any] | None = None
 
 
-def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
+def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar, acciones: Acciones | None = None,
+             archivados: Callable[[], Mapping[str, list[dict[str, Any]]] | None] = dict) -> None:
     """Agrega las rutas a ``app``. ``importar`` lee y valida la subida igual que ``POST /importar``;
-    sin ``almacen`` (falta ``ESCENARIOS_DIR``) todas responden 503."""
+    sin ``almacen`` (falta ``ESCENARIOS_DIR``) todas responden 503. ``archivados`` da las cargas de cada
+    escenario, o ``None`` si el histórico no se puede leer. Sin ``acciones`` (falta ``BD_RUTA``) no hay
+    ruta para borrar: la guardia ya responde 503 a todo."""
     rutas = APIRouter(prefix="/escenarios")
 
     def carpeta() -> Almacen:
@@ -73,6 +77,29 @@ def instalar(app: FastAPI, almacen: Almacen | None, importar: Importar) -> None:
         if isinstance(resultado, JSONResponse):
             return resultado
         return await run_in_threadpool(lambda: servicio.vista_escenario(servicio.crear(destino, resultado)))
+
+    @rutas.get("")
+    def listar() -> dict[str, Any]:
+        """Los escenarios guardados y para qué periodos se archivó cada uno (Sesión BD6). La ve también el
+        lector: no trae personas."""
+        resumenes, ilegibles = carpeta().listar()
+        cargas = archivados()
+        return {"escenarios": [{"escenarioId": r.id, "version": r.version, "creado": r.creado,
+                                "actualizado": r.actualizado, "conPrediccion": r.con_prediccion,
+                                "archivado": None if cargas is None else cargas.get(r.id, [])} for r in resumenes],
+                "ilegibles": ilegibles}
+
+    if acciones is not None:
+        @rutas.delete("/{id_escenario}", status_code=204)
+        def borrar(id_escenario: str, version: int, http: Request, confirmar: bool = False) -> None:
+            """Borra el escenario. Lo archivado en el histórico no cambia (Sesión BD6)."""
+            destino = carpeta()
+            if not confirmar:
+                raise ErrorEscenario(422, "falta_confirmar", "Borrar un escenario no se puede deshacer desde la app. Lo "
+                                     "que se archivó sigue en el histórico. Para borrarlo, confirma.")
+            with acciones.anotar(cuenta_actual(http), "borrar_escenario") as detalle:
+                destino.borrar(id_escenario, version)
+                detalle.update(escenario=id_escenario, version=version)
 
     @rutas.get("/{id_escenario}")
     def leer(id_escenario: str, pedido: Request) -> dict[str, Any]:
