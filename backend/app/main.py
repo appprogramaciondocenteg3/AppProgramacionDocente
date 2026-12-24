@@ -9,6 +9,7 @@ todo responde 503 salvo /salud, porque nada se usa sin entrar. specs/ingreso/SPE
 
 import hashlib
 import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -21,6 +22,8 @@ from app.cuentas.rutas import instalar_cuentas
 from app.cuentas.servicio import Cuentas
 from app.escenarios import Almacen, instalar
 from app.escenarios.modelo import utf8
+from app.historico import claude
+from app.historico.ia import Pedir
 from app.historico.rutas import instalar_historico
 from app.historico.servicio import Historico
 from app.validacion import mensaje_de_validacion
@@ -92,18 +95,21 @@ async def _pedido_mal_formado(_: Request, error: RequestValidationError) -> JSON
                                                   "mensaje": mensaje_de_validacion(errores)})
 
 
-def crear_app(carpeta_escenarios: str | Path | None = None, carpeta_bd: str | Path | None = None) -> FastAPI:
+def crear_app(carpeta_escenarios: str | Path | None = None, carpeta_bd: str | Path | None = None,
+              entorno_ia: Mapping[str, str] | None = None, pedir_ia: Pedir = claude.pedir) -> FastAPI:
     """La aplicación, con los escenarios en ``carpeta_escenarios`` y las bases en ``carpeta_bd``.
-    ``ValueError`` si una está dentro del repositorio: tienen datos reales."""
+    ``entorno_ia`` trae las variables ``IA_*`` (specs/historico-ia); sin ellas, solo la IA no funciona.
+    ``ValueError`` si una carpeta está dentro del repositorio: tienen datos reales."""
     nueva = FastAPI(title="Programación Docente PUCV")
     nueva.include_router(rutas)
     nueva.add_exception_handler(RequestValidationError, _pedido_mal_formado)  # type: ignore[arg-type]
     almacen = Almacen(carpeta_escenarios) if carpeta_escenarios else None
     instalar(nueva, almacen, _importar)
-    if carpeta_bd:
-        instalar_historico(nueva, Historico(carpeta_bd), almacen)
-    instalar_cuentas(nueva, Cuentas(carpeta_bd) if carpeta_bd else None)
+    cuentas = Cuentas(carpeta_bd) if carpeta_bd else None
+    if carpeta_bd and cuentas:
+        instalar_historico(nueva, Historico(carpeta_bd), almacen, cuentas.base, entorno_ia or {}, pedir_ia)
+    instalar_cuentas(nueva, cuentas)
     return nueva
 
 
-app = crear_app(os.environ.get("ESCENARIOS_DIR"), os.environ.get("BD_RUTA"))
+app = crear_app(os.environ.get("ESCENARIOS_DIR"), os.environ.get("BD_RUTA"), os.environ)

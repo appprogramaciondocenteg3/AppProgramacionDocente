@@ -1,16 +1,19 @@
-"""Rutas de ``/historico``: HTTP ⇄ ``servicio`` y ``consola``. Solo para administradores: no están en
-``cuentas/permisos.py``. specs/historico-base/SPEC.md y specs/historico-consola/SPEC.md."""
+"""Rutas de ``/historico``: HTTP ⇄ ``servicio``, ``consola`` e ``ia``. Solo para administradores: no están en
+``cuentas/permisos.py``. specs/historico-base, specs/historico-consola y specs/historico-ia."""
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi import APIRouter, FastAPI
 from pydantic import BaseModel, ConfigDict, StrictInt
 
+from app.cuentas.base import Base as BaseCuentas
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario
 from app.historico.consola import Consola, esquema
+from app.historico.ia import Ia, Pedir
 from app.historico.servicio import Historico
 
 
@@ -26,8 +29,14 @@ class PedidoConsola(BaseModel):
     sql: str
 
 
-def instalar_historico(app: FastAPI, historico: Historico, almacen: Almacen | None) -> None:
-    """Agrega las rutas. Sin ``BD_RUTA`` no se instalan: la guardia ya responde 503 a todo."""
+class PedidoIa(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pregunta: str
+
+
+def instalar_historico(app: FastAPI, historico: Historico, almacen: Almacen | None, base_cuentas: BaseCuentas,
+                       entorno_ia: Mapping[str, str], pedir_ia: Pedir) -> None:
+    """Agrega las rutas. ``base_cuentas`` es ``app.db``, donde se anota el gasto de la IA. Sin ``BD_RUTA`` no se instalan: la guardia ya responde 503 a todo."""
     rutas = APIRouter(prefix="/historico")
 
     @rutas.post("/cargas", status_code=201)
@@ -52,5 +61,12 @@ def instalar_historico(app: FastAPI, historico: Historico, almacen: Almacen | No
     @rutas.get("/esquema")
     def ver_esquema() -> dict[str, Any]:
         return esquema()
+
+    ia = Ia(base_cuentas, consola, entorno_ia, pedir_ia)
+
+    @rutas.post("/ia")
+    def preguntar(pedido: PedidoIa) -> dict[str, Any]:
+        """De una pregunta a un script SQL, que no se corre (V-25). Con ``def``: espera a la IA en su propio hilo."""
+        return ia.responder(pedido.pregunta)
 
     app.include_router(rutas)

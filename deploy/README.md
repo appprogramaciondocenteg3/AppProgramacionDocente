@@ -15,6 +15,7 @@ lo tiene el equipo) y `specs/despliegue/SPEC.md`.
 | Crear la primera cuenta de administrador, o recuperar el acceso | `deploy/cuenta-admin.sh` (en una terminal del servidor) |
 | Respaldar **ahora** los escenarios y las bases | `deploy/respaldar.sh` |
 | Comprobar que el último respaldo se puede restaurar | `deploy/respaldar.sh --comprobar` |
+| Poner o cambiar la llave de la IA, o su tope de gasto | Ver «La llave de la IA» |
 | Ver qué pasó en las actualizaciones | `tail -n 40 ~/programacion-docente-datos/estado/actualizar.log` |
 | Ver errores de la app | `tail -n 40 ~/programacion-docente-datos/estado/app.log` |
 
@@ -150,6 +151,56 @@ ingreso levanta la app sin `BD_RUTA`, porque corre con la versión anterior de e
 ```bash
 deploy/actualizar.sh --forzar
 ```
+
+## La llave de la IA
+
+La pantalla Consultas puede pedirle a Claude un script SQL (Sesión BD5, `specs/historico-ia/SPEC.md`). Necesita
+una llave de la **API de Claude**; una suscripción de Claude Code no sirve. Sin ella, todo lo demás funciona.
+
+La pone Ignacio o un integrante **en su propia terminal del servidor, por SSH. No por Remote Control:** la llave
+pasaría por un chat. Tampoco va en `deploy/config.env`, en GitHub, en un correo ni en el documento del grupo.
+
+1. En la consola de Anthropic, crea una llave **solo para esta app** (no la de otro proyecto de la máquina) y ponle
+   un límite de gasto mensual. Es la barrera que no depende de este servidor.
+
+2. Comprueba que el servidor llega a la API. No usa ninguna llave, y debe mostrar `401`:
+
+   ```bash
+   curl -sS -o /dev/null -w '%{http_code}\n' https://api.anthropic.com/v1/models
+   ```
+
+   Si se queda pegado o da un error de conexión, el servidor no tiene salida: avisa al equipo antes de seguir.
+
+3. Crea la carpeta. Está fuera del repositorio y fuera de lo que se respalda, para que no haya copias de la llave:
+
+   ```bash
+   mkdir -p ~/programacion-docente-datos/llaves && chmod 700 ~/programacion-docente-datos/llaves
+   ```
+
+4. Guarda la llave. El comando pide pegarla; no se ve y no queda en el historial de la terminal:
+
+   ```bash
+   ( umask 077; read -rsp 'Pega la llave y presiona Enter: ' llave && printf '%s\n' "$llave" > ~/programacion-docente-datos/llaves/claude.txt && echo ' guardada' )
+   ```
+
+5. Cierra los permisos y míralos, sin mostrar el contenido. La línea debe empezar con `-rw-------`:
+
+   ```bash
+   chmod 600 ~/programacion-docente-datos/llaves/claude.txt && ls -l ~/programacion-docente-datos/llaves/claude.txt
+   ```
+
+6. Una sola vez, para que la app reciba la configuración de la IA (la URL no cambia):
+
+   ```bash
+   deploy/actualizar.sh --forzar
+   ```
+
+- **Cambiar la llave o quitarla:** repite los pasos 4 y 5, o borra el archivo. Vale de inmediato, sin reiniciar.
+- **Cambiar el tope** (US$10 al mes): pon `IA_TOPE_USD=20` en `deploy/config.env` y corre `deploy/actualizar.sh --forzar`.
+  Con `0` se apaga la IA. El mes se cuenta en UTC. El modelo y sus precios se cambian ahí mismo, juntos.
+- **Si la llave queda expuesta:** anúlala en la consola de Anthropic, avísale a Ignacio de inmediato y repite desde el paso 1.
+- **La cuenta del servidor es compartida:** `chmod 600` impide que la lean otras cuentas, no quien entra con esta
+  misma. Por eso importan la llave propia y su límite de gasto.
 
 ## Qué queda permanente
 

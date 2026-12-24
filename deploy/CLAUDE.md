@@ -30,6 +30,8 @@ cambiar código. Guía completa: `deploy/README.md`.
 - Te hablan por Remote Control, que corre en `screen` (`claude-pd`, abierto desde `deploy/`). No
   cierres esa sesión de screen ni el proceso `claude remote-control`: cortarías la conexión. Si
   preguntan si sigue en pie, `screen -ls`.
+- **La llave de la IA** está en `~/programacion-docente-datos/llaves`: no abras, copies ni muestres esa carpeta, y no pidas
+  ni recibas la llave. Ponerla o cambiarla lo hace una persona, por SSH, con `deploy/README.md`, «La llave de la IA».
 - **No pidas, recibas ni escribas contraseñas.** Si piden crear la primera cuenta o recuperar el acceso,
   di que una persona corra `deploy/cuenta-admin.sh` en su propia terminal del servidor.
 - No instales paquetes del sistema ni uses `sudo`. No cambies `crontab` más allá de
