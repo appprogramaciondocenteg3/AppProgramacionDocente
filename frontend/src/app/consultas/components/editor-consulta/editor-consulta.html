@@ -23,7 +23,7 @@
 <div role="status">
   @if (porReemplazar(); as e) {
     <p class="pregunta">
-      <span>¿Reemplazar lo que escribiste por «{{ e.nombre }}»?</span>
+      <span>¿Reemplazar lo que hay en el editor por «{{ e.nombre }}»?</span>
       <button type="button" class="boton principal" (click)="reemplazar(e)">Reemplazar</button>
       <button type="button" class="boton" (click)="conservar()">Conservar lo mío</button>
     </p>
@@ -41,6 +41,18 @@
 
 <form (submit)="enviar($event)">
   <label for="sql">Tu consulta, en SQL</label>
+  @if (script(); as s) {
+    <div id="nota-ia" class="nota">
+      <p>
+        <b>Script de la IA.</b> No se corre solo: léelo antes de pulsar «Correr». El comentario del
+        principio dice qué muestra y qué supuso. Que el script corra no significa que responda bien
+        tu pregunta.
+      </p>
+      @if (s.aviso; as a) {
+        <p class="aviso"><b>Aviso sobre el script que entregó la IA:</b> {{ a.mensaje }}</p>
+      }
+    </div>
+  }
   <!-- Puede llevar un RUT: que el navegador no lo recuerde ni lo mande a un corrector. -->
   <textarea
     #campo
@@ -51,7 +63,7 @@
     autocorrect="off"
     spellcheck="false"
     wrap="off"
-    aria-describedby="ayuda-sql"
+    [attr.aria-describedby]="script() ? 'nota-ia ayuda-sql' : 'ayuda-sql'"
     [value]="sql()"
     (input)="escribir(campo.value)"
     (keydown.control.enter)="enviar($event)"

@@ -4,8 +4,8 @@
     <span class="etiqueta">Solo administradores</span>
   </div>
   <p class="ayuda">
-    Escribe una consulta sobre los periodos archivados y mira el resultado en una tabla. Nada de lo
-    que hagas aquí cambia los datos.
+    Escribe una consulta sobre los periodos archivados, o pídesela a la IA, y mira el resultado en
+    una tabla. Nada de lo que hagas aquí cambia los datos.
   </p>
   <div role="status">
     @if (fallaPeriodos(); as f) {
@@ -43,8 +43,20 @@
 <div class="cuerpo">
   <section class="tarjeta" aria-label="Escribir la consulta">
     @for (n of [persona()]; track n) {
+      <app-pregunta-ia
+        [(pregunta)]="pregunta"
+        [ocupado]="preguntando()"
+        [esperando]="esperandoIa()"
+        [falla]="fallaIa()"
+        [pendiente]="pendiente()"
+        (pedir)="pedirScript()"
+        (poner)="ponerScript($event)"
+        (conservar)="editor()?.enfocar()"
+      />
       <app-editor-consulta
-        [(sql)]="sql"
+        [sql]="sql()"
+        (sqlChange)="escribir($event)"
+        [script]="script()"
         [periodos]="periodos()"
         [ocupado]="ocupado()"
         [corriendo]="esperando()"

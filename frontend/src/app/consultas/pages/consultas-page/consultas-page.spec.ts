@@ -17,7 +17,7 @@ import { Sesion } from '../../../shared/interfaces/sesion';
 import { sesionDe } from '../../../shared/pruebas/cuenta';
 import { SesionService } from '../../../shared/services/sesion.service';
 import { ESPERA_MAXIMA } from '../../services/consultas.service';
-import { Carga, Resultado, Valor } from '../../interfaces/consulta';
+import { Carga, Resultado, ScriptIa, Valor } from '../../interfaces/consulta';
 
 registerLocaleData(localeEsCl);
 
@@ -25,6 +25,7 @@ const API = 'https://api.ejemplo.test';
 const CONSOLA = `${API}/historico/consola`;
 const CARGAS = `${API}/historico/cargas`;
 const ESQUEMA = `${API}/historico/esquema`;
+const IA = `${API}/historico/ia`;
 const RUT = '11.111.111-1'; // inventado
 
 const carga = (periodo: string, cambios: Partial<Carga> = {}): Carga => ({
@@ -105,7 +106,8 @@ describe('Consultas', () => {
     await vueltas();
   };
   const campo = () => pagina.querySelector<HTMLTextAreaElement>('#sql')!;
-  const enviar = () => pagina.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const enviar = () =>
+    pagina.querySelector<HTMLButtonElement>('app-editor-consulta button[type=submit]')!;
   const escribir = (texto: string) => {
     campo().value = texto;
     campo().dispatchEvent(new Event('input'));
@@ -604,6 +606,327 @@ describe('Consultas', () => {
       expect(pagina.querySelector('.ejemplos')).toBeNull();
       await correr(resultado([[1]]));
       expect(celdas()).toEqual([['1']]);
+    });
+  });
+
+  describe('la IA', () => {
+    const SCRIPT = '-- Salas del último periodo.\nSELECT nombre FROM salas';
+    const AVISO = { codigo: 'sql_invalido', mensaje: 'SQLite no pudo correr la consulta: x.' };
+    const panel = () => pagina.querySelector('app-pregunta-ia')!;
+    const campoIa = () => pagina.querySelector<HTMLTextAreaElement>('#pregunta-ia')!;
+    const pedirla = () => panel().querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const nota = () => pagina.querySelector('.nota');
+    const escribirPregunta = (texto: string) => {
+      campoIa().value = texto;
+      campoIa().dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    async function preguntar(texto = '¿Qué salas hay?') {
+      escribirPregunta(texto);
+      pedirla().click();
+      await vueltas();
+      return pide('POST', IA);
+    }
+    const traer = async (script: Partial<ScriptIa> = {}) =>
+      responder(await preguntar(), { sql: SCRIPT, aviso: null, ...script });
+
+    it('dice junto al campo qué sale del servidor, y el campo no se manda a un corrector', async () => {
+      await abrir();
+      const ayuda = pagina.querySelector(`#${campoIa().getAttribute('aria-describedby')}`);
+      expect(limpio(ayuda)).toContain('tu pregunta y la estructura de la base');
+      expect(limpio(ayuda)).toContain('Nunca las filas.');
+      expect(limpio(ayuda)).toContain('No escribas un RUT.');
+      expect(limpio(ayuda)).toContain(
+        'Un nombre que escribas en la pregunta sí sale del servidor.',
+      );
+      expect(campoIa().getAttribute('autocomplete')).toBe('off');
+      expect(campoIa().getAttribute('spellcheck')).toBe('false');
+    });
+
+    it('el script queda en el editor, listo para leer, y no se corre solo', async () => {
+      await abrir();
+      const p = await preguntar('¿Qué salas hay?');
+      expect(p.request.body).toEqual({ pregunta: '¿Qué salas hay?' });
+      await responder(p, { sql: SCRIPT, aviso: null });
+      expect(campo().value).toBe(SCRIPT);
+      expect(document.activeElement).toBe(campo());
+      expect(campo().selectionStart).toBe(0);
+      expect(campoIa().value).toBe('¿Qué salas hay?');
+      http.expectNone(CONSOLA);
+      enviar().click();
+      await vueltas();
+      const consulta = pide('POST', CONSOLA);
+      expect(consulta.request.body).toEqual({ sql: SCRIPT });
+      await responder(consulta, resultado([['A-1']]));
+      expect(limpio(nota())).toContain('Script de la IA.');
+    });
+
+    it('sin aviso no dice que esté bien', async () => {
+      await abrir();
+      await traer();
+      expect(limpio(nota())).toContain('no significa que responda bien tu pregunta');
+      expect(nota()!.querySelector('.aviso')).toBeNull();
+      expect(limpio(pagina)).not.toMatch(/revisad|correcto/i);
+    });
+
+    it('con aviso, el script es el mismo, y el aviso sigue al corregirlo y al correrlo', async () => {
+      await abrir();
+      await traer({ aviso: AVISO });
+      expect(campo().value).toBe(SCRIPT);
+      const aviso = `Aviso sobre el script que entregó la IA: ${AVISO.mensaje}`;
+      expect(limpio(nota()!.querySelector('.aviso'))).toBe(aviso);
+      expect(campo().getAttribute('aria-describedby')).toContain(nota()!.id);
+      await correr(resultado([[1]]), `${SCRIPT} -- corregido`);
+      expect(limpio(nota()!.querySelector('.aviso'))).toBe(aviso);
+    });
+
+    it('la nota se va al vaciar el editor, al elegir un ejemplo y con otro script', async () => {
+      await abrir();
+      await traer({ aviso: AVISO });
+      escribir('');
+      expect(nota()).toBeNull();
+      escribir('SELECT mío');
+      expect(nota()).toBeNull();
+      escribir('');
+      await traer({ aviso: AVISO });
+      await pulsar('Salas más usadas'); // el script costó plata: se pregunta
+      expect(campo().value).toBe(SCRIPT);
+      await pulsar('Reemplazar');
+      expect(campo().value).toContain('FROM salas s');
+      expect(nota()).toBeNull();
+      await traer({ aviso: AVISO });
+      await traer({ sql: 'SELECT 2' }); // el anterior estaba sin tocar
+      expect(campo().value).toBe('SELECT 2');
+      expect(nota()!.querySelector('.aviso')).toBeNull();
+    });
+
+    it('si el script vuelve al editor, con Ctrl+Z o al pegarlo, vuelve su aviso', async () => {
+      await abrir();
+      await traer({ aviso: AVISO });
+      escribir('');
+      escribir(SCRIPT);
+      expect(limpio(nota())).toContain(AVISO.mensaje);
+      escribir(`${SCRIPT} -- mío`);
+      escribir('');
+      escribir('SELECT otra');
+      expect(nota()).toBeNull();
+      escribir('');
+      escribir(`${SCRIPT} -- mío`);
+      expect(limpio(nota())).toContain(AVISO.mensaje);
+    });
+
+    it('sobre un ejemplo sin tocar no pregunta, y el error anterior no queda bajo el script', async () => {
+      await abrir();
+      await fallar(await mandar('SELECT mal'), 422, 'sql_invalido', 'No se pudo.');
+      escribir('');
+      await pulsar('Salas más usadas');
+      await traer();
+      expect(campo().value).toBe(SCRIPT);
+      expect(pagina.querySelector('.error')).toBeNull();
+      expect(boton('Reemplazar')).toBeUndefined();
+    });
+
+    it('si se escribió algo mientras llegaba, pregunta antes, con el script y su aviso a la vista', async () => {
+      await abrir();
+      const p = await preguntar();
+      escribir('SELECT mío');
+      await responder(p, { sql: SCRIPT, aviso: AVISO });
+      expect(campo().value).toBe('SELECT mío');
+      expect(nota()).toBeNull();
+      expect(limpio(panel())).toContain('¿Reemplazar lo que escribiste en el editor?');
+      expect(panel().querySelector('pre')!.textContent).toBe(SCRIPT);
+      expect(panel().querySelector('details')!.open).toBe(true);
+      expect(limpio(panel().querySelector('.aviso'))).toContain(AVISO.mensaje);
+      await pulsar('Reemplazar');
+      expect(campo().value).toBe(SCRIPT);
+      expect(limpio(nota())).toContain(AVISO.mensaje);
+      expect(panel().querySelector('pre')).toBeNull();
+      expect(document.activeElement).toBe(campo());
+      http.expectNone(CONSOLA);
+    });
+
+    it('un script de la IA ya editado también es texto propio', async () => {
+      await abrir();
+      await traer();
+      escribir(`${SCRIPT} LIMIT 5`);
+      await traer({ sql: 'SELECT 2' });
+      expect(campo().value).toBe(`${SCRIPT} LIMIT 5`);
+      expect(boton('Conservar lo mío')).toBeDefined();
+    });
+
+    it('«Conservar lo mío» no toca el editor ni bota el script, que se puede poner después', async () => {
+      await abrir();
+      escribir('SELECT mío');
+      await traer();
+      await pulsar('Conservar lo mío');
+      expect(campo().value).toBe('SELECT mío');
+      expect(document.activeElement).toBe(campo());
+      expect(limpio(panel())).not.toContain('¿Reemplazar');
+      expect(panel().querySelector('details')!.open).toBe(false);
+      await fallar(await preguntar(), 409, 'ia_ocupada', 'Ocupada.'); // un error tampoco lo bota
+      await pulsar('Ponerlo en el editor');
+      expect(campo().value).toBe(SCRIPT);
+    });
+
+    it('si llega con un ejemplo por confirmar, esa pregunta se cierra', async () => {
+      await abrir();
+      await traer();
+      const p = await preguntar();
+      await pulsar('Salas más usadas');
+      expect(pagina.querySelector('.pregunta')).not.toBeNull();
+      await responder(p, { sql: 'SELECT 2', aviso: null });
+      expect(campo().value).toBe('SELECT 2');
+      expect(pagina.querySelector('.pregunta')).toBeNull();
+    });
+
+    it('mientras espera no va otra, lo dice, y la consola sigue libre', async () => {
+      await abrir();
+      const p = await preguntar();
+      expect(limpio(pedirla())).toBe('Esperando a la IA…');
+      expect(pedirla().getAttribute('aria-disabled')).toBe('true');
+      expect(campoIa().readOnly).toBe(true);
+      expect(limpio(panel())).toContain('hasta unos 75 segundos');
+      expect(limpio(panel())).toContain('el pedido sigue, se cobra igual');
+      pedirla().click();
+      await vueltas();
+      await correr(resultado([['libre']]));
+      expect(celdas()).toEqual([['libre']]);
+      escribir('');
+      await responder(p, { sql: SCRIPT, aviso: null }); // `verify` falla si hubo más de uno
+      expect(limpio(pedirla())).toBe('Pedir el script');
+      expect(campoIa().readOnly).toBe(false);
+    });
+
+    it('al salir y volver sigue bloqueada, y ese script no aparece', async () => {
+      await abrir();
+      const p = await preguntar();
+      await ir('/inicio');
+      expect(p.cancelled).toBe(false);
+      await ir('/consultas');
+      pide('GET', CARGAS).flush({ cargas: [] });
+      await responder(pide('GET', ESQUEMA), { vistas: VISTAS });
+      expect(limpio(pedirla())).toBe('Esperando la pregunta anterior…');
+      expect(limpio(panel())).not.toContain('Si sales de esta pantalla');
+      pedirla().click();
+      await vueltas();
+      await responder(p, { sql: SCRIPT, aviso: null });
+      expect(campo().value).toBe('');
+      expect(limpio(pedirla())).toBe('Pedir el script');
+    });
+
+    it.each([
+      [409, 'ia_tope_alcanzado', 'Se alcanzó el tope de gasto de la IA de este mes (US$10).'],
+      [503, 'ia_sin_configurar', 'La IA no está configurada en el servidor: falta la llave.'],
+      [503, 'ia_llave_rechazada', 'Claude no aceptó la llave del servidor.'],
+      [422, 'pregunta_con_rut', 'La pregunta parece traer un RUT y no se envió.'],
+      [422, 'ia_sin_script', 'La IA no entregó un script. No guarda qué alumnos egresaron.'],
+    ])('un %s %s se lee tal cual, y no borra nada', async (estado, codigo, mensaje) => {
+      await abrir();
+      await traer({ aviso: AVISO });
+      await correr(resultado([['fila']]), `${SCRIPT} -- mío`);
+      await fallar(await preguntar('mi pregunta'), estado, codigo, mensaje);
+      expect(limpio(panel().querySelector('[role=alert]'))).toBe(mensaje);
+      expect(campoIa().value).toBe('mi pregunta');
+      expect(campo().value).toBe(`${SCRIPT} -- mío`);
+      expect(limpio(nota())).toContain(AVISO.mensaje);
+      expect(celdas()).toEqual([['fila']]);
+      const p = await preguntar(); // se puede repetir, y el error se va
+      expect(panel().querySelector('.error')).toBeNull();
+      await responder(p, { sql: SCRIPT, aviso: null });
+    });
+
+    it('si el servidor nunca responde, se libera sola y dice que pudo cobrarse', async () => {
+      await abrir();
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+      try {
+        escribirPregunta('algo');
+        pedirla().click();
+        const p = pide('POST', IA);
+        vi.advanceTimersByTime(ESPERA_MAXIMA - 1);
+        expect(p.cancelled).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(p.cancelled).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+      await vueltas();
+      expect(limpio(pedirla())).toBe('Pedir el script');
+      expect(limpio(panel().querySelector('.error'))).toContain('se haya cobrado igual');
+      expect(campoIa().value).toBe('algo');
+    });
+
+    it.each([[{ sql: SCRIPT }], [{ aviso: null }], [{ sql: SCRIPT, aviso: 'x' }]])(
+      'una respuesta con otra forma no se toma por un script sin aviso: %j',
+      async (cuerpo) => {
+        await abrir();
+        await responder(await preguntar(), cuerpo);
+        expect(campo().value).toBe('');
+        expect(limpio(panel().querySelector('.error'))).toContain('no reconoce');
+      },
+    );
+
+    it('un script o un aviso con HTML se leen como texto', async () => {
+      const malo = '<img src=x onerror=alert(1)>';
+      await abrir();
+      escribir('SELECT mío');
+      await traer({ sql: malo, aviso: { codigo: 'x', mensaje: malo } });
+      expect(panel().querySelector('pre')!.textContent).toBe(malo);
+      await pulsar('Reemplazar');
+      expect(limpio(nota())).toContain(malo);
+      expect(pagina.querySelector('img')).toBeNull();
+    });
+
+    describe('si entra otra persona', () => {
+      const NOMBRE = 'Persona Inventada';
+      const entra = async () => {
+        const correo = 'otra@ejemplo.invalid';
+        TestBed.inject(SesionService).revisar();
+        await responder(pide('GET', `${API}/sesion`), sesionDe('administrador', { correo }));
+        await responder(pide('GET', CARGAS), { cargas: [] });
+      };
+
+      it('no quedan la pregunta, el error, el script por poner ni su nota, y el campo es nuevo', async () => {
+        await abrir();
+        await traer({ aviso: { codigo: 'x', mensaje: NOMBRE } });
+        escribir(`${SCRIPT} -- mío`);
+        await traer({ sql: `SELECT '${NOMBRE}'` });
+        await fallar(await preguntar(NOMBRE), 422, 'ia_sin_script', NOMBRE);
+        const antes = campoIa();
+        await entra();
+        expect(antes.isConnected).toBe(false);
+        expect(campoIa().value).toBe('');
+        expect(campo().value).toBe('');
+        expect(limpio(pagina)).not.toContain(NOMBRE);
+        expect(pagina.querySelector('.nota, .pendiente, .error')).toBeNull();
+      });
+
+      it('tampoco vuelve el aviso de un script que la primera había borrado', async () => {
+        await abrir();
+        await traer({ aviso: { codigo: 'x', mensaje: NOMBRE } });
+        escribir('');
+        await entra();
+        escribir(SCRIPT);
+        expect(nota()).toBeNull();
+      });
+
+      it('el script que esperaba la primera no le aparece, y mientras no va otra', async () => {
+        await abrir();
+        const p = await preguntar(NOMBRE);
+        await entra();
+        expect(p.cancelled).toBe(false);
+        expect(limpio(pedirla())).toBe('Esperando la pregunta anterior…');
+        await responder(p, { sql: `SELECT '${NOMBRE}'`, aviso: null });
+        expect(campo().value).toBe('');
+        expect(limpio(pagina)).not.toContain(NOMBRE);
+        expect(limpio(pedirla())).toBe('Pedir el script');
+      });
+
+      it('nada queda en el navegador', async () => {
+        await abrir();
+        await responder(await preguntar(NOMBRE), { sql: `SELECT '${NOMBRE}'`, aviso: null });
+        expect(JSON.stringify({ ...localStorage, ...sessionStorage })).toBe('{}');
+        expect(url()).toBe('/consultas');
+      });
     });
   });
 

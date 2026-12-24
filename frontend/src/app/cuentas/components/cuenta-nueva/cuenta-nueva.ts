@@ -1,7 +1,10 @@
 import {
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -32,6 +35,13 @@ export class CuentaNuevaFormulario {
   protected readonly tipo = signal<TipoCuenta>('lector');
   protected readonly contrasena = signal('');
 
+  /**
+   * Cambia al crear la cuenta, y con ella los campos son otros. Vaciarlos no basta: «Rehacer», del
+   * navegador, volvía a escribir la contraseña.
+   */
+  protected readonly vez = signal(0);
+
+  private readonly inyector = inject(Injector);
   private readonly campoCorreo = viewChild.required<ElementRef<HTMLInputElement>>('campoCorreo');
   private readonly campoContrasena = viewChild.required(CampoContrasena);
 
@@ -59,9 +69,9 @@ export class CuentaNuevaFormulario {
   /** Ya se creó: el formulario queda como al principio, listo para otra. */
   limpiar(): void {
     this.correo.set('');
-    this.campoCorreo().nativeElement.value = '';
     this.tipo.set('lector');
-    this.campoContrasena().limpiar();
-    this.campoCorreo().nativeElement.focus();
+    this.contrasena.set('');
+    this.vez.update((n) => n + 1);
+    afterNextRender(() => this.campoCorreo().nativeElement.focus(), { injector: this.inyector });
   }
 }

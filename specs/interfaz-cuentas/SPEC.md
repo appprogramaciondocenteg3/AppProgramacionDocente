@@ -119,3 +119,11 @@ Hecha el 2026-12-23 en otro chat (`docs/progreso/2026-12-23-16o-revision.md`). S
 **Sin comprobar:** Safari y Firefox; un lector de pantalla real; el gestor de contraseñas del navegador; el servidor publicado.
 
 **Verificado:** `npm test`, 598 pasan (antes, 591); `npm run build` sin avisos; `npx prettier --check src`; `python3 tools/revisar_documentos.py`. `backend/` no cambia.
+
+### Arreglo posterior (Sesión 16m, 2026-12-24)
+
+Lo encontró la revisión de la 16l, y lo hizo Felipe. **«Rehacer» devolvía la contraseña de la persona anterior.** Con el H1 ya corregido, si otra persona administradora entraba en otra pestaña, los campos quedaban vacíos, pero Ctrl+Y o Ctrl+Mayús+Z volvían a escribir el correo y la contraseña de «Crear una cuenta»: vaciar un campo no borra el historial de edición del navegador. Ahora, al cambiar la cuenta, el formulario y la lista se crean de nuevo (`CuentasPage.persona`), como en Consultas.
+
+- **Reproducido en Chromium** antes del arreglo, con dos cuentas de administrador y dos pestañas: volvían los dos campos. Después, ninguno, con Ctrl+Z, Ctrl+Y y Ctrl+Mayús+Z. El de «Contraseña nueva», de la lista, no volvía tampoco antes, porque su panel se destruye.
+- **Prueba:** `cuentas-page.spec.ts`, «sus campos son nuevos…». Falla sin el arreglo.
+- **También con la misma cuenta** (pedido por Felipe el 2026-12-24): después de «Crear la cuenta», Ctrl+Y volvía a escribir la contraseña recién creada, contra «no se vuelve a mostrar después de crear la cuenta». Ahora los campos se crean de nuevo cada vez (`CuentaNuevaFormulario.vez`). Reproducido en Chromium sin el arreglo; con él no vuelve. Prueba: «después de crearla los campos son nuevos…», que falla sin el arreglo. `CampoContrasena.limpiar()`, que solo vaciaba, se quitó: nadie más lo usaba.

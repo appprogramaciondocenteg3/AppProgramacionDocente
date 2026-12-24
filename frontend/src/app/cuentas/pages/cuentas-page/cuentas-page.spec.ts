@@ -208,6 +208,16 @@ describe('Cuentas', () => {
       expect(guardado).not.toContain(SECRETA);
     });
 
+    it('después de crearla los campos son nuevos: «Rehacer» no devuelve la contraseña', async () => {
+      const ids = ['correo-nuevo', 'contrasena-inicial'];
+      await abrir();
+      const antes = ids.map(campo);
+      await llenar();
+      await responder(pide('POST'), cuenta(4, 'nueva@ejemplo.invalid'));
+      expect(antes.map((c) => c.isConnected)).toEqual([false, false]);
+      expect(ids.map((id) => campo(id).value)).toEqual(['', '']);
+    });
+
     it('crea un administrador, y la siguiente vuelve a partir como lector', async () => {
       await abrir();
       const radio = (valor: string) =>
@@ -447,6 +457,19 @@ describe('Cuentas', () => {
       });
       expect(limpio(fila(5))).toContain('Tu cuenta');
       expect(limpio(fila(1))).not.toContain('Tu cuenta');
+    });
+
+    it('sus campos son nuevos: «Rehacer» no devuelve lo que escribió la primera', async () => {
+      const ids = ['correo-nuevo', 'contrasena-inicial', 'contrasena-nueva'];
+      await abrir();
+      await pulsar(fila(2), 'Contraseña nueva');
+      ids.forEach((id) => escribir(id, SECRETA));
+      const antes = ids.map(campo);
+      await entra();
+      await responder(pide('GET'), { cuentas: [PROPIA, LECTORA] });
+      expect(antes.map((c) => c.isConnected)).toEqual([false, false, false]);
+      await pulsar(fila(2), 'Contraseña nueva');
+      expect(ids.map((id) => campo(id).value)).toEqual(['', '', '']);
     });
 
     it('un pedido en curso de la primera no deja la pantalla ocupada', async () => {
