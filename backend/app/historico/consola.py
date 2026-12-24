@@ -62,6 +62,11 @@ def _rechazo(codigo: str, mensaje: str) -> ErrorEscenario:
     return ErrorEscenario(422, codigo, mensaje)
 
 
+def _demasiado_compleja() -> ErrorEscenario:
+    return _rechazo("consulta_demasiado_compleja", "La consulta es demasiado grande para el servidor. Divídela en partes "
+                                                   "más simples o usa menos tablas a la vez.")
+
+
 class _Vigilante:
     """Lo que SQLite pregunta mientras prepara y corre una consulta. Recuerda por qué la detuvo."""
 
@@ -108,6 +113,8 @@ class _Vigilante:
         if codigo is not None and codigo & 0xFF in _DE_LA_BASE:
             raise e
         texto = str(e)
+        if texto == "too many CTEs":  # SQLite 3.55 corta así, antes, el CTE que se duplica
+            return _demasiado_compleja()
         propio = next((mensaje for inicio, mensaje in _DE_PYTHON if texto.startswith(inicio)), None)
         return _rechazo("sql_invalido", propio or f"SQLite no pudo correr la consulta: {texto}.")
 
@@ -242,6 +249,11 @@ class Consola:
         finally:
             self._turnos.release()
 
+    def revisar(self, sql: str) -> None:
+        """Lo prepara sin correrlo, con las mismas reglas y topes: ``ErrorEscenario`` si no pasa. ``EXPLAIN`` no lee
+        filas. Es para el script de la IA (Sesión BD5)."""
+        self.correr(f"EXPLAIN {sql}")
+
     @staticmethod
     def _correr(con: sqlite3.Connection, sql: str) -> dict[str, Any]:
         vigilante = _Vigilante()
@@ -254,8 +266,7 @@ class Consola:
                         raise _rechazo("sql_vacio", "Escribe una consulta.")
                     filas, hay_mas = _leer(cursor, vigilante)
         except MemoryError:  # el tope de memoria o el de instrucciones: SQLite no los distingue
-            raise _rechazo("consulta_demasiado_compleja", "La consulta es demasiado grande para el servidor. Divídela en partes "
-                                                          "más simples o usa menos tablas a la vez.") from None
+            raise _demasiado_compleja() from None
         except sqlite3.Error as e:
             raise vigilante.error(e) from None
         return {"columnas": [c[0] for c in cursor.description], "filas": filas, "hayMas": hay_mas}

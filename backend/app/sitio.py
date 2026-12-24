@@ -11,6 +11,7 @@ enteras (revisión de la 13a, H4). Un solo proceso: sin ``--workers`` (specs/esc
 """
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
 
 from starlette.applications import Starlette
@@ -77,21 +78,22 @@ class TopeCuerpo:
 
 
 def crear_sitio(carpeta_interfaz: str | Path | None, carpeta_escenarios: str | Path | None = None,
-                tope: int = TOPE_CUERPO, carpeta_bd: str | Path | None = None) -> ASGIApp:
+                tope: int = TOPE_CUERPO, carpeta_bd: str | Path | None = None,
+                entorno_ia: Mapping[str, str] | None = None) -> ASGIApp:
     """El sitio: la API de ``crear_app(carpeta_escenarios, carpeta_bd)`` en ``/api`` y la interfaz compilada de
     ``carpeta_interfaz`` en ``/``. ``ValueError`` si la carpeta de la interfaz no tiene
     ``index.html`` (falta ``npm run build``)."""
     if not carpeta_interfaz or not (Path(carpeta_interfaz) / "index.html").is_file():
         raise ValueError("INTERFAZ_DIR debe ser la carpeta compilada de la interfaz, con index.html "
                          "(frontend/dist/frontend/browser después de `npm run build`).")
-    api = crear_app(carpeta_escenarios, carpeta_bd)
+    api = crear_app(carpeta_escenarios, carpeta_bd, entorno_ia)
     sitio = Starlette(routes=[Mount("/api", app=api),
                               Mount("/", app=InterfazSPA(directory=str(carpeta_interfaz), html=True))])
     return TopeCuerpo(sitio, tope)
 
 
 sitio = crear_sitio(os.environ.get("INTERFAZ_DIR"), os.environ.get("ESCENARIOS_DIR"),
-                    carpeta_bd=os.environ.get("BD_RUTA")) \
+                    carpeta_bd=os.environ.get("BD_RUTA"), entorno_ia=os.environ) \
     if os.environ.get("INTERFAZ_DIR") else None
 """Para ``uvicorn app.sitio:sitio``. Sin ``INTERFAZ_DIR`` queda en ``None`` (las pruebas usan
 ``crear_sitio``), y uvicorn se niega a arrancar."""

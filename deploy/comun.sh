@@ -14,6 +14,13 @@ RESPALDOS_DIAS=30
 ESTADO_DIR="$HOME/programacion-docente-datos/estado"
 TUNEL=1
 NODE_VERSION=22
+# La IA de consultas (specs/historico-ia): el archivo de la llave, el modelo, el tope y los precios, en dólares.
+IA_LLAVE="$HOME/programacion-docente-datos/llaves/claude.txt"
+IA_MODELO=claude-haiku-5-5
+IA_ESFUERZO=medium
+IA_TOPE_USD=10
+IA_PRECIO_ENTRADA=0.10
+IA_PRECIO_SALIDA=0.50
 if [ -f "$DEPLOY_DIR/config.env" ]; then
   source "$DEPLOY_DIR/config.env"
 fi
@@ -92,6 +99,8 @@ iniciar_app() {
   (
     cd "$REPO_DIR/backend"
     INTERFAZ_DIR="$INTERFAZ_DIR" ESCENARIOS_DIR="$ESCENARIOS_DIR" BD_RUTA="$BD_RUTA" \
+      IA_LLAVE="$IA_LLAVE" IA_MODELO="$IA_MODELO" IA_ESFUERZO="$IA_ESFUERZO" IA_TOPE_USD="$IA_TOPE_USD" \
+      IA_PRECIO_ENTRADA="$IA_PRECIO_ENTRADA" IA_PRECIO_SALIDA="$IA_PRECIO_SALIDA" \
       nohup "$VENV/bin/python" -m uvicorn app.sitio:sitio --host 127.0.0.1 --port "$PUERTO" --no-proxy-headers \
       >> "$LOG_APP" 2>&1 9>&- &  # 9>&-: sin heredar el candado de actualizar.sh
     echo $! > "$PID_APP"

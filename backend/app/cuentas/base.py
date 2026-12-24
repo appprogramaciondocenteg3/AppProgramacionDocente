@@ -36,6 +36,14 @@ _VERSIONES = (
     ) STRICT, WITHOUT ROWID;
     CREATE INDEX sesiones_por_cuenta ON sesiones (cuenta);
     """,
+    # Lo gastado en la IA (Sesión BD5): una fila por mes, sin la pregunta ni quién la hizo.
+    """
+    CREATE TABLE gasto_ia (
+        mes TEXT PRIMARY KEY,
+        microdolares INTEGER NOT NULL,
+        pedidos INTEGER NOT NULL
+    ) STRICT, WITHOUT ROWID;
+    """,
 )
 
 

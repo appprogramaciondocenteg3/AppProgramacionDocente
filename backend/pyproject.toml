@@ -12,6 +12,7 @@ dependencies = [
     "uvicorn>=0.29",
     "openpyxl>=3.1",  # lectura del XLSX de la planilla (Sesión 13a)
     "defusedxml>=0.7",  # openpyxl la usa, si está, contra XML malicioso en el XLSX subido
+    "anthropic>=2,<3",  # la IA de consultas (Sesión BD5); solo la usa app/historico/claude.py
     "python-multipart>=0.0.9",  # formularios con archivo en FastAPI (POST /importar)
 ]
 

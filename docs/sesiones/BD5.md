@@ -24,3 +24,34 @@
 **Fuera de alcance.** La pantalla (16m).
 
 **Cierre.** Pruebas con un proveedor simulado: lo que se envía no contiene ninguna fila; con una cuenta de lector, 403; una pregunta con un RUT no sale del servidor; sin llave configurada, un error claro y la consola sigue funcionando.
+
+## Qué dejó
+
+- SPEC en `specs/historico-ia/`, con el pedido completo que se envía en `pedido-ejemplo.json`. No toca el motor, `datos.db`, los permisos ni `frontend/`.
+- **`POST /historico/ia`**, con `{"pregunta": "…"}`, responde `{"sql": "…", "aviso": null}`. Solo administradores. La IA no corre nada.
+- **Qué sale del servidor:** instrucciones fijas, `consola.esquema()`, las funciones permitidas y la pregunta. Una pregunta con forma de RUT no sale.
+- **El script se revisa sin correrlo** (`Consola.revisar`, con `EXPLAIN`). Si no pasa, se entrega igual, con `aviso`.
+- **El gasto** se anota por mes en `app.db`, tabla `gasto_ia` (versión 2 de esa base: el código anterior no arranca sobre ella). Se reserva el máximo antes de enviar, así que dos preguntas a la vez no pasan el tope.
+- **La configuración** son las variables `IA_*` de `deploy/comun.sh`; el tope se cambia en `deploy/config.env`. **La llave** va en `~/programacion-docente-datos/llaves/claude.txt`: los pasos están en `deploy/README.md`, «La llave de la IA». Al publicar hay que correr una vez `deploy/actualizar.sh --forzar`.
+- **`backend/tests/servidor_ia_simulada.py`:** la API en el puerto 8000 con una IA simulada, sin llave ni internet.
+- Dependencia nueva: `anthropic`, el SDK oficial.
+- Un arreglo en la consola: con SQLite 3.55, un CTE que se duplica daba `sql_invalido` y no `consulta_demasiado_compleja`.
+- Verificado: `pytest` completo, 2338 pasan y 1 se salta, con Python 3.12 y 3.13; a mano con el servidor simulado. **Sin comprobar: la API de verdad**, la calidad de los scripts, el costo real y el servidor publicado.
+
+## Para las siguientes
+
+- **Para la 16m:**
+  - Levanta `.venv/bin/python tests/servidor_ia_simulada.py` desde `backend/` y `npm start`. Al partir escribe las cuentas y las palabras que cambian la respuesta: «roto», «interna», «egresaron» y «caída».
+  - **Con `aviso`, el script se muestra igual**, y el aviso al lado: trae `codigo` y `mensaje`, listo para mostrar. Que el aviso sea `null` dice que el script corre, no que responda bien la pregunta: por eso empieza con un comentario que dice qué muestra y qué supuso.
+  - Los errores traen `codigo` y `mensaje`, listo para mostrar. Con 422: `pregunta_vacia`, `pregunta_demasiado_larga` (2000 caracteres), `pregunta_invalida`, `pregunta_con_rut` e `ia_sin_script` (dice qué dato falta). Con 409: `ia_ocupada` e `ia_tope_alcanzado`. Con 503: `ia_sin_configurar`, `ia_llave_rechazada` e `ia_no_disponible`.
+  - Con cualquiera de ellos la consola sigue funcionando: no borres la pregunta ni lo que haya en el editor.
+  - Puede tardar hasta unos 75 segundos: muestra que está esperando y no dejes mandar otra. Cerrar la página no detiene el pedido, y se cobra igual.
+  - Di junto al campo que salen la pregunta y la estructura de la base, nunca las filas; que no se escriba un RUT, y que **un nombre escrito en la pregunta sí sale**. Cada pregunta va sola: la IA no recuerda la anterior.
+- **Para la BD2:** tus vistas llegan a la IA con solo estar en `descripcion.py › VISTAS`. Lo que escribas ahí **sale del servidor**: ningún valor real como ejemplo. Cambia `specs/historico-ia/pedido-ejemplo.json`, que una prueba compara.
+- **Para la BD4:** `app.db` va en la versión 2; tu tabla es otro elemento de `cuentas/base.py › _VERSIONES`.
+- **Para la planificación:** Histórico 5 se responde con el paso 2 de «La llave de la IA» (`deploy/README.md`). ARQUITECTURA «Base histórica (A19)» todavía dice que falta la IA.
+
+## Preguntas que deja
+
+- SPEC historico-ia 1 (equipo): ¿el servidor llega a la API de Claude? Es Histórico 5. No frena la 16m, que se prueba con la IA simulada; frena usarla.
+- SPEC historico-ia 2 (equipo): con la llave puesta, ¿qué tan buenos son los scripts y cuánto cuesta cada pregunta? No frena ninguna.
