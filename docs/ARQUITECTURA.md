@@ -69,6 +69,8 @@ src/app/
 └── profesores/                    (16i)
 ```
 
+Después se agregaron, con la misma forma: `ingreso/` (16k), `cuentas/` (16o), `consultas/` (16l y 16m) y `escenarios/` (16p).
+
 Lo marcado con una sesión se crea en esa sesión, no antes. Los nombres de componentes futuros son un ejemplo: los fija el SPEC de cada sesión. Los archivos anteriores a esta decisión los ordenó la Sesión 16b2 (2026-12-16); las equivalencias con las rutas de antes están en `docs/sesiones/16b2.md`.
 
 Reglas:
@@ -96,7 +98,7 @@ Cuándo volver a discutir esta decisión, en vez de torcerla en una sesión:
 
 ## Base histórica (A19)
 
-Ignacio aceptó la base de datos el 2026-12-22 (HANDOFF V-25) y pidió guardar el RUT (V-26). SQLite, los dos archivos y las reglas de abajo son decisión del equipo. **Hecho al 2026-12-23:** `app.db` con las cuentas (13d) y `datos.db` con su esquema y el archivado de un escenario (BD1; el esquema está en specs/historico-base); las dos se respaldan (Respaldo); la consola de solo lectura (BD3) y la IA que escribe el script, en la API (BD5, 2026-12-23; probada solo con una IA simulada). La API lista y borra escenarios, quita una carga archivada y anota quién archivó, borró o quitó en `app.db`, tabla `acciones` (BD6, 2026-12-24; `app.db` va en la versión 3). Faltan los alumnos (BD2) y las consultas guardadas (BD4). Las reglas salen de leer el código y de dos experimentos con SQLite y datos inventados (2026-12-21 y 2026-12-22); el esquema lo escribió la BD1 en su SPEC.
+Ignacio aceptó la base de datos el 2026-12-22 (HANDOFF V-25) y pidió guardar el RUT (V-26). SQLite, los dos archivos y las reglas de abajo son decisión del equipo. **Hecho al 2026-12-23:** `app.db` con las cuentas (13d) y `datos.db` con su esquema y el archivado de un escenario (BD1; el esquema está en specs/historico-base); las dos se respaldan (Respaldo); la consola de solo lectura (BD3) y la IA que escribe el script, en la API (BD5, 2026-12-23; probada solo con una IA simulada). La API lista y borra escenarios, quita una carga archivada y anota quién archivó, borró o quitó en `app.db`, tabla `acciones` (BD6, 2026-12-24; `app.db` va en la versión 3). Los alumnos de cada periodo, con su RUT, se cargan aparte en `datos.db`, que va en la versión 2 (BD2, 2026-12-24; no cuelgan de la carga del horario). Faltan las consultas guardadas (BD4). Las reglas salen de leer el código y de dos experimentos con SQLite y datos inventados (2026-12-21 y 2026-12-22); el esquema lo escribió la BD1 en su SPEC.
 
 Dos archivos en una carpeta fuera del repositorio (`BD_RUTA`, con las reglas de `ESCENARIOS_DIR`, A11):
 
