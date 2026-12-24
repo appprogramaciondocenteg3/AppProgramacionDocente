@@ -63,6 +63,8 @@ export class ConsultasPage {
   protected readonly fallaIa = signal<Falla | null>(null);
   /** El último script de la IA que se puso en el editor. */
   protected readonly script = signal<ScriptIa | null>(null);
+  /** El que se borró del editor y el texto que había: con Ctrl+Z, o al pegarlo, vuelve con su aviso. */
+  private borrado?: { script: ScriptIa; sql: string };
   /** Uno que no se puso, porque reemplazaría algo que escribió la persona. */
   protected readonly pendiente = signal<ScriptIa | null>(null);
   /** Hay una pregunta en el servidor, de aquí o de antes: no se manda otra. */
@@ -105,6 +107,7 @@ export class ConsultasPage {
     this.pregunta.set('');
     this.fallaIa.set(null);
     this.script.set(null);
+    this.borrado = undefined;
     this.pendiente.set(null);
     this.esperando.set(false);
     this.borrarResultado();
@@ -174,8 +177,12 @@ export class ConsultasPage {
 
   /** La persona escribió en el editor, o eligió un ejemplo. */
   protected escribir(sql: string): void {
+    const script = this.script();
+    if (script && !sql.trim()) this.borrado = { script, sql: this.sql() };
     this.sql.set(sql);
-    if (!sql.trim() || this.editor()?.intacto()) this.script.set(null); // ya no es el de la IA
+    if (!sql.trim() || this.editor()?.intacto())
+      this.script.set(null); // ya no es el de la IA
+    else if (!script && sql === this.borrado?.sql) this.script.set(this.borrado.script);
   }
 
   protected pedirScript(): void {

@@ -6,7 +6,7 @@
 - Tarjeta de GitHub Projects: no aplica.
 - Usuario, situación concreta y decisión: un administrador que no escribe SQL quiere saber, por ejemplo, qué salas se usaron más.
 - Estado: hecha el 2026-12-24. Felipe aprobó el plan antes del código. Lo marcado [PROP] lo revisa el equipo.
-- Fecha y resultado de la revisión: pendiente.
+- Fecha y resultado de la revisión: 2026-12-24, un defecto corregido (medio). Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 La app de Sheets no tiene nada parecido. Ignacio pidió que el chatbot entregue el código de la consulta y que la persona la corra [CONF Ignacio 2026-12-22, V-25]. La API (BD5) y la consola (16l) ya están. El mockup V4 no dibuja esta parte: se arma con el lenguaje de la pantalla Consultas [PROP].
@@ -50,7 +50,7 @@ El script va al editor, completo y editable, **sin correrse**. El foco pasa al e
 
 - `null` **nunca** se muestra como «revisado», «correcto» ni con un visto verde.
 - El aviso no se cierra y sigue mientras se corrige el script, y también con el resultado a la vista: el de las tablas internas (`t_…`) corre bien, pero con cifras repetidas. Por eso dice «el script que entregó la IA»: sigue siendo cierto después de editarlo.
-- La nota se va si se vacía el editor, se elige un ejemplo o llega otro script.
+- La nota se va si se vacía el editor, se elige un ejemplo o llega otro script. Si el texto borrado vuelve tal cual (Ctrl+Z, o cortar y pegar), vuelve con su nota (revisión, H1).
 - Si bajo «Correr» había un error de una consulta anterior, se borra al poner el script: no es de él.
 
 **Límite:** si la persona pega encima otra consulta sin vaciar antes el editor, la nota sigue. Por eso habla del script «que entregó la IA» y no de lo que hay en el editor.
@@ -159,4 +159,33 @@ Hecha el 2026-12-24.
 - Los de las secciones 2 y 3: la nota si se pega otra consulta encima, y otra pestaña o recargar mientras espera.
 - Si una consulta estaba corriendo al llegar el script y termina con error, ese error sale bajo el script nuevo. Pasa lo mismo desde la 16l al editar mientras corre.
 - Sin comprobar: la API de verdad, una espera real de 75 segundos (la simulada tarda 2; los 120 se prueban con el reloj adelantado), Safari y Firefox, un lector de pantalla real y el servidor publicado.
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha, abajo. Las cifras de esta sección son de antes de ella.
+
+## Revisión
+
+Hecha el 2026-12-24 en otro chat (`docs/progreso/2026-12-24-16m-revision.md`), sobre los tres commits, en Chromium con la IA simulada y datos inventados. La firma Felipe, que también hizo la sesión. **El script nunca se corre solo, ningún error borra nada y «Rehacer» no devuelve una contraseña.** El aviso de un script sí podía perderse.
+
+**Corregido, con su prueba**
+- **H1 (media). El script volvía al editor sin su aviso.** Al borrar todo y pulsar Ctrl+Z, o al cortar y pegar, el script de la IA quedaba a la vista sin la nota ni el aviso, y el siguiente se comparaba con él como si lo hubiera escrito la persona. Ahora, si vuelve justo el texto que se borró, vuelve con su nota (`ConsultasPage.borrado`); se olvida si cambia la cuenta.
+
+**Comprobado, sin cambios**
+- **No se corre solo:** ningún pedido a `/historico/consola` al llegar, al reemplazar ni al ponerlo después. Pregunta antes si hay algo escrito, y no sobre un ejemplo o un script sin tocar.
+- **Errores:** «egresaron», «caída», un RUT inventado, la pregunta vacía, el tope, sin llave y la llave rechazada. La pregunta y el editor siguen, y «Correr» funciona después del tope, sin llave y con la llave rechazada.
+- **Una a la vez:** doble clic, otro clic y Enter mandan un solo pedido, con una espera de 6 segundos; tampoco sale otro al ir a Horario y volver, y ese script no aparece.
+- **Qué sale:** `backend/app/historico/pregunta.py` arma el pedido con reglas fijas, la descripción de las vistas y la pregunta; no recibe la base. El texto de la pantalla dice lo mismo.
+- **Nada en el navegador:** `localStorage` y `sessionStorage` vacíos, la dirección sin la pregunta, y ningún `innerHTML` ni `bypassSecurityTrust*`.
+- **Cambio de cuenta,** con dos administradores en dos pestañas: Ctrl+Z, Ctrl+Y y Ctrl+Mayús+Z en cada campo de Cuentas y de Consultas, también después de «Crear la cuenta», y en «Contraseña nueva» al cancelar, al guardar y al cambiar la cuenta. No vuelve nada. Con el arreglo quitado, el mismo recorrido sí ve volver la contraseña y el SQL.
+- **`CampoContrasena` sin `limpiar()`:** el ingreso (contraseña mala, «Mostrar», entrar) y el cambio de contraseña (distintas, actual incorrecta, guardar) siguen igual, con el foco donde corresponde.
+- **Anchos:** Consultas (al entrar, esperando, con aviso, por reemplazar y con error) y Cuentas, a 1440×900, 1366×768 y 390 px, sin desborde. La pregunta «¿Reemplazar…?» queda a la vista aunque se esté escribiendo en el editor.
+- **Pruebas:** 12 cambios al código, de a uno; 11 hacen fallar alguna. El otro es un resguardo repetido: el bloqueo está en la página y en el componente.
+
+**Sin cambiar**
+- Después de reemplazar algo tecleado, Ctrl+Mayús+Z pega el texto anterior al final del script. Pasa igual con los ejemplos desde la 16l; se ve en el editor.
+- Si se vacía el editor con un script por poner, sigue diciendo «lo que escribiste».
+
+**Fuera de este cambio**
+- **«Cambiar la contraseña» (`ingreso/pages/contrasena-page`, Sesión 16k) conserva lo escrito si cambia la cuenta:** con otra persona ya dentro, desde otra pestaña, siguen en los campos las contraseñas que escribía la anterior, y «Mostrar» las deja leer. Hay que crear de nuevo el formulario, como en Cuentas.
+
+**Sin comprobar:** la API de verdad, Safari, Firefox, un lector de pantalla real y el servidor publicado.
+
+**Verificado:** `npm test`, 701 pasan (antes, 699); `npm run build` sin avisos; `npx prettier --check src`; `python3 tools/revisar_documentos.py`. `backend/` no cambia.

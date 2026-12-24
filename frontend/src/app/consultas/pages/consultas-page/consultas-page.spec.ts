@@ -700,6 +700,21 @@ describe('Consultas', () => {
       expect(nota()!.querySelector('.aviso')).toBeNull();
     });
 
+    it('si el script vuelve al editor, con Ctrl+Z o al pegarlo, vuelve su aviso', async () => {
+      await abrir();
+      await traer({ aviso: AVISO });
+      escribir('');
+      escribir(SCRIPT);
+      expect(limpio(nota())).toContain(AVISO.mensaje);
+      escribir(`${SCRIPT} -- mío`);
+      escribir('');
+      escribir('SELECT otra');
+      expect(nota()).toBeNull();
+      escribir('');
+      escribir(`${SCRIPT} -- mío`);
+      expect(limpio(nota())).toContain(AVISO.mensaje);
+    });
+
     it('sobre un ejemplo sin tocar no pregunta, y el error anterior no queda bajo el script', async () => {
       await abrir();
       await fallar(await mandar('SELECT mal'), 422, 'sql_invalido', 'No se pudo.');
@@ -883,6 +898,15 @@ describe('Consultas', () => {
         expect(campo().value).toBe('');
         expect(limpio(pagina)).not.toContain(NOMBRE);
         expect(pagina.querySelector('.nota, .pendiente, .error')).toBeNull();
+      });
+
+      it('tampoco vuelve el aviso de un script que la primera había borrado', async () => {
+        await abrir();
+        await traer({ aviso: { codigo: 'x', mensaje: NOMBRE } });
+        escribir('');
+        await entra();
+        escribir(SCRIPT);
+        expect(nota()).toBeNull();
       });
 
       it('el script que esperaba la primera no le aparece, y mientras no va otra', async () => {
