@@ -16,7 +16,7 @@ from apoyo_historico import archivado, crear, ruta_base, sql
 from apoyo_importacion import planilla_minima
 from app.historico.base import Base
 from app.historico.esquema import VERSIONES
-from app.importacion.alumnos import digito_verificador, normalizar_rut
+from app.importacion.alumnos import digito_verificador, es_dudoso, normalizar_rut
 from app.main import crear_app
 
 TABLAS = ("t_alumnos_cargas", "t_alumnos", "t_alumno_cursa", "t_alumno_no_aprobadas")
@@ -64,6 +64,25 @@ def test_lo_que_no_es_un_rut(valor) -> None:
     assert normalizar_rut(valor) is None
 
 
+def test_con_puntos_y_sin_digito_no_es_el_de_otra_persona() -> None:
+    """«NN.NNN.NNN»: sin mirar los puntos, 1 de cada 11 se leía como un RUT de 7 cifras con su dígito."""
+    numeros = range(99_999_900, 100_000_000)
+    assert any(normalizar_rut(n) for n in numeros)
+    for n in numeros:
+        con_puntos = f"{n:,}".replace(",", ".")
+        assert normalizar_rut(con_puntos) is normalizar_rut(con_puntos.replace(".", " ") + " ") is None
+
+
+def test_un_rut_corto_y_sin_guion_se_carga_con_aviso(tmp_path) -> None:
+    corto = next(n for n in range(99_999_900, 100_000_000) if normalizar_rut(n))
+    normal = normalizar_rut(corto)
+    r = cargado(cliente(tmp_path), archivo(alumno(rut(1, "suelto")), alumno(str(corto)), alumno(2)))
+    assert avisos(r) == [("advertencia", "rut_dudoso", "A3")] and r["sinRut"] == 0
+    assert (normal,) in sql(tmp_path, "SELECT rut FROM alumnos")
+    for forma, dudoso in ((corto, True), (float(corto), True), (f" 0{corto} ", True), (normal, False), (rut(3), False)):
+        assert es_dudoso(forma) is dudoso
+
+
 def test_un_digito_que_no_calza() -> None:
     assert [normalizar_rut(rut_malo(nn)) for nn in range(100)] == [None] * 100
 
@@ -105,7 +124,7 @@ def test_las_celdas_malas_de_la_tabla_del_spec(tmp_path) -> None:
         alumno(9, promedio=101, ingreso=2023.5),  # 12
         alumno(10, promedio="", ingreso=1899),  # 13: sin promedio no hay aviso, solo por el año
         alumno(11, carrera=("ARQUITECTURA", "1")),  # 14
-        alumno(12, f"FIN100-1401, {rut(13)}, AAA1001, BBB2002-1, X-1", f"{rut(13, 'suelto')}, CCC3003"),  # 15
+        alumno(12, "FIN100-1401, 99, AAA1001, BBB2002-1, X-1", "999, CCC3003"),  # 15: trozos de otra cosa
         [rut(14)],  # 16
         [None] * 8,  # 17: vacía, sin aviso
     ]
@@ -130,6 +149,24 @@ def test_las_celdas_malas_de_la_tabla_del_spec(tmp_path) -> None:
     assert sql(tmp_path, consulta.format(", x.paralelo", "alumno_cursa"), rut(12, "normal")) == [
         ("AAA1001", None), ("BBB2002", "BBB2002-01")]
     assert sql(tmp_path, consulta.format("", "alumno_no_aprobadas"), rut(12, "normal")) == [("CCC3003",)]
+
+
+def test_una_sigla_con_guion_sin_paralelo(tmp_path) -> None:
+    """«FIN100-14» es una asignatura (V-09): se guarda, como cualquiera que no dice el paralelo."""
+    r = cargado(cliente(tmp_path), archivo(alumno(1, "FIN100-14, FIN100-14-02", "FIN100-14")))
+    assert avisos(r) == [("advertencia", "sin_paralelo", "D2")]
+    assert sql(tmp_path, "SELECT asignatura, paralelo FROM alumno_cursa") == [("FIN100-14", None), ("FIN100-14", "FIN100-14-02")]
+
+
+def test_una_fila_con_solo_el_promedio_o_el_ingreso_se_avisa(tmp_path) -> None:
+    r = cargado(cliente(tmp_path), archivo(alumno(1), [None] * 6 + [5.5], [None] * 7 + [2024]))
+    assert avisos(r) == [("salto_fila", "dato_faltante", "G3"), ("salto_fila", "dato_faltante", "H4")] and r["alumnos"] == 1
+
+
+def test_un_numero_con_decimales_o_una_lista_larga_no_es_un_rut(tmp_path) -> None:
+    larga = ", ".join(f"AAA1001-{n}" for n in range(100, 140))
+    r = cargado(cliente(tmp_path), archivo(alumno(1, larga, "MAT1002, IER010, FIN100-14", 0.33333333), alumno(2, opt="1,33333333")))
+    assert avisos(r) == [] and r["alumnos"] == 2
 
 
 # --- El archivo ---
@@ -160,6 +197,7 @@ def test_errores_del_archivo_y_del_pedido(tmp_path) -> None:
             (cargar(c, archivo(alumno(""), alumno(""))), 422, "rut_no_reconocido"),
             (cargar(c, archivo(alumno(1), alumno(rut_malo(2)), alumno(rut_malo(3)))), 422, "rut_no_reconocido"),
             (cargar(c, archivo(alumno("anonimo-1"))), 422, "rut_no_reconocido"),
+            (cargar(c, archivo(*[alumno(1)] * 3)), 422, "rut_no_reconocido"),  # válidos, pero uno solo distinto
             (cargar(c, bueno, siglas_con_guion="MALA"), 422, "siglas_con_guion_invalida"),
             (cargar(c, bueno, columna_ingreso=None), 422, "falta_columna_ingreso"),
             (cargar(c, bueno, columna_ingreso="  "), 422, "falta_columna_ingreso"),

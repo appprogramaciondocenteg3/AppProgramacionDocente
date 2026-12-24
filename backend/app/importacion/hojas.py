@@ -15,6 +15,7 @@ from app.importacion.libro import (
     Matriz, celda, encabezado_normal, es_fecha, es_numero_o_vacio, es_vacia, referencia, texto_de_celda,
     tipo_permitido,
 )
+from app.rut import trae_rut
 from motor.catalogo import ParaleloInvalido, leer_paralelo, texto
 from motor.diagnosticos import TIPOS_HORAS
 from motor.prediccion.lectura import ALUMNOS_COLUMNAS, MALLAS_COLUMNAS, texto_
@@ -153,12 +154,25 @@ def leer_mallas(datos: Matriz, informe: Informe, hoja: str = "MALLAS") -> Matriz
 def filas_de_alumnos(datos: Matriz, informe: Informe, hoja: str = "ALUMNOS"
                      ) -> tuple[list[Columna], list[tuple[int, list[Any]]]] | None:
     """Las 5 columnas de ALUMNOS y sus filas, cada una con su índice en la hoja. Los avisos no copian la
-    celda: con las columnas corridas podría ser un RUT (V-26; specs/alumnos-periodo, sección 2)."""
+    celda: con las columnas corridas podría ser un RUT (V-26; specs/alumnos-periodo, sección 2). Por lo mismo
+    se salta la fila que trae uno en estas columnas: la predicción mostraba la carrera, también al lector."""
     idx = exigir(hoja, encabezados_limpios(datos), ALUMNOS_COLUMNAS, informe, exacto=True)
     if idx is None:
         return None
     columnas = [Columna(n, idx[n], _TIPOS_ALUMNOS.get(n, "libre")) for n in ALUMNOS_COLUMNAS]
-    return columnas, filtrar_filas(hoja, datos, columnas, informe, con_texto=False)
+    return columnas, filtrar_filas(hoja, datos, columnas, informe, _rut_fuera_de_lugar, con_texto=False)
+
+
+def _rut_fuera_de_lugar(i: int, vals: list[Any]) -> Problema | None:
+    """V-03: un dato en la columna equivocada. Un número solo puede ser un RUT si es así de grande: «0,3333333» no lo es."""
+    for k, (nombre, v) in enumerate(zip(ALUMNOS_COLUMNAS, vals, strict=True)):
+        if isinstance(v, str) and _TIPOS_ALUMNOS.get(nombre) != "numero":
+            es_rut = trae_rut(v)
+        else:
+            es_rut = abs(a_numero(v) or 0) >= 1_000_000
+        if es_rut:
+            return "tipo_invalido", k, f"La columna «{nombre}» tiene un dato que parece un RUT."
+    return None
 
 
 def leer_alumnos(datos: Matriz, informe: Informe, hoja: str = "ALUMNOS") -> Matriz | None:

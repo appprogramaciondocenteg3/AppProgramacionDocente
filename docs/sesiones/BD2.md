@@ -42,8 +42,13 @@ Hecha (2026-12-24, Samuel Astudillo; SPEC en `specs/alumnos-periodo/`, con las c
 - **El encabezado del año de ingreso no se conoce** (Histórico 8): se indica al cargar, en `columna_ingreso`. Cuando se sepa, va en `COLUMNA_INGRESO` de `importacion/alumnos.py`.
 - **Histórico 4** [PROP]: ALUMNOS sigue siendo obligatoria en `/importar` y es la única que alimenta la predicción.
 - **Un cambio en `/importar`:** los avisos de la hoja ALUMNOS ya no copian el texto de la celda, porque podía ser un RUT y quedaba en el escenario. La hoja, la celda y el mensaje siguen igual.
+- **De la revisión (2026-12-24):**
+  - `/importar` también cambió: salta con aviso (`tipo_invalido`) la fila de ALUMNOS que trae algo con forma de RUT en una de sus 5 columnas. Antes, con las columnas corridas, el lector lo veía en la predicción. `specs/importacion/SPEC.md` todavía no lo dice.
+  - Reconocer un RUT está en `app/rut.py` (`trae_rut`); lo usan la importación y la pregunta a la IA.
+  - Aviso nuevo, `rut_dudoso`: un RUT corto y sin guion puede ser el de otra persona. La pantalla de carga tiene que destacarlo.
+  - La consulta 3a del SPEC ahora incluye las asignaturas que se predijeron y nadie cursó. Para la BD4: cópiala de ahí.
 - `app.db` sigue en la versión 3. **Al publicar:** el código anterior no lee `datos.db` en la versión 2: `/historico` daría 500 y lo demás funcionaría.
-- Verificado: 50 pruebas nuevas y `pytest` completo en Linux, 2445 pasan y 1 se salta (antes, 2395); a mano con el servidor. **Sin comprobar:** un archivo real y el servidor publicado.
+- Verificado: 81 pruebas nuevas (31 de la revisión) y `pytest` completo en Linux, 2476 pasan y 1 se salta (antes, 2395); a mano con el servidor. **Sin comprobar:** un archivo real y el servidor publicado.
 
 ## Para las siguientes
 

@@ -33,6 +33,7 @@ FILAS = (
     alumno(7, "", "AAA1001", rut(7)),  # las columnas corridas: un RUT donde iba un número
     alumno(8, rut(8), rut(8, "normal"), 0, rut(8), rut(8)),
     [*alumno(9, "", "AAA1001")[:5], dt.datetime(2026, 2, 1), PROMEDIO, 2024],
+    alumno(9, "AAA1001-1", "AAA1001", carrera=(rut(9), "")),
 )
 ARCHIVO = archivo(*FILAS)
 
@@ -47,9 +48,8 @@ def limpio(texto: str) -> None:
 
 
 def con_rut(**cambios) -> bytes:
-    """La planilla mínima con el RUT y el promedio en ALUMNOS. Sin la fila que trae un RUT en las asignaturas: el
-    escenario guarda esas columnas como vienen (SPEC, «Límite»)."""
-    return planilla_minima(ALUMNOS=[ENCABEZADOS, *(f for k, f in enumerate(FILAS) if k != 9)], **cambios)
+    """La planilla mínima con el RUT y el promedio en ALUMNOS, también en columnas que no son las suyas."""
+    return planilla_minima(ALUMNOS=[ENCABEZADOS, *FILAS], **cambios)
 
 
 def test_la_prueba_sabe_encontrarlo() -> None:
@@ -71,6 +71,40 @@ def test_no_llega_al_escenario_ni_a_sus_respuestas(tmp_path) -> None:
         limpio(texto)
 
 
+@pytest.mark.parametrize("forma", ["puntos", "normal", "suelto", "comas", "numero"])
+@pytest.mark.parametrize("columna", range(1, 6))
+def test_un_rut_en_otra_columna_salta_la_fila(tmp_path, columna, forma) -> None:
+    """V-03 y V-26: en cualquiera de las 5 columnas, para la predicción y para el histórico."""
+    valor = {"comas": rut(1).replace(".", ","), "numero": int(rut(1, "suelto"))}.get(forma) or rut(1, forma)
+    fila = alumno(2, "AAA1001-1", "AAA1001")
+    fila[columna] = valor
+    contenido = planilla_minima(ALUMNOS=[ENCABEZADOS, alumno(3, "AAA1001-1", "AAA1001"), fila])
+    c = cliente(tmp_path)
+    r = importar(c, contenido)
+    assert r.status_code == 201
+    avisos = r.json()["informe"]["avisos"]
+    assert [(a["nivel"], a["codigo"], a["celda"]) for a in avisos if a["hoja"] == "ALUMNOS"] == [
+        ("salto_fila", "tipo_invalido", f"{'ABCDEF'[columna]}3")]
+    guardado, = tmp_path.glob("*.json")
+    assert len(json.loads(guardado.read_text(encoding="utf-8"))["importacion"]["datos"]["alumnos"]) == 2
+    limpio(guardado.read_text(encoding="utf-8") + r.text)
+    assert cargado(c, contenido)["alumnos"] == 1
+
+
+def test_con_las_columnas_corridas_el_lector_no_ve_el_rut(tmp_path) -> None:
+    """Falta el primer encabezado y el RUT cae en «carrera», que la predicción muestra si no la reconoce."""
+    corridas = [alumno(n, "AAA1001-1", "", 0) for n in range(1, 6)]
+    c = cliente(tmp_path)
+    r = importar(c, planilla_minima(ALUMNOS=[ENCABEZADOS[1:], *corridas, ["INFORMÁTICA", "", "AAA1001-1", "AAA1001", 0]]))
+    url = f"/escenarios/{r.json()['escenarioId']}"
+    assert predecir(c, url, 1).status_code == 200
+    lector = ingresar(c.app, "lector")
+    for ruta in (url, f"{url}/prediccion", f"{url}/fotografia"):
+        visto = lector.get(ruta)
+        assert visto.status_code == 200
+        limpio(visto.text)
+
+
 def test_no_llega_al_motor(tmp_path, monkeypatch) -> None:
     datos = importar_xlsx(con_rut()).datos
     assert datos is not None and datos.alumnos[0] == ENCABEZADOS[1:6] and {len(f) for f in datos.alumnos} == {5}
@@ -89,11 +123,12 @@ def test_no_va_en_un_aviso(tmp_path) -> None:
     r = cargar(c, ARCHIVO)
     assert r.status_code == 201
     codigos = {a["codigo"] for a in r.json()["informe"]["avisos"]}
-    assert {"rut_vacio", "rut_invalido", "rut_repetido", "tipo_invalido", "paralelo_invalido", "fecha_en_celda"} <= codigos
+    assert {"rut_vacio", "rut_invalido", "rut_repetido", "tipo_invalido", "fecha_en_celda"} <= codigos
     limpio(r.text)
     r = c.post("/importar", files={"archivo": ("p.xlsx", con_rut())})
     de_alumnos = [a for a in r.json()["informe"]["avisos"] if a["hoja"] == "ALUMNOS"]
-    assert [(a["codigo"], a["celda"], a["texto"]) for a in de_alumnos] == [("tipo_invalido", "F10", ""), ("fecha_en_celda", "F11", "")]
+    assert [(a["codigo"], a["celda"], a["texto"]) for a in de_alumnos] == [
+        ("tipo_invalido", "F10", ""), ("tipo_invalido", "D11", ""), ("fecha_en_celda", "F12", ""), ("tipo_invalido", "B13", "")]
     limpio(r.text)
 
 

@@ -12,7 +12,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from app.historico.pregunta import trae_rut
 from app.importacion.hojas import a_numero, buscar, encabezados_limpios, filas_de_alumnos, problema_de_tipo
 from app.importacion.informe import Informe
 from app.importacion.libro import (
@@ -27,6 +26,8 @@ COLUMNA_PROMEDIO = "Prom. Ponderado"  # V-26; sin comprobar en un archivo (Hist�
 COLUMNA_INGRESO: str | None = None  # no se conoce (Histórico 8): mientras tanto, se da al cargar
 
 _RUT = re.compile(r"0*([1-9][0-9]{0,7})-?([0-9K])")
+_TERMINA_EN_MILES = re.compile(r"[.\s][0-9]{3}\s*$")  # «NN.NNN.NNN»: falta el dígito
+_SIN_SEPARAR = re.compile(r"0*[1-9][0-9]{0,7}")  # 8 cifras o menos: con dígito, o con 8 y sin él
 
 
 @dataclass(frozen=True, repr=False)
@@ -62,18 +63,30 @@ def digito_verificador(numero: int) -> str:
 
 
 def normalizar_rut(v: Any) -> str | None:
-    """«NNNNNNNN-D», o ``None`` si no es un RUT o su dígito no calza."""
-    if isinstance(v, bool) or not isinstance(v, (str, int, float)):
+    """«NNNNNNNN-D», o ``None`` si no es un RUT, le falta el dígito o no calza."""
+    texto = _texto_de_rut(v)
+    limpio = "".join(c for c in texto if c != "." and not c.isspace())
+    if "-" not in limpio and _TERMINA_EN_MILES.search(texto):
         return None
-    if isinstance(v, float):
-        if not v.is_integer():
-            return None
-        v = int(v)
-    limpio = "".join("-" if unicodedata.category(c) == "Pd" or c == "\u2212" else c
-                     for c in unicodedata.normalize("NFKC", str(v)).upper()
-                     if c != "." and not c.isspace() and unicodedata.category(c) != "Cf")
     m = _RUT.fullmatch(limpio)
     return f"{m[1]}-{m[2]}" if m and digito_verificador(int(m[1])) == m[2] else None
+
+
+def es_dudoso(v: Any) -> bool:
+    """Un RUT de 8 cifras o menos, todas juntas: si le faltaba el dígito, calza por azar con el de otra persona (1 de 11)."""
+    return _SIN_SEPARAR.fullmatch(_texto_de_rut(v).strip()) is not None
+
+
+def _texto_de_rut(v: Any) -> str:
+    """En mayúsculas, con un solo tipo de guion y sin caracteres invisibles; vacío si no puede ser un RUT."""
+    if isinstance(v, bool) or not isinstance(v, (str, int, float)):
+        return ""
+    if isinstance(v, float):
+        if not v.is_integer():
+            return ""
+        v = int(v)
+    return "".join("-" if unicodedata.category(c) == "Pd" or c == "\u2212" else c
+                   for c in unicodedata.normalize("NFKC", str(v)).upper() if unicodedata.category(c) != "Cf")
 
 
 def importar_alumnos(contenido: bytes, columna_ingreso: str, columna_promedio: str | None = None,
@@ -125,14 +138,16 @@ def _leer(datos: Matriz, informe: Informe, hoja: str, columna_ingreso: str, colu
         informe.avisar(nivel, codigo, hoja, referencia(i, c), mensaje)
 
     for i in range(1, len(datos)):
-        if not es_vacia(celda(datos[i], 0)) and all(es_vacia(celda(datos[i], c.indice)) for c in columnas):
-            avisar("salto_fila", "dato_faltante", i, 0, "La fila no dice nada más del alumno. Se saltó la fila.")
+        propias = [c for c in (0, promedio, ingreso) if not es_vacia(celda(datos[i], c))]
+        if propias and all(es_vacia(celda(datos[i], c.indice)) for c in columnas):
+            avisar("salto_fila", "dato_faltante", i, propias[0], "La fila no trae la carrera ni las asignaturas del alumno. Se "
+                                                                 "saltó la fila.")
             conteo.filasSaltadas += 1
 
     def codigos(v: Any, i: int, c: int) -> list[str]:
         salida = []
         for cod in lista_(v):
-            if trae_rut(cod):
+            if not cod[0].isalpha():  # un trozo de otra cosa: toda sigla empieza con una letra
                 avisar("advertencia", "paralelo_invalido", i, c, "Un código de la lista no es una asignatura. Se saltó ese código.")
             else:
                 salida.append(cod)
@@ -153,6 +168,9 @@ def _leer(datos: Matriz, informe: Informe, hoja: str, columna_ingreso: str, colu
             continue
         if rut is not None:
             vistos[rut] = i
+            if es_dudoso(crudo):
+                avisar("advertencia", "rut_dudoso", i, 0, "El RUT es muy corto y viene sin guion: puede que le falte el dígito "
+                                                          "verificador y sea el de otra persona. Se cargó; revisa la celda.")
         elif es_vacia(crudo):
             avisar("advertencia", "rut_vacio", i, 0, "Falta el RUT: el alumno se carga, pero no se le puede seguir entre periodos.")
         else:
@@ -175,7 +193,7 @@ def _leer(datos: Matriz, informe: Informe, hoja: str, columna_ingreso: str, colu
         informe.error("sin_alumnos", hoja, "", "La hoja no tiene ningún alumno que se pueda cargar.")
     elif not vistos or len(vistos) * 2 < escritos:
         informe.error("rut_no_reconocido", hoja, "A1", "La primera columna no parece tener el RUT con su dígito verificador: menos "
-                                                       "de la mitad es válida. No se cargó nada.")
+                                                       "de la mitad son RUT válidos y distintos. No se cargó nada.")
     return alumnos
 
 
@@ -205,7 +223,7 @@ def _cursa(codigos: list[str], siglas: tuple[str, ...], avisar: Any) -> list[tup
     """El paralelo se lee como en el horario (modo v09), para que calcen."""
     salida: list[tuple[str, str | None]] = []
     for cod in codigos:
-        if "-" not in cod:
+        if "-" not in cod or cod in siglas:  # «FIN100-14» es una asignatura (V-09)
             avisar("sin_paralelo", "Una asignatura que cursa no dice el paralelo: se guarda sin él.")
             salida.append((cod, None))
             continue

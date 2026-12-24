@@ -54,8 +54,10 @@ def test_3_reales_contra_la_prediccion(tmp_path, c) -> None:
     predichas = dict(sql(tmp_path, "SELECT asignatura, sin_homologar + homologando FROM prediccion_asignaturas"))
     por_paralelo = dict(sql(tmp_path, "SELECT paralelo, alumnos FROM prediccion_paralelos"))
     asignaturas = {f[1]: f[2:] for f in correr(c, "3a") if f[0] == "2027-1"}
-    assert asignaturas == {"AAA1001": [2, predichas["AAA1001"], 2 - predichas["AAA1001"]],
-                           "BBB2002": [1, predichas["BBB2002"], 1 - predichas["BBB2002"]], "IER010": [1, None, None]}
+    assert asignaturas.pop("IER010") == [1, None, None]
+    reales = {"AAA1001": 2, "BBB2002": 1}
+    assert asignaturas == {a: [reales.get(a, 0), k, reales.get(a, 0) - k] for a, k in predichas.items()}
+    assert any(k and a not in reales for a, k in predichas.items())  # se predijo y nadie la cursó: es la mayor diferencia
     paralelos = {f[1]: f[2:] for f in correr(c, "3b") if f[0] == "2027-1"}
     assert paralelos.pop("IER010-100") == [1, None, None]  # está en el horario, pero no se predijo: no es 0
     reales = {"AAA1001-01": 2, "BBB2002-01": 1}

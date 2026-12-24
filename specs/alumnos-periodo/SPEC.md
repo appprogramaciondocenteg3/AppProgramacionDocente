@@ -65,11 +65,11 @@ Van en la versión 2 de `datos.db`. Cada tabla `t_x` tiene su vista `x`, con las
 **Un hueco que ya existía [OBS], cerrado aquí:** los avisos de ALUMNOS en `/importar` copiaban el texto de la celda y quedaban guardados en el escenario. Con las columnas corridas, ese texto podía ser un RUT. Ahora van sin texto; la hoja, la celda y el mensaje no cambian.
 
 Además:
-- Un código con forma de RUT en las columnas de asignaturas se salta con aviso.
+- Una fila con algo con forma de RUT en cualquiera de las 5 columnas se salta con aviso, aquí y en `/importar` (V-03: un dato en la columna equivocada). Lo decidió Samuel Astudillo en la revisión (2026-12-24). Lo reconoce `app/rut.py`, el mismo que revisa la pregunta a la IA.
 - Al quitar o reemplazar, SQLite sobrescribe lo borrado (`secure_delete`). Los respaldos lo conservan hasta 30 días (specs/respaldo).
 - **Dónde sí se ve:** en la consola, que es solo para administradores (V-26).
 
-**Límite:** `/importar` guarda en el escenario las 5 columnas tal como vienen. Si alguien escribe un RUT dentro de una de ellas con el tipo correcto, queda ahí. No se revisa, porque cambiaría lo que recibe la predicción.
+**Límite:** se reconoce la forma, no la persona. Un RUT partido en varias celdas, o escrito con comas, espacios y sin dígito verificador (`NN, NNN, NNN`), no se distingue de una lista, y en `/importar` quedaría en el escenario. Un nombre escrito en una de esas columnas tampoco se detecta. En otra hoja de la planilla no se busca.
 
 ## 3. El archivo
 
@@ -91,17 +91,19 @@ Los dos últimos se comparan sin tildes, mayúsculas ni espacios de más. Cuando
 | Caso | Qué pasa | `codigo` del aviso |
 |---|---|---|
 | RUT vacío | Se carga con `rut` en `NULL`: cuenta en su paralelo, pero no se le sigue [PROP] | `rut_vacio` |
-| RUT mal escrito, o que no calza con su dígito | Igual [PROP] | `rut_invalido` |
+| RUT mal escrito, que no calza con su dígito, o con puntos y sin dígito (`NN.NNN.NNN`) | Igual [PROP] | `rut_invalido` |
+| RUT de 8 cifras o menos, sin guion ni puntos | Se carga: puede ser uno corto con su dígito, o uno de 8 cifras al que le falta y que calza por azar con el de otra persona (1 de 11). Decisión de la revisión, no de Ignacio | `rut_dudoso` |
 | RUT repetido | Vale la primera fila; la otra se salta, y el aviso nombra la primera celda [PROP] | `rut_repetido` |
-| Menos de la mitad de los RUT escritos es válida, o ninguno lo es | **Error, no se carga nada:** esa columna no es el RUT [PROP] | `rut_no_reconocido` |
+| Los RUT válidos y distintos son menos de la mitad de los escritos, o no hay ninguno | **Error, no se carga nada:** esa columna no es el RUT [PROP] | `rut_no_reconocido` |
 | Ninguna fila se puede cargar | **Error** | `sin_alumnos` |
 | Fecha en una de las 5 columnas de siempre | Se salta al alumno [CONF, V-03] | `fecha_en_celda` |
 | Fecha en el promedio o el ingreso (V-27, abierta) | Queda en `NULL` y el alumno se carga [PROP] | `fecha_en_celda` |
 | Promedio que no es un número de 0 a 100; ingreso que no es un año de 1900 a 2100 | `NULL` [PROP] | `tipo_invalido` |
 | Carrera que no se reconoce | `NULL` | `carrera_desconocida` |
-| Paralelo mal escrito, código con forma de RUT | Se salta solo ese código | `paralelo_invalido` |
-| Código sin paralelo | Se guarda la asignatura | `sin_paralelo` |
-| Fila con RUT y nada más | Se salta | `dato_faltante` |
+| Algo con forma de RUT en una de las 5 columnas de siempre | Se salta al alumno | `tipo_invalido` |
+| Paralelo mal escrito, o un código que no empieza con una letra | Se salta solo ese código | `paralelo_invalido` |
+| Código sin paralelo, también `FIN100-14` (V-09) | Se guarda la asignatura | `sin_paralelo` |
+| Fila con solo el RUT, el promedio o el ingreso | Se salta | `dato_faltante` |
 
 ## 4. Egreso: propuesta, sin respuesta de Ignacio
 
@@ -157,19 +159,25 @@ WHERE s.proximo IS NOT NULL AND a.rut IS NOT NULL
 ORDER BY a.periodo, a.rut;
 ```
 
-**3a. Cuántos alumnos tuvo cada asignatura, y cuánto se alejó de la predicción** (V-25 e Histórico 7). Sin predicción, la diferencia es `NULL`, no 0.
+**3a. Cuántos alumnos tuvo cada asignatura, y cuánto se alejó de la predicción** (V-25 e Histórico 7). Sin predicción, la diferencia es `NULL`, no 0. Parte de los dos lados: una asignatura que se predijo y nadie cursó sale con 0 alumnos reales.
 
 ```sql
 WITH reales AS (
   SELECT periodo, asignatura, COUNT(DISTINCT alumno) AS alumnos FROM alumno_cursa GROUP BY periodo, asignatura
+), todas AS (
+  SELECT periodo, asignatura FROM reales
+  UNION
+  SELECT periodo, asignatura FROM prediccion_asignaturas WHERE periodo IN (SELECT periodo FROM alumnos_cargas)
 )
-SELECT r.periodo, r.asignatura, r.alumnos AS alumnos_reales, p.sin_homologar + p.homologando AS alumnos_predichos,
-       r.alumnos - (p.sin_homologar + p.homologando) AS diferencia
-FROM reales r LEFT JOIN prediccion_asignaturas p USING (periodo, asignatura)
-ORDER BY r.periodo, r.asignatura;
+SELECT t.periodo, t.asignatura, COALESCE(r.alumnos, 0) AS alumnos_reales, p.sin_homologar + p.homologando AS alumnos_predichos,
+       COALESCE(r.alumnos, 0) - (p.sin_homologar + p.homologando) AS diferencia
+FROM todas t
+LEFT JOIN reales r USING (periodo, asignatura)
+LEFT JOIN prediccion_asignaturas p USING (periodo, asignatura)
+ORDER BY t.periodo, t.asignatura;
 ```
 
-**3b. Lo mismo por paralelo.** Parte de los dos lados: un paralelo que se predijo y no tuvo a nadie sale con 0 alumnos reales.
+**3b. Lo mismo por paralelo.** También parte de los dos lados.
 
 ```sql
 WITH reales AS (
@@ -205,7 +213,7 @@ WHERE NOT EXISTS (SELECT 1 FROM alumno_no_aprobadas n
 ORDER BY a.periodo, a.carrera, a.rut;
 ```
 
-**5. Los mejores alumnos** [CONF, V-26]: por promedio, dentro de cada carrera y año de ingreso. Los empates comparten el lugar.
+**5. Los mejores alumnos** [CONF, V-26]: por promedio, dentro de cada carrera y año de ingreso. Los empates comparten el lugar. Mostrar hasta el lugar 10 es [PROP]: Ignacio no dijo cuántos.
 
 ```sql
 SELECT * FROM (
@@ -273,7 +281,8 @@ Ninguna.
 - Dado un alumno con dos paralelos de una asignatura, entonces tiene dos filas en `alumno_cursa` y cuenta una vez en la 3a.
 - Dada una fecha en `opt_faltantes`, entonces se salta al alumno; en el promedio, queda en `NULL`. En ambos casos se avisa.
 - Dada una celda mala de cada tipo de la sección 3, entonces pasa lo que dice la tabla.
-- Dado un RUT en cualquier lugar del archivo, entonces no aparece en ninguno de los lugares de la sección 2.
+- Dado un RUT en cualquiera de las 5 columnas, entonces se salta esa fila y se avisa, en `/alumnos/importar` y en `/importar`.
+- Dado un RUT en cualquier lugar de la hoja de alumnos, entonces no aparece en ninguno de los lugares de la sección 2.
 - Dado un periodo con alumnos, cuando se carga otra vez, entonces 409; con `reemplazar`, quedan solo los nuevos.
 - Dado un corte en cualquier orden SQL al reemplazar o quitar, entonces queda la carga anterior completa.
 - Dada una carga del horario del mismo periodo, cuando se quita, entonces los alumnos siguen.
@@ -286,10 +295,43 @@ Ninguna.
 Con el servidor levantado y datos inventados: cargar dos periodos, correr las consultas en la consola, cargar de nuevo sin y con `reemplazar`, y quitar uno.
 
 ## Entrega
-- Pruebas: `tests/test_alumnos_importar.py`, `test_alumnos_consultas.py` y `test_alumnos_privacidad.py`, 50 en total. `pytest` completo: 2445 pasan y 1 se salta (la copia real); antes, 2395.
-- Se comprobó que las pruebas de privacidad fallan si se quita cada resguardo: los avisos sin texto, el `repr`, el código con forma de RUT y `secure_delete`.
+- Pruebas: `tests/test_alumnos_importar.py`, `test_alumnos_consultas.py` y `test_alumnos_privacidad.py`, 81 en total (50 de la sesión y 31 de la revisión). `pytest` completo: 2476 pasan y 1 se salta (la copia real); antes de la sesión, 2395.
+- Se comprobó que las pruebas de privacidad fallan si se quita cada resguardo: los avisos sin texto, el `repr`, el RUT en otra columna y `secure_delete`.
 - A mano (2026-12-24), con el servidor levantado, carpetas temporales y datos inventados: el recorrido de «Verificación de punta a punta». El registro del servidor no trae ningún RUT.
 - Cambiaron tres pruebas del histórico que suponían 17 tablas, todas con `carga`. Ninguna prueba de paridad ni esperado cambia.
 - **Al publicar:** el código anterior no lee `datos.db` en la versión 2.
 - Sin comprobar: un archivo real y el servidor publicado.
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha el 2026-12-24 (abajo).
+
+## Revisión
+
+Hecha el 2026-12-24 en otro chat (`docs/progreso/2026-12-24-BD2-revision.md`), con datos inventados.
+
+**Corregido, cada uno con su prueba:**
+
+1. **Grave. El RUT podía llegar al lector por `/importar`.** El SPEC lo aceptaba como límite, y no era aceptable con datos reales. Si falta el encabezado de la primera columna, los RUT caen en `carrera`: los alumnos sin pendientes se cargaban sin aviso y `GET /escenarios/{id}/prediccion`, que el lector puede leer, mostraba el RUT entre las carreras no reconocidas. Venía de antes de esta sesión. Ahora esa fila se salta con aviso (decisión de Samuel Astudillo). El alumno saltado no cuenta en la predicción.
+2. **Media. Se podía cargar a la persona equivocada.** Un RUT de 8 cifras sin dígito se leía como uno de 7 con dígito, y calza por azar 1 de cada 11 veces. Con puntos ahora es inválido; sin puntos ni guion no se puede distinguir y se carga con el aviso `rut_dudoso` (decisión de Samuel Astudillo).
+3. **Media. La consulta 3a omitía las asignaturas que se predijeron y nadie cursó,** que son la mayor diferencia. La 3b sí las mostraba.
+4. **Media. Un RUT escrito con comas se guardaba en trozos** en `t_alumno_cursa` y `t_alumno_no_aprobadas`, porque la coma separa la lista.
+5. **Menor. `FIN100-14` sin paralelo se perdía** como paralelo mal escrito, y la asignatura quedaba como no cursada. Ahora se guarda, como cualquier otra.
+6. **Menor. Una fila con solo el promedio o el ingreso se saltaba sin aviso** (V-03).
+7. **Menor, de redacción.** Con el mismo RUT en tres filas o más la carga se detiene, y el mensaje decía que los RUT no eran válidos: ahora dice «válidos y distintos». El lugar 10 de la consulta 5 estaba bajo [CONF]; es [PROP].
+
+**Comprobado, sin cambios:**
+
+- **Consultas:** las seis contra un cálculo aparte en Python, hecho desde las filas de entrada: 75 casos al azar antes de corregir (solo difería la 3a) y 100 después, sin diferencias. De 2 a 4 periodos, con alumnos sin RUT, dos paralelos de una asignatura, optativos, códigos sin paralelo y periodos con y sin predicción.
+- **Nada a medias:** las pruebas cortan cada orden SQL al reemplazar y al quitar. En 96 cargas y quitas al azar, con otros periodos presentes, no quedó ningún RUT borrado en los archivos de `datos.db`.
+- **Versión 1 a 2:** con un escenario archivado dos veces (17 tablas, 356 filas), todas las filas quedan iguales.
+- **Permisos:** 401, 403 y 503 en las tres rutas, y 401 y 403 también bajo `/api`.
+- **IA:** ni `descripcion.py` ni `pedido-ejemplo.json` traen un RUT ni un valor real, y el pedido es el mismo antes y después de cargar alumnos.
+- **Las pruebas cuidan lo que dicen:** se quitó cada resguardo por separado (33 cambios, dos de ellos en las consultas) y siempre falló alguna.
+- **Lo propuesto:** la regla de egreso figura como [PROP] aquí y como pregunta en la ficha.
+
+**Límites que quedan:**
+
+- Los de la sección 2: un RUT partido, un nombre en una columna de alumnos, u otra hoja.
+- Un RUT corto sin guion se carga aunque sea dudoso: alguien tiene que leer los avisos.
+- La planilla de 2027-1 se acepta con cualquier periodo anterior, no solo con 2026-2.
+- Las siglas se comparan tal como vienen: `aaa1001` y `AAA1001` son dos asignaturas, igual que en la predicción.
+- Un escenario importado antes de este cambio puede tener un RUT en la hoja de alumnos. Hoy solo hay datos inventados.
+- Sin comprobar: un archivo real y el servidor publicado.
