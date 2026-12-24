@@ -150,6 +150,7 @@ class Ia:
         try:
             cuerpo = json.loads(texto or "")
             sql, motivo = cuerpo["sql"].strip(), cuerpo["motivo"].strip()
+            (sql + motivo).encode()  # medio carácter de UTF-16 no cabe en la respuesta: sería un 500
         except (ValueError, KeyError, TypeError, AttributeError):
             raise _sin_script("Prueba con una pregunta más corta o más precisa.") from None
         if not sql:

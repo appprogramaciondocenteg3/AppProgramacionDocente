@@ -165,10 +165,13 @@ def test_solo_administradores(caso) -> None:
 
 CON_RUT = [RUT, "12345678-5", "12345678K", "12345678-k", "123456785", "12345678", "1.234.567-8", "1234567", "12 345 678 - 5",
            "RUT12345678-5", "12.345678-9", "12.345.678", "12,345,678-5", "12-345-678-5", "12. 345. 678-5", "12.345.678–5",
-           "12345678−5", "１２３４５６７８-５", "12.345\u200b.678-5", "12\u00a0345\u00a0678-5", "12.345.\u00ad678-5", "12．345．678-5"]
+           "12345678−5", "１２３４５６７８-５", "12.345\u200b.678-5", "12\u00a0345\u00a0678-5", "12.345.\u00ad678-5", "12．345．678-5",
+           "12  345  678-5", "12  345  678", "12 . 345 . 678 - 5", "12.345-678-5", "12’345’678-5", "12/345/678-5", "12_345_678",
+           "12345.678", "12.345678", "12.345 678", "12 345.678", "(12)(345)(678)-5", "1\ufe0f2\ufe0f345678-5"]
 SIN_RUT = [PREGUNTA, "entre 2025-1 y 2027-1", "2025 2026 2027", "AAA1001-100 y AAA1001-01", "AAA1001 100 alumnos",
            "FIN100-1401 o FIN100-14", "2027-1 100 200", "salas de 20, 100 o 200", "salas de 20, 100, 200 alumnos", "el 2027-03-15",
-           "10 000 alumnos", "¿Cuántas horas dicta Ana Pérez?"]
+           "10 000 alumnos", "salas de AAA1001 2027-1", "2026 2027-1", "semestres 1 2 3 4 5 6 7 8", "20; 100; 200",
+           "20.000 o 30.000", "AAA1001-01, 100 alumnos", "AAA1001.100", "AAA1001/200", "¿Cuántas horas dicta Ana Pérez?"]
 
 
 @pytest.mark.parametrize("texto", CON_RUT)
@@ -363,7 +366,8 @@ def test_errores_del_proveedor(caso, error, codigo, queda) -> None:
 
 
 @pytest.mark.parametrize("responde", [None, "", "no es JSON", "[]", '{"sql": "SELECT 1"}', '{"sql": null, "motivo": ""}',
-                                      {"sql": " ", "motivo": ""}])
+                                      {"sql": " ", "motivo": ""}, {"sql": "SELECT '\ud800'", "motivo": ""},
+                                      {"sql": "", "motivo": "\ud800"}])
 def test_sin_script_se_cobra_igual(caso, responde) -> None:
     caso.simulado.responde = responde
     assert caso.rechazo() == (422, "ia_sin_script") and caso.gastado()[0][1] == 1250
@@ -439,6 +443,7 @@ def test_los_bytes_que_salen(monkeypatch) -> None:
     monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://otra.invalid")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "otra-llave")
     monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "otro-token")
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", "x-api-key: otra-llave\nX-Otro: otro-token")
     pedidos, transporte = por_http(lambda _: httpx2.Response(200, json=respuesta_api()))
     assert claude.pedir("llave-inventada", CUERPO, transporte) == ('{"sql": "SELECT 1", "motivo": ""}', 5123, 1456)
     (pedido,) = pedidos

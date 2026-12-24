@@ -4,7 +4,7 @@
 - Funcionalidad y responsable: recibir una pregunta escrita y entregar un script SQL para la consola. Felipe.
 - Sesión y tipo: [BD5](../../docs/sesiones/BD5.md), API.
 - Usuario, situación concreta y decisión que necesita tomar: un administrador quiere saber, por ejemplo, qué salas se usaron más, y no escribe SQL. Pregunta, lee el script, lo corrige si quiere y lo corre en la consola de la BD3. La pantalla es de la 16m.
-- Estado: hecha el 2026-12-23. Felipe aprobó el plan antes de escribir el código. Falta la revisión independiente.
+- Estado: hecha el 2026-12-23. Felipe aprobó el plan antes de escribir el código. Revisada el mismo día: tres hallazgos corregidos. Ver «Revisión».
 
 ## Comportamiento actual y cambio solicitado
 La app de Sheets no tiene nada parecido. **Decidido por Ignacio** (HANDOFF §13, V-25) [CONF Ignacio 2026-12-22]: API de Claude, modelo `claude-haiku-5-5`, razonamiento medio, tope de unos US$10 al mes que se pueda cambiar sin tocar el código, solo administradores, y permiso para enviar las preguntas y la estructura de la base. La IA entrega el script; no lo corre. **Lo demás de este SPEC es [PROP]** de esta sesión.
@@ -30,10 +30,10 @@ Un `POST https://api.anthropic.com/v1/messages` por pregunta, con el SDK oficial
 
 Se revisa en el servidor, antes de reservar gasto y de abrir la conexión. Responde 422 `pregunta_con_rut`: «La pregunta parece traer un RUT y no se envió. Quítalo y pregunta de otra forma; el RUT puedes escribirlo tú en el script.»
 
-- **Se rechaza:** `12.345.678-5`, `12345678-5`, `12345678K`, `12 345 678 - 5`, `RUT12345678-5`, sin dígito verificador, y cualquier número de 7 cifras o más. Antes se normalizan los caracteres raros (guiones largos, cifras de ancho completo, caracteres invisibles).
+- **Se rechaza:** `12.345.678-5`, `12345678-5`, `12345678K`, `12 345 678 - 5`, `RUT12345678-5`, sin dígito verificador, y cualquier número de 7 cifras o más. También con otros separadores o con ellos mezclados: `12 . 345 . 678 - 5`, `12’345’678`, `12/345/678-5`, `12345.678` (revisión, H1). Antes se normalizan los caracteres raros (guiones largos, cifras de ancho completo, caracteres invisibles).
 - **No se exige que el dígito verificador calce:** un RUT mal copiado también identifica a alguien.
 - **Pasan:** `2027-1`, `AAA1001-100`, `FIN100-1401`, «2025 2026 2027», `2027-03-15`. 
-- Límites: un RUT escrito en palabras no se detecta. Algo como «AAA1001 200-1» se rechaza de más; se prefiere ese error.
+- Límites: no se detecta un RUT escrito en palabras ni con las cifras agrupadas de otra forma (`1234 5678-5`, `1 2 3 4…`): se confunde con «AAA1001 2027-1» o «semestres 1 2 3 4». Algo como «AAA1001 200-1» se rechaza de más; se prefiere ese error.
 
 ## 3. El gasto y el tope
 
@@ -75,7 +75,7 @@ En `~/programacion-docente-datos/llaves/claude.txt`: fuera del repositorio clona
 - La app lee el archivo en cada pregunta: cambiar o borrar la llave vale de inmediato, sin reiniciar.
 - Se niega a usarla si está dentro del repositorio o si otros usuarios pueden leerla.
 - **Aviso:** la cuenta del servidor es compartida. `chmod 600` protege de otras cuentas, no de quien entra con esa misma. Por eso importan la llave propia y su límite.
-- Si se expone: anularla en la consola de Anthropic, avisar a Ignacio y repetir desde el paso 4.
+- Si se expone: anularla en la consola de Anthropic, avisar a Ignacio y repetir desde el paso 1.
 - `deploy/CLAUDE.md` suma la regla: Claude en el servidor no abre, muestra ni pide la llave.
 
 ## 5. ¿Se revisa el script antes de entregarlo?
@@ -116,7 +116,7 @@ En `~/programacion-docente-datos/llaves/claude.txt`: fuera del repositorio clona
 
 ## 7. Lo que hay que saber de `app.db`
 
-La tabla `gasto_ia` sube `app.db` a la versión 2. El código anterior no arranca sobre esa base («es de una versión más nueva»). Solo importa si hay que volver a una versión anterior a esta sesión. Restaurar un respaldo devuelve también el gasto anotado ese día.
+La tabla `gasto_ia` sube `app.db` a la versión 2. El código anterior no arranca sobre esa base («es de una versión más nueva»). Importa si hay que volver a una versión anterior a esta sesión, también cuando `deploy/actualizar.sh` vuelve atrás solo porque la app nueva no arrancó después de abrir la base. Restaurar un respaldo devuelve también el gasto anotado ese día.
 
 ## Datos e interfaces
 Archivos, todos en `backend/app/historico/`: `ia.py` (configuración y recorrido), `pregunta.py` (RUT, instrucciones y pedido), `gasto.py`, `claude.py` (el único que usa el SDK) y `consola.py` (`Consola.revisar`). Además `cuentas/base.py`, `main.py`, `sitio.py` y `deploy/`. No cambian el motor, `datos.db`, los permisos ni `frontend/`. Consume la ruta la 16m.
@@ -157,3 +157,22 @@ Ninguna frena la 16m.
 - A mano, con el servidor simulado: el recorrido de arriba. El registro del servidor solo tiene método, ruta y estado. Los comandos de la llave, en una carpeta aparte y con un texto inventado.
 - **Un arreglo en la consola (BD3):** `test_tope_de_memoria` fallaba en `main` con SQLite 3.55, que corta antes el CTE que se duplica, con un error nuevo («too many CTEs»). El tope no fallaba: la respuesta era `sql_invalido`. Ahora es `consulta_demasiado_compleja`, como en las demás versiones. La prueba no cambió.
 - **Sin comprobar:** la API de verdad (no se hizo ningún pedido), la calidad de los scripts, el costo real, la salida HTTPS del servidor y el servidor publicado.
+
+## Revisión
+Hecha el 2026-12-23 en otro chat (`docs/progreso/2026-12-23-BD5-revision.md`), con Python 3.13 y sin pedidos a la API real. Las cifras de «Entrega» son de antes de ella.
+
+**Lo que se comprobó, con una prueba propia:** el SDK de verdad contra un servidor HTTP local que guardó los bytes recibidos.
+- **Ninguna fila ni valor sale.** Se cambiaron por marcas únicas 862 valores, de texto y de número, en todas las columnas de todas las tablas `t_`: ninguna apareció. Además, `datos.db` no se abre hasta que la IA ya respondió; antes solo se abre `app.db`.
+- **La llave** va solo en la cabecera `Authorization`. Con el registro en DEBUG, `ANTHROPIC_LOG=debug`, siete estados de error cuyo mensaje repetía la llave y la pregunta, y la conexión caída, no quedó en el registro, en las respuestas ni en los archivos de las dos carpetas. La pregunta tampoco.
+- Lector, 403; sin sesión, 401; ninguno envía nada.
+- El modelo, los parámetros y los precios calzan con la referencia de la API de Claude (copia del 2026-12-10).
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| H1 (alto) | Un RUT salía si traía otros separadores o mezclados: `12  345  678-5`, `12 . 345 . 678 - 5`, `12’345’678-5`, `12/345/678-5`, `12345.678` | `pregunta.py › _RUT`. Las siglas y los periodos siguen pasando |
+| H2 (medio) | Con `ANTHROPIC_CUSTOM_HEADERS` de otro proyecto en el entorno, el SDK agregaba sus cabeceras al pedido, también su `x-api-key` | `claude.pedir` quita la variable antes de crear el cliente |
+| H3 (bajo) | Medio carácter de UTF-16 en la respuesta de la IA daba un 500, ya cobrado | Es `ia_sin_script` |
+
+También se corrigió en la sección 4 desde qué paso se repite si la llave se expone. Al quitar H2, H3 o los signos combinados de H1, falla alguna prueba.
+
+**Queda abierto.** Un RUT con las cifras agrupadas de otra forma (sección 2), y que `deploy/actualizar.sh` no puede volver solo a la versión anterior si la app nueva falla después de pasar `app.db` a la versión 2 (sección 7).

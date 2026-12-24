@@ -37,6 +37,7 @@
 - Dependencia nueva: `anthropic`, el SDK oficial.
 - Un arreglo en la consola: con SQLite 3.55, un CTE que se duplica daba `sql_invalido` y no `consulta_demasiado_compleja`.
 - Verificado: `pytest` completo, 2338 pasan y 1 se salta, con Python 3.12 y 3.13; a mano con el servidor simulado. **Sin comprobar: la API de verdad**, la calidad de los scripts, el costo real y el servidor publicado.
+- **La revisión (2026-12-23)** corrigió tres defectos: formas de escribir un RUT que sí salían, cabeceras de otro proyecto que el SDK agregaba al pedido y un 500 con medio carácter en la respuesta. No cambia la ruta ni sus códigos. `pytest`: 2361 pasan y 1 se salta.
 
 ## Para las siguientes
 

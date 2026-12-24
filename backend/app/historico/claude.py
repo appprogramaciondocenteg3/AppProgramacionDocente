@@ -6,6 +6,7 @@ Al registro solo van el estado, el tipo de error y el id del pedido: el mensaje 
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any, NamedTuple
 
 import anthropic
@@ -35,6 +36,7 @@ class ErrorProveedor(Exception):
 
 def pedir(llave: str, pedido: dict[str, Any], transporte: anthropic.DefaultHttpxClient | None = None) -> Respuesta:
     """Un pedido, sin reintentos: se pagaría dos veces. ``transporte`` es para las pruebas."""
+    os.environ.pop("ANTHROPIC_CUSTOM_HEADERS", None)  # el SDK agregaría las cabeceras, y la llave, de otro proyecto
     try:
         with anthropic.Anthropic(api_key=llave, base_url=_DIRECCION, timeout=_SEGUNDOS, max_retries=0,
                                  open_telemetry=False, http_client=transporte) as cliente:
