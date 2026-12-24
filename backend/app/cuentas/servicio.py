@@ -160,6 +160,19 @@ class Cuentas:
             self._poner(con, id_cuenta, cifrada, debe_cambiar=True)
             return _cuenta(_fila(con, id_cuenta))
 
+    def designar_principal(self, correo: str) -> Cuenta:
+        """Desde el servidor (``python -m app.cuentas principal``): quien ve todas las consultas guardadas y da acceso
+        a ellas (Sesión BD4). Hay uno; reemplaza al anterior."""
+        with self.base.escribir() as con:
+            fila = con.execute("SELECT * FROM cuentas WHERE correo = ?", (normalizar_correo(correo),)).fetchone()
+            if fila is None:
+                raise ErrorCuenta(404, "cuenta_no_encontrada", "No existe esa cuenta.")
+            if fila["tipo"] != "administrador" or not fila["activa"]:
+                raise ErrorCuenta(422, "principal_no_valido", "La cuenta principal tiene que ser de administrador y "
+                                                              "estar activa.")
+            con.execute("INSERT OR REPLACE INTO cuenta_principal VALUES (1, ?)", (fila["id"],))
+            return _cuenta(fila)
+
     def recuperar_administrador(self, correo: str, contrasena: str) -> Cuenta:
         """Desde el servidor (``python -m app.cuentas``): deja la cuenta como administrador activo."""
         contrasenas.exigir_valida(contrasena)

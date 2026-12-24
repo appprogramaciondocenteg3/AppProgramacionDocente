@@ -3,6 +3,8 @@
     BD_RUTA=~/bases-pd python -m app.cuentas        (en el servidor: deploy/cuenta-admin.sh)
 
 Pide el correo y la contraseña; no los acepta como argumento, para que no queden en el historial.
+
+Con ``principal``, designa al administrador principal (Sesión BD4): pide solo el correo de una cuenta que ya existe.
 """
 
 from __future__ import annotations
@@ -27,15 +29,23 @@ def _pedir_contrasena() -> str:
     return primera
 
 
+def _designar(cuentas: Cuentas) -> int:
+    cuenta = cuentas.designar_principal(input("Correo del administrador principal (la cuenta ya tiene que existir): "))
+    print(f"Listo: {cuenta.correo} ve todas las consultas guardadas y da acceso a ellas. Si había otro, lo reemplaza.")
+    return 0
+
+
 def main() -> int:
-    if len(sys.argv) > 1:
-        print("Este comando no lleva argumentos: pide el correo y la contraseña.", file=sys.stderr)
+    if sys.argv[1:] not in ([], ["principal"]):
+        print("Este comando no lleva más argumento que «principal»: pide el correo y la contraseña.", file=sys.stderr)
         return 2
     if not os.environ.get("BD_RUTA"):
         print("Falta BD_RUTA, la carpeta de las bases (en el servidor, usa deploy/cuenta-admin.sh).", file=sys.stderr)
         return 2
     try:
         cuentas = Cuentas(os.environ["BD_RUTA"])
+        if sys.argv[1:]:
+            return _designar(cuentas)
         correo = normalizar_correo(input("Correo del administrador: "))
         existe = any(c.correo == correo for c in cuentas.listar())
         if existe:

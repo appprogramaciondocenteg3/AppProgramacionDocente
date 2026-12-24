@@ -1,4 +1,4 @@
-"""Quién archivó, cargó, borró o quitó algo (V-15; Sesión BD6, specs/escenarios-lista/SPEC.md).
+"""Quién archivó, cargó, borró, quitó o compartió algo (V-15; Sesión BD6, specs/escenarios-lista/SPEC.md).
 
 Va en ``app.db`` y nunca en ``datos.db``, que la consola muestra entera (A19). Solo lo ve un administrador.
 """
@@ -16,8 +16,17 @@ from app.cuentas.base import Base
 from app.cuentas.modelo import Cuenta, ErrorCuenta
 
 Accion = Literal["archivar", "borrar_escenario", "quitar_carga", "cargar_alumnos", "quitar_alumnos"]
+AccionGuardada = Literal["compartir_ejecutar", "compartir_editar", "quitar_acceso", "borrar_guardada"]
 ULTIMAS = 200
 _registro = logging.getLogger(__name__)
+
+
+def anotar_guardada(con: sqlite3.Connection, cuenta: Cuenta, accion: AccionGuardada, guardada: int,
+                    para: int | None = None) -> None:
+    """Sobre una consulta guardada (Sesión BD4), en la transacción de quien llama: también está en ``app.db``. Va su
+    número y no su nombre: esto lo lee todo administrador, y las consultas son privadas."""
+    con.execute("INSERT INTO acciones (fecha, cuenta, accion, guardada, para) VALUES (?, ?, ?, ?, ?)",
+                (datetime.now(UTC).isoformat(timespec="seconds"), cuenta.id, accion, guardada, para))
 
 
 class Acciones:
@@ -51,7 +60,9 @@ class Acciones:
     def listar(self) -> list[dict[str, Any]]:
         """Las últimas, la más nueva primero."""
         with self.base.leer() as con:
-            filas = con.execute("SELECT a.*, c.correo FROM acciones a JOIN cuentas c ON c.id = a.cuenta "
+            filas = con.execute("SELECT a.*, c.correo, p.correo AS para_correo FROM acciones a "
+                                "JOIN cuentas c ON c.id = a.cuenta LEFT JOIN cuentas p ON p.id = a.para "
                                 "ORDER BY a.id DESC LIMIT ?", (ULTIMAS,)).fetchall()
         return [{"fecha": f["fecha"], "persona": f["correo"], "accion": f["accion"], "escenarioId": f["escenario"],
-                 "version": f["version"], "carga": f["carga"], "periodo": f["periodo"]} for f in filas]
+                 "version": f["version"], "carga": f["carga"], "periodo": f["periodo"], "guardadaId": f["guardada"],
+                 "paraPersona": f["para_correo"]} for f in filas]
