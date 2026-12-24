@@ -13,7 +13,7 @@ Stack confirmado con Ignacio (bitácora 07-12-2026): Angular + TypeScript (front
 
 ## Reglas
 - Responde en español.
-- La base histórica en SQLite la aceptó Ignacio el 2026-12-22 (ARQUITECTURA A19). Están hechas las cuentas (`app.db`, 13d) y el archivado de un escenario (`datos.db`, BD1); faltan los alumnos, la consola y la IA (BD2 a BD5).
+- La base histórica en SQLite la aceptó Ignacio el 2026-12-22 (ARQUITECTURA A19). Están hechas las cuentas (`app.db`, 13d), el archivado de un escenario (`datos.db`, BD1), la consola (BD3) y la IA en la API (BD5); faltan los alumnos (BD2), las consultas guardadas (BD4) y listar y borrar escenarios (BD6).
 - Solo datos inventados (en fixtures/). Nunca datos reales de alumnos, profesores ni de la planilla en el repositorio ni en GitHub Pages. El RUT se guardará solo en la base del servidor (HANDOFF V-26): nunca en el repositorio, en un aviso ni en un pedido a la IA.
 - **El repositorio es público** desde el 2026-12-17: lo autorizó Ignacio, porque el CI se quedó sin minutos en privado (ARQUITECTURA A16). Está decidido: no lo vuelvas a preguntar ni propongas volverlo privado. Todo lo que se sube lo ve cualquiera, también el historial, los mensajes de commit, los PR y sus comentarios: ahí no van datos reales, contraseñas, llaves, la dirección del servidor ni la URL de la app.
 - `legacy/` es de solo lectura (un hook lo impide): es la referencia del comportamiento actual.
