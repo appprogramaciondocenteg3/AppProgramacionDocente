@@ -17,7 +17,8 @@ import { Sesion } from '../../../shared/interfaces/sesion';
 import { sesionDe } from '../../../shared/pruebas/cuenta';
 import { SesionService } from '../../../shared/services/sesion.service';
 import { ESPERA_MAXIMA } from '../../services/consultas.service';
-import { Carga, Resultado, ScriptIa, Valor } from '../../interfaces/consulta';
+import { Carga } from '../../../escenario/interfaces/carga';
+import { Resultado, ScriptIa, Valor } from '../../interfaces/consulta';
 
 registerLocaleData(localeEsCl);
 
@@ -29,6 +30,9 @@ const IA = `${API}/historico/ia`;
 const RUT = '11.111.111-1'; // inventado
 
 const carga = (periodo: string, cambios: Partial<Carga> = {}): Carga => ({
+  carga: 1,
+  escenarioId: 'e1',
+  version: 1,
   periodo,
   vigente: true,
   archivada: '2026-12-23T15:00:00+00:00',

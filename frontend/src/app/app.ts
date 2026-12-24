@@ -50,7 +50,8 @@ export class App {
     matrixParams: 'ignored',
     fragment: 'ignored',
   };
-  protected readonly ultimo = inject(EscenarioService).ultimo;
+  private readonly escenario = inject(EscenarioService);
+  protected readonly ultimo = this.escenario.ultimo;
 
   protected cambiarContrasena(): void {
     const volver = this.router.url.startsWith('/ingreso') ? undefined : this.router.url;
@@ -65,12 +66,7 @@ export class App {
       this.saliendo.set(false);
       if (!r.ok) return this.fallaAlSalir.set(r.falla.mensaje);
       // Quien entre después en esta pestaña no sigue con el horario de quien salió.
-      this.ultimo.set(undefined);
-      try {
-        sessionStorage.removeItem('docencia.ultimo');
-      } catch {
-        /* Sin almacenamiento no hay nada que borrar. */
-      }
+      this.escenario.olvidar();
       void this.router.navigateByUrl('/ingreso');
     });
   }

@@ -1,0 +1,43 @@
+<details (toggle)="alAlternar($event)">
+  <summary>Quién hizo qué</summary>
+  <p class="ayuda">
+    Las últimas 200 acciones de archivar, borrar y quitar. Lo hecho antes del 24 de diciembre de
+    2026 puede no estar.
+  </p>
+  <div role="status">
+    @if (falla(); as f) {
+      <p class="mal">No se pudo leer quién hizo qué. {{ f.mensaje }}</p>
+    } @else if (!acciones()) {
+      <p class="ayuda">Leyendo…</p>
+    } @else if (!acciones()!.length) {
+      <p>Todavía nadie ha archivado, borrado ni quitado nada.</p>
+    }
+  </div>
+  @if (acciones(); as lista) {
+    <ul>
+      @for (a of lista; track $index) {
+        @let id = codigo(a.escenarioId ?? '');
+        <li>
+          <small>{{ a.fecha | date: fecha }}</small> · {{ a.persona }}&ngsp;
+          @switch (a.accion) {
+            @case ('archivar') {
+              <b>archivó</b> el escenario {{ id }} para {{ a.periodo }}
+            }
+            @case ('borrar_escenario') {
+              <b>borró</b> el escenario {{ id }}
+            }
+            @case ('quitar_carga') {
+              <b>quitó</b> una carga de {{ a.periodo }}, del escenario {{ id }}
+            }
+            @default {
+              {{ a.accion }}
+              @if (a.periodo) {
+                · {{ a.periodo }}
+              }
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</details>

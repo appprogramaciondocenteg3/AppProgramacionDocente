@@ -1,0 +1,125 @@
+@for (p of periodos(); track p.periodo) {
+  <section [attr.aria-label]="'Periodo ' + p.periodo">
+    <h3>{{ p.periodo }}</h3>
+    @if (!p.vigente) {
+      <p class="ayuda">Sin carga vigente: no sale en Consultas.</p>
+    }
+    <ul>
+      @for (c of p.cargas; track c.carga) {
+        @let estadoPropio = estado(c);
+        <li class="carga">
+          <div class="fila">
+            <div class="que">
+              <span>Archivada el {{ c.archivada | date: fecha }}</span>
+              <p class="datos">
+                <span class="etiqueta" [class.verde]="c.vigente">{{
+                  c.vigente ? 'Vigente' : 'Reemplazada'
+                }}</span>&ngsp;
+                <span class="etiqueta">{{ c.conPrediccion ? 'Con' : 'Sin' }} cifras de alumnos</span
+                >&ngsp;
+                @if (estadoPropio === 'igual' || estadoPropio === 'cambio') {
+                  <a routerLink="/horario" [queryParams]="{ escenario: c.escenarioId }"
+                    >Escenario {{ codigo(c.escenarioId) }}</a
+                  >
+                } @else {
+                  <small
+                    >Escenario {{ codigo(c.escenarioId) }}
+                    @if (estadoPropio === 'falta') {
+                      · ya no está en la lista
+                    }
+                  </small>
+                }
+              </p>
+            </div>
+            <div class="acciones">
+              <button
+                type="button"
+                class="boton chico peligro"
+                [attr.aria-label]="
+                  'Quitar la carga de ' + p.periodo + ' archivada el ' + (c.archivada | date: fecha)
+                "
+                [attr.aria-expanded]="abierto(c)"
+                [attr.aria-disabled]="ocupado() || null"
+                (click)="alternar(c, $event)"
+              >
+                Quitar…
+              </button>
+            </div>
+          </div>
+
+          @if (abierto(c)) {
+            <div class="panel" role="group" tabindex="-1" aria-labelledby="pregunta-quitar">
+              <p id="pregunta-quitar">
+                <b
+                  >¿Quitar la carga de {{ p.periodo }}, archivada el
+                  {{ c.archivada | date: fecha }}?</b
+                >
+              </p>
+              <p>
+                Se borra del histórico y <b>no se puede deshacer desde la app</b>. El escenario del
+                que salió no se borra.
+              </p>
+              <ul>
+                @if (c.vigente) {
+                  <li>
+                    Es la vigente: <b>{{ p.periodo }} queda sin carga</b> y deja de salir en
+                    Consultas.
+                  </li>
+                  @if (anterior(p); as a) {
+                    @let estadoAnterior = estado(a);
+                    <li>
+                      Hay una anterior, del {{ a.archivada | date: fecha }}, pero
+                      <b>no vuelve sola</b>. Para usar esos datos hay que archivar de nuevo su
+                      escenario, {{ codigo(a.escenarioId) }}.
+                    </li>
+                    @if (estadoAnterior === 'falta') {
+                      <li>
+                        <b>Su escenario, {{ codigo(a.escenarioId) }}, ya no está en la lista:</b>
+                        desde la app no podrás recuperar esa carga anterior.
+                      </li>
+                    } @else if (estadoAnterior === 'cambio') {
+                      <li>Su escenario cambió después: al archivarlo de nuevo no quedará igual.</li>
+                    } @else if (estadoAnterior === 'no-se-sabe') {
+                      <li>No se pudo comprobar si su escenario sigue guardado.</li>
+                    }
+                  }
+                } @else if (p.vigente) {
+                  <li>No es la vigente: la de {{ p.periodo }} no cambia.</li>
+                } @else {
+                  <li>{{ p.periodo }} ya está sin carga vigente, y sigue así.</li>
+                }
+                @if (estadoPropio === 'falta') {
+                  <li>
+                    <b
+                      >El escenario de esta carga, {{ codigo(c.escenarioId) }}, ya no está en la
+                      lista:</b
+                    >
+                    si la quitas, no podrás archivarla de nuevo.
+                  </li>
+                } @else if (estadoPropio === 'no-se-sabe') {
+                  <li>No se pudo comprobar si el escenario de esta carga sigue guardado.</li>
+                }
+              </ul>
+              <div role="alert">
+                @if (falla(); as f) {
+                  <p class="mal"><b>No se quitó.</b> {{ f.mensaje }}</p>
+                }
+              </div>
+              <div class="acciones">
+                <button
+                  type="button"
+                  class="boton chico peligro lleno"
+                  [attr.aria-disabled]="ocupado() || null"
+                  (click)="confirmar(c, $event)"
+                >
+                  {{ haciendo() ? 'Quitando…' : 'Sí, quitar la carga' }}
+                </button>
+                <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

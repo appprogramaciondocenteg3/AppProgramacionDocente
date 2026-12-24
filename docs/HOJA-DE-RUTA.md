@@ -113,7 +113,7 @@ Al 2026-12-24 queda una: la 16p, que espera a la BD6. La 16m ya se hizo.
 | [16m](sesiones/16m.md) | La IA en la pantalla Consultas | Interfaz | BD5, 16l | Hecha y revisada (2026-12-24) |
 | [16n](sesiones/16n.md) | Inicio y buscador de clases para mover | Interfaz | 16d2, 16j | Hecha y revisada (2026-12-22) |
 | [16o](sesiones/16o.md) | Pestaña Cuentas | Interfaz | 13d, 16k | Hecha y revisada (2026-12-23) |
-| [16p](sesiones/16p.md) | Pantalla Escenarios: abrir, borrar y archivar | Interfaz | BD6, 16l | Pendiente |
+| [16p](sesiones/16p.md) | Pantalla Escenarios: abrir, borrar y archivar | Interfaz | BD6, 16l | Hecha (2026-12-24) |
 
 ### Carril Histórico
 

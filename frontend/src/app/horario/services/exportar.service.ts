@@ -7,7 +7,7 @@ import {
   PedidoExportar,
   Respuesta,
 } from '../../escenario/interfaces/escenario';
-import { RESPUESTA_INESPERADA, leerFalla } from '../../escenario/utils/falla';
+import { RESPUESTA_INESPERADA, conCuerpoLeido, leerFalla } from '../../escenario/utils/falla';
 import { responder } from '../../escenario/utils/responder';
 import { API_URL } from '../../shared/api-url';
 import { nombreDeArchivo, versionDeArchivo } from '../utils/exportar';
@@ -69,18 +69,6 @@ export class ExportarService {
   private url(id: string): string {
     return `${this.apiUrl}/escenarios/${encodeURIComponent(id)}/exportar`;
   }
-}
-
-/** Si se pide un archivo, el error de la API también llega como `Blob`: se lee para ver su mensaje. */
-async function conCuerpoLeido(e: HttpErrorResponse): Promise<HttpErrorResponse> {
-  if (!(e.error instanceof Blob)) return e;
-  let error: unknown = null;
-  try {
-    error = JSON.parse(await e.error.text());
-  } catch {
-    // no es de la API (un proxy): queda sin cuerpo
-  }
-  return new HttpErrorResponse({ error, status: e.status, statusText: e.statusText });
 }
 
 function sonExportables(cuerpo: unknown): cuerpo is Exportables {

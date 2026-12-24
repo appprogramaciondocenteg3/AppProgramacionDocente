@@ -1,0 +1,19 @@
+section + section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+}
+
+h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+li.carga {
+  padding: 8px 0;
+}
+
+li.carga:last-child {
+  padding-bottom: 0;
+}

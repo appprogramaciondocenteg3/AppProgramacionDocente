@@ -1,0 +1,83 @@
+/* El patrón de Cuentas (16o): secciones en tarjetas. */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.tarjeta {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--verde);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+p {
+  max-width: 90ch;
+  margin: 6px 0;
+}
+
+a {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.etiqueta {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--gris-f);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--suave);
+}
+
+.nota {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ocre-f);
+  color: var(--ocre-t);
+}
+
+.nota.hecho {
+  background: var(--bien-f);
+  color: var(--bien-t);
+}
+
+@media (max-width: 700px) {
+  :host {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .tarjeta {
+    padding: 12px;
+  }
+}

@@ -10,6 +10,7 @@
     @if (editable()) {
       <a routerLink="/importar">Importar otra planilla</a>
     }
+    <a routerLink="/escenarios">Ver los escenarios</a>
   </p>
 }
 @if (!id() || d) {
@@ -36,11 +37,10 @@
             <button class="boton" (click)="ejemplo()" [disabled]="creando()">
               {{ creando() ? 'Cargando ejemplo…' : 'Probar con datos ficticios' }}
             </button>
-          } @else if (!anterior) {
-            <p>
-              Para ver un horario, abre su enlace. Si no lo tienes, pídeselo a un administrador.
-            </p>
           }
+          <a class="boton" [class.principal]="!anterior && !editable()" routerLink="/escenarios">{{
+            !anterior && !editable() ? 'Elegir un horario →' : 'Ver los escenarios'
+          }}</a>
         } @else {
           <a
             class="boton principal"
@@ -51,6 +51,7 @@
           @if (editable()) {
             <a class="boton" routerLink="/importar">Nueva planificación</a>
           }
+          <a class="boton" routerLink="/escenarios">Ver los escenarios</a>
         }
       </div>
     </div>
@@ -211,7 +212,7 @@
       } @else if (!editable()) {
         <h2>Antes de empezar</h2>
         <h3>¿Cómo abro un horario?</h3>
-        <p>Con su enlace. Te lo puede enviar un administrador de la app.</p>
+        <p>Elígelo en la lista de escenarios, o abre el enlace que te hayan enviado.</p>
         <h3>¿Puedo cambiar algo?</h3>
         <p>
           No: tu cuenta es de lector. Puedes ver todas las pantallas del horario y exportarlo, pero
@@ -231,8 +232,8 @@
         </p>
         <h3>¿Dónde quedan mis cambios?</h3>
         <p>
-          Cada importación crea un escenario independiente. Guarda el enlace del horario para volver
-          a abrirlo. El Excel original queda intacto.
+          Cada importación crea un escenario independiente. Para volver a abrirlo, búscalo en «Ver
+          los escenarios». El Excel original queda intacto.
         </p>
       }
     </section>
