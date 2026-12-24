@@ -57,6 +57,32 @@ _VERSIONES = (
         periodo TEXT
     ) STRICT;
     """,
+    # Las consultas guardadas y quién da acceso a ellas (Sesión BD4). Sin borrado en cascada desde ``cuentas``:
+    # si algún día se borra una cuenta, sus consultas no se pierden sin aviso.
+    """
+    CREATE TABLE cuenta_principal (
+        uno INTEGER PRIMARY KEY CHECK (uno = 1),
+        cuenta INTEGER NOT NULL REFERENCES cuentas (id)
+    ) STRICT;
+    CREATE TABLE guardadas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        dueno INTEGER NOT NULL REFERENCES cuentas (id),
+        nombre TEXT NOT NULL,
+        sql TEXT NOT NULL,
+        version INTEGER NOT NULL,
+        creada TEXT NOT NULL,
+        actualizada TEXT NOT NULL,
+        actualizada_por INTEGER NOT NULL REFERENCES cuentas (id)
+    ) STRICT;
+    CREATE TABLE guardadas_accesos (
+        guardada INTEGER NOT NULL REFERENCES guardadas (id) ON DELETE CASCADE,
+        cuenta INTEGER NOT NULL REFERENCES cuentas (id),
+        permiso TEXT NOT NULL CHECK (permiso IN ('ejecutar', 'editar')),
+        PRIMARY KEY (guardada, cuenta)
+    ) STRICT, WITHOUT ROWID;
+    ALTER TABLE acciones ADD COLUMN guardada INTEGER;
+    ALTER TABLE acciones ADD COLUMN para INTEGER REFERENCES cuentas (id);
+    """,
 )
 
 

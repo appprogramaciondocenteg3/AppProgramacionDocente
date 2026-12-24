@@ -15,7 +15,9 @@ from app.cuentas.guardia import cuenta_actual
 from app.escenarios.almacen import Almacen
 from app.escenarios.modelo import ErrorEscenario
 from app.historico.consola import Consola, esquema
+from app.historico.guardadas import Guardadas
 from app.historico.ia import Ia, Pedir
+from app.historico.rutas_guardadas import rutas_guardadas
 from app.historico.servicio import Historico
 
 
@@ -38,7 +40,7 @@ class PedidoIa(BaseModel):
 
 def instalar_historico(app: FastAPI, historico: Historico, almacen: Almacen | None, base_cuentas: BaseCuentas,
                        entorno_ia: Mapping[str, str], pedir_ia: Pedir) -> None:
-    """Agrega las rutas. ``base_cuentas`` es ``app.db``, donde se anotan el gasto de la IA y quién archivó o quitó. Sin ``BD_RUTA`` no se instalan: la guardia ya responde 503 a todo."""
+    """Agrega las rutas. ``base_cuentas`` es ``app.db``, donde van las consultas guardadas, el gasto de la IA y quién archivó o quitó. Sin ``BD_RUTA`` no se instalan: la guardia ya responde 503 a todo."""
     rutas = APIRouter(prefix="/historico")
     acciones = Acciones(base_cuentas)
 
@@ -86,4 +88,5 @@ def instalar_historico(app: FastAPI, historico: Historico, almacen: Almacen | No
         """De una pregunta a un script SQL, que no se corre (V-25). Con ``def``: espera a la IA en su propio hilo."""
         return ia.responder(pedido.pregunta)
 
+    rutas.include_router(rutas_guardadas(Guardadas(base_cuentas), consola))  # la misma consola: comparten los turnos
     app.include_router(rutas)

@@ -374,7 +374,7 @@ def test_si_falla_al_confirmar_lo_dice(tmp_path, monkeypatch, caplog) -> None:
     assert ide(url) in caplog.text and ADMIN not in caplog.text
 
 
-def test_app_db_pasa_de_la_version_2_a_la_3(tmp_path, monkeypatch) -> None:
+def test_app_db_pasa_de_la_version_2_a_la_de_ahora(tmp_path, monkeypatch) -> None:
     with monkeypatch.context() as m:
         m.setattr(base_cuentas, "_VERSIONES", base_cuentas._VERSIONES[:2])
         Cuentas(carpeta_bd(tmp_path)).crear("ana@ejemplo.invalid", "administrador", "clave-inventada-1")
@@ -384,6 +384,6 @@ def test_app_db_pasa_de_la_version_2_a_la_3(tmp_path, monkeypatch) -> None:
     c = cliente(tmp_path)
     assert acciones(c) == []
     with closing(sqlite3.connect(carpeta_bd(tmp_path) / "app.db")) as con:
-        assert con.execute("PRAGMA user_version").fetchone() == (3,)
+        assert con.execute("PRAGMA user_version").fetchone() == (len(base_cuentas._VERSIONES),)
         assert con.execute("SELECT * FROM gasto_ia").fetchall() == [("2026-12", 5, 1)]
         assert ("ana@ejemplo.invalid",) in con.execute("SELECT correo FROM cuentas").fetchall()
