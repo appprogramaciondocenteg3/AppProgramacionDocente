@@ -1,4 +1,4 @@
-"""Quién archivó, borró o quitó algo (V-15; Sesión BD6, specs/escenarios-lista/SPEC.md).
+"""Quién archivó, cargó, borró o quitó algo (V-15; Sesión BD6, specs/escenarios-lista/SPEC.md).
 
 Va en ``app.db`` y nunca en ``datos.db``, que la consola muestra entera (A19). Solo lo ve un administrador.
 """
@@ -15,7 +15,7 @@ from typing import Any, Literal
 from app.cuentas.base import Base
 from app.cuentas.modelo import Cuenta, ErrorCuenta
 
-Accion = Literal["archivar", "borrar_escenario", "quitar_carga"]
+Accion = Literal["archivar", "borrar_escenario", "quitar_carga", "cargar_alumnos", "quitar_alumnos"]
 ULTIMAS = 200
 _registro = logging.getLogger(__name__)
 

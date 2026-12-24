@@ -1,5 +1,5 @@
 """Punto de entrada de la API: /salud, /importar (Sesión 13a), /escenarios (Sesión 13b), /sesion y
-/cuentas (Sesión 13d), /historico (Sesión BD1) y /acciones (Sesión BD6).
+/cuentas (Sesión 13d), /historico (Sesión BD1), /acciones (Sesión BD6) y /alumnos (Sesión BD2).
 
 ``ESCENARIOS_DIR`` es la carpeta donde se guardan los escenarios, fuera del repositorio. Sin
 ella, /escenarios responde 503 y lo demás funciona. specs/escenario/SPEC.md, «Persistencia».
@@ -9,9 +9,9 @@ todo responde 503 salvo /salud, porque nada se usa sin entrar. specs/ingreso/SPE
 
 import hashlib
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Protocol
 
 from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
@@ -24,11 +24,15 @@ from app.cuentas.servicio import Cuentas
 from app.escenarios import Almacen, instalar
 from app.escenarios.modelo import utf8
 from app.historico import claude
+from app.historico.alumnos import Alumnos
 from app.historico.ia import Pedir
 from app.historico.rutas import instalar_historico
+from app.historico.rutas_alumnos import instalar_alumnos
 from app.historico.servicio import Historico
 from app.validacion import mensaje_de_validacion
 from app.importacion import ResultadoImportacion, importar_xlsx
+from app.importacion.alumnos import ResultadoAlumnos, importar_alumnos
+from app.importacion.informe import Informe
 from motor.catalogo import SIGLAS_CON_GUION
 
 LIMITE_BYTES = 15 * 1024 * 1024  # [PROP] specs/importacion/SPEC.md, «Límites»
@@ -55,18 +59,33 @@ def _error(estado: int, codigo: str, mensaje: str) -> JSONResponse:
     return JSONResponse(status_code=estado, content={"cargada": False, "informe": informe})
 
 
-async def _importar(archivo: UploadFile, siglas_con_guion: str | None) -> ResultadoImportacion | JSONResponse:
+class _Leido(Protocol):
+    informe: Informe
+    huella: str | None
+
+
+async def _leer_subida[R: _Leido](archivo: UploadFile, leer: Callable[[bytes], R]) -> R | JSONResponse:
     """Lee y valida la subida: el resultado con sus datos, o la respuesta 413 o 422 con el informe."""
     contenido = await archivo.read(LIMITE_BYTES + 1)
     if len(contenido) > LIMITE_BYTES:
         return _error(413, "archivo_demasiado_grande", "El archivo pasa de 15 MB.")
-    resultado = await run_in_threadpool(importar_xlsx, contenido, _siglas(siglas_con_guion))
+    resultado = await run_in_threadpool(leer, contenido)
     if not resultado.informe.cargada:
         informe = resultado.informe.a_dict()
         estado = 413 if any(e["codigo"] == "archivo_demasiado_grande" for e in informe["errores"]) else 422
         return JSONResponse(status_code=estado, content={"cargada": False, "informe": informe})
     resultado.huella = hashlib.sha256(contenido).hexdigest()  # solo aquí están los bytes (Sesión BD1)
     return resultado
+
+
+async def _importar(archivo: UploadFile, siglas_con_guion: str | None) -> ResultadoImportacion | JSONResponse:
+    return await _leer_subida(archivo, lambda b: importar_xlsx(b, _siglas(siglas_con_guion)))
+
+
+async def _importar_alumnos(archivo: UploadFile, columna_ingreso: str, columna_promedio: str | None,
+                            siglas_con_guion: str | None) -> ResultadoAlumnos | JSONResponse:
+    return await _leer_subida(archivo, lambda b: importar_alumnos(b, columna_ingreso, columna_promedio,
+                                                                  _siglas(siglas_con_guion)))
 
 
 @rutas.post("/importar", responses={413: {"description": "Archivo demasiado grande"},
@@ -110,6 +129,7 @@ def crear_app(carpeta_escenarios: str | Path | None = None, carpeta_bd: str | Pa
         historico = Historico(carpeta_bd)
         instalar(nueva, almacen, _importar, Acciones(cuentas.base), historico.archivados)
         instalar_historico(nueva, historico, almacen, cuentas.base, entorno_ia or {}, pedir_ia)
+        instalar_alumnos(nueva, Alumnos(historico.base), Acciones(cuentas.base), _importar_alumnos)
     else:
         instalar(nueva, almacen, _importar)
     instalar_cuentas(nueva, cuentas)

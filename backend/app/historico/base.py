@@ -35,6 +35,8 @@ class Base:
                               check_same_thread=modo == "rw")  # a la consola la corta un reloj, desde otro hilo
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA foreign_keys=ON")
+        if modo == "rw":
+            con.execute("PRAGMA secure_delete=ON")  # lo que se quita no queda en el archivo: hay RUT (Sesión BD2)
         return con
 
     def _preparar(self) -> None:

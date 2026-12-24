@@ -9,8 +9,8 @@ from contextlib import closing
 import pytest
 
 from apoyo_escenario import PARAMETROS_B, alterar, carpeta_bd, cliente, predecir
-from apoyo_historico import (archivado, archivar, cambiar, con_clases, consulta, crear, objetos, ruta_base, sql,
-                             todas_las_celdas)
+from apoyo_historico import (archivado, archivar, cambiar, con_clases, consulta, crear, ruta_base, sql,
+                             tablas_de_la_carga, todas_las_celdas)
 from apoyo_importacion import ALUMNOS_MINIMA, MALLAS_MINIMA, grilla_minima, planilla_minima
 from app.historico.base import Base
 
@@ -263,7 +263,7 @@ def test_t17_las_vistas_solo_muestran_la_carga_vigente(tmp_path) -> None:
     url = crear(c)
     assert predecir(c, url, 1).status_code == 200
     archivado(c, url, 2)
-    vistas = [v for v in objetos(tmp_path, "view") if v != "cargas"]
+    vistas = [t.removeprefix("t_") for t in tablas_de_la_carga(tmp_path) if t != "t_cargas"]
     antes = {v: sql(tmp_path, f"SELECT * FROM {v}") for v in vistas}
     assert all(antes.values())
     archivado(c, url, 2)

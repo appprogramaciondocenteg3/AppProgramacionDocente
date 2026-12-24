@@ -122,7 +122,7 @@ Carril nuevo (2026-12-22): la base histórica, la consola de solo lectura y la I
 | Id | Sesión | Tipo | Depende de | Estado |
 |---|---|---|---|---|
 | [BD1](sesiones/BD1.md) | Base histórica: archivo, esquema y archivar un escenario | API | 13c2 | Hecha y revisada (2026-12-23) |
-| [BD2](sesiones/BD2.md) | Alumnos por periodo | API | BD1, 13d | Pendiente |
+| [BD2](sesiones/BD2.md) | Alumnos por periodo | API | BD1, 13d | Hecha y revisada (2026-12-24) |
 | [BD3](sesiones/BD3.md) | Consola SQL de solo lectura | API | BD1, 13d | Hecha y revisada (2026-12-23) |
 | [BD4](sesiones/BD4.md) | Consultas guardadas, con dueño y compartir | API | BD3 | Pendiente |
 | [BD5](sesiones/BD5.md) | IA: de la pregunta al script | API | BD3 | Hecha y revisada (2026-12-23) |

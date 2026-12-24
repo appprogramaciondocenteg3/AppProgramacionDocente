@@ -7,7 +7,7 @@ import sqlite3
 import pytest
 
 from apoyo_escenario import cliente, predecir
-from apoyo_historico import archivado, crear, objetos, sql
+from apoyo_historico import archivado, crear, objetos, sql, tablas_de_la_carga
 from apoyo_importacion import planilla_minima
 
 
@@ -18,7 +18,7 @@ def quitar(c, carga: int | str, confirmar: str | None = "true"):
 def filas(carpeta, sin: int = 0) -> dict[str, list[tuple]]:
     """Todas las tablas, sin las filas de la carga ``sin``."""
     return {t: sql(carpeta, f"SELECT * FROM {t} WHERE {'id' if t == 't_cargas' else 'carga'} <> ?", sin)
-            for t in objetos(carpeta, "table")}
+            for t in tablas_de_la_carga(carpeta)}
 
 
 def test_quitar_la_vigente_deja_el_periodo_sin_carga(tmp_path) -> None:

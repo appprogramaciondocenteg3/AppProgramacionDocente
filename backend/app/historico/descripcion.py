@@ -32,6 +32,9 @@ _PARALELO = Columna("Id del paralelo, como «AAA1001-01».")
 _PROFESOR = Columna("Clave del profesor: su nombre en mayúsculas y sin tildes.")
 _MALLA = Columna("Código de la malla, como «ICI_».")
 _ACTIVIDAD = Columna("CATEDRA, AYUDANTIA, TALLER o LABORATORIO.")
+_PERIODO_CURSADO = Columna("Año y semestre que el alumno cursa, como «2027-1».")
+_ALUMNO = Columna("Número del alumno dentro de ese periodo. En otro periodo es otra persona: para seguir a alguien, usa rut.",
+                  IDENTIFICADOR)
 
 VISTAS: dict[str, Vista] = {
     "cargas": Vista("La carga vigente de cada periodo: qué escenario se archivó y con qué.", {
@@ -155,5 +158,36 @@ VISTAS: dict[str, Vista] = {
         "periodo": _PERIODO,
         "paralelo": _PARALELO,
         "alumnos": Columna("Alumnos del paralelo. 0 si la predicción no le asignó a nadie.", POR_REPLICA),
+    }),
+    # Sesión BD2. Esto sale del servidor (va a la IA): ningún RUT ni promedio, tampoco inventado.
+    "alumnos_cargas": Vista("Los periodos que tienen alumnos cargados. Pueden no ser los mismos que los de cargas.", {
+        "periodo": _PERIODO_CURSADO,
+        "cargada": Columna("Cuándo se cargaron (UTC)."),
+        "huella_archivo": Columna("sha256 del archivo cargado."),
+    }),
+    "alumnos": Vista("Los alumnos de cada periodo, una fila por alumno. Ninguna columna dice si un alumno egresó.", {
+        "periodo": _PERIODO_CURSADO,
+        "alumno": _ALUMNO,
+        "rut": Columna("RUT, sin puntos, con guion y con K mayúscula. Une a la misma persona entre periodos. NULL si "
+                       "venía vacío o mal escrito."),
+        "malla": Columna("Código de su malla, como «ICI_». NULL si no se reconoció la carrera."),
+        "carrera": Columna("Su carrera: ICI_ es de ICI. NULL si no se reconoció."),
+        "anio_ingreso": Columna("Año en que ingresó. NULL si no se conoce.", "año: no se suma"),
+        "promedio_ponderado": Columna("Promedio ponderado. Los mejores alumnos se comparan dentro de cada carrera y año de "
+                                      "ingreso. NULL si no se conoce.", "nota"),
+        "opt_faltantes": Columna("Optativos que le faltan, contando los que cursa ahora.", "optativos"),
+    }),
+    "alumno_cursa": Vista("Lo que cursa cada alumno en el periodo. Puede traer dos paralelos de la misma asignatura: "
+                          "cuenta alumnos distintos.", {
+        "periodo": _PERIODO_CURSADO,
+        "alumno": _ALUMNO,
+        "orden": Columna("Posición en la lista del alumno, desde 1.", IDENTIFICADOR),
+        "asignatura": Columna("Sigla de la asignatura, como «AAA1001». Un optativo empieza con OII."),
+        "paralelo": Columna("Id del paralelo, como «AAA1001-01». NULL si el archivo no lo decía."),
+    }),
+    "alumno_no_aprobadas": Vista("Las asignaturas de su malla que cada alumno no ha aprobado. Puede incluir las que cursa.", {
+        "periodo": _PERIODO_CURSADO,
+        "alumno": _ALUMNO,
+        "asignatura": _ASIGNATURA,
     }),
 }
