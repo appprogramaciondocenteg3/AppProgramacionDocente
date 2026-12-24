@@ -59,10 +59,12 @@ _ESPERA = {"texto": "un texto", "numero": "un número", "libre": "un texto o un 
 
 
 def filtrar_filas(hoja: str, datos: Matriz, columnas: Sequence[Columna], informe: Informe,
-                  extra: Callable[[int, list[Any]], Problema | None] | None = None) -> list[tuple[int, list[Any]]]:
+                  extra: Callable[[int, list[Any]], Problema | None] | None = None,
+                  con_texto: bool = True) -> list[tuple[int, list[Any]]]:
     """Filas desde la 2 con los valores de ``columnas``; salta con aviso las que no sirven.
 
     Las filas vacías en esas columnas no cuentan. ``extra`` revisa reglas propias de la hoja.
+    Sin ``con_texto``, el aviso no copia el valor de la celda.
     """
     conteo = informe.conteo(hoja)
     filas: list[tuple[int, list[Any]]] = []
@@ -82,7 +84,7 @@ def filtrar_filas(hoja: str, datos: Matriz, columnas: Sequence[Columna], informe
         if problema:
             codigo, k, mensaje = problema
             informe.avisar("salto_fila", codigo, hoja, referencia(i, columnas[k].indice),
-                           mensaje + " Se saltó la fila.", texto_de_celda(vals[k]))
+                           mensaje + " Se saltó la fila.", texto_de_celda(vals[k]) if con_texto else "")
             conteo.filasSaltadas += 1
             continue
         conteo.filasCargadas += 1
@@ -148,13 +150,22 @@ def leer_mallas(datos: Matriz, informe: Informe, hoja: str = "MALLAS") -> Matriz
     return _matriz(columnas, filtrar_filas(hoja, datos, columnas, informe))
 
 
-def leer_alumnos(datos: Matriz, informe: Informe, hoja: str = "ALUMNOS") -> Matriz | None:
-    """ALUMNOS con sus 5 columnas: el RUT y lo demás no se leen."""
+def filas_de_alumnos(datos: Matriz, informe: Informe, hoja: str = "ALUMNOS"
+                     ) -> tuple[list[Columna], list[tuple[int, list[Any]]]] | None:
+    """Las 5 columnas de ALUMNOS y sus filas, cada una con su índice en la hoja. Los avisos no copian la
+    celda: con las columnas corridas podría ser un RUT (V-26; specs/alumnos-periodo, sección 2)."""
     idx = exigir(hoja, encabezados_limpios(datos), ALUMNOS_COLUMNAS, informe, exacto=True)
     if idx is None:
         return None
     columnas = [Columna(n, idx[n], _TIPOS_ALUMNOS.get(n, "libre")) for n in ALUMNOS_COLUMNAS]
-    return _matriz(columnas, filtrar_filas(hoja, datos, columnas, informe))
+    return columnas, filtrar_filas(hoja, datos, columnas, informe, con_texto=False)
+
+
+def leer_alumnos(datos: Matriz, informe: Informe, hoja: str = "ALUMNOS") -> Matriz | None:
+    """ALUMNOS con sus 5 columnas: el RUT y lo demás no se leen. El RUT lo lee ``alumnos.py``, para el
+    histórico; de aquí no sale, porque esto llega al escenario y al motor."""
+    leido = filas_de_alumnos(datos, informe, hoja)
+    return None if leido is None else _matriz(*leido)
 
 
 # --- Hojas opcionales ---

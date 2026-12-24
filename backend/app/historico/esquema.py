@@ -1,7 +1,7 @@
 """El esquema de ``datos.db`` (specs/historico-base/SPEC.md, «Esquema»).
 
 Cada tabla ``t_x`` tiene todas las cargas; su vista ``x``, solo la vigente de cada periodo, con ``periodo``
-en lugar de ``carga``. Qué es cada columna y su unidad: ``descripcion.py``.
+en lugar de ``carga``. Las de los alumnos no dependen de una carga. Qué es cada columna y su unidad: ``descripcion.py``.
 """
 
 from __future__ import annotations
@@ -218,5 +218,52 @@ CREATE VIEW prediccion_mallas AS
 CREATE VIEW prediccion_paralelos AS
   SELECT c.periodo, x.paralelo, x.alumnos
   FROM t_prediccion_paralelos x JOIN t_cargas c ON c.id = x.carga WHERE c.vigente = 1;
+    """,
+    # Los alumnos (Sesión BD2, specs/alumnos-periodo): por el periodo que cursan y sin ``carga``, para que
+    # archivar de nuevo o quitar un horario no los toque. El RUT y el promedio, solo en ``t_alumnos`` (V-26).
+    """
+CREATE TABLE t_alumnos_cargas (
+  periodo TEXT NOT NULL PRIMARY KEY CHECK (periodo GLOB '[0-9][0-9][0-9][0-9]-[0-9]'),
+  cargada TEXT NOT NULL,
+  huella_archivo TEXT NOT NULL
+) STRICT, WITHOUT ROWID;
+CREATE TABLE t_alumnos (
+  periodo TEXT NOT NULL REFERENCES t_alumnos_cargas (periodo),
+  alumno INTEGER NOT NULL,
+  rut TEXT CHECK (rut GLOB '[1-9]*-[0-9K]'),
+  malla TEXT,
+  carrera TEXT,
+  anio_ingreso INTEGER,
+  promedio_ponderado REAL,
+  opt_faltantes REAL NOT NULL,
+  PRIMARY KEY (periodo, alumno),
+  UNIQUE (periodo, rut)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX alumnos_por_rut ON t_alumnos (rut);
+CREATE TABLE t_alumno_cursa (
+  periodo TEXT NOT NULL,
+  alumno INTEGER NOT NULL,
+  orden INTEGER NOT NULL,
+  asignatura TEXT NOT NULL,
+  paralelo TEXT,
+  PRIMARY KEY (periodo, alumno, orden),
+  FOREIGN KEY (periodo, alumno) REFERENCES t_alumnos (periodo, alumno)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE t_alumno_no_aprobadas (
+  periodo TEXT NOT NULL,
+  alumno INTEGER NOT NULL,
+  asignatura TEXT NOT NULL,
+  PRIMARY KEY (periodo, alumno, asignatura),
+  FOREIGN KEY (periodo, alumno) REFERENCES t_alumnos (periodo, alumno)
+) STRICT, WITHOUT ROWID;
+
+CREATE VIEW alumnos_cargas AS
+  SELECT periodo, cargada, huella_archivo FROM t_alumnos_cargas;
+CREATE VIEW alumnos AS
+  SELECT periodo, alumno, rut, malla, carrera, anio_ingreso, promedio_ponderado, opt_faltantes FROM t_alumnos;
+CREATE VIEW alumno_cursa AS
+  SELECT periodo, alumno, orden, asignatura, paralelo FROM t_alumno_cursa;
+CREATE VIEW alumno_no_aprobadas AS
+  SELECT periodo, alumno, asignatura FROM t_alumno_no_aprobadas;
     """,
 )

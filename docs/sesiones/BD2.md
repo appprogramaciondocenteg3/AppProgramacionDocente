@@ -30,3 +30,32 @@
 **Fuera de alcance.** Otras notas o un ranking ya calculado: se guarda el promedio y el orden lo hace la consulta. Leer la hoja `ProgramacionEnNavegador`. Cambiar la predicción.
 
 **Cierre.** Pruebas de la API con alumnos inventados: dos periodos, un alumno con dos paralelos de una asignatura, una fecha en una celda, el mismo RUT escrito de dos formas en dos periodos (es un solo alumno), el promedio y el año de ingreso guardados, y que el RUT y el promedio quedan solo en la tabla de alumnos: ni en un aviso, ni en el escenario, ni en lo que se exporta, ni en un registro. Los RUT de las pruebas son inventados.
+
+## Qué dejó
+
+Hecha (2026-12-24, Samuel Astudillo; SPEC en `specs/alumnos-periodo/`, con las consultas de Ignacio escritas). No toca el motor, `frontend/`, `deploy/` ni la predicción.
+
+- **`POST /alumnos/importar`** guarda los alumnos de un periodo en `datos.db`; **`GET /alumnos/cargas`** dice qué hay, y **`DELETE /alumnos/cargas/{periodo}?confirmar=true`** los quita. Solo administradores. Listar y quitar no estaban en la ficha: un archivo con RUT cargado por error tiene que poder quitarse.
+- **Cuatro tablas con su vista** (versión 2 de `datos.db`): `alumnos_cargas`, `alumnos`, `alumno_cursa` y `alumno_no_aprobadas`. El RUT y el promedio están solo en `alumnos`; las demás usan `alumno`, un número que vale dentro del periodo.
+- **No cuelgan de la carga del horario:** archivar de nuevo o quitar un horario no toca a los alumnos.
+- **Una sola carga por periodo.** La segunda da 409, y con `reemplazar=true` borra la anterior.
+- **El encabezado del año de ingreso no se conoce** (Histórico 8): se indica al cargar, en `columna_ingreso`. Cuando se sepa, va en `COLUMNA_INGRESO` de `importacion/alumnos.py`.
+- **Histórico 4** [PROP]: ALUMNOS sigue siendo obligatoria en `/importar` y es la única que alimenta la predicción.
+- **Un cambio en `/importar`:** los avisos de la hoja ALUMNOS ya no copian el texto de la celda, porque podía ser un RUT y quedaba en el escenario. La hoja, la celda y el mensaje siguen igual.
+- `app.db` sigue en la versión 3. **Al publicar:** el código anterior no lee `datos.db` en la versión 2: `/historico` daría 500 y lo demás funcionaría.
+- Verificado: 50 pruebas nuevas y `pytest` completo en Linux, 2445 pasan y 1 se salta (antes, 2395); a mano con el servidor. **Sin comprobar:** un archivo real y el servidor publicado.
+
+## Para las siguientes
+
+- **Para la BD4:** `app.db` sigue en la versión 3. Las consultas de la sección 5 del SPEC sirven como primeras consultas guardadas.
+- **Para la planificación:**
+  - Ninguna ficha tiene la pantalla para cargar alumnos: hoy solo se puede por la API. Tiene que pedir el periodo que **cursan**, mostrar los avisos, y confirmar al reemplazar y al quitar.
+  - Histórico 4 y 7 quedan resueltas como propuesta. Histórico 6 y V-27 tienen propuesta aplicada y siguen sin respuesta de Ignacio. Histórico 8 sigue abierta.
+  - `specs/importacion/SPEC.md` no dice que los avisos de ALUMNOS van sin texto.
+
+## Preguntas que deja
+
+- SPEC alumnos-periodo 1 (equipo): los encabezados exactos y si el RUT trae el dígito verificador en la misma celda. Es Histórico 8. Frena cargar un archivo real sin escribir el encabezado a mano.
+- SPEC alumnos-periodo 2 (Ignacio): ¿sirve la regla de egreso? Es Histórico 6. No frena ninguna: vive en las consultas.
+- SPEC alumnos-periodo 3 (Ignacio): una fecha en el promedio o el ingreso deja la celda vacía, con aviso. Es V-27. No frena ninguna.
+- SPEC alumnos-periodo 4 (equipo): ¿un alumno con dos carreras viene en dos filas? Hoy se carga solo la primera. No frena ninguna.

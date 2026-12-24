@@ -56,13 +56,18 @@ def objetos(carpeta: Path, tipo: str) -> list[str]:
     return [n for (n,) in sql(carpeta, "SELECT name FROM sqlite_schema WHERE type = ? AND name NOT LIKE 'sqlite_%'", tipo)]
 
 
+def tablas_de_la_carga(carpeta: Path) -> list[str]:
+    """Las que cuelgan de una carga del horario. Las de los alumnos no (Sesión BD2)."""
+    return [t for t in objetos(carpeta, "table") if not t.startswith("t_alumno")]
+
+
 def todas_las_celdas(carpeta: Path) -> set[str]:
     """Cada valor de cada tabla, como texto."""
     return {str(v) for t in objetos(carpeta, "table") for f in sql(carpeta, f"SELECT * FROM {t}") for v in f}
 
 
-def consulta(numero: str) -> str:
-    """La consulta ``numero`` («3a», «4»…), tal como está escrita en la sección 2 del SPEC."""
-    m = re.search(rf"^\*\*{numero}\. .*?```sql\n(.*?)```", SPEC.read_text(encoding="utf-8"), re.S | re.M)
+def consulta(numero: str, spec: Path = SPEC) -> str:
+    """La consulta ``numero`` («3a», «4»…), tal como está escrita en el SPEC: la sección 2 del de la BD1, por defecto."""
+    m = re.search(rf"^\*\*{numero}\. .*?```sql\n(.*?)```", spec.read_text(encoding="utf-8"), re.S | re.M)
     assert m, numero
     return m[1]

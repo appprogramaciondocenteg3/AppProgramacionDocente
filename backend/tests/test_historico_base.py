@@ -216,7 +216,7 @@ def test_si_no_se_puede_leer_el_resto_funciona(tmp_path, dano) -> None:
 
 
 def test_una_version_nueva_del_esquema_conserva_lo_archivado(tmp_path) -> None:
-    """Como lo hará la BD2: agrega un elemento a VERSIONES, con su tabla."""
+    """Como lo hizo la BD2: agrega un elemento a VERSIONES, con su tabla."""
     c = cliente(tmp_path)
     archivado(c, crear(c))
     nueva = (*VERSIONES, "CREATE TABLE t_nueva (carga INTEGER NOT NULL REFERENCES t_cargas (id)) STRICT;")
@@ -240,7 +240,7 @@ def test_una_version_que_falla_no_queda_a_medias(tmp_path) -> None:
 def test_cada_tabla_tiene_su_vista_y_cada_columna_su_descripcion(tmp_path) -> None:
     cliente(tmp_path).get("/historico/cargas")
     vistas = objetos(tmp_path, "view")
-    assert len(vistas) == 17 and {f"t_{v}" for v in vistas} == set(objetos(tmp_path, "table"))
+    assert len(vistas) == 21 and {f"t_{v}" for v in vistas} == set(objetos(tmp_path, "table"))
     assert set(VISTAS) == set(vistas)
     for vista in vistas:
         columnas = sql(tmp_path, "SELECT name, type FROM pragma_table_info(?)", vista)
@@ -250,7 +250,7 @@ def test_cada_tabla_tiene_su_vista_y_cada_columna_su_descripcion(tmp_path) -> No
             assert columna.que_es
             assert (columna.unidad is not None) == (tipo in ("INTEGER", "REAL")), (vista, nombre)
         de_la_tabla = [n for (n,) in sql(tmp_path, "SELECT name FROM pragma_table_info(?)", f"t_{vista}")]
-        ocultas = {"vigente"} if vista == "cargas" else {"carga"}
+        ocultas = {"vigente"} if vista == "cargas" else set() if vista.startswith("alumno") else {"carga"}
         assert set(de_la_tabla) - {n for n, _ in columnas} == ocultas, vista
 
 

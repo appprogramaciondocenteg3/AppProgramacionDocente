@@ -33,6 +33,10 @@ Fila = dict[str, Any]
 _CARRERA_DE_MALLA = {"ICI_": "ICI", "INF_": "INF"}
 
 
+def carrera_de_malla(malla: str) -> str:
+    return _CARRERA_DE_MALLA.get(malla, malla)
+
+
 def carga_de(e: Escenario) -> Fila:
     """La fila de ``t_cargas``, sin el periodo ni lo que pone quien archiva."""
     return _limpia({
@@ -64,7 +68,7 @@ def filas_de(e: Escenario) -> dict[str, list[Fila]]:
                      "nombre_busqueda": colapsar_espacios_js(s["nombre"].upper()), "capacidad": s["capacidad"],
                      "genesis": s["genesis"], "tipo_de_sala": s["pool"], "replica_de": s["replicaDe"]}
                     for s in campos["salas"]],
-        "t_mallas": [{"malla": m, "carrera": _CARRERA_DE_MALLA.get(m, m)} for m in sorted(mallas)],
+        "t_mallas": [{"malla": m, "carrera": carrera_de_malla(m)} for m in sorted(mallas)],
         "t_asignaturas": asignaturas,
         "t_asignatura_mallas": [{"asignatura": a["asignatura"], "malla": m}
                                 for a in campos["asignaturas"] for m in _mallas(a)],
