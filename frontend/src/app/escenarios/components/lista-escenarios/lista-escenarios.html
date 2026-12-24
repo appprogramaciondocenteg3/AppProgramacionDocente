@@ -1,0 +1,250 @@
+<ul>
+  @for (e of lista().escenarios; track e.escenarioId) {
+    @let nombre = 'escenario ' + codigo(e.escenarioId);
+    <li class="escenario">
+      <div class="fila">
+        <div class="que">
+          <h3>Importado el {{ e.creado | date: fecha }}</h3>
+          <p class="datos">
+            <small>Escenario {{ codigo(e.escenarioId) }}</small
+            >&ngsp;
+            @if (e.escenarioId === actual()) {
+              <span class="etiqueta">El que tienes abierto</span>&ngsp;
+            }
+            <span class="etiqueta">{{ e.conPrediccion ? 'Con' : 'Sin' }} predicción</span>&ngsp;
+            @for (c of vigentes(e); track c.carga) {
+              <span class="etiqueta verde">Archivado para {{ c.periodo }}</span
+              >&ngsp;
+              @if (c.version < e.version) {
+                <span class="etiqueta ocre">Cambió después de archivarse</span>&ngsp;
+              }
+            }
+            @if (e.actualizado !== e.creado) {
+              <small>Modificado el {{ e.actualizado | date: fecha }}</small>
+            }
+          </p>
+        </div>
+        <div class="acciones">
+          <a
+            class="boton chico"
+            routerLink="/horario"
+            [queryParams]="{ escenario: e.escenarioId }"
+            [attr.aria-label]="'Abrir horario: ' + nombre"
+            >Abrir horario</a
+          >
+          @if (editable()) {
+            <button
+              type="button"
+              class="boton chico"
+              [attr.aria-label]="'Archivar: ' + nombre"
+              [attr.aria-expanded]="abierto(e, 'archivar')"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="alternar(e, 'archivar', $event)"
+            >
+              Archivar…
+            </button>
+            <button
+              type="button"
+              class="boton chico peligro"
+              [attr.aria-label]="'Borrar: ' + nombre"
+              [attr.aria-expanded]="abierto(e, 'borrar')"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="alternar(e, 'borrar', $event)"
+            >
+              Borrar…
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (editable() && abierto(e, 'archivar') && !confirmando()) {
+        <form class="panel" (submit)="continuar($event)">
+          <div>
+            <label for="periodo">Periodo para el que se archiva</label>
+            <input
+              #campo
+              id="periodo"
+              name="periodo"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="ayuda-periodo error-periodo"
+              [attr.aria-invalid]="!!errorPeriodo() || null"
+              [value]="periodo()"
+              (input)="periodo.set(campo.value)"
+            />
+            <p id="ayuda-periodo" class="ayuda">El año y el semestre: 2027-1 o 2027-2.</p>
+          </div>
+          <div id="error-periodo" role="alert">
+            @if (errorPeriodo(); as mensaje) {
+              <p class="mal">{{ mensaje }}</p>
+            }
+          </div>
+          <div class="acciones">
+            <button
+              type="submit"
+              class="boton chico principal"
+              [attr.aria-disabled]="ocupado() || null"
+            >
+              Continuar
+            </button>
+            <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+          </div>
+        </form>
+      } @else if (editable() && abierto(e, 'archivar')) {
+        <div class="panel" role="group" tabindex="-1" aria-labelledby="pregunta">
+          <p id="pregunta">
+            <b>¿Archivar el {{ nombre }} para {{ periodo() }}?</b>
+          </p>
+          <p>
+            Se guarda en el histórico tal como está ahora. Si después cambias el horario, hay que
+            archivarlo de nuevo.
+          </p>
+          <ul>
+            @if (reemplaza(); as r) {
+              <li>
+                <b>{{ periodo() }} ya tiene una carga</b>, archivada el
+                {{ r.archivada | date: fecha }} desde el escenario {{ codigo(r.escenarioId) }}.
+                <b>Consultas usará la nueva.</b> La de ahora queda guardada como reemplazada y no se
+                puede volver a poner como vigente: habría que archivar de nuevo su escenario.
+              </li>
+              @if (r.estado === 'falta') {
+                <li>
+                  <b>Su escenario ya no está en la lista:</b> después no podrás volver a esa carga
+                  desde la app.
+                </li>
+              } @else if (r.estado === 'cambio') {
+                <li>Su escenario cambió después: al archivarlo de nuevo no quedará igual.</li>
+              } @else if (r.estado === 'no-se-sabe') {
+                <li>No se pudo comprobar si su escenario sigue guardado.</li>
+              } @else if (r.escenarioId === e.escenarioId && r.estado === 'igual') {
+                <li>
+                  Es este mismo escenario, sin cambios desde entonces: la carga nueva será igual.
+                </li>
+              }
+            } @else if (cargas()) {
+              <li>{{ periodo() }} no tiene carga vigente: esta lo será.</li>
+            } @else {
+              <li>
+                <b>No se pudieron leer las cargas archivadas:</b> no se sabe si {{ periodo() }} ya
+                tiene una. Pulsa «Actualizar» antes de archivar.
+              </li>
+            }
+            @if (!e.conPrediccion) {
+              <li>
+                <b>No tiene predicción:</b> se archiva el horario, sin cifras de alumnos. Si las
+                quieres, antes
+                <a routerLink="/prediccion" [queryParams]="{ escenario: e.escenarioId }"
+                  >genera la predicción</a
+                >.
+              </li>
+            }
+          </ul>
+          <div role="alert">
+            @if (fallaVista(); as f) {
+              @if (f.codigo === 'version_desactualizada') {
+                <p class="mal">
+                  El escenario cambió mientras decidías. Revisa y confirma otra vez.
+                </p>
+              } @else {
+                <p class="mal">
+                  <b>No se archivó.</b> {{ f.mensaje }}
+                  @if (f.codigo === 'fotografia_desactualizada') {
+                    <a routerLink="/horario" [queryParams]="{ escenario: e.escenarioId }"
+                      >Abrir el horario para regenerarla</a
+                    >
+                  }
+                </p>
+              }
+            }
+          </div>
+          <div class="acciones">
+            <button
+              type="button"
+              class="boton chico principal"
+              [attr.aria-disabled]="ocupado() || !cargas() || null"
+              (click)="confirmar(e, $event)"
+            >
+              {{
+                haciendo()
+                  ? 'Archivando…'
+                  : reemplaza()
+                    ? 'Sí, reemplazar la carga'
+                    : 'Sí, archivar'
+              }}
+            </button>
+            <button type="button" class="boton chico" (click)="cambiarPeriodo()">
+              Cambiar el periodo
+            </button>
+            <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+          </div>
+        </div>
+      } @else if (editable() && abierto(e, 'borrar')) {
+        <div class="panel" role="group" tabindex="-1" aria-labelledby="pregunta">
+          <p id="pregunta">
+            <b>¿Borrar el {{ nombre }}, importado el {{ e.creado | date: fecha }}?</b>
+          </p>
+          <p>
+            Se borran el horario, los cambios que se le hicieron y su predicción.
+            <b>No se puede deshacer desde la app</b>, y su enlace dejará de funcionar para todos.
+          </p>
+          <p><b>Qué se conserva:</b></p>
+          <ul>
+            @if (conserva(e); as c) {
+              @if (c.vigentes.length) {
+                <li>
+                  Lo que se archivó: {{ c.vigentes.join(', ') }}
+                  {{ c.vigentes.length === 1 ? 'sigue' : 'siguen' }} en el histórico y en Consultas.
+                </li>
+              }
+              @if (c.reemplazadas.length) {
+                <li>
+                  Sus cargas reemplazadas de {{ c.reemplazadas.join(', ') }} siguen en el histórico.
+                </li>
+              }
+              @if (!c.vigentes.length && !c.reemplazadas.length) {
+                <li>En el histórico, nada: este escenario no se ha archivado.</li>
+              }
+            } @else if (!alDia()) {
+              <li>
+                Lo que se haya archivado. La lista es de antes, así que no se sabe si este escenario
+                está en el histórico.
+              </li>
+            } @else {
+              <li>
+                Lo que se haya archivado. Ahora no se pudo leer el histórico, así que no se sabe si
+                este escenario está ahí.
+              </li>
+            }
+            <li>
+              Los respaldos diarios del servidor pueden tener una copia, hasta 30 días. Recuperarla
+              lo hace el equipo, no la app.
+            </li>
+          </ul>
+          <div role="alert">
+            @if (fallaVista(); as f) {
+              <p class="mal">
+                @if (f.codigo === 'version_desactualizada') {
+                  El escenario cambió mientras decidías. Revisa y confirma otra vez.
+                } @else {
+                  <b>No se borró.</b> {{ f.mensaje }}
+                }
+              </p>
+            }
+          </div>
+          <div class="acciones">
+            <button
+              type="button"
+              class="boton chico peligro lleno"
+              [attr.aria-disabled]="ocupado() || null"
+              (click)="confirmar(e, $event)"
+            >
+              {{ haciendo() ? 'Borrando…' : 'Sí, borrar el escenario' }}
+            </button>
+            <button type="button" class="boton chico" (click)="cancelar()">Cancelar</button>
+          </div>
+        </div>
+      }
+    </li>
+  }
+</ul>

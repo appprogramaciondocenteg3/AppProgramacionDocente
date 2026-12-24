@@ -41,6 +41,28 @@ export class EscenarioService {
 
   /** El id del último escenario importado o abierto en esta pestaña: lo abren los enlaces de la cabecera. */
   readonly ultimo = signal<string | undefined>(undefined);
+  /** Se llegó a la lista porque el escenario que se veía ya no existe (`escenarioInterceptor`). */
+  readonly noEncontrado = signal(false);
+
+  /** El último de la pestaña, también después de recargar la página. */
+  recordado(): string | null {
+    try {
+      return this.ultimo() ?? sessionStorage.getItem('docencia.ultimo');
+    } catch {
+      return null;
+    }
+  }
+
+  /** Olvida el último escenario; con `id`, solo si es ese. */
+  olvidar(id?: string): void {
+    if (id !== undefined && this.recordado() !== id) return;
+    this.ultimo.set(undefined);
+    try {
+      sessionStorage.removeItem('docencia.ultimo');
+    } catch {
+      /* Sin almacenamiento no hay nada que borrar. */
+    }
+  }
 
   leer(id: string): Observable<Respuesta<Escenario>> {
     return responder(this.http.get<unknown>(this.url(id)), esEscenario).pipe(

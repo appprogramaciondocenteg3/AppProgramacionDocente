@@ -16,8 +16,8 @@
     } @else if (periodos(); as lista) {
       @if (!lista.length) {
         <p>
-          <b>Todavía no hay periodos archivados:</b> las consultas saldrán sin filas. Archivar un
-          horario aún no se puede desde la app; pídelo al equipo.
+          <b>Todavía no hay periodos archivados:</b> las consultas saldrán sin filas.
+          <a routerLink="/escenarios">Archiva un escenario</a> para empezar.
         </p>
       }
     } @else {

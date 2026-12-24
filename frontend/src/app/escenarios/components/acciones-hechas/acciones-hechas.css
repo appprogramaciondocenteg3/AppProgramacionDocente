@@ -1,0 +1,32 @@
+summary {
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+p {
+  max-width: 90ch;
+  margin: 8px 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 8px 0;
+  border-top: 1px solid var(--linea);
+  overflow-wrap: anywhere;
+}
+
+li:last-child {
+  padding-bottom: 0;
+}
+
+small {
+  font-size: 12px;
+  color: var(--suave);
+}

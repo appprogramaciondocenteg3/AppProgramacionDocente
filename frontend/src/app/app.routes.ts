@@ -14,6 +14,12 @@ const pantallas: Routes = [
     title: 'Importar planilla · Programación docente',
   },
   {
+    path: 'escenarios',
+    loadComponent: () =>
+      import('./escenarios/pages/escenarios-page/escenarios-page').then((m) => m.EscenariosPage),
+    title: 'Escenarios · Programación docente',
+  },
+  {
     path: 'horario',
     loadComponent: () =>
       import('./horario/pages/horario-page/horario-page').then((m) => m.HorarioPage),

@@ -19,14 +19,6 @@ export interface ScriptIa {
   aviso: Falla | null;
 }
 
-/** Una carga archivada, como la entrega `GET /historico/cargas` (specs/historico-base). */
-export interface Carga {
-  periodo: string;
-  vigente: boolean;
-  archivada: string;
-  conPrediccion: boolean;
-}
-
 export interface ColumnaEsquema {
   nombre: string;
   queEs: string;

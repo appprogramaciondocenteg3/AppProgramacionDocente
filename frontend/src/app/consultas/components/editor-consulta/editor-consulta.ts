@@ -10,7 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Falla } from '../../../escenario/interfaces/escenario';
-import { Carga, ScriptIa } from '../../interfaces/consulta';
+import { Carga } from '../../../escenario/interfaces/carga';
+import { ScriptIa } from '../../interfaces/consulta';
 import { EJEMPLOS, Ejemplo, esPeriodo, sqlDe } from '../../utils/ejemplos';
 
 /** Donde se escribe la consulta, con los ejemplos. Si el SQL sirve lo decide la API. */

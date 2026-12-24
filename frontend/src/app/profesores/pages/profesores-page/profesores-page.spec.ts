@@ -376,7 +376,7 @@ describe('La pantalla Profesores', () => {
     TestBed.inject(SesionService).actual.set(sesionDe('lector'));
     harness = await RouterTestingHarness.create('/profesores');
     pagina = harness.routeNativeElement!;
-    expect(texto()).toContain('pídeselo a un administrador');
+    expect(pagina.querySelector('a[href="/escenarios"]')).toBeTruthy();
     expect(pagina.querySelector('a[href="/importar"]')).toBeNull();
   });
 });

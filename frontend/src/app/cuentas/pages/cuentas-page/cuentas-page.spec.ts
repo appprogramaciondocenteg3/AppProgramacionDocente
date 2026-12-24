@@ -256,7 +256,7 @@ describe('Cuentas', () => {
       pide('POST').error(new ProgressEvent('error'));
       await vueltas();
       expect(limpio(formulario().querySelector('[role=alert]'))).toContain(
-        'Puede que la cuenta se haya creado: pulsa «Actualizar»',
+        'Se cortó la conexión o el servidor no respondió bien. Puede que la cuenta se haya creado: pulsa «Actualizar»',
       );
     });
 
@@ -392,7 +392,7 @@ describe('Cuentas', () => {
       pide('PATCH', `${CUENTAS}/2`).error(new ProgressEvent('error'));
       await vueltas();
       expect(limpio(fila(2).querySelector('[role=alert]'))).toContain(
-        'Puede que el cambio se haya hecho: pulsa «Actualizar» antes de repetirlo.',
+        'Se cortó la conexión o el servidor no respondió bien. Puede que el cambio se haya hecho: pulsa «Actualizar» antes de repetirlo.',
       );
       expect(limpio(fila(2))).not.toContain('Desactivada');
     });

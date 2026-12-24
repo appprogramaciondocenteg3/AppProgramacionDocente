@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Falla } from '../../../escenario/interfaces/escenario';
 import { SesionService } from '../../../shared/services/sesion.service';
@@ -20,7 +21,8 @@ import { EditorConsulta } from '../../components/editor-consulta/editor-consulta
 import { PanelEsquema } from '../../components/panel-esquema/panel-esquema';
 import { PreguntaIa } from '../../components/pregunta-ia/pregunta-ia';
 import { TablaResultado } from '../../components/tabla-resultado/tabla-resultado';
-import { Carga, Resultado, ScriptIa, Vista } from '../../interfaces/consulta';
+import { Carga } from '../../../escenario/interfaces/carga';
+import { Resultado, ScriptIa, Vista } from '../../interfaces/consulta';
 import { ConsultasService } from '../../services/consultas.service';
 
 /**
@@ -31,7 +33,7 @@ import { ConsultasService } from '../../services/consultas.service';
  */
 @Component({
   selector: 'app-consultas',
-  imports: [DatePipe, EditorConsulta, PanelEsquema, PreguntaIa, TablaResultado],
+  imports: [DatePipe, EditorConsulta, PanelEsquema, PreguntaIa, RouterLink, TablaResultado],
   templateUrl: './consultas-page.html',
   styleUrl: './consultas-page.css',
 })

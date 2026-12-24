@@ -1,0 +1,129 @@
+<section class="tarjeta" aria-labelledby="titulo-pagina">
+  <div class="fila">
+    <h1 id="titulo-pagina">Escenarios</h1>
+    <button
+      type="button"
+      class="boton"
+      [attr.aria-disabled]="ocupado() || null"
+      (click)="actualizar()"
+    >
+      {{ leyendo() ? 'Actualizando…' : 'Actualizar' }}
+    </button>
+  </div>
+  <p class="ayuda">
+    Cada planilla importada es un escenario: un horario con sus propios cambios.
+    @if (editable()) {
+      Al archivar uno para un periodo, sus datos quedan en el histórico que lee Consultas.
+    } @else {
+      Con tu cuenta puedes abrirlos, pero no cambiarlos.
+    }
+  </p>
+  <div role="alert">
+    @if (noEncontrado()) {
+      <p class="nota">
+        <b>Ese escenario ya no existe.</b> Puede que alguien lo haya borrado. Elige otro.
+      </p>
+    }
+  </div>
+  @if (resultado(); as r) {
+    <p #aviso class="nota" [class.hecho]="r.bien" tabindex="-1">{{ r.texto }}</p>
+  }
+</section>
+
+<section class="tarjeta" aria-labelledby="titulo-lista">
+  <h2 id="titulo-lista">Escenarios guardados</h2>
+  <div role="status">
+    @if (fallaLista(); as f) {
+      <p class="mal">
+        No se pudieron leer los escenarios. {{ f.mensaje }}
+        @if (lista()) {
+          Lo que se ve es de antes.
+        }
+      </p>
+    } @else if (!lista()) {
+      <p class="ayuda">Leyendo los escenarios…</p>
+    }
+    @if (lista(); as l) {
+      @if (sinHistorico()) {
+        <p class="nota">
+          No se pudo leer el histórico: no se sabe qué escenarios están archivados.
+        </p>
+      }
+      @if (l.ilegibles) {
+        <p class="nota">
+          @if (l.ilegibles === 1) {
+            Hay 1 escenario guardado que no se puede leer y no sale en la lista.
+          } @else {
+            Hay {{ l.ilegibles }} escenarios guardados que no se pueden leer y no salen en la lista.
+          }
+          Avisa al equipo de la app.
+        </p>
+      }
+      @if (!l.escenarios.length) {
+        @if (editable()) {
+          <p>Todavía no hay escenarios. <a routerLink="/importar">Importar planilla</a></p>
+        } @else {
+          <p>Todavía no hay horarios. Los importa un administrador.</p>
+        }
+      }
+    }
+  </div>
+  @if (lista(); as l) {
+    @for (n of [persona()]; track n) {
+      <app-lista-escenarios
+        [lista]="l"
+        [alDia]="!fallaLista()"
+        [cargas]="cargas()"
+        [editable]="editable()"
+        [ocupado]="ocupado()"
+        [haciendo]="haciendo()"
+        [falla]="fallaAccion()"
+        [actual]="actual()"
+        [panel]="panel()"
+        (panelChange)="cambiarPanel($event)"
+        (borrar)="borrar($event)"
+        (archivar)="archivar($event)"
+      />
+    }
+  }
+</section>
+
+@if (editable()) {
+  <section class="tarjeta" aria-labelledby="titulo-cargas">
+    <div class="fila">
+      <h2 id="titulo-cargas">Cargas archivadas</h2>
+      <span class="etiqueta">Solo administradores</span>
+    </div>
+    <div role="status">
+      @if (fallaCargas(); as f) {
+        <p class="mal">No se pudieron leer las cargas archivadas. {{ f.mensaje }}</p>
+      } @else if (!cargas()) {
+        <p class="ayuda">Leyendo las cargas archivadas…</p>
+      } @else if (!cargas()!.length) {
+        <p class="ayuda">Todavía no se archiva ningún escenario.</p>
+      }
+    </div>
+    @if (cargas(); as c) {
+      <app-cargas-archivadas
+        [cargas]="c"
+        [lista]="fallaLista() ? null : lista()"
+        [ocupado]="ocupado()"
+        [haciendo]="haciendo()"
+        [falla]="fallaAccion()"
+        [panel]="panel()"
+        (panelChange)="cambiarPanel($event)"
+        (quitar)="quitar($event)"
+      />
+    }
+  </section>
+
+  <section class="tarjeta" aria-label="Quién hizo qué">
+    @for (n of [persona()]; track n) {
+      <app-acciones-hechas
+        [acciones]="acciones()"
+        [falla]="fallaAcciones()"
+        (abierta)="alAbrirAcciones($event)"
+      />
+    }
+  </section>
+}

@@ -53,6 +53,8 @@ describe('Inicio', () => {
     expect(host.querySelector('a[href="/importar"]')).toBeNull();
     expect(host.querySelector('button')).toBeNull();
     expect(host.textContent).toContain('tu cuenta es de lector');
-    expect(host.textContent).toContain('pídeselo a un administrador');
+    expect(host.querySelector('a.principal[href="/escenarios"]')?.textContent).toContain(
+      'Elegir un horario',
+    );
   });
 });

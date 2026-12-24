@@ -1,10 +1,12 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { AsyncSubject, Observable, finalize, map, throwError, timeout } from 'rxjs';
+import { Carga } from '../../escenario/interfaces/carga';
 import { Respuesta } from '../../escenario/interfaces/escenario';
+import { CargasService } from '../../escenario/services/cargas.service';
 import { responder } from '../../escenario/utils/responder';
 import { API_URL } from '../../shared/api-url';
-import { Carga, Resultado, ScriptIa, Vista } from '../interfaces/consulta';
+import { Resultado, ScriptIa, Vista } from '../interfaces/consulta';
 
 /**
  * Más que lo que espera la dirección pública (100 s) y más que lo que tarda la API: 10 s una
@@ -17,6 +19,7 @@ export const ESPERA_MAXIMA = 120_000;
 @Injectable({ providedIn: 'root' })
 export class ConsultasService {
   private readonly http = inject(HttpClient);
+  private readonly cargas = inject(CargasService);
   private readonly url = `${inject(API_URL)}/historico`;
 
   private readonly enCurso = signal(false);
@@ -60,9 +63,9 @@ export class ConsultasService {
 
   /** La carga vigente de cada periodo archivado, la más nueva primero. */
   periodos(): Observable<Respuesta<Carga[]>> {
-    return responder(this.http.get<unknown>(`${this.url}/cargas`), sonCargas).pipe(
-      map((r) => (r.ok ? { ok: true, valor: r.valor.cargas.filter((c) => c.vigente) } : r)),
-    );
+    return this.cargas
+      .listar()
+      .pipe(map((r) => (r.ok ? { ok: true, valor: r.valor.filter((c) => c.vigente) } : r)));
   }
 
   esquema(): Observable<Respuesta<Vista[]>> {
@@ -88,14 +91,6 @@ function esScript(cuerpo: unknown): cuerpo is ScriptIa {
     typeof s?.sql === 'string' &&
     (s.aviso === null ||
       (typeof s.aviso?.codigo === 'string' && typeof s.aviso.mensaje === 'string'))
-  );
-}
-
-function sonCargas(cuerpo: unknown): cuerpo is { cargas: Carga[] } {
-  const cargas = (cuerpo as { cargas?: Partial<Carga>[] } | null)?.cargas;
-  return (
-    Array.isArray(cargas) &&
-    cargas.every((c) => typeof c?.periodo === 'string' && typeof c.vigente === 'boolean')
   );
 }
 
