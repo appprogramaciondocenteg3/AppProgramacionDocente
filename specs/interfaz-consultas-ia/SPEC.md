@@ -142,7 +142,7 @@ Además, `npm test`, `npm run build`, `npx prettier --check src` y `python3 tool
 
 ## Entrega
 Hecha el 2026-12-24.
-- **Pruebas:** `npm test`, 698 pasan (antes, 672): 1 de Cuentas y 25 de la IA, en `consultas-page.spec.ts`, con la aplicación completa. `npm run build` sin avisos; `npx prettier --check src`.
+- **Pruebas:** `npm test`, 699 pasan (antes, 672): 2 de Cuentas y 25 de la IA, en `consultas-page.spec.ts`, con la aplicación completa. `npm run build` sin avisos; `npx prettier --check src`.
 - **De punta a punta** en Chromium, contra `tests/servidor_ia_simulada.py`: el recorrido de arriba, entero, y un lector (llega a Inicio; la ruta le da 403). Al llegar el script no sale ningún pedido a `/historico/consola`. Con el tope, sin llave y con la llave rechazada, «Correr» sigue funcionando.
 - **Capturas** en `capturas/`: al entrar, esperando, con aviso, la pregunta de reemplazo y un error, a 1440×900, 1366×768 y 390 px (esta, de la página entera). Ninguna se desborda.
 

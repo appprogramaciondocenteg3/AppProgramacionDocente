@@ -18,12 +18,6 @@ export class CampoContrasena {
   protected readonly visible = signal(false);
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
 
-  /** Después de guardarla: que no quede en la página, ni el campo a la vista para la siguiente. */
-  limpiar(): void {
-    this.valor.set('');
-    this.visible.set(false);
-  }
-
   enfocar(): void {
     this.campo().nativeElement.focus();
   }

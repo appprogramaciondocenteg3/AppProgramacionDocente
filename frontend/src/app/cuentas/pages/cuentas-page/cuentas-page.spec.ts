@@ -208,6 +208,16 @@ describe('Cuentas', () => {
       expect(guardado).not.toContain(SECRETA);
     });
 
+    it('después de crearla los campos son nuevos: «Rehacer» no devuelve la contraseña', async () => {
+      const ids = ['correo-nuevo', 'contrasena-inicial'];
+      await abrir();
+      const antes = ids.map(campo);
+      await llenar();
+      await responder(pide('POST'), cuenta(4, 'nueva@ejemplo.invalid'));
+      expect(antes.map((c) => c.isConnected)).toEqual([false, false]);
+      expect(ids.map((id) => campo(id).value)).toEqual(['', '']);
+    });
+
     it('crea un administrador, y la siguiente vuelve a partir como lector', async () => {
       await abrir();
       const radio = (valor: string) =>
