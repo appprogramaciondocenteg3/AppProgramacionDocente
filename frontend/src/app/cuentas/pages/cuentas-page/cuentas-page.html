@@ -47,28 +47,32 @@
       }
     </div>
     @if (cuentas(); as lista) {
-      <app-lista-cuentas
-        [cuentas]="lista"
-        [propia]="propia()"
-        [ocupado]="ocupado()"
-        [haciendo]="haciendo()"
-        [resultado]="resultado()"
-        [panel]="panel()"
-        (panelChange)="alCambiarPanel($event)"
-        (cambiar)="cambiar($event)"
-        (ponerContrasena)="ponerContrasena($event)"
-      />
+      @for (n of [persona()]; track n) {
+        <app-lista-cuentas
+          [cuentas]="lista"
+          [propia]="propia()"
+          [ocupado]="ocupado()"
+          [haciendo]="haciendo()"
+          [resultado]="resultado()"
+          [panel]="panel()"
+          (panelChange)="alCambiarPanel($event)"
+          (cambiar)="cambiar($event)"
+          (ponerContrasena)="ponerContrasena($event)"
+        />
+      }
     }
   </section>
 
   <section class="tarjeta" aria-labelledby="titulo-nueva">
     <h2 id="titulo-nueva">Crear una cuenta</h2>
-    <app-cuenta-nueva
-      [ocupado]="ocupado()"
-      [creando]="creando()"
-      [falla]="fallaNueva()"
-      [creada]="creada()"
-      (crear)="crear($event)"
-    />
+    @for (n of [persona()]; track n) {
+      <app-cuenta-nueva
+        [ocupado]="ocupado()"
+        [creando]="creando()"
+        [falla]="fallaNueva()"
+        [creada]="creada()"
+        (crear)="crear($event)"
+      />
+    }
   </section>
 </div>

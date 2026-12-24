@@ -65,6 +65,12 @@ export class CuentasPage {
     };
   });
 
+  /**
+   * Cambia con la cuenta, y con ella los campos son otros. Vaciarlos no basta: «Rehacer», del
+   * navegador, devolvía la contraseña que había escrito la persona anterior.
+   */
+  protected readonly persona = signal(0);
+
   private readonly lista = viewChild(ListaCuentas);
   private readonly formulario = viewChild(CuentaNuevaFormulario);
 
@@ -88,7 +94,7 @@ export class CuentasPage {
     this.cargando.set(false);
     this.creando.set(false);
     this.haciendo.set(null);
-    this.formulario()?.limpiar();
+    this.persona.update((n) => n + 1);
     this.cargar();
   }
 
