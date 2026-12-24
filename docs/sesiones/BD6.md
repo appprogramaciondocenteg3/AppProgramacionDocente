@@ -36,6 +36,7 @@ Hecha (2026-12-24, Samuel Astudillo; SPEC en `specs/escenarios-lista/`). No toca
 - **Al publicar:** el código anterior no arranca sobre `app.db` en la versión 3.
 - El 404 de un escenario dice ahora «Puede que alguien lo haya borrado.»
 - Verificado: las pruebas nuevas y el recorrido con el servidor. `pytest` completo en Windows: 2377 pasan y fallan 9, las mismas que fallan ahí sin este cambio. **Sin comprobar:** `pytest` en Linux (el CI) y el servidor publicado.
+- **Revisada** (2026-12-24): un archivo demasiado anidado ya no bota la lista, y una prueba cuida la validación del id. SPEC, «Revisión».
 
 ## Para las siguientes
 
@@ -48,6 +49,7 @@ Hecha (2026-12-24, Samuel Astudillo; SPEC en `specs/escenarios-lista/`). No toca
   - **`accion_sin_registro` (500): la acción sí se hizo.** Muestra su `mensaje`, recarga y no la repitas.
   - `GET /historico/cargas` sigue nombrando escenarios borrados: no ofrezcas abrir uno que no está en la lista.
   - Con 404 `escenario_no_encontrado`, olvida `docencia.ultimo` y lleva a la lista. Puede pasar en cualquier pantalla, si otro lo borró.
+  - Un escenario de la lista puede dar 500 `escenario_ilegible` al abrirlo o borrarlo, si su archivo está dañado más allá del comienzo: muestra el `mensaje` (revisión).
   - `GET /acciones` da las últimas 200, con `persona`. Mostrarlas es decisión de tu SPEC; el lector recibe 403.
 - **Para la BD2:** quitar una carga borra las filas de **toda tabla con la columna `carga`**, de la última creada a la primera. Si los alumnos cuelgan de ella, se van con ella: decídelo en tu SPEC. Una tabla que apunte a `t_cargas` con otro nombre de columna haría fallar el quitar.
 - **Para la BD4:** `app.db` va en la versión 3; tu tabla es otro elemento de `cuentas/base.py › _VERSIONES`. Una ruta que necesita saber quién la pide usa `guardia.cuenta_actual`.

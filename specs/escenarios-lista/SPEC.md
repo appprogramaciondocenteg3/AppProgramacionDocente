@@ -166,4 +166,18 @@ Con el servidor levantado, carpetas temporales y `fixtures/importacion-a/planill
 - Quitar una carga de 1440 clases, con 20 archivadas: 0,05 s.
 - `backend/motor/`, `frontend/`, `deploy/` y el esquema de `datos.db` no cambian.
 - Sin comprobar: el servidor publicado y archivos reales.
-- Revisión independiente: pendiente.
+- Revisión independiente: hecha el 2026-12-24 (abajo).
+
+## Revisión
+
+Hecha el 2026-12-24 en otro chat (`docs/progreso/2026-12-24-BD6-revision.md`), con el servidor levantado y datos inventados. **Los cinco puntos pedidos se cumplen:** el lector no borra ni quita, un id con `../` no sale de la carpeta, la versión equivocada da 409 y no borra, borrar no cambia ninguna fila de `datos.db`, y quitar deja a lo más una vigente por periodo y las claves foráneas sanas, también con 13 pedidos a la vez.
+
+**Corregido:**
+
+1. **Un archivo demasiado anidado botaba la lista** (500), contra el criterio 5: `json` lanza `RecursionError`, que no es un `ValueError`. Ahora cuenta en `ilegibles`, y abrirlo da 500 `escenario_ilegible`. Es un caso raro: la app no escribe archivos así.
+2. **Ninguna prueba cuidaba la validación del id.** Al quitarla de `Almacen._ruta`, las pruebas de escenarios e histórico seguían pasando en Linux, porque la dirección ya frena las barras. El `escenarioId` del cuerpo de `POST /historico/cargas` no tiene ese freno. El código estaba bien; ahora hay una prueba que falla sin la validación.
+
+**Queda así, sin corregir:**
+
+- **Un archivo cortado a la mitad sale en la lista como sano:** se lee solo su comienzo. Al abrirlo da 500 `escenario_ilegible`. Es el costo de no leerlo entero; la app no deja archivos cortados, porque escribe aparte y reemplaza.
+- **Un archivo ilegible no se puede borrar desde la app:** borrar compara la versión y para eso lo abre. Lo borra el equipo en el servidor.

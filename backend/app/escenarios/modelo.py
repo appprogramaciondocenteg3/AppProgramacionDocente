@@ -168,7 +168,10 @@ class Escenario:
     @classmethod
     def de_json(cls, contenido: str) -> Escenario:
         """El inverso de ``a_json``. ``ValueError`` si no es un escenario de este formato."""
-        d = json.loads(contenido)
+        try:
+            d = json.loads(contenido)
+        except RecursionError as e:  # demasiado anidado: json no lo da como ValueError
+            raise ValueError("no es un escenario de este formato") from e
         if not isinstance(d, Mapping) or d.get("formato") not in LEGIBLES:
             raise ValueError("no es un escenario de este formato")
         try:

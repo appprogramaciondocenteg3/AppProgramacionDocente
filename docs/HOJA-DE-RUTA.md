@@ -126,7 +126,7 @@ Carril nuevo (2026-12-22): la base histórica, la consola de solo lectura y la I
 | [BD3](sesiones/BD3.md) | Consola SQL de solo lectura | API | BD1, 13d | Hecha y revisada (2026-12-23) |
 | [BD4](sesiones/BD4.md) | Consultas guardadas, con dueño y compartir | API | BD3 | Pendiente |
 | [BD5](sesiones/BD5.md) | IA: de la pregunta al script | API | BD3 | Hecha y revisada (2026-12-23) |
-| [BD6](sesiones/BD6.md) | Escenarios y cargas: listar, borrar y quitar | API | BD1, 13d | Hecha (2026-12-24) |
+| [BD6](sesiones/BD6.md) | Escenarios y cargas: listar, borrar y quitar | API | BD1, 13d | Hecha y revisada (2026-12-24) |
 
 ### Carril Operación
 

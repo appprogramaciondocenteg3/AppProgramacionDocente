@@ -153,6 +153,16 @@ def test_un_historico_danado_no_quita_la_lista(tmp_path) -> None:
     assert [e["archivado"] for e in lista(c)] == [None]
 
 
+def test_un_archivo_demasiado_anidado_no_bota_la_lista(tmp_path) -> None:
+    """``json`` lanza ``RecursionError``, que no es un ``ValueError``."""
+    c = cliente(tmp_path)
+    url = crear_b(c)
+    (tmp_path / f"{'0' * 32}.json").write_text("[" * 200_000, encoding="utf-8")
+    r = c.get("/escenarios").json()
+    assert ([e["escenarioId"] for e in r["escenarios"]], r["ilegibles"]) == ([ide(url)], 1)
+    error(c.get(f"/escenarios/{'0' * 32}"), 500, "escenario_ilegible")
+
+
 # --- Quién puede ---
 
 
@@ -208,6 +218,26 @@ def test_un_id_con_otra_forma_no_borra_nada(tmp_path, malo) -> None:
     antes = sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*") if p.suffix == ".json" or p.name == "otro")
     assert borrar(c, f"/escenarios/{malo}").status_code == 404
     assert sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*") if p.suffix == ".json" or p.name == "otro") == antes
+    assert acciones(c) == []
+
+
+@pytest.mark.parametrize("forma", ["../{}", "sub/../../{}", "{carpeta}/{}"])
+def test_un_id_que_sale_de_la_carpeta_no_llega_al_archivo(tmp_path, forma) -> None:
+    """Sin pasar por la dirección, que ya frena las barras: directo al almacén y en el cuerpo de archivar. Afuera
+    hay un escenario que se podría abrir y borrar: solo lo impide la validación del id."""
+    carpeta = tmp_path / "escenarios"
+    c = cliente(carpeta)
+    url = crear(c)
+    (carpeta / "sub").mkdir()
+    malo = forma.format("a" * 32, carpeta=tmp_path)
+    afuera = tmp_path / f"{'a' * 32}.json"
+    afuera.write_text(json.dumps({**json.loads(archivo(carpeta, url).read_text(encoding="utf-8")), "id": malo},
+                                 separators=(",", ":")), encoding="utf-8")
+    with pytest.raises(modulo.ErrorEscenario) as e:
+        modulo.Almacen(carpeta).borrar(malo, 1)
+    assert e.value.estado == 404 and afuera.exists()
+    r = c.post("/historico/cargas", json={"escenarioId": malo, "version": 1, "periodo": "2027-1"})
+    error(r, 404, "escenario_no_encontrado")
     assert acciones(c) == []
 
 
